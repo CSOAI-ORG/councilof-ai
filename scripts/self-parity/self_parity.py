@@ -371,7 +371,11 @@ class Http:
 
 def jsonrpc_result(r, want_id):
     """Parse a JSON-RPC answer that may arrive as JSON or as an SSE stream."""
+    if not r.ok or r.get("error"):
+        return None
     t = r.text()
+    def matching(m):
+        return isinstance(m, dict) and m.get("jsonrpc") == "2.0" and m.get("id") == want_id
     if "text/event-stream" in (r.get("content_type") or ""):
         for line in t.splitlines():
             if line.startswith("data:"):
@@ -379,14 +383,14 @@ def jsonrpc_result(r, want_id):
                     m = json.loads(line[5:].strip())
                 except Exception:
                     continue
-                if m.get("id") == want_id:
+                if matching(m):
                     return m
         return None
     try:
         m = json.loads(t)
     except Exception:
         return None
-    return m if isinstance(m, dict) else None
+    return m if matching(m) else None
 
 
 # ------------------------------------------------------------------ step 1: catalogue
@@ -416,6 +420,8 @@ def read_mcp(http):
         if res and server is None:
             server, first = res, r
     tools, cursor, pages, last = [], None, 0, None
+    seen_cursors, seen_names = set(), set()
+    read_state, reason = "PARTIAL", "PAGE_LIMIT"
     while pages < 10:
         params = {"cursor": cursor} if cursor else {}
         r = http.post_json(ep, {"jsonrpc": "2.0", "id": 200 + pages, "method": "tools/list", "params": params},
@@ -424,14 +430,32 @@ def read_mcp(http):
         last = r
         m = jsonrpc_result(r, 200 + pages) if r.ok else None
         res = (m or {}).get("result")
-        if not res:
-            tools = None
+        if not isinstance(res, dict) or not isinstance(res.get("tools"), list):
+            reason = "INVALID_OR_UNAVAILABLE_PAGE"
             break
-        tools += [t.get("name") for t in res.get("tools", [])]
+        page_names = [t.get("name") if isinstance(t, dict) else None for t in res["tools"]]
+        if any(not isinstance(n, str) or not n for n in page_names):
+            reason = "INVALID_TOOL_NAME"
+            break
+        if len(set(page_names)) != len(page_names) or seen_names.intersection(page_names):
+            reason = "DUPLICATE_TOOL_NAME"
+            break
+        seen_names.update(page_names)
+        tools.extend(page_names)
         pages += 1
-        cursor = res.get("nextCursor")
-        if not cursor:
+        if "nextCursor" not in res:
+            read_state, reason = "COMPLETE", None
             break
+        cursor = res["nextCursor"]
+        if not isinstance(cursor, str) or not cursor:
+            reason = "INVALID_CURSOR"
+            break
+        if cursor in seen_cursors:
+            reason = "REPEATED_CURSOR"
+            break
+        seen_cursors.add(cursor)
+    if read_state != "COMPLETE":
+        tools = None
     si = (server or {}).get("serverInfo") or {}
     names = sorted(tools) if tools is not None else None
     facts = {"server_name": si.get("name"), "protocol_negotiation": nego,
@@ -439,6 +463,7 @@ def read_mcp(http):
              "tools": names, "n_tools": len(names) if names is not None else None,
              "tools_sha256": sha(canon_json(names)) if names is not None else None,
              "tools_list_sha256": last.get("sha256") if last else None,
+             "tools_list_read_state": read_state, "tools_list_reason": reason, "tools_list_pages": pages,
              "instructions_sha256": sha((server or {}).get("instructions", "").encode()) if server else None}
     live = "LIVE" if server and names is not None else "UNREACHABLE"
     o = offering("mcp:councilof.ai/mcp", "mcp-remote", CANON_MCP, ep + " (POST initialize + tools/list)", first or last,
