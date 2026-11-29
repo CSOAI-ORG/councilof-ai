@@ -21,6 +21,7 @@ All functions are in `client/src/lib/paired-forecast-revision.mjs` and throw an 
 | `inspectForecastInput(inputText)` | Synchronous validation; returns `question`, `total`, `paired`, `missingRows`. Performs no scoring or external work. |
 | `createForecastRevision(inputText, sourcePin)` | Async SHA-256 identity creation for root revision 1. |
 | `importForecastRevision(serialized)` | Async bounded import, exact schema/field/flag checks and digest rederivation; returns a deep-frozen object. |
+| `importForecastRevisionBytes(buffer)` | Raw file-byte entry point: checks the byte bound before fatal UTF-8 decoding, then applies the same revision validation. |
 | `reviseForecastRevision(previous, inputText)` | Validates the parent, requires changed raw text, increments revision number and binds predecessor ID. |
 | `exportForecastRevision(revision)` | Revalidates and returns `JSON.stringify(revision, null, 2) + "\n"`. |
 | `runForecastRevision(revision)` | Revalidates and computes paired Brier locally; returns a separate deep-frozen receipt. |
@@ -86,7 +87,7 @@ A root has `revision_number:1` and `predecessor_id:null`. A successor carries th
 | Parsed JSON values | 5,000, including root |
 | Revision number | 1–10,000 |
 
-Malformed Unicode is refused rather than normalized. Source repository strings are bounded to 150 bytes and an owner/name form, revision pins require 40 lowercase hexadecimal characters, snapshot digests require 64, and observation times require a valid UTC ISO timestamp. Source rights and input provenance remain unreviewed/unverified. Raw input may retain additional bounded JSON metadata; it is not interpreted as authority. Native JSON parsing semantics apply; identity binds the entire original input text and the resulting explicit envelope fields.
+Malformed Unicode is refused rather than normalized. File imports check the raw byte bound and reject malformed UTF-8 before parsing; they never replace damaged bytes with U+FFFD. A leading UTF-8 BOM is consumed as in the prior file reader. The envelope remains deterministically reserialized on export; original outer-file formatting is not its identity. Source repository strings are bounded to 150 bytes and an owner/name form, revision pins require 40 lowercase hexadecimal characters, snapshot digests require 64, and observation times require a valid UTC ISO timestamp. Source rights and input provenance remain unreviewed/unverified. Raw input may retain additional bounded JSON metadata; it is not interpreted as authority. Native JSON parsing semantics apply; identity binds the entire original input text and the resulting explicit envelope fields.
 
 These limits deliberately define a bounded subset of the public scorer's input domain. They do not alter the public scorer. Raising them or accepting a different scorer pin requires a reviewed version/compatibility change.
 

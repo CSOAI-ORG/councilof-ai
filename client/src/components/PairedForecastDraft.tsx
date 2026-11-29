@@ -5,7 +5,7 @@ import {
   createForecastRevision,
   exportForecastReceipt,
   exportForecastRevision,
-  importForecastRevision,
+  importForecastRevisionBytes,
   inspectForecastInput,
   reviseForecastRevision,
   runForecastRevision,
@@ -124,7 +124,7 @@ export default function PairedForecastDraft({ sourcePin, readFreshSourcePin }: {
       if (file.size > FORECAST_LIMITS.importBytes) {
         throw Error(`Choose a revision file no larger than ${FORECAST_LIMITS.importBytes / 1024} KiB.`);
       }
-      const opened = await importForecastRevision(await file.text());
+      const opened = await importForecastRevisionBytes(await file.arrayBuffer());
       if (operation.current !== token) return;
       setRevision(opened);
       setInputText(opened.input_text);

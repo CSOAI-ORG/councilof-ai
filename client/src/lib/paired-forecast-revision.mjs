@@ -204,6 +204,20 @@ export async function createForecastRevision(inputText, source) {
 export async function importForecastRevision(serialized) {
   return validateRevision(parseJSON(serialized, FORECAST_LIMITS.importBytes, "Revision file"));
 }
+export async function importForecastRevisionBytes(buffer) {
+  let byteLength;
+  try {
+    byteLength = ArrayBuffer.isView(buffer) ? buffer.byteLength
+      : Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "byteLength").get.call(buffer);
+  } catch { throw new Error("Revision file must provide UTF-8 bytes."); }
+  requireThat(byteLength <= FORECAST_LIMITS.importBytes,
+    "Revision file exceeds the " + FORECAST_LIMITS.importBytes + "-byte limit.");
+  let serialized;
+  // Consume a leading BOM as File.text() did, but never replace malformed bytes.
+  try { serialized = new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+  catch { throw new Error("Revision file must use valid UTF-8 text."); }
+  return importForecastRevision(serialized);
+}
 export async function reviseForecastRevision(previous, inputText) {
   // Capture the next input before awaiting validation of the immutable parent.
   parseForecastInput(inputText);

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import {
   FORECAST_SCHEMA, FORECAST_LIMITS, FORECAST_SCORER_PIN, SYNTHETIC_FORECAST_TEMPLATE,
-  inspectForecastInput, createForecastRevision, importForecastRevision,
+  inspectForecastInput, createForecastRevision, importForecastRevision, importForecastRevisionBytes,
   reviseForecastRevision, exportForecastRevision, runForecastRevision, exportForecastReceipt,
 } from './paired-forecast-revision.mjs';
 
@@ -198,6 +198,43 @@ test('depth, node count, malformed Unicode and oversized import are refused', as
   const invalid = JSON.parse(fixture('F01').input_text); invalid.cases[0].id = '\ud800';
   assert.throws(() => inspectForecastInput(JSON.stringify(invalid)), /invalid Unicode/);
   await assert.rejects(importForecastRevision(' '.repeat(262145)), /262144-byte/);
+});
+test('byte import retains valid Unicode, BOM compatibility and normalized envelope identity', async () => {
+  const plan = await createForecastRevision(fixture('F13').input_text, SOURCE);
+  const serialized = await exportForecastRevision(plan);
+  const original = '\ufeff' + serialized.replaceAll('\n', '\r\n');
+  const bytes = new TextEncoder().encode(original);
+  const fromBuffer = await importForecastRevisionBytes(bytes.buffer);
+  assert.equal(fromBuffer.revision_id, plan.revision_id);
+  assert.equal(fromBuffer.input_text, plan.input_text);
+  assert.equal(await exportForecastRevision(fromBuffer), serialized);
+  const wrapped = new Uint8Array(bytes.length + 2); wrapped[0] = wrapped[wrapped.length - 1] = 0xff;
+  wrapped.set(bytes, 1);
+  assert.equal((await importForecastRevisionBytes(wrapped.subarray(1, -1))).revision_id, plan.revision_id);
+  const otherRealm = vm.runInNewContext('Uint8Array.from(bytes).buffer', { bytes: [...bytes] });
+  assert.equal((await importForecastRevisionBytes(otherRealm)).revision_id, plan.revision_id);
+});
+test('byte import refuses malformed UTF-8 that lossy decoding would turn into a valid revision', async () => {
+  const input = JSON.parse(fixture('F01').input_text); input.question += ' \ufffd';
+  const plan = await createForecastRevision(JSON.stringify(input), SOURCE);
+  const serialized = await exportForecastRevision(plan), bytes = Buffer.from(serialized, 'utf8');
+  const index = bytes.indexOf(Buffer.from('\ufffd'));
+  assert.ok(index >= 0);
+  const damaged = Buffer.concat([bytes.subarray(0, index), Buffer.from([0xff]), bytes.subarray(index + 3)]);
+  const lossy = await new Blob([damaged]).text();
+  assert.equal(lossy, serialized);
+  assert.equal((await importForecastRevision(lossy)).revision_id, plan.revision_id);
+  await assert.rejects(importForecastRevisionBytes(damaged), /valid UTF-8/);
+  assert.equal((await importForecastRevisionBytes(bytes)).revision_id, plan.revision_id);
+});
+test('byte import enforces the raw file bound before decoding and refuses non-byte input', async () => {
+  const plan = await createForecastRevision(fixture('F01').input_text, SOURCE);
+  const serialized = await exportForecastRevision(plan);
+  const exact = Buffer.from(serialized + ' '.repeat(FORECAST_LIMITS.importBytes - Buffer.byteLength(serialized)));
+  assert.equal(exact.byteLength, FORECAST_LIMITS.importBytes);
+  assert.equal((await importForecastRevisionBytes(exact)).revision_id, plan.revision_id);
+  await assert.rejects(importForecastRevisionBytes(Buffer.concat([exact, Buffer.from([0xff])])), /262144-byte/);
+  await assert.rejects(importForecastRevisionBytes(serialized), /provide UTF-8 bytes/);
 });
 test('source pins reject malformed revision, digest, UTC date and accessor metadata', async () => {
   for (const source of [{ ...SOURCE, revision: 'master' }, { ...SOURCE, snapshot_sha256: 'x' },
