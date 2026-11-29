@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, sha256Hex } from "./cardSign";
@@ -65,6 +67,27 @@ describe("a measurement's comparison receipt", () => {
     const s = fixture();
     change(s);
     expect(await evaluate(s)).toMatchObject({ state: "REPORT_INVALID", counts: null, current_law_claim_state: "REVIEW_REQUIRED" });
+  });
+  it("binds the separate frozen v3 inventory and digest-pinned upstream counts, rejecting a relabelled denominator", async () => {
+    const s = fixture();
+    const manifestBytes = readFileSync(new URL("../../public/interop/corpus-v3/manifest.json", import.meta.url));
+    const { counts, corpus_root, built_at } = JSON.parse(manifestBytes.toString());
+    const inv = { counts, corpus_root, built_at, sha256: createHash("sha256").update(manifestBytes).digest("hex") };
+    const commit = "a".repeat(40), prefix = "https://raw.githubusercontent.com/CSOAI-ORG/corpus-watch/" + commit + "/data/spine/";
+    const spine = { state: "UPSTREAM_OBSERVATION_VERIFIED", authority: "REVIEW_BRANCH_DATA", ref_at_capture: "spine/daily",
+      commit, generated_at: checked, worldwide_completeness: "UNKNOWN", report_url: prefix + "report.json",
+      rows_url: prefix + "provision_state.jsonl", rows_sha256: "b".repeat(64), report_sha256: "d".repeat(64),
+      provisions: 5, instrument_ids: 2, jurisdiction_codes: 1, upstream_classes: { UNCHANGED: 2, PINNED_NOT_CHECKED: 3 } };
+    const data = Object.assign(s, { frozen_v3_inventory: inv, global_spine: spine });
+    const r = await evaluate(data);
+    expect(r.frozen_v3_inventory).toMatchObject({ state: "FROZEN_INVENTORY", counts });
+    expect(r.global_spine).toMatchObject({ state: "PUBLISHER_VERIFIED_UPSTREAM_SNAPSHOT", upstream_classes: spine.upstream_classes });
+    spine.provisions = 6;
+    inv.sha256 = "e".repeat(64);
+    const altered = await evaluate(data);
+    expect(altered.counts).toEqual(r.counts);
+    expect(altered.global_spine?.state).toBe("UPSTREAM_UNAVAILABLE_OR_INVALID");
+    expect(altered.frozen_v3_inventory?.state).toBe("INVENTORY_UNAVAILABLE_OR_INVALID");
   });
   it("keeps the full expected denominator on upstream failure", async () => {
     const data = await frozenComparisonReceipt(undefined, checked, binding);

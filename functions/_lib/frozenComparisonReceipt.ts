@@ -1,3 +1,4 @@
+import { corpus_root as frozenV3Root, counts as frozenV3Counts, built_at as frozenV3BuiltAt } from "../../public/interop/corpus-v3/manifest.json";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, sha256Hex } from "./cardSign";
 import type { ProvisionBinding } from "./provisionBinding";
@@ -23,6 +24,40 @@ function utcTime(value: unknown): number {
   const millis = Date.parse(value);
   if (!Number.isFinite(millis)) throw new Error("invalid UTC timestamp");
   return millis;
+}
+
+const V3_BYTES_SHA256 = "c2752667cd5e1bf495768a62da3dd77bf6c49527fffdfc625ed4693af3be959b";
+
+function inventoryAtCapture(value: unknown) {
+  if (!record(value) || !record(value.counts) || value.sha256 !== V3_BYTES_SHA256 ||
+      value.corpus_root !== frozenV3Root || value.built_at !== frozenV3BuiltAt ||
+      Object.entries(frozenV3Counts).some(([key, n]) => (value.counts as Record<string, unknown>)[key] !== n))
+    return { state: "INVENTORY_UNAVAILABLE_OR_INVALID" };
+  return { state: "FROZEN_INVENTORY", sha256: V3_BYTES_SHA256, corpus_root: frozenV3Root, built_at: frozenV3BuiltAt,
+    manifest_path: "/interop/corpus-v3/manifest.json", counts: frozenV3Counts };
+}
+
+/** The publisher re-hashes the global row file and checks its class totals. Issuance verifies the
+ * immutable references and the totals in that published result, without reclassifying upstream law. */
+function upstreamAtCapture(value: unknown, observedAt: number) {
+  const gap = { state: "UPSTREAM_UNAVAILABLE_OR_INVALID", worldwide_completeness: "UNKNOWN" };
+  if (!record(value) || value.state !== "UPSTREAM_OBSERVATION_VERIFIED" || value.authority !== "REVIEW_BRANCH_DATA" ||
+      value.ref_at_capture !== "spine/daily" || value.worldwide_completeness !== "UNKNOWN" ||
+      typeof value.commit !== "string" || !/^[0-9a-f]{40}$/.test(value.commit) ||
+      typeof value.report_sha256 !== "string" || !HEX.test(value.report_sha256) ||
+      typeof value.rows_sha256 !== "string" || !HEX.test(value.rows_sha256) || !record(value.upstream_classes)) return gap;
+  const prefix = "https://raw.githubusercontent.com/CSOAI-ORG/corpus-watch/" + value.commit + "/data/spine/";
+  const counts = Object.values(value.upstream_classes);
+  if (value.report_url !== prefix + "report.json" || value.rows_url !== prefix + "provision_state.jsonl" ||
+      !counts.length || !counts.every(n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0) ||
+      ![value.provisions, value.instrument_ids, value.jurisdiction_codes].every(n => typeof n === "number" && Number.isSafeInteger(n) && n > 0) ||
+      (counts as number[]).reduce((a, b) => a + b, 0) !== value.provisions ||
+      Date.parse(String(value.generated_at)) > observedAt || !Number.isFinite(Date.parse(String(value.generated_at)))) return gap;
+  return { state: "PUBLISHER_VERIFIED_UPSTREAM_SNAPSHOT", authority: value.authority, commit: value.commit,
+    generated_at: value.generated_at, report_url: value.report_url, report_sha256: value.report_sha256,
+    rows_url: value.rows_url, rows_sha256: value.rows_sha256, upstream_classes: value.upstream_classes,
+    provisions: value.provisions, instrument_ids: value.instrument_ids, jurisdiction_codes: value.jurisdiction_codes,
+    worldwide_completeness: "UNKNOWN" };
 }
 
 function inspectReport(report: unknown, checkedAt: number, bindings: ProvisionBinding[]) {
@@ -76,7 +111,10 @@ function inspectReport(report: unknown, checkedAt: number, bindings: ProvisionBi
     }
     if (mappedIds.has(id)) mapped[id] = { ...row, freshness };
   }
-  return { observed_at: report.observed_at, counts, mapped };
+  return { observed_at: report.observed_at, counts, mapped,
+    frozen_v3_inventory: inventoryAtCapture(report.frozen_v3_inventory),
+    global_spine: upstreamAtCapture(report.global_spine, observedAt),
+  };
 }
 
 async function readReport(response: Response) {
@@ -129,7 +167,7 @@ export async function frozenComparisonReceipt(
     const report = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     outcome = { state: "REPORT_CHECKED", ...inspectReport(report, utcTime(checkedAt), bindings) };
   } catch {
-    outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null };
+    outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null, frozen_v3_inventory: null, global_spine: null };
   }
   const receipt = { ...base, ...outcome, report_sha256: reportHash };
   return { receipt, sha256: await sha256Hex(canonicalBytes(receipt)) };
