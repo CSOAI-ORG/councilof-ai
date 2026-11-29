@@ -6,7 +6,7 @@ export default function OpenSourceFramework() {
   return (
     <DeckPage
       title="Open code and AI evidence | Council of AI"
-      description="Explore Council of AI software, measurement instruments, model disclosures and datasets. Connect free tools, inspect published methods and verify supported records."
+      description="Explore Council of AI software, measurement tools, model disclosures and datasets. Connect free tools, inspect methods and verify supported records."
       hero={OPEN_SOURCE_HERO}
       slides={OPEN_SOURCE_SLIDES}
       notClaimed={OPEN_SOURCE_NOT_CLAIMED}
