@@ -81,6 +81,7 @@ def _verify_capsule_batch(folder: Path, did_path: Optional[str], receipt: dict) 
         receipt["preserved_limits"] = result["preserved_limits"]
         receipt["regulatory_context"] = result["regulatory_context"]
         receipt['regulatory_screen'] = raw_record.get('regulatory_screen', {'state': result['regulatory_screen']})
+        receipt['source_acquisition'] = raw_record.get('source_acquisition')
         receipt['charter_context'] = raw_record.get('charter_context')
         receipt["regulatory_observations"] = raw_record.get("regulatory_context")
         receipt["current_law_claim_state"] = "REVIEW_REQUIRED"

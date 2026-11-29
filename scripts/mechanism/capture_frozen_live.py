@@ -61,6 +61,10 @@ def fetch(url, rdf=False, retain=None):
         if response.status != 200 or not 0 < len(raw) <= size or response.headers.get_content_type() not in allowed:
             raise ValueError('Unexpected representation, size or status')
         meta = {'source_url': response.geturl(), 'source_sha256': digest(raw), 'fetched_at': now()}
+        for header, field in [('ETag','etag'), ('Last-Modified','last_modified')]:
+            value = response.headers.get(header)
+            if value and len(value) <= 512:
+                meta[field] = value
     if retain:
         (retain / meta['source_sha256']).write_bytes(raw)
     return raw, meta
@@ -153,7 +157,7 @@ def observe(celex, anchors, retain):
             value, bounded, recipe = chosen
             row.pop('reason')
             row.update(bounded_extract=bounded, extraction_recipe=recipe)
-            row['capture'] = {**meta['selected'], 'source_version': selected, 'normaliser_version': NORMALISER_VERSION, 'normalised_sha256': value}
+            row['capture'] = {**{k: meta['selected'][k] for k in ('source_sha256','source_url','fetched_at')}, 'source_version': selected, 'normaliser_version': NORMALISER_VERSION, 'normalised_sha256': value}
             row['comparison'] = MATCH if row['frozen_sha256'] == value else DIFF
     except (OSError, ValueError, KeyError, ET.ParseError) as error:
         meta.update(state='SOURCE_OR_EXTRACTION_UNAVAILABLE', error=type(error).__name__)

@@ -45,3 +45,7 @@ def verify_staged(receipt, archived_path=None):
                 raise ValueError("Noncanonical archived comparison")
     if from_snapshot(snapshot, receipt["checked_at"]) != receipt:
         raise ValueError("Staged regulatory receipt does not reproduce from the release or supplied snapshot")
+
+
+if __name__ == "__main__":
+    print(json.dumps(at_check(), separators=(",", ":")))

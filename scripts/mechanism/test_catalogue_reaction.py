@@ -13,7 +13,7 @@ class CatalogueReactionTest(unittest.TestCase):
     def make(self, event="ENTRY_ADDED_TO_INDEX", old=None, new="b" * 64):
         source, native, url = "gb-legislation", "example-1", "https://www.legislation.gov.uk/"
         key = sha(json.dumps([source, native, event, old, new, url], ensure_ascii=False, separators=(",", ":")).encode())
-        return {"publication_kind": "PUBLISHER_INDEX_METADATA", "request_id": key, "source": source,
+        return {"observation_basis": "PUBLISHER_INDEX_OBSERVATION", "publication_kind": "PUBLISHER_INDEX_METADATA", "request_id": key, "source": source,
                 "identifier": native, "event": event, "previous_digest": old, "digest": new,
                 "url": url, "observed_at": "2026-11-29T02:00:00Z",
                 "source_response_sha256": "a" * 64, "source_index_sha256": "b" * 64, "receipt_sha256": "c" * 64,

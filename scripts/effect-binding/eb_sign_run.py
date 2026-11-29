@@ -21,6 +21,8 @@ import hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "arena"))
 import board_sign as B  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "packages", "venturi-capsule"))
+import card_regulatory_screen  # noqa: E402
 
 # The artifact's off-site copy: csoai/councilof-ai-evidence interop/, the target councilof.ai 302s
 # /interop/effect-binding-server-probe-*.json to. Runs signed before 21 Nov 2026 name
@@ -88,6 +90,11 @@ def main():
     p = payload_for(art_path, log_path, mirror, red)
     if not p["controls_passed"]:
         raise SystemExit("REFUSED: the run's controls did not pass; nothing is signed")
+    p["regulatory_at_issuance"] = card_regulatory_screen.at_check()
+    if p["regulatory_at_issuance"]["state"] != "FROZEN_V1_SCREENED":
+        raise SystemExit("REFUSED: release screening snapshot missing")
+    if len(B.canonical(p)) > 3072:
+        raise SystemExit("REFUSED: screened effect-binding payload exceeds 3 KB")
     sig = B.sign_payload(p, token_file)
     doc = {"schema": "csoai.signed-run/0.1", "payload": B.norm(p), "signature": sig,
            "verify": "canonicalise payload as above, sha256 must equal signature.payload_sha256, verify sig_ed25519 (hex) "

@@ -103,6 +103,7 @@ def catalogue_work(report, summary, read_pin):
         if (not re.fullmatch("[a-z][a-z0-9-]{0,63}", source)
                 or not isinstance(native, str) or not 0 < len(native) <= 4096 or any(ord(c) < 32 for c in native)
                 or event not in presence or presence[event] != (old is not None, new is not None)
+                or row.get("observation_basis") not in ("PUBLISHER_INDEX_OBSERVATION", "PUBLISHER_VERSION_REPLAY")
                 or row.get("publication_kind") not in ("INSTITUTIONAL_DIRECTORY", "PUBLISHER_INDEX_METADATA")
                 or any(not isinstance(v, str) or not SHA.fullmatch(v)
                                       for v in (old, new) if v is not None)
@@ -122,7 +123,7 @@ def catalogue_work(report, summary, read_pin):
             raise ValueError("Invalid catalogue observation URL or time")
         requests[key] = {k: row[k] for k in ("request_id", "source", "identifier", "url", "event", "previous_digest",
                             "digest", "observed_at", "source_response_sha256", "source_index_sha256", "run_id",
-                            "run_attempt", "receipt_sha256", "route", "publication_kind", "legal_applicability")}
+                            "run_attempt", "receipt_sha256", "route", "publication_kind", "observation_basis", "legal_applicability")}
         requests[key].update(state="AWAITING_HUMAN_REVIEW", enactment_verified=False,
                              correction_issued=False, measurement_state="UNMEASURED")
     return {"state": upstream_state, "sha256": pin, "captured_candidates": len(rows),

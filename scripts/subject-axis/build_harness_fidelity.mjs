@@ -9,6 +9,7 @@
 // discriminating question is real: does the harness pin its dependency set, publish a must-fail
 // control, isolate execution, document a reproduction command, and publish a result digest? Most
 // pin and document; very few publish a must-fail control.
+import { cardRegulatoryScreen } from "../mechanism/card-regulatory-screen.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -114,6 +115,7 @@ const gridSha = sha256hex(readFileSync(gridPath));
 const methodSha = sha256hex(readFileSync(new URL(import.meta.url)));
 const live = await pool(rows, r => fetchSubject(r.url), CONCURRENCY);
 const observedAt = new Date().toISOString();
+const regulatoryAtMeasurement = cardRegulatoryScreen();
 
 const classes = Object.keys(PATTERNS);
 // presence/2.0: refuse to run if the detector cannot return both outcomes.
@@ -159,7 +161,8 @@ for (const b of [3, 4, 5]) {
 }
 
 const bank = {
-  schema: "csoai.subject-axis-bank/1.1", axis_id: AXIS, family: "subject",
+  regulatory_at_measurement: regulatoryAtMeasurement,
+    schema: "csoai.subject-axis-bank/1.1", axis_id: AXIS, family: "subject",
   subject_class: "software harnesses that run a frozen bank and grade the outputs",
   generated_at: observedAt, run_id: RUN_ID, authority_state: "measurement_only_not_a_certification",
   admission_state: "CANDIDATE_FINDING", public_board_slot_state: "UNMEASURED",

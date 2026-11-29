@@ -255,6 +255,8 @@ def find_dated_deployment_count(body: str) -> dict[str, Any] | None:
     return None
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "packages", "venturi-capsule"))
+import card_regulatory_screen
 INTEROP = os.path.join(REPO, "dist", "client", "interop")
 PUBLIC_INTEROP = os.path.join(REPO, "public", "interop")
 AS_OF_TS = os.path.join(REPO, "dist", "client", "functions", "api", "_gspc_fin_as_of.ts")
@@ -852,8 +854,12 @@ def run(write: bool = True, only: set[str] | None = None) -> dict[str, Any]:
         ),
     }
 
+    regulatory = card_regulatory_screen.at_check()
+    for run_record in runs.values():
+        run_record["regulatory_at_measurement"] = regulatory
     snapshot = {
         "schema": "csoai.financial-facts-as-of/0.1",
+        "regulatory_at_measurement": regulatory,
         "as_of": as_of,
         "reader_state": reader_state,
         "reader_as_of": reader_as_of,
