@@ -916,11 +916,28 @@ def js_safe_number(x):
     return x
 
 
+def regulatory_at_measurement():
+    # This mill is also run as a standalone file by external job runners. Mark
+    # that environment explicitly if its release does not include the harness.
+    package = str(HERE.parent.parent / "packages/venturi-capsule")
+    if package not in sys.path:
+        sys.path.insert(0, package)
+    try:
+        import card_regulatory_screen
+    except ModuleNotFoundError as exc:
+        if exc.name != "card_regulatory_screen":
+            raise
+        return {"state": "HARNESS_UNAVAILABLE", "claim_state": "REVIEW_REQUIRED",
+                "worldwide_coverage": "UNESTABLISHED"}
+    return card_regulatory_screen.at_check()
+
+
 def stage_unsigned(model_id: str, axis: str, hits: int, n: int, reason: str, route: str | None = None,
                    evidence: dict | None = None) -> dict:
     acc = round(hits / n, 4) if n else None
     body = {
         "kind": "gspc.measurement-card",
+        "regulatory_at_measurement": regulatory_at_measurement(),
         "axis": axis,
         "model": model_id,
         "issuer": "CSOAI Ltd",
