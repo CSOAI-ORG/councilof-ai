@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { onRequestPost as post, KIND, SURFACE } from "./marking-evidence";
+import { onRequestGet as get, onRequestPost as post, KIND, SURFACE } from "./marking-evidence";
 import { verifyLeaf } from "../../_lib/cardSign";
 
 const PNG = new Uint8Array(readFileSync(resolve(__dirname, "../../../fixtures/c2pa/c2pa-rs-libpng-test.png")));
@@ -23,6 +23,39 @@ async function testKey() {
 }
 
 describe("Article50 observations, record signature and timestamp meaning", () => {
+  it("no-input discovery reports a pack's signature state without making a paid request", async () => {
+    const transport = vi.fn(async () => { throw new Error("unexpected external request"); });
+    vi.stubGlobal("fetch", transport);
+    const store = { get: vi.fn(), put: vi.fn() };
+    const response = await get({ request: new Request(ORIGIN), env: { REVENUE_KV: store }, params: {} } as never);
+    expect(response.status).toBe(402);
+    const body = await response.json();
+    const description = body.resource.description;
+    expect(body.x402Version).toBe(2);
+    expect(description).toContain("one evidence pack");
+    expect(description).toContain("The response explicitly reports its signature state.");
+    expect(description).toContain("Free unsigned preview");
+    expect(description).toContain("NOT_DETECTED (not proof the output is unmarked)");
+    expect(description).toContain("UNCHECKABLE");
+    expect(description).not.toMatch(/one signed pack|independently signed|timestamped measurement/i);
+    expect(body.accepts[0].description).toBe(description);
+    expect(body.accepts[0].csoai_pricing.sku_id).toBe("art50_marking_evidence");
+    expect(transport).not.toHaveBeenCalled();
+    expect(store.get).not.toHaveBeenCalled();
+    expect(store.put).not.toHaveBeenCalled();
+  });
+
+  it("generated discovery preserves the returned-record signature boundary", () => {
+    const spec = JSON.parse(readFileSync(resolve(__dirname, "../../../public/openapi.json"), "utf8"));
+    const operation = spec.paths["/api/art50/marking-evidence"].get;
+    const boundary = "The response explicitly reports its signature state.";
+    expect(operation.description).toContain(boundary);
+    expect(operation.description).toContain("Free unsigned preview");
+    expect(operation.description).not.toMatch(/one signed pack|Paid signed card|independently signed|timestamped measurement/i);
+    expect(operation.responses["200"].description).toContain(boundary);
+    expect(operation.responses["402"].content["application/json"].example.resource.description).toContain(boundary);
+  });
+
   for (const rail of ["invoice", "x402"] as const) {
     for (const hasKey of [false, true]) {
       it(`${rail}: ${hasKey ? "signed" : "unsigned"} record never claims independent measurement or timestamp verification`, async () => {
