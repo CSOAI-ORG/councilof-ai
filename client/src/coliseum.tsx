@@ -12,7 +12,7 @@ createRoot(document.getElementById("root")!).render(
           <a href="https://councilof.ai/benchmarks/forecast-replay/" target="_blank" rel="noopener noreferrer" className="underline">Run a forecast benchmark</a>
           <a href="https://councilof.ai/dashboard/?tab=research" target="_blank" rel="noopener noreferrer" className="underline">Open Experiment Studio</a>
           <a href="https://councilof.ai/board/" target="_blank" rel="noopener noreferrer" className="underline">Public GSPC board</a>
-          <a href="https://api.meok.ai/gspc/board" target="_blank" rel="noopener noreferrer" className="underline">Existing public board feed</a>
+          <a href="https://councilof.ai/api/gspc" target="_blank" rel="noopener noreferrer" className="underline">Public GSPC data</a>
           <a href="https://github.com/CSOAI-ORG/councilof-ai" target="_blank" rel="noopener noreferrer" className="underline">Canonical source and MIT licence</a>
         </nav>
         <MunderDuel />
