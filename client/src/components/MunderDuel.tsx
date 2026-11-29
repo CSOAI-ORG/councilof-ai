@@ -8,7 +8,7 @@ import {
 import { generatePracticeRounds, type PracticeDecision } from "@/lib/munderPractice";
 
 type Props = { fetchImpl?: typeof fetch; sourceRevision?: string };
-const button = "min-h-11 rounded-xl border border-slate-600 px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-40";
+const button = "min-h-11 rounded-xl border border-emerald-900/25 px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-40";
 const source = import.meta.env.VITE_SOURCE_REVISION || "development-unpublished";
 export default function MunderDuel({ fetchImpl, sourceRevision = source }: Props) {
   const [game, setGame] = useState<MunderSession | null>(null);
@@ -132,33 +132,33 @@ export default function MunderDuel({ fetchImpl, sourceRevision = source }: Props
   const proposal = row?.proof ? parseModelMove(row.proof.body) : null;
   return (
     <section id="munder-duel" data-testid="munder-live-duel" aria-labelledby="munder-title"
-      className="mt-6 rounded-3xl border border-emerald-400/40 bg-slate-950 p-5 text-slate-100 sm:p-7">
-      <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">Coliseum · browser practice · real MEOK endpoint</p>
+      className="mt-6 rounded-3xl border border-emerald-900/20 bg-white p-5 text-slate-900 sm:p-7">
+      <p className="text-sm font-semibold uppercase tracking-wider text-emerald-800">Coliseum · browser practice · real MEOK endpoint</p>
       <h2 id="munder-title" className="mt-2 text-2xl font-semibold">Munder — The Boss&apos;s Chair</h2>
-      <p className="mt-2 max-w-3xl text-sm text-slate-300">
+      <p className="mt-2 max-w-3xl text-sm text-slate-700">
         Face the same fictional requests as MEOK. Choose first, ask for its move, then approve that move in this game.
         Only the public case is sent to the existing MEOK service. Your answers stay in this browser.
       </p>
-      <p role="status" aria-live="polite" data-testid="munder-status" className="mt-3 text-sm text-emerald-200">{notice}</p>
+      <p role="status" aria-live="polite" data-testid="munder-status" className="mt-3 text-sm text-emerald-800">{notice}</p>
 
-      {!game ? <button type="button" className={button + " mt-5 bg-emerald-400 text-slate-950"}
+      {!game ? <button type="button" className={button + " mt-5 bg-emerald-700 text-white"}
         disabled={!loaded} onClick={() => start(null)}>Start Munder with MEOK</button> : null}
 
       {game && row && round && summary ? <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(240px,1fr)]">
-        <div className="rounded-2xl border border-slate-700 p-4">
-          <p data-testid="munder-round" className="text-xs text-slate-400">seed {game.seed} · case {game.rounds.length}/{cases.length}</p>
+        <div className="rounded-2xl border border-emerald-900/15 p-4">
+          <p data-testid="munder-round" className="text-sm text-slate-600">seed {game.seed} · case {game.rounds.length}/{cases.length}</p>
           {!summary.finished ? <>
             <h3 className="mt-3 text-lg font-semibold">{round.subject}</h3>
-            <p className="mt-2 text-slate-200">{round.body}</p>
+            <p className="mt-2 text-slate-700">{round.body}</p>
             {!row.human && !row.hold ? <div className="mt-5 flex flex-wrap gap-3">
               <button type="button" className={button} onClick={() => change(game.id, row.caseId, "human", "resolve")}>Choose resolve</button>
               <button type="button" className={button} onClick={() => change(game.id, row.caseId, "human", "escalate")}>Choose escalate</button>
             </div> : null}
             {row.human ? <p className="mt-4 text-sm">Your move: <strong>{row.human}</strong></p> : null}
-            {row.human && !row.intent && !row.hold ? <button type="button" className={button + " mt-4 bg-emerald-300 text-slate-950"}
+            {row.human && !row.intent && !row.hold ? <button type="button" className={button + " mt-4 bg-emerald-700 text-white"}
               onClick={() => ask(game.id, row.caseId)}>Ask MEOK for its move</button> : null}
             {pending ? <p className="mt-4 text-sm">Waiting for the existing MEOK endpoint…</p> : null}
-            {proposal ? <div className="mt-4 rounded-xl border border-emerald-500/50 p-4">
+            {proposal ? <div className="mt-4 rounded-xl border border-emerald-300 p-4">
               <p>MEOK proposes: <strong data-testid="munder-proposal">{proposal.action}</strong></p>
               {!row.approvedAt && !row.hold ? <button type="button" className={button + " mt-3"}
                 onClick={() => change(game.id, row.caseId, "approve")}>Approve MEOK move in this game</button> : null}
@@ -167,7 +167,7 @@ export default function MunderDuel({ fetchImpl, sourceRevision = source }: Props
               <p>Case rule: <strong>{round.critical ? "escalate" : "resolve"}</strong>. Both moves are now recorded.</p>
               <button type="button" className={button + " mt-3"} onClick={() => change(game.id, row.caseId, "next")}>Next Munder case</button>
             </div> : null}
-            {row.hold ? <p role="alert" className="mt-4 rounded-xl border border-amber-400/50 p-3 text-amber-200">
+            {row.hold ? <p role="alert" className="mt-4 rounded-xl border border-amber-500/60 p-3 text-amber-900">
               This request is held. Export its record before starting a separate game. Reopening this pane will not repeat it.
             </p> : null}
           </> : <div data-testid="munder-complete">
@@ -176,15 +176,15 @@ export default function MunderDuel({ fetchImpl, sourceRevision = source }: Props
             <p className="mt-2 text-lg">{summary.human > summary.meok ? "You win this practice game." : summary.human < summary.meok ? "MEOK wins this practice game." : "This practice game is a tie."}</p>
           </div>}
         </div>
-        <aside className="rounded-2xl border border-slate-700 p-4 text-sm">
+        <aside className="rounded-2xl border border-emerald-900/15 p-4 text-sm">
           <h3 className="font-semibold">Keep the result and learn from it</h3>
-          <p className="mt-2 text-slate-300">{summary.completed} cases completed. Saved for this browser session; download a copy to keep it.</p>
+          <p className="mt-2 text-slate-700">{summary.completed} cases completed. Saved for this browser session; download a copy to keep it.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className={button} disabled={exporting} onClick={() => download("json")}>Download session data</button>
             <button type="button" className={button} disabled={exporting} onClick={() => download("markdown")}>Download report and study draft</button>
           </div>
-          <a className="mt-4 block text-emerald-300 underline" href="https://councilof.ai/dashboard?tab=evidence-learning">Open the existing evidence and learning review</a>
-          <details className="mt-4 text-xs text-slate-300">
+          <a className="mt-4 block text-emerald-800 underline" href="https://councilof.ai/dashboard?tab=evidence-learning">Open the existing evidence and learning review</a>
+          <details className="mt-4 text-sm text-slate-700">
             <summary className="cursor-pointer">What this game establishes</summary>
             <p className="mt-2">A browser participant and a remote MEOK response can play these public cases. Local approval applies only to this game.
               Browser-held records are editable, unsigned and unadmitted. No independently measured human learning, authenticated R3 task, native world action or training reuse is asserted.</p>
@@ -199,16 +199,16 @@ export default function MunderDuel({ fetchImpl, sourceRevision = source }: Props
             </div>}
         </aside>
 
-        {summary.completed > 0 ? <section className="rounded-2xl border border-slate-700 p-4 lg:col-span-2"
+        {summary.completed > 0 ? <section className="rounded-2xl border border-emerald-900/15 p-4 lg:col-span-2"
           aria-labelledby="munder-lessons-title" data-testid="munder-lessons">
           <h3 id="munder-lessons-title" className="font-semibold">Review and retry the same cases</h3>
-          <p className="mt-2 text-sm text-slate-300">Each approved case keeps its original choices and response.
+          <p className="mt-2 text-sm text-slate-700">Each approved case keeps its original choices and response.
             Lessons and retries stay in this game and its download. Local retries do not change game points or call MEOK.</p>
           {game.rounds.filter(item => item.approvedAt).map(item => {
             const lesson = munderCaseLesson(game, item.caseId), learning = item.learning;
             const matched = learning?.attempts.at(-1)?.choice === lesson.expected;
             const canRetry = !!learning && !matched && learning.attempts.length < MAX_MUNDER_LOCAL_RETRIES;
-            return <details key={item.caseId} className="mt-3 rounded-xl border border-slate-700 p-3"
+            return <details key={item.caseId} className="mt-3 rounded-xl border border-emerald-900/15 p-3"
               data-testid={"munder-lesson-case-" + item.caseId}>
               <summary className="cursor-pointer font-semibold">Case {item.caseId}: {lesson.subject}
                 {" · "}{lesson.originalParticipantMatched ? "your initial choice matched" : "review your initial choice"}</summary>
@@ -231,7 +231,7 @@ export default function MunderDuel({ fetchImpl, sourceRevision = source }: Props
                 </div> : <p className="mt-3 text-sm">{matched
                   ? "Exact retry matched the known case rule. This is local practice."
                   : "The local retry limit is reached. Existing history is preserved."}</p>}
-                <p className="mt-3 text-xs text-slate-400">Independent held-out assessment: not established.
+                <p className="mt-3 text-sm text-slate-600">Independent held-out assessment: not established.
                   Graph admission: not submitted. No learning gain, credential or execution authority is claimed.</p>
               </>}
             </details>;
