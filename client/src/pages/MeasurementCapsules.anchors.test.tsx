@@ -39,7 +39,7 @@ describe("Listed Rekor evidence cannot disappear when its contents are unavailab
     expect(html).not.toContain("No Rekor receipt");
   });
 
-  it.each([{}, null, [], { logIndex: -1 }, { logIndex: 1.5 }, { logIndex: "4" }])("keeps a malformed receipt visible: %j", async body => {
+  it.each([{}, null, [], { logIndex: -1 }, { logIndex: 1.5 }, { logIndex: "4" }].map(body => ({ body })))("keeps a malformed receipt visible: $body", async ({ body }) => {
     listedReceipts({ "bad.rekor-receipt.json": () => json(body) });
     const anchors = await loadAnchors();
     const html = renderToStaticMarkup(<RekorReceiptList anchors={anchors} />);

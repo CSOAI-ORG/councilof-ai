@@ -95,7 +95,7 @@ describe("Capsule anchor day selection follows published dated indexes", () => {
     expect(renderToStaticMarkup(<RekorReceiptList anchors={anchors} />)).toContain("publication is uncheckable");
   });
 
-  it.each([null, {}, [null], [{ type: "directory", path: 29 }]])("does not reinterpret malformed required listings as empty: %j", async listing => {
+  it.each([null, {}, [null], [{ type: "directory", path: 29 }]].map(listing => ({ listing })))("does not reinterpret malformed required listings as empty: $listing", async ({ listing }) => {
     fixture(listing, {});
     await expect(loadAnchors()).rejects.toThrow(/listing.*malformed/);
   });
