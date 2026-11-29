@@ -8,8 +8,8 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  * the named methods can DETECT, right now? The answer reports point-in-time observations and
  * fetched_at, beside the verbatim Article 50(2) text (hash + EUR-Lex URL) and the dates it turns
  * on, each with its verbatim basis (see functions/_lib/art50Law.ts). A record is Ed25519-signed
- * under did:web:csoai.org#board-attestation-1 when the Pages key is present; inspect signed and
- * unsigned_reason, then verify any signature. Neither a reported time nor a signature establishes
+ * under did:web:csoai.org#board-attestation-1 when signing succeeds with the Pages key; inspect
+ * signed and unsigned_reason, then verify any signature. Neither a reported time nor a signature establishes
  * independent observation, signer identity, root inclusion or an independently verified timestamp.
  * This is not a conformity opinion, a guarantee or a certificate.
  *
