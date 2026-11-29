@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned framework
-        run: python -m pip install -r harness/bench/requirements-inspect.txt pytest==8.4.2 pyyaml cryptography==50.0.2
+        run: python -m pip install -r harness/bench/requirements-inspect.txt pytest==8.4.2 pyyaml cryptography==50.0.2 rfc8785==0.1.4
       - name: Public product and actual framework controls
         run: >-
           python -m pytest -q
