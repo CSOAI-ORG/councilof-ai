@@ -16,7 +16,7 @@ export const RETAINED_OUTPUT_MAX_HEADER_BYTES = 8192;
 export const RETAINED_OUTPUT_HEADERS = [
   "content-type", "content-disposition", "content-language", "content-encoding",
   "etag", "last-modified", "x-csoai-card-sha256", "x-csoai-feed-sha256",
-  "x-csoai-sig-ed25519", "x-csoai-did", "x-csoai-payload-sha256",
+  "x-csoai-sig-ed25519", "x-csoai-did", "x-csoai-payload-sha256", "x-csoai-regulatory-receipt",
   "x-payment-response", "payment-response",
 ] as const;
 export const retainedOutputTxKey = (transaction: string): string =>

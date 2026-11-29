@@ -16,6 +16,7 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  *   POST <raw bytes>                           buyer-supplied bytes (any non-JSON content-type)
  *   POST {"url"|"bytes_b64"|"manifest_b64"}    JSON form; manifest_b64 = manifest-only mode
  *
+ *   &preview=1&publisher_check=1               FREE: explicitly check the official publisher validators at use
  *   &preview=1                                 FREE: the same measurement, unsigned, no card sha
  *   (no flag)                                  x402 rail: 402 challenge (price lives only there)
  *                                              → paid: signed card-v0 leaf
@@ -421,7 +422,8 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
-  const regulatory = await frozenComparisonReceipt(env.ASSETS, fetched_at, PROVISIONS);
+  const checkPublisher = preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice;
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
   const law = {
     ...await art50LawBlock(), regulatory_context: regulatory.receipt,
     receipt_verification: "POST the complete pack to /api/verify to check the receipt digest alongside the card signature.",
@@ -437,6 +439,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     return json({
       schema: KIND,
       mode: "preview",
+      publisher_check: "Add publisher_check=1 to this preview to request fresh checks of the named EU publisher representations.",
       signed: false,
       fetched_at,
       scope: ART50_SCOPE,

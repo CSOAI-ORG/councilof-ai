@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, sha256Hex } from "./cardSign";
 import { bindingFor } from "./provisionBinding";
@@ -89,6 +89,26 @@ describe("a measurement's comparison receipt", () => {
     expect(altered.global_spine?.state).toBe("UPSTREAM_UNAVAILABLE_OR_INVALID");
     expect(altered.frozen_v3_inventory?.state).toBe("INVENTORY_UNAVAILABLE_OR_INVALID");
   });
+  it("uses official validation on requested issuance, and preserves measured data when official access fails", async () => {
+    const s = fixture(), raw = JSON.stringify(s);
+    const assets = { fetch: async () => new Response(raw) };
+    const get = vi.fn(async () => new Response(null, { headers: { etag: '"changed"' } }));
+    vi.stubGlobal("fetch", get);
+    try {
+      const preview = await frozenComparisonReceipt(assets, checked, binding);
+      expect(preview.receipt).not.toHaveProperty("official_at_use");
+      expect(get).not.toHaveBeenCalled();
+      const metadata = { ...s.documents["32024R1689"].selected, etag: '"before"' };
+      const report = { ...s, documents: { ...s.documents, "32024R1689": { ...s.documents["32024R1689"], selected: metadata } } };
+      const upstream = { fetch: async () => new Response(JSON.stringify(report)) };
+      const issued = await frozenComparisonReceipt(upstream, checked, binding, true);
+      expect(issued.receipt).toMatchObject({ state: "REPORT_CHECKED", current_law_claim_state: "REVIEW_REQUIRED",
+        official_at_use: { expected: 12, matched: 0, changed: 1, unknown: 11, current_source_claim: "HOLD_RECAPTURE" } });
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(issued.sha256).toBe(await sha256Hex(canonicalBytes(issued.receipt)));
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it("keeps the full expected denominator on upstream failure", async () => {
     const data = await frozenComparisonReceipt(undefined, checked, binding);
     expect(data.receipt).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, report_sha256: null, counts: null });
