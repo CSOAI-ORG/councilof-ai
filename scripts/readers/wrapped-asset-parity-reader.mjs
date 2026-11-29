@@ -38,7 +38,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { normalizeAtomicAmount } from "./evm-erc20-reader.mjs";
 
 export const SCHEMA = "csoai.wrapped-asset-parity/0.1";
-export const READER_REVISION = "scripts/readers/wrapped-asset-parity-reader.mjs@0.2.1";
+export const READER_REVISION = "scripts/readers/wrapped-asset-parity-reader.mjs@0.2.2";
 export const FINALITY = "RPC_FINALIZED_TAG_HASH_MATCHED_BY_SECOND_OPERATOR_NOT_INDEPENDENTLY_PROVEN_FINAL";
 
 /** Ordered keyless endpoints per chain — the same bytes functions/api/wrapper.ts imports. */
@@ -416,6 +416,7 @@ async function rpcCall(url, method, params) {
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
+  if (!json || json.jsonrpc !== "2.0" || json.id !== 1) throw new Error("RPC response identity mismatch");
   if (json.error) throw new Error(`RPC error: ${json.error.message}`);
   if (json.result === undefined || json.result === null) throw new Error("RPC empty result");
   return json.result;
@@ -424,16 +425,29 @@ async function rpcCall(url, method, params) {
 /**
  * One pinned block per chain per run, so every read in a record shares a height: the first endpoint
  * (list order) that reports a `finalized` block, confirmed by the first endpoint of a DIFFERENT
- * operator returning the same hash at that height. Throws on no finalized block, a disagreement, or
+ * operator returning the same height, hash and timestamp. Throws on no finalized block, a disagreement, or
  * no second operator — the chain's pairs are then UNMEASURED. Never falls back to `latest`.
  */
+function blockQuantity(v) {
+  if (typeof v !== "string" || !/^0x(?:0|[1-9a-f][0-9a-f]*)$/i.test(v)) return null;
+  const n = Number(BigInt(v));
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+function validBlock(b) {
+  return !!b && blockQuantity(b.number) !== null && blockQuantity(b.timestamp) !== null &&
+    typeof b.hash === "string" && /^0x[0-9a-f]{64}$/i.test(b.hash);
+}
+function matchesPin(b, pin) {
+  return validBlock(b) && blockQuantity(b.number) === blockQuantity(pin.hex) &&
+    b.hash.toLowerCase() === pin.hash.toLowerCase() && blockQuantity(b.timestamp) === pin.timestamp;
+}
 async function pinBlock(ep) {
   const tried = [];
   let first = null;
   for (const url of ep.rpcs) {
     try {
       const b = await rpcCall(url, "eth_getBlockByNumber", ["finalized", false]);
-      if (!b?.number || !b?.hash) throw new Error("finalized block without number/hash");
+      if (!validBlock(b)) throw new Error("malformed finalized block");
       first = { b, url }; break;
     } catch (e) { tried.push(`${operatorOf(url)}: ${String((e && e.message) || e)}`); }
   }
@@ -445,9 +459,9 @@ async function pinBlock(ep) {
     let b2;
     try { b2 = await rpcCall(url, "eth_getBlockByNumber", [first.b.number, false]); }
     catch (e) { tried.push(`${operatorOf(url)} (hash check): ${String((e && e.message) || e)}`); continue; }
-    if (!b2?.hash) { tried.push(`${operatorOf(url)} (hash check): block without hash`); continue; }
-    if (b2.hash.toLowerCase() !== first.b.hash.toLowerCase())
-      throw new Error(`block-hash disagreement at ${height} — ${op1} ${first.b.hash}, ${operatorOf(url)} ${b2.hash}`);
+    if (!validBlock(b2)) { tried.push(`${operatorOf(url)} (hash check): malformed block`); continue; }
+    if (!matchesPin(b2, {hex:first.b.number,hash:first.b.hash,timestamp:blockQuantity(first.b.timestamp)}))
+      throw new Error(`block-identity disagreement at ${height} — ${op1} ${first.b.number}/${first.b.hash}/${first.b.timestamp}, ${operatorOf(url)} ${b2.number}/${b2.hash}/${b2.timestamp}`);
     return { number: height, hex: first.b.number, hash: first.b.hash, timestamp: parseInt(first.b.timestamp, 16), finality: FINALITY, operators: [op1, operatorOf(url)], rpc: first.url };
   }
   throw new Error(`no second operator confirmed the hash of finalized block ${height} (${tried.join("; ")})`);
@@ -459,6 +473,13 @@ async function call(ep, pin, to, data) {
   const order = [pin.rpc, ...ep.rpcs.filter((u) => u !== pin.rpc)];
   const tried = [];
   for (const url of order) {
+    // A fallback must observe the same pinned header before it may supply a state read.
+    if (url !== pin.rpc) {
+      try {
+        const b = await rpcCall(url, "eth_getBlockByNumber", [pin.hex, false]);
+        if (!matchesPin(b, pin)) throw new Error("fallback block identity mismatch");
+      } catch (e) { tried.push(`${operatorOf(url)}: ${String(e)}`); continue; }
+    }
     let raw;
     for (let attempt = 0; attempt < 2; attempt++) {
       try { raw = await rpcCall(url, "eth_call", [{ to, data }, pin.hex]); break; }
@@ -467,7 +488,8 @@ async function call(ep, pin, to, data) {
         await new Promise((r) => setTimeout(r, 2000));
       }
     }
-    if (!raw || raw === "0x") { if (raw === "0x") tried.push(`${operatorOf(url)}: empty eth_call result`); continue; }
+    if (raw === undefined) continue;
+    if (typeof raw !== "string" || !/^0x[0-9a-f]{64}$/i.test(raw)) { tried.push(`${operatorOf(url)}: malformed uint256 eth_call result`); continue; }
     // Pace public endpoints: a burst of pins + reads across the roster trips mainnet.base.org's
     // limiter (seen 2026-09-13, usdc:base UNMEASURED); 200 ms between calls keeps it honest.
     await new Promise((r) => setTimeout(r, 200));
@@ -505,13 +527,13 @@ export async function readPair(entry, pins) {
     const decimals = Number(dec.value);
     if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255) throw new Error("invalid wrapped ERC-20 decimals");
     const ts = await call(w, pins[entry.wrapped.chain], entry.wrapped.address, SEL.totalSupply);
-    rec.reads.wrapped_total_supply = { query: "totalSupply()", operator: ts.operator, raw: ts.raw, raw_sha256: ts.raw_sha256, decimals_raw_sha256: dec.raw_sha256, atomic: ts.value.toString(), normalized: normalizeAtomicAmount(ts.value.toString(), decimals), decimals };
+    rec.reads.wrapped_total_supply = { query: "totalSupply()", operator: ts.operator, raw: ts.raw, raw_sha256: ts.raw_sha256, decimals_raw: dec.raw, decimals_operator: dec.operator, decimals_raw_sha256: dec.raw_sha256, atomic: ts.value.toString(), normalized: normalizeAtomicAmount(ts.value.toString(), decimals), decimals };
     if (entry.backing_model === "escrow") {
       const originDec = await call(c, pins[entry.canonical.chain], entry.canonical.address, SEL.decimals);
       const canonicalDecimals = Number(originDec.value);
       if (!Number.isInteger(canonicalDecimals) || canonicalDecimals < 0 || canonicalDecimals > 255) throw new Error("invalid canonical ERC-20 decimals");
       const eb = await call(c, pins[entry.canonical.chain], entry.canonical.address, SEL.balanceOf + pad32(entry.escrow));
-      rec.reads.escrow_balance = { query: `balanceOf(${entry.escrow})`, operator: eb.operator, raw: eb.raw, raw_sha256: eb.raw_sha256, decimals_raw_sha256: originDec.raw_sha256, atomic: eb.value.toString(), normalized: normalizeAtomicAmount(eb.value.toString(), canonicalDecimals), decimals: canonicalDecimals };
+      rec.reads.escrow_balance = { query: `balanceOf(${entry.escrow})`, operator: eb.operator, raw: eb.raw, raw_sha256: eb.raw_sha256, decimals_raw: originDec.raw, decimals_operator: originDec.operator, decimals_raw_sha256: originDec.raw_sha256, atomic: eb.value.toString(), normalized: normalizeAtomicAmount(eb.value.toString(), canonicalDecimals), decimals: canonicalDecimals };
       rec.escrow_over_wrapped = ratioString(eb.value, ts.value, canonicalDecimals, decimals);
       rec.state = "ESCROW_PARITY_READ";
     } else if (entry.backing_model === "native") {

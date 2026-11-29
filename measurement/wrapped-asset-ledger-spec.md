@@ -99,7 +99,24 @@ precision. Fresh qualified public reads and protected release remain separate ga
 
 A private historical capsule replay used the existing Venturi constructor and verifier,
 not a new public producer: 24 source rows retained, 30 raw value digests recomputed,
-eight equal-unit arithmetic reproductions, four documentary rows kept separate.
+eight equal-unit arithmetic reproductions, six documentary rows kept separate
+(the earlier count of four counted object keys rather than documentary rows).
 The unsigned candidate is not a current reserve assessment, token, admission or
 authority. Re-read the eight escrow pairs with separate decimals before relying on
 the ratio, and retain two previously UNMEASURED pairs as review candidates.
+
+
+## 2026-11-29 — batch reader transport qualification candidate
+
+Reader 0.2.2 checks the JSON-RPC version and response id, requires one ABI uint256
+word for amount and decimals responses, and checks the height, hash and timestamp
+of the second operator's block. A fallback endpoint must report that same pinned
+header before it supplies a quantity. Amount and decimal source operators and
+exact response hex are retained separately. Provider agreement is not a verified
+state proof or independent chain consensus. A mismatched or malformed response
+cannot be admitted as a quantity; the reader may try an already configured
+endpoint, otherwise the record remains UNMEASURED. Five deliberately constructed
+regression cases failed on the previous candidate and passed on 0.2.2. They are
+software controls, not new blockchain observations. The previously retained
+observations and private capsules were produced with 0.2.1 and remain unchanged.
+Protected release and live qualification of 0.2.2 are separate gates.
