@@ -37,6 +37,17 @@ class CatalogueReactionTest(unittest.TestCase):
         changed = dict(rows[0], run_id=4)
         self.assertEqual(self.derive([changed])["requests"][0]["request_id"], rows[0]["request_id"])
 
+    def test_research_guides_and_institutional_directories_preserve_their_source_kind(self):
+        guide = dict(self.make(), publication_kind="LEGAL_RESEARCH_GUIDE")
+        [request] = self.derive([guide])["requests"]
+        self.assertEqual(request["scope"], "RESEARCH_LOCATOR_ONLY")
+        self.assertFalse(request["enactment_verified"])
+        directory = dict(self.make(), publication_kind="INSTITUTIONAL_DIRECTORY",
+                         publisher_listed_url="http://www.example.org/")
+        [request] = self.derive([directory])["requests"]
+        self.assertEqual(request["publisher_listed_url"], directory["publisher_listed_url"])
+        self.assertEqual(request["url"], directory["url"])
+
     def test_unavailable_empty_and_refusals(self):
         self.assertIsNone(catalogue_work({"files_sha256": {}}, {}, None)["captured_candidates"])
         self.assertIsNone(self.derive([], {"catalogue_capture_state": "UNAVAILABLE"})["captured_candidates"])
