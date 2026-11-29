@@ -15,7 +15,7 @@ function listedReceipts(receipts: Record<string, () => Response>, days = true) {
       return json(days ? [{ type: "directory", path: dir }] : []);
     }
     if (url === `${hf}/api/datasets/csoai/evidence-index/tree/main/${dir}`) {
-      return json(Object.keys(receipts).map(name => ({ type: "file", path: `${dir}/${name}` })));
+      return json([{ type: "file", path: `${dir}/measurement-index-v0.2-2026-11-28.json` }, ...Object.keys(receipts).map(name => ({ type: "file", path: `${dir}/${name}` }))]);
     }
     if (url === `${hf}/api/datasets/csoai/evidence-index/commits/main`) return json([]);
     const prefix = `${hf}/datasets/csoai/evidence-index/resolve/main/${dir}/`;
@@ -54,7 +54,7 @@ describe("Listed Rekor evidence cannot disappear when its contents are unavailab
     expect(renderToStaticMarkup(<RekorReceiptList anchors={broken} />)).toContain("Listed, but");
     listedReceipts({});
     const empty = await loadAnchors();
-    expect(renderToStaticMarkup(<RekorReceiptList anchors={empty} />)).toBe("No Rekor receipt was listed for the newest day.");
+    expect(renderToStaticMarkup(<RekorReceiptList anchors={empty} />)).toBe("No Rekor receipt was listed for the newest published index day.");
   });
 
   it("shows a valid zero log index beside an unreadable receipt", async () => {
