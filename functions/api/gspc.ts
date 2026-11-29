@@ -486,7 +486,34 @@ export const publicLeaderCount = (axes: typeof AXES): number =>
 
 export const onRequestGet: PagesFunction = async (context) => {
   const url = new URL(context.request.url);
-  const axis = url.searchParams.get("axis");
+  const selectors = url.searchParams.getAll("axis");
+  const axis = selectors[0] ?? null;
+  const errorHeaders = {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-origin": "*",
+    "cache-control": "no-store",
+  };
+
+  // An omitted selector requests the board. Empty or repeated selectors are invalid:
+  // do not silently broaden to every axis or choose the first of several values.
+  // Validate before citation rewriting and cache lookup, including any older cached response.
+  if (selectors.length > 1 || (axis !== null && axis.trim().length === 0)) {
+    return new Response(
+      JSON.stringify({
+        error: "invalid axis parameter",
+        message: "Provide exactly one non-empty axis identifier, or omit axis for the full board.",
+        known: AXES.map((a) => a.axis),
+      }, null, 2),
+      { status: 400, headers: errorHeaders },
+    );
+  }
+  const selectedRaw = axis !== null ? AXES.filter((a) => a.axis === axis) : AXES;
+  if (axis !== null && selectedRaw.length === 0) {
+    return new Response(
+      JSON.stringify({ error: "unknown axis", known: AXES.map((a) => a.axis) }, null, 2),
+      { status: 404, headers: errorHeaders },
+    );
+  }
 
   // ?format=cite — a citation block whose sha256 is over the exact bytes its `url` serves
   // (functions/api/_gspc_cite.ts). The bytes are read from THIS handler, in-process, under the
@@ -532,13 +559,6 @@ export const onRequestGet: PagesFunction = async (context) => {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
-  const selectedRaw = axis ? AXES.filter((a) => a.axis === axis) : AXES;
-  if (axis && selectedRaw.length === 0) {
-    return new Response(
-      JSON.stringify({ error: "unknown axis", known: AXES.map((a) => a.axis) }, null, 2),
-      { status: 404, headers: { "content-type": "application/json; charset=utf-8" } },
-    );
-  }
   // The PUBLIC view: our own models removed from every leader slot. Everything downstream
   // (totals, separation stats, means, the axes array, the living stamp) derives from this,
   // so a council model can never re-enter a public count.
