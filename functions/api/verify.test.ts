@@ -16,6 +16,7 @@ vi.mock("../_lib/cardVerify", async () => {
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { canonicalBytes, sha256Hex } from "../_lib/cardSign";
 import { CARD_ATTESTATION_HEX, verifyCard } from "../_lib/cardVerify";
 import { onRequestGet, onRequestPost } from "./verify";
 
@@ -43,6 +44,20 @@ describe("/api/verify", () => {
     expect(b.free).toBe(true);
     // The doc must not itself be a verdict.
     expect(b.state).toBeUndefined();
+  });
+
+  it("checks the receipt in a complete Article 50 pack separately from its card signature", async () => {
+    const receipt = { current_law_claim_state: "REVIEW_REQUIRED", scoped_provisions: 417 };
+    const payload = { regulatory_context: { sha256: await sha256Hex(canonicalBytes(receipt)) } };
+    const card = { payload, sig_ed25519: null, sha256: await sha256Hex(canonicalBytes(payload)) };
+    const pack = { schema: "csoai.art50.marking-evidence/0.1", card, law: { regulatory_context: receipt } };
+    expect(await (await call(pack)).json()).toMatchObject({ regulatory_receipt_binding: "MATCHED", cryptographic_state: "UNCHECKABLE" });
+    const tampered = { ...pack, law: { regulatory_context: { ...receipt, scoped_provisions: 418 } } };
+    expect(await (await call(tampered)).json()).toMatchObject({
+      regulatory_receipt_binding: "MISMATCH", cryptographic_state: "UNCHECKABLE", state: "INVALID",
+    });
+    expect(await (await call({ ...pack, law: {} })).json()).toMatchObject({ regulatory_receipt_binding: "MISSING" });
+    expect(await (await call(card)).json()).not.toHaveProperty("regulatory_receipt_binding");
   });
 
   it("a valid card is VALID, and says it is not a certification", async () => {

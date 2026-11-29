@@ -54,16 +54,13 @@ import { ART50_MARKING_EVIDENCE_DESCRIPTION } from "../_x402_descriptions";
 import { ART50_SCOPE, ART50_SCOPE_SIGNED } from "../../_lib/art50Scope";
 import { mapBindingsFor, BINDING_NOTE } from "../../_lib/provisionBinding";
 
-type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
+import { frozenComparisonReceipt, type AssetBinding } from "../../_lib/frozenComparisonReceipt";
+
+type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
 
 export const KIND = "csoai.art50.marking-evidence/0.1";
-/**
- * The frozen provision this check is the predicate of, from the committed capsule-provision map (never typed
- * here). The free preview carries it beside the measurement, never inside the signed leaf.
- * The delivery-record compatibility test retains its historical response fixture; its only declared
- * Article50 envelope migration corrects the note's signing/timestamp claim. New leaves also use
- * accurate attests wording. Historical records are not rewritten; the signing method and cap are unchanged.
- */
+/** The route mapping is pinned by the corpus. Issued leaves commit to the complete comparison
+ * receipt by digest; the pack's law block retains the receipt without exhausting the 3 KiB leaf. */
 export const PROVISIONS = mapBindingsFor(null, KIND);
 const provisionsBlock = { provisions: PROVISIONS, provisions_note: BINDING_NOTE };
 export const SURFACE = "art50.marking-evidence";
@@ -289,9 +286,11 @@ export async function fitLeafPayload(
   fetched_at: string,
   payment: Record<string, unknown> | null,
   cap: number = PAYLOAD_CAP_BYTES,
+  regulatoryReceiptSha256?: string,
 ): Promise<{ payload: Record<string, unknown>; level: number; bytes: number } | null> {
   for (let level = 0; level < LEAF_TRIM_LEVELS.length; level++) {
     const payload = await leafPayload(m, fetched_at, payment, level);
+    if (regulatoryReceiptSha256) payload.regulatory_context = { sha256: regulatoryReceiptSha256, current_law_claim_state: "REVIEW_REQUIRED" };
     const bytes = canonicalBytes(payload).byteLength;
     if (bytes <= cap) return { payload, level, bytes };
   }
@@ -423,7 +422,11 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
-  const law = await art50LawBlock();
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, fetched_at, PROVISIONS);
+  const law = {
+    ...await art50LawBlock(), regulatory_context: regulatory.receipt,
+    receipt_verification: "POST the complete pack to /api/verify to check the receipt digest alongside the card signature.",
+  };
   const description = ART50_MARKING_EVIDENCE_DESCRIPTION;
 
   // No measurable input means no deliverable. Reject it before either the x402 facilitator or
@@ -489,7 +492,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     // big to sign after that is a buyer charged for nothing. The measurement is already known here,
     // so fit it now with the widest payment block a settle can add, and refuse before settling if
     // even the shortest level cannot fit.
-    if (!(await fitLeafPayload(m, fetched_at, PAYMENT_BLOCK_WORST_CASE))) {
+    if (!(await fitLeafPayload(m, fetched_at, PAYMENT_BLOCK_WORST_CASE, PAYLOAD_CAP_BYTES, regulatory.sha256))) {
       return json(
         {
           schema: KIND,
@@ -518,6 +521,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
           deliverable: "one card-v0 leaf, surface art50.marking-evidence, ≤3KB payload, Ed25519-signed when the Pages key is present",
           scope: ART50_SCOPE,
           preview: m,
+          regulatory_context: regulatory.receipt,
           free_preview: `${resourceUrl}?preview=1&url=…`,
           invoice_gbp: `${resourceUrl}?commissioned_by=<organisation>&invoice=gbp`,
           rail: railMode(env),
@@ -577,7 +581,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     );
   };
 
-  const fitted = await fitLeafPayload(m, fetched_at, payment);
+  const fitted = await fitLeafPayload(m, fetched_at, payment, PAYLOAD_CAP_BYTES, regulatory.sha256);
   if (!fitted) return paidNotSigned(`payload exceeds the ${PAYLOAD_CAP_BYTES}-byte cap at every trim level`);
   const payload = fitted.payload;
   let leaf;
