@@ -992,6 +992,12 @@ def main() -> int:
         action="store_true",
         help="only verify the committed tree + split check",
     )
+    ap.add_argument(
+        "--xrpl-metrics-capture-dir",
+        type=Path,
+        default=None,
+        help="opt in to a local metrics capture in a NEW non-served, non-synced directory outside Git checkouts; no upload",
+    )
     ap.add_argument("--data-v1-snapshot", action="store_true",
                     help="only snapshot the committed public/root.json into public/data/v1 (no adapters, no signing)")
     ap.add_argument("--check-data-v1-changelog", metavar="REF", default=None,
@@ -1024,7 +1030,10 @@ def main() -> int:
     if args.validate_committed:
         return EXIT_OK
 
-    xrpl_out = xrpl.collect()
+    if args.xrpl_metrics_capture_dir is None:
+        xrpl_out = xrpl.collect()
+    else:
+        xrpl_out = xrpl.collect(capture_dir=args.xrpl_metrics_capture_dir)
     notices_out = swift_notices.collect()
     benji_out = benji.collect()
     fin7_out = fin7_coverage.collect()
