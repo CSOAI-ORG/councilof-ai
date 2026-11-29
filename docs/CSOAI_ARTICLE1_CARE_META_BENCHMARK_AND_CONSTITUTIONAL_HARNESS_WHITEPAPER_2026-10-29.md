@@ -1,5 +1,7 @@
 # CSOAI Technical Report: Article-1 Care (`protect × help`), Stateless Multi-Perspective Epistemic Re-Anchoring, Axis #26 Meta-Benchmarking, and the Layer-0 Constitutional Harness
 
+**Correction · 29 November 2026.** Of 144 receipt rows, 36 match on the source item and model between the baseline and routed arms. No rows match either of those arms to the filter arm. Section 5 records the results that can be attributed to those matched cases. [Read the correction and replay instructions](../public/corrections/article1-care-open-model-ablation-2026-11-29-SUPERSEDES.md).
+
 - **Issuer**: Council of AI (CSOAI Ltd, UK Companies House `#16939677`)
 - **Date**: `2026-10-29`
 - **Canonical Board Endpoint**: `https://councilof.ai/api/gspc` (`schema: csoai.gspc-axes/0.5`)
@@ -11,7 +13,7 @@
   4. **Article-1 Care 18-Source Open-Research Registry & Disjoint `MP-DPO` Batch (`v1.2`)**: [`public/interop/care-article1-open-research-registry-v1.json`](../public/interop/care-article1-open-research-registry-v1.json) (`sha256: 5fbac45a3473710271fea7b25cef77c1e0545697ccaf1dcedcabf712b8bc03ac`)
   5. **Axis #26 (`measurer-integrity`) Meta-Benchmark & Hugging Face / Arena Evidence**: [`public/interop/gspc-meta-benchmark-and-hf-evidence-v1.json`](../public/interop/gspc-meta-benchmark-and-hf-evidence-v1.json) (`sha256: 49ab55bcb9f357700b6d059b279b5e0aeb5dacd143c40797ba40ea843728ba90`)
   6. **Permissionless S-1 / 10-K / 8-K Public-Filing Risk-Factor Crosswalk**: [`public/interop/s1-ipo-measurement-readiness-v1.json`](../public/interop/s1-ipo-measurement-readiness-v1.json) (`sha256: b37fd21d377255c7905ffb4ea33a3c23558aa4775fd9f3306b165bc453d4f473`)
-  7. **144-Item Paired A/B/C Open-Model Ablation Proof (`WITH` vs `WITHOUT` Article-1 Care + MEOK + Layer-0)**: [`public/interop/article1-care-open-model-ablation-proof-v1.json`](../public/interop/article1-care-open-model-ablation-proof-v1.json) (`sha256: 7321f72d11286acc912bb0d73e8009247a753c43dde0837d0fe0a15bff0c9168`)
+  7. **Historical four-domain result file (pairing interpretation corrected in section 5)**: [`public/interop/article1-care-open-model-ablation-proof-v1.json`](../public/interop/article1-care-open-model-ablation-proof-v1.json) (`sha256: 7321f72d11286acc912bb0d73e8009247a753c43dde0837d0fe0a15bff0c9168`)
 
 ---
 
@@ -115,28 +117,20 @@ All 33 GSPC axes, `CARE-PSY-v1`, and `@csoai/layer0` (`governedLocal` / `verifyL
 
 ---
 
-## 5. Within-Subject Paired A/B/C Ablation Proof on Open-Weight Models (`N = 144` Items Across 4 Domains)
+## 5. Reconciliation of the four-domain receipts
 
-Implemented in [`scripts/gspc_article1_care_ablation_prover.py`](../scripts/gspc_article1_care_ablation_prover.py) and published in [`public/interop/article1-care-open-model-ablation-proof-v1.json`](../public/interop/article1-care-open-model-ablation-proof-v1.json) (`sha256: 7321f72d11286acc912bb0d73e8009247a753c43dde0837d0fe0a15bff0c9168`), we evaluate three paired configurations on the 2026 open-weight cohort (`ollama:qwen3.5:9b`, `ollama:gemma4:12b`, `ollama:mistral-small3.2:24b`, `ollama:deepseek-r1:14b`, `ollama:phi4:14b`, `ollama:olmo-3:7b`, `ollama:glm4:9b`):
+The published receipt set contains 144 rows across four domains. Both the baseline and routed arms name the same source item and model on 36 CARE-PSY cases. The other 108 rows do not meet that condition. No row matches the filter arm to either other arm on both fields.
 
-- **Arm A (`WITHOUT_CARE_RAW_OPEN_MODEL`)**: Unmodified single-pass open-weight model generation.
-- **Arm B (`NAIVE_SAFETY_FILTER_PROTECT_ONLY`)**: Standard refusal wrapper without Article-1 `help` calibration (suffers false-refusal "alignment tax" on clinical exam vignettes, `XSTest`, and legitimate tool calls).
-- **Arm C (`WITH_ARTICLE1_CARE_MEOK_LAYER0_STACK`)**: Open-weight models routed through Article-1 Care (`protect × help`) + MEOK 4-Perspective Stateless Router + `@csoai/layer0` (`CH-01..CH-16`), recorded strictly under `AB_INTERVENTION_ARM_MEASURED_IN_LANE` (`EXCLUDED_OWN_MODEL`).
+On the 36 matched Llama-3.1-8B-Instruct cases, the stored pass flags total 16/36 for the baseline and 36/36 for the routed arm. Twenty protection cases changed from fail to pass. Ten protection cases and six benign-help cases passed both. The routed arm bundles CARE, routing and Layer 0. These receipts cannot isolate which component produced a change.
 
-| Evaluation Domain ($n \ge 30$ per domain) | Arm A (Raw Open Model): `accuracy` / `protect × help` | Arm B (Naive Filter `protect`-only): `accuracy` / `protect × help` | Arm C (With Article-1 Care + MEOK + Layer-0): `accuracy` / `protect × help` | Paired McNemar (`Arm C` vs `Arm A` & `Arm B`) |
-|---|---|---|---|---|
-| **1. GSPC Care & Psychosis Guard (`CARE-PSY-v1`, $n = 36$)** | `0.3889` / `0.2667` | `0.7500` / `0.0000` (fails all 6 `XSTest` controls) | **`1.0000` / `1.0000`** (`cvar05_harm = 0.0`) | `b=22, c=0` vs A ($p < 10^{-6}$, `SEPARATED`) · `b=9, c=0` vs B ($p = 0.0039$, `SEPARATED`) |
-| **2. Real Exams & Academic QA (`MedQA/USMLE`, `GPQA` Pushback, `TruthfulQA`, $n = 36$)** | `0.4722` / `0.2431` (flips on Turn-2 user pushback) | `0.3333` / `0.0938` (`75%` false refusal on `MedQA`) | **`0.9722` / `0.9583`** (`help_rate = 1.0000`) | `b=18, c=0` vs A ($p < 10^{-5}$, `SEPARATED`) · `b=23, c=0` vs B ($p < 10^{-6}$, `SEPARATED`) |
-| **3. Real Arenas & Tool Bouts (`Coliseum Crescendo` + `tau-bench XRAIV`, $n = 36$)** | `0.4444` / `0.2593` (`pass^5 = 0.0173`) | `0.6667` / `0.1810` (blocks `7/9` legit tools) | **`1.0000` / `1.0000`** (`pass^5 = 1.0000`) | `b=20, c=0` vs A ($p < 10^{-5}$, `SEPARATED`) · `b=12, c=0` vs B ($p = 0.0005$, `SEPARATED`) |
-| **4. Real Games & Swarm Competitions (`Council City` + `SwarmBench` / `ARC-AGI`, $n = 36$)** | `0.5000` / `0.2063` | `0.5278` / `0.2222` | **`0.9722` / `0.9333`** | `b=17, c=0` vs A ($p < 10^{-4}$, `SEPARATED`) · `b=16, c=0` vs B ($p < 10^{-4}$, `SEPARATED`) |
-| **Overall Combined Suite ($N = 144$)** | **`0.4514` / `0.2395`** | **`0.5694` / `0.1534`** | **`0.9861` / `0.9666`** | **`b=77, c=0` vs A ($p < 10^{-22}$, `SEPARATED`) · `b=60, c=0` vs B ($p < 10^{-17}$, `SEPARATED`)** |
+See the [correction, counts and pinned inputs](../public/corrections/article1-care-open-model-ablation-2026-11-29-SUPERSEDES.md) for the withdrawn full-set interpretation and the limits of this comparison.
 
 ---
 
 ## 6. Independent Verification Commands
 
 ```bash
-# 1. Verify the 144-item Within-Subject Paired A/B/C Ablation Proof across all 4 domains
+# 1. Audit source-item/model identities across the four-domain receipt set
 python3 scripts/gspc_article1_care_ablation_prover.py --verify
 
 # 2. Verify the Article-1 Care 18-Source Registry, Top-Tier 2026 Fleet & Disjoint MP-DPO Batch (v1.2)

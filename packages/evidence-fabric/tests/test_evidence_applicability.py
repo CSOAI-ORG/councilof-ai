@@ -115,6 +115,33 @@ class PilotTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "member digest mismatch"):
                 P.verify_directory(output, digest)
 
+    def test_new_capsules_share_one_verified_regulatory_receipt(self):
+        with tempfile.TemporaryDirectory() as output:
+            P.write_pilot(self.pilot, output)
+            root = pathlib.Path(output)
+            digest = P.sha((root / "manifest.json").read_bytes())
+            result = P.verify_directory(output, digest)["regulatory_context"]
+            self.assertEqual(result["record_sha256"], P.sha((root / "record.json").read_bytes()))
+            self.assertEqual(result["current_law_claim_state"], "REVIEW_REQUIRED")
+            record = json.loads((root / "record.json").read_text())
+            context = record["regulatory_context"]
+            self.assertEqual(record["n_capsules"], 3)
+            self.assertEqual(context["mapped_capsules"] + context["unmapped_capsules"], 3)
+            self.assertEqual(context["unmapped_capsules"], 3)
+
+    def test_new_packet_rejects_relabelled_global_claim_even_if_repinned(self):
+        with tempfile.TemporaryDirectory() as output:
+            P.write_pilot(self.pilot, output)
+            root = pathlib.Path(output)
+            record = json.loads((root / "record.json").read_text())
+            record["regulatory_context"]["current_law_claim_state"] = "GLOBAL_COMPLIANCE"
+            (root / "record.json").write_bytes(P.E.jcs(record))
+            manifest = json.loads((root / "manifest.json").read_text())
+            manifest["files"]["record.json"] = P.sha((root / "record.json").read_bytes())
+            (root / "manifest.json").write_bytes(P.E.jcs(manifest))
+            with self.assertRaisesRegex(ValueError, "Regulatory context"):
+                P.verify_directory(output, P.sha((root / "manifest.json").read_bytes()))
+
     def test_no_silent_overwrite(self):
         with tempfile.TemporaryDirectory() as output:
             P.write_pilot(self.pilot, output)
@@ -129,7 +156,7 @@ class PilotTest(unittest.TestCase):
                 manifest = json.loads(path.read_text())
                 del manifest["files"][missing]
                 path.write_bytes(P.E.jcs(manifest))
-                with self.assertRaisesRegex(ValueError, "five required"):
+                with self.assertRaisesRegex(ValueError, "required output members"):
                     P.verify_directory(output, P.sha(path.read_bytes()))
 
     def test_manifest_digest_format_and_file_bounds(self):

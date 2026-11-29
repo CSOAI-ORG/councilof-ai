@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Try a paired replay of AI agent approval controls and see how the Council of AI Evidence Pilot maintains a claim.">
+  <title>Evidence Membership | Council of AI</title>
+  <link rel="stylesheet" href="./membership.css">
+  <script defer src="./membership.js"></script>
+  <script type="module" src="./regulatory-readback.js"></script>
+</head>
+<body>
+  <header class="shell masthead"><a href="https://councilof.ai/" class="wordmark">Council of AI</a><a href="https://councilof.ai/gspc-verify/">Verify a record</a></header>
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <p class="kicker">Evidence Membership</p>
+          <h1>Keep your AI claims defensible.</h1>
+          <p class="lede">Know what was checked, when the evidence changed and what your reviewer decided.</p>
+          <div class="actions"><a class="button primary" href="#replay">Try the charter replay</a><a class="button light" href="#source-coverage">Inspect source coverage</a><a class="button light" href="https://councilof.ai/contact/?arm=pilot">Discuss a pilot</a></div>
+        </div>
+        <aside aria-label="Pilot workflow" class="workflow">
+          <h2>From claim to decision</h2>
+          <ol><li><strong>Capture</strong><span>Pin the exact claim and source version.</span></li>
+            <li><strong>Re-check</strong><span>Read the source again or replay its test.</span></li>
+            <li><strong>Review</strong><span>Keep, correct or hold the claim, with reasons.</span></li>
+            <li><strong>Deliver</strong><span>Send a verifiable record with its history.</span></li></ol>
+        </aside>
+      </div>
+    </section>
+    <section class="shell section" id="replay" aria-labelledby="replay-title">
+      <p class="kicker">Interactive research example</p>
+      <h2 id="replay-title">Would the action go ahead?</h2>
+      <p class="description">Compare decisions on the same synthetic approval cases. The first two paths simulate decisions. The third ran the existing charter-aligned controls against an owned local file.</p>
+      <p id="load-status" role="status">Loading the recorded comparison…</p>
+      <div id="results" hidden>
+        <div class="stats" id="stats"></div>
+        <div class="inspector">
+          <label for="case">Inspect a case</label>
+          <select id="case"></select>
+          <div id="case-result" aria-live="polite"></div>
+        </div>
+      </div>
+      <noscript><p>Enable JavaScript to switch cases, or download the comparison below.</p></noscript>
+      <div class="resource-links"><a href="./comparison.json" download>Download all results (JSON)</a><a href="https://councilof.ai/operational-charter/">Read the charter</a><a href="https://councilof.ai/pilots/agent-authority/">Inspect the existing research</a></div>
+      <p class="fine">Designed fixtures establish behaviour on this case bank. Customer outcomes and independent field validation require a separate study.</p>
+    </section>
+    <section class="coverage" id="source-coverage" aria-labelledby="coverage-heading">
+      <div class="shell section">
+        <h2 id="coverage-heading">What sources did the Council check?</h2>
+        <p class="description">Inspect the official English texts compared with the frozen EU corpus, the wider source inventory and the requests raised for review. Legal applicability requires a separate assessment for each claim.</p>
+        <button type="button" id="coverage-refresh" class="button light" hidden>Refresh evidence</button>
+        <p role="status" id="coverage-status">Reading the latest published comparison…</p>
+        <div id="coverage-detail" hidden>
+          <div id="coverage-stats" class="stats"></div>
+          <p id="coverage-age" class="fine"></p>
+          <h3>Wider jurisdiction coverage</h3>
+          <p id="coverage-global"></p><p id="coverage-inventory" class="fine"></p>
+          <details id="coverage-regions" hidden><summary>Provision rows by jurisdiction code</summary>
+            <table><thead><tr><th scope="col">Jurisdiction code</th><th scope="col">Retained provision rows</th></tr></thead>
+            <tbody id="coverage-region-rows"></tbody></table>
+          </details>
+          <h3>Reaction record</h3><p id="coverage-reaction"></p>
+        </div>
+        <noscript><p>Open the evidence files below to inspect their timestamps, scope and individual rows.</p></noscript>
+        <div class="resource-links"><a href="/mechanism/frozen-live-comparison.json">Comparison file</a><a href="/mechanism/regulatory-reaction.json">Reaction file</a><a href="/interop/frozen-provision-hashes.json">Frozen manifest</a><a href="/interop/constitutional-charter-gspc-layer0-crosswalk-v1.json">Charter and GSPC crosswalk</a></div>
+      </div>
+    </section>
+    <section class="offer">
+      <div class="shell section offer-grid">
+        <div><p class="kicker">For release and assurance teams</p><h2>Start with one decision.</h2>
+          <p class="description">Bring up to ten claims from one release, supplier review or working-group report. Agree the sources and scope, then receive a baseline, a re-check and a signed evidence pack with the reviewer’s decision.</p>
+          <a class="button primary" href="https://councilof.ai/contact/?arm=pilot">Bring a claim to the pilot</a></div>
+        <div class="offer-note"><h3>Continue with membership</h3><p>Agree a monthly schedule for up to thirty claims, a change report and human review of material changes. Confirm scope, fees and review capacity in writing.</p>
+          <a href="https://councilof.ai/claim-maintenance/">Read Claim Maintenance</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Operated by CSOAI Ltd</span><a href="https://councilof.ai/challenge/">Challenge a finding</a><a href="https://councilof.ai/corrections/">Corrections ledger</a></footer>
+</body>
+</html>

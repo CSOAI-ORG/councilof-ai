@@ -53,6 +53,50 @@ def _sha256_file(path: str) -> str:
         return _sha256_bytes(f.read())
 
 
+def _verify_capsule_batch(folder: Path, did_path: Optional[str], receipt: dict) -> dict:
+    capsule_dir = str(Path(HERE).parent / "venturi-capsule")
+    if capsule_dir not in sys.path:
+        sys.path.insert(0, capsule_dir)
+    import venturi_capsule as capsule
+
+    receipt["artifact"]["kind"] = "measurement_capsule_batch"
+    receipt["checker"] = "packages/venturi-capsule/venturi_capsule.py"
+    try:
+        record = folder / "record.json"
+        if record.is_symlink():
+            raise ValueError("Capsule record must be a local batch file")
+        raw = record.read_bytes()
+        receipt["artifact"]["sha256"] = _sha256_bytes(raw)
+        name = json.loads(raw)["capsules_file"]["path"]
+        if name not in ("capsules.jsonl", "capsules.jsonl.gz"):
+            raise ValueError("Unsupported capsule file path")
+        for file in (record, folder / name, folder / "record.signed.json", folder / "record.json.ots"):
+            if file.is_symlink():
+                raise ValueError("Capsule path must be a regular, local batch file")
+        signed = (folder / "record.signed.json").exists()
+        did = json.loads(Path(did_path).read_bytes()) if did_path and signed else None
+        result, raw_record, _ = capsule.verify_batch(folder, check_signature=did is not None, did_document=did,
+                                                     include_receipt_fields=True)
+        receipt["preserved_states"] = result["preserved_states"]
+        receipt["preserved_limits"] = result["preserved_limits"]
+        receipt["regulatory_context"] = result["regulatory_context"]
+        receipt['regulatory_screen'] = raw_record.get('regulatory_screen', {'state': result['regulatory_screen']})
+        receipt['charter_context'] = raw_record.get('charter_context')
+        receipt["regulatory_observations"] = raw_record.get("regulatory_context")
+        receipt["current_law_claim_state"] = "REVIEW_REQUIRED"
+        receipt["signed"] = signed
+        receipt["verdict_state"] = "VALID" if did is not None else ("UNCHECKABLE" if signed else "STRUCTURE_VALID")
+        receipt["reason"] = ("Offline verification against the supplied DID document" if did is not None
+                             else "Supply an independently trusted DID document to check the signature" if signed
+                             else "Unsigned capsule batch: structure and comparison data checked")
+    except (ImportError, OSError) as exc:
+        receipt["reason"] = f"Capsule batch unavailable: {type(exc).__name__}"
+    except Exception as exc:
+        receipt["verdict_state"] = "INVALID"
+        receipt["reason"] = f"Capsule batch validation failed: {type(exc).__name__}"
+    return receipt
+
+
 def verify_artifact(
     artifact_path: str,
     mode: str = "auto",
@@ -105,7 +149,14 @@ def verify_artifact(
 
     base_receipt["artifact"]["exists"] = True
 
-    # 1. Directory -> OSAIA SAFE evidence pack
+    # 1. Directory -> capsule batch or OSAIA SAFE evidence pack.
+    path = Path(artifact_path)
+    if mode == "auto" and path.is_dir() and not (path / "FREEZE.json").exists():
+        record = path / "record.json"
+        if record.exists() and any((path / name).exists() for name in ("capsules.jsonl", "capsules.jsonl.gz")):
+            return _verify_capsule_batch(path, did_path, base_receipt)
+
+    # Preserve the established SAFE pack procedure.
     if os.path.isdir(artifact_path):
         if mode not in ("auto", "safe_pack"):
             base_receipt["verdict_state"] = "UNCHECKABLE"

@@ -391,6 +391,31 @@ class EconomicContextControls(unittest.TestCase):
         from adapters import economic_context as e
         self.e=e
 
+    def test_fred_terms_hold_precedes_any_subprocess(self):
+        from unittest.mock import patch
+        with patch("adapters.economic_context.subprocess.run") as run:
+            with self.assertRaises(self.e.SourceTermsReviewRequired) as raised:
+                self.e.fetch("fred-unemployment")
+        self.assertEqual(str(raised.exception),"SOURCE_TERMS_REVIEW_REQUIRED")
+        run.assert_not_called()
+
+    def test_other_context_fetches_identify_bot_without_changing_budgets(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        expected_agent = "CSOAI-economic-qualification/0.1 (+https://councilof.ai/auth.md; contact@csoai.org)"
+        for source in ("oecd-ai","ons-unemployment","imf-growth"):
+            with self.subTest(source=source):
+                with patch("adapters.economic_context.subprocess.run",
+                           return_value=SimpleNamespace(returncode=0,stdout=b"fixture")) as run:
+                    self.assertEqual(self.e.fetch(source),b"fixture")
+                run.assert_called_once()
+                cmd=run.call_args.args[0]
+                self.assertEqual(cmd,["curl","--disable","-fsSL","--max-redirs","3","--max-time","15",
+                    "--max-filesize","1000000","--proto","=https","--proto-redir","=https",
+                    "-H","Accept: application/json","-H","User-Agent: "+expected_agent,
+                    self.e.SOURCES[source]])
+                self.assertEqual(run.call_args.kwargs,{"capture_output":True,"timeout":20})
+
     def test_oecd_unsorted_dimensions_and_break(self):
         dims=[{"id":k,"values":[{"id":v}]} for k,v in [
           ("REF_AREA","OECD"),("FREQ","A"),("MEASURE","G14_B"),
@@ -477,6 +502,87 @@ class EconomicReceiptControls(unittest.TestCase):
             self.assertNotIn("component_candidates",json.dumps(d))
             (folder/"fred-unemployment.raw").write_bytes(raw.replace(b"4.2",b"4.3"))
             self.assertEqual(er.build(None,folder)["probed_sources"],0)
+
+
+    def test_held_fred_metadata_keeps_six_other_sources_and_nulls(self):
+        from adapters import economic_components as ec, economic_context as ctx, economic_receipt as er
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        at="2026-11-29T00:00:00Z"
+        def core_getter(url, request):
+            if request is not None:
+                doc={"jsonrpc":"2.0","id":3,"result":{"structuredContent":{"result":{
+                    "period":"2026-05-01","regions":[{"region_code":c,"anthropic_usage_index":1.5,
+                        "augmentation_pct":51,"automation_pct":49} for c in ec.COUNTRIES]}}}}
+            else:
+                indicator=url.split("/indicator/")[1].split("?")[0]
+                doc=[{"pages":1,"total":36},[{"countryiso3code":c,"date":year,
+                    "indicator":{"id":indicator},"value":None if (c,year)==("CAN","2020") else 95}
+                    for c in ec.COUNTRIES for year in ec.YEARS]]
+            return json.dumps(doc).encode()
+        dims=[{"id":k,"values":[{"id":v}]} for k,v in [
+            ("REF_AREA","OECD"),("FREQ","A"),("MEASURE","G14_B"),("UNIT_MEASURE","PT_ENT"),
+            ("ACTIVITY","_T"),("SIZE_CLASS","S_GE10"),("TIME_PERIOD","2025")]]
+        docs={
+            "oecd-ai":{"structure":{"dimensions":{"observation":dims},"attributes":{"observation":[
+                {"id":"OBS_STATUS","values":[{"id":"A"}]},{"id":"UNIT_MULT","values":[{"id":"0"}]}]}},
+                "dataSets":[{"observations":{"0:0:0:0:0:0:0":[20.3,0,0]}}]},
+            "ons-unemployment":{"description":{"cdid":"MGSX","datasetId":"LMS","unit":"%",
+                "title":"Unemployment rate, seasonally adjusted","releaseDate":"2026-11-17"},
+                "years":[{"year":"2025","date":"2025","value":"4.9"}]},
+            "imf-growth":{"values":{"NGDP_RPCH":{c:{"2023":-1.2,"2025":1.2} for c in ec.COUNTRIES},"":None}},
+        }
+        urls={url:source for source,url in ctx.SOURCES.items()}
+        def fake_curl(cmd, **kwargs):
+            source=urls[cmd[-1]]
+            self.assertNotEqual(source,"fred-unemployment")
+            return SimpleNamespace(returncode=0,stdout=json.dumps(docs[source]).encode())
+        with tempfile.TemporaryDirectory() as temp:
+            core=Path(temp)/"core";context=Path(temp)/"context"
+            ec.capture(core,fetch=core_getter,clock=lambda:at)
+            with patch("adapters.economic_context.subprocess.run",side_effect=fake_curl) as run:
+                captured=ctx.capture(context,clock=lambda:at)
+            self.assertEqual(run.call_count,3)
+            self.assertEqual(captured["sources"][-1],{"source":"fred-unemployment","state":"UNCHECKABLE",
+                "component_candidates":[],"reason":"SOURCE_TERMS_REVIEW_REQUIRED"})
+            self.assertFalse((context/"fred-unemployment.raw").exists())
+            receipt=er.build(core,context)
+            self.assertEqual(receipt["expected_sources"],7)
+            self.assertEqual(receipt["probed_sources"],6)
+            self.assertEqual(receipt["uncheckable_sources"],1)
+            held=receipt["sources"][-1]
+            self.assertEqual(held["reason"],"SOURCE_TERMS_REVIEW_REQUIRED")
+            for key in ("source_sha256","observed_at","candidate_count","null_count"):
+                self.assertIsNone(held[key])
+            self.assertEqual(held["periods"],[])
+            self.assertEqual(sum(x["candidate_count"] for x in receipt["sources"][:-1]),117)
+            self.assertEqual(sum(x["null_count"] for x in receipt["sources"][:-1]),15)
+            self.assertEqual(receipt["candidate_state"],"UNMEASURED")
+            self.assertEqual(receipt["review_candidates_count"],7)
+            self.assertTrue(all(x["source_id"]!="fred-unemployment" for x in receipt["review_candidates"]))
+            for candidate in receipt["review_candidates"]:
+                self.assertEqual(candidate["measurement_state"],"UNMEASURED")
+                self.assertEqual(candidate["rights_review"],"REQUIRED")
+                for key in ("confirmed_change","execute_authorized","publication_authorized","signed","writes_board"):
+                    self.assertFalse(candidate[key])
+            for key in ("writes_board","signed","review_queue_submitted"):
+                self.assertFalse(receipt[key])
+            encoded=json.dumps(receipt)
+            for text in ('"value"',"component_candidates","4.9","20.3"):
+                self.assertNotIn(text,encoded)
+
+    def test_hold_reason_is_whitelisted_and_does_not_copy_arbitrary_text(self):
+        from adapters import economic_context as ctx, economic_receipt as er
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            sources=[{"source":source,"state":"UNCHECKABLE","component_candidates":[],
+                "reason":"private-provider-text" if source=="fred-unemployment"
+                         else "SOURCE_TERMS_REVIEW_REQUIRED"} for source in ctx.SOURCES]
+            (folder/"qualification.json").write_text(json.dumps({"sources":sources}))
+            receipt=er.build(None,folder)
+            self.assertTrue(all("reason" not in x for x in receipt["sources"]))
+            self.assertNotIn("private-provider-text",json.dumps(receipt))
+            self.assertEqual(receipt["review_candidates"],[])
 
 
 class EconomicReviewRoutingControls(unittest.TestCase):

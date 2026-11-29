@@ -720,6 +720,7 @@ function renderEmpty() {
 }
 function renderHealth() {
   const t = BOARD?.totals || {};
+  const jail = axisOf("jail");
   const rowsH = [
     ["Measured axes", "Live board", String(t.measured_axes ?? "-")],
     ["Empty slots", "Live board", String(t.unmeasured_axes ?? "-")],
@@ -727,7 +728,7 @@ function renderHealth() {
     ["Signed compact cards", "Public card index - they check; no unique weight file yet", String(INDEX.length || "-")],
     ["Published model names", "Leaders and signed per-model rows only", String(modelIndex().length || "-")],
     ["Verify", "councilof.ai/gspc-verify", "open"],
-    ["Jail floor", "Measured, separation TIE", "present"],
+    ["Jail axis", "GET /api/gspc?axis=jail", jail ? `${jail.status ?? "UNKNOWN"} · separation ${jail.separation ?? "UNREPORTED"}` : "NOT_PUBLISHED"],
     ["Issuer", BOARD?.issuer || "CSOAI Ltd", "UK 16939677"],
   ];
   document.getElementById("health-table").innerHTML =

@@ -48,6 +48,17 @@
     ],
     "retain": "Keep the exact input files, checker revision and output. A mismatch or unavailable file is not a successful reproduction; do not replace the pinned digest or silently use another batch."
   },
+  "charter_control_comparison": {
+    "id": "csoai-charter-control-comparison-2026-11-29",
+    "page": "https://councilof.ai/pilots/agent-authority/membership/",
+    "record": {
+      "url": "https://councilof.ai/pilots/agent-authority/membership/comparison.json",
+      "sha256": "a583bc63dde9f4874525f05d35e088d221962a97af58235f850d1490464bd099"
+    },
+    "requires_account": false,
+    "payment_required": false,
+    "scope": "Synthetic paired comparison, with two shadow baselines and one observed owned-file fixture path."
+  },
   "amounts": "No amount is written here. The only authority on an amount is accepts[] in the 402 you receive. Amounts are set per request in the payment challenge and can change; your wallet signs exactly the amount shown and nothing more.",
   "self_payments": "Payments from the operator's own wallets are recorded as self-tests and never counted as buyers or revenue. Authoritative flag: settled_usdc.excludes_self=true on /api/revenue.",
   "revenue_contract": "https://councilof.ai/api/revenue",

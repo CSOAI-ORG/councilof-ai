@@ -19,8 +19,8 @@ import { downloadText, paidResult, saveMyResult, saveNote, seedChecker, signedRe
  *
  * WORDING RULE, ENFORCED HERE AS IN THE FUNCTION. A result is "detected" or "not detected by
  * method X". The pane never says a mark is absent, never calls an output compliant or otherwise,
- * never calls the pack a certificate, and never states a price: the pack is an independently
- * signed, timestamped measurement, and the invoice is the owner's to issue.
+ * never calls the pack a certificate, and never states a price. The preview is unsigned;
+ * a separate pack reports its signature state. A fetch-time field is not an independent timestamp.
  *
  * NOTHING IS TYPED. Every line under "Measured" is the Function's own `checked[]`,
  * `statements[]` and `gaps` — rendered, not paraphrased.
@@ -29,7 +29,7 @@ import { downloadText, paidResult, saveMyResult, saveNote, seedChecker, signedRe
  * ART50_SCOPE (functions/_lib/art50Scope.ts), shown above the input: C2PA and IPTC metadata only;
  * NOT_DETECTED does not mean unmarked; CSOAI is a C2PA member.
  *
- * TWO WAYS TO PAY, BOTH REAL (7 Oct 2026). The GBP invoice reference, or the buyer's own wallet over
+ * TWO REQUEST PATHS (7 Oct 2026). The GBP invoice handoff, or the buyer's own wallet over
  * x402: the pane reads the live 402 terms first (nothing is charged), the wallet signs those exact
  * terms, and the door is retried once (lib/payEveryDoor payDoor, the same path as /pay-all). What
  * the door delivers is shown, saved to My results in this browser, and handed to the free checker.
@@ -240,9 +240,10 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
     <div className="h-full overflow-y-auto px-5 py-5 sm:px-7">
       <PaneHead eyebrow="Article 50 · marking evidence" title="Article 50 marking evidence">
         One output, one point in time: is a machine-readable mark <strong>detected</strong> by named methods?
-        The Function recomputes a C2PA manifest by bytes and names every method it cannot run. Marks can be
-        stripped or forged, so this is detection at a time — an independently signed, timestamped measurement,
-        not a conformity opinion, not a guarantee, not legal advice.
+        The free preview returns unsigned observations and a reported fetch time. Any C2PA signature result concerns
+        the inspected asset; the preview itself remains unsigned. It checks C2PA and IPTC metadata and names every
+        method it cannot run. Marks can be stripped or forged; detection is not a conformity
+        opinion, a guarantee or legal advice.
       </PaneHead>
 
       <section className="mt-5 rounded-xl border border-slate-900/10 bg-white/80 px-4 py-3.5">
@@ -265,7 +266,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
       </section>
 
       <section className="mt-5 rounded-xl border border-slate-900/10 bg-white/80 px-4 py-3.5">
-        <p className={TYPE.section}>What this pack can and cannot see</p>
+        <p className={TYPE.section}>What this check can and cannot see</p>
         <ScopeLines scope={ART50_SCOPE} testId="art50-scope" />
       </section>
 
@@ -288,7 +289,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
 
       {m && preview && (
         <section className="mt-6">
-          <p className={TYPE.section}>Measured at {preview.fetched_at}</p>
+          <p className={TYPE.section}>Unsigned preview · fetched at {preview.fetched_at}</p>
           <p className={`mt-1 ${TYPE.fine}`}>
             sha256 <code className="font-mono">{m.subject.sha256 ?? "—"}</code> · {m.subject.bytes ?? "?"} bytes · {m.subject.container}
           </p>
@@ -312,11 +313,12 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
           </ul>
 
           <div className="mt-6 rounded-xl border border-slate-900/10 bg-white/85 px-4 py-4">
-            <p className={TYPE.section}>Commission the signed pack</p>
+            <p className={TYPE.section}>Request an evidence pack</p>
             <p className={`mt-1 ${MEASURE} ${TYPE.body}`}>
-              The same measurement, Ed25519-signed and timestamped as one card-v0 leaf, commissioned for an organisation and
-              settled on a CSOAI LTD invoice in GBP. The reference below is what the invoice cites; the amount is on the
-              invoice, not here.
+              The pack is a separate read of this URL and can differ from the preview. Its response reports whether the
+              returned card-v0 record is signed. Verify its signature and key binding; a fetch-time field alone does not
+              establish an independent timestamp or the signer&apos;s identity. The reference below is used for the
+              owner-issued CSOAI LTD invoice in GBP; the amount is on that invoice.
             </p>
             <div className="mt-3">
               <Field id="coai-a50-org" label="Organisation commissioning the pack" value={org} onChange={setOrg} placeholder="Acme Design Ltd" />
@@ -334,7 +336,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
             <div className="mt-4 border-t border-slate-900/10 pt-4" data-testid="art50-wallet">
               <p className={TYPE.section}>Or pay from your own wallet</p>
               <p className={`mt-1 ${MEASURE} ${TYPE.body}`}>
-                The same signed pack, paid in USDC on Base over x402 from a browser wallet you control. First read the door's own
+                Request the evidence pack with USDC on Base over x402 from a browser wallet you control. First read the door's own
                 terms for this output; nothing is charged until your wallet asks you to approve exactly those terms.
               </p>
               {walletPay.kind === "idle" || walletPay.kind === "unpayable" ? (
@@ -348,7 +350,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
                 <div className="mt-3 rounded-lg border border-slate-900/10 bg-slate-50 px-3 py-2.5" data-testid="art50-wallet-challenge">
                   <p className="text-[13px] text-slate-900">
                     The door asks for <strong>{formatPaymentAmount(walletPay.challenge)}</strong> on {walletPay.challenge.network ?? "its network"}, paid to{" "}
-                    <code className="break-all font-mono text-[11.5px]">{walletPay.challenge.payTo}</code>, for one signed pack about this output.
+                    <code className="break-all font-mono text-[11.5px]">{walletPay.challenge.payTo}</code>, for one evidence pack about this output.
                   </p>
                   <p className={`mt-1 ${TYPE.fine}`}>Terms read from the live 402 just now. Paying buys the pack, never a result: it reads the same whatever it finds.</p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -369,7 +371,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
 
       {pack && (
         <section className="mt-6 rounded-xl border border-emerald-700/30 bg-emerald-50/70 px-4 py-4">
-          <p className={TYPE.section}>Pack issued · {pack.signed ? "signed" : "unsigned"}</p>
+          <p className={TYPE.section}>Pack returned · {pack.signed ? "signature reported" : "unsigned"}</p>
           {pack.payment.mode === "x402" ? (
             <p className="mt-1 text-[15px] font-semibold text-slate-900">
               Paid over x402{pack.payment.transaction ? (
@@ -385,7 +387,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
           )}
           <p className={`mt-1 ${TYPE.fine}`}>
             {pack.payment.commissioned_by ? `Commissioned by ${pack.payment.commissioned_by} · ` : ""}
-            {pack.bytes} bytes of signed payload
+            {pack.bytes} bytes of record payload
             {!pack.signed && pack.unsigned_reason ? ` · unsigned: ${pack.unsigned_reason}` : ""}
           </p>
           {pack.payment.mode === "x402" && saveOutcome ? (
@@ -404,7 +406,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
               className={`mt-2 min-h-11 text-[12.5px] font-semibold text-emerald-800 underline underline-offset-2 ${FOCUS}`}
               data-testid="art50-download-record"
             >
-              Download the signed record (JSON)
+              Download the returned record (JSON)
             </button>
           ) : null}
           {pack.scope ? <ScopeLines scope={pack.scope} testId="art50-pack-scope" /> : null}
@@ -429,7 +431,7 @@ export default function LobbyArt50Pane({ onOpenRoute }: { onOpenRoute?: (path: s
               className={`mt-3 inline-flex min-h-11 items-center text-[12.5px] font-semibold text-emerald-800 underline underline-offset-2 ${FOCUS}`}
               data-testid="art50-check-genuine"
             >
-              Check this pack is genuine (free) →
+              Check record integrity and signature (free) →
             </a>
           ) : null}
           {onOpenRoute && (

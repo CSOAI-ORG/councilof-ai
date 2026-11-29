@@ -18,6 +18,7 @@ import { ROWS_SEPARATION } from "./_gspc_rows_separation";
 import { MDE_STATES, UNDERPOWERED_STATE, applyUnderpowered, measuredOnModel, withPower } from "./_gspc_power";
 import { withMeasurementTime } from "./_gspc_measurement_time";
 import { headFromGet } from "./_head";
+import dailyReportHolds from "../../scripts/daily-report/holds.json";
 
 // 22-axis canon (ADR-001): 14 GSPC behavioural axes + 8 financial/domain axes.
 // Swept into the payload 2026-08-26. Before this, the 8 financial axes were ruled
@@ -485,7 +486,34 @@ export const publicLeaderCount = (axes: typeof AXES): number =>
 
 export const onRequestGet: PagesFunction = async (context) => {
   const url = new URL(context.request.url);
-  const axis = url.searchParams.get("axis");
+  const selectors = url.searchParams.getAll("axis");
+  const axis = selectors[0] ?? null;
+  const errorHeaders = {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-origin": "*",
+    "cache-control": "no-store",
+  };
+
+  // An omitted selector requests the board. Empty or repeated selectors are invalid:
+  // do not silently broaden to every axis or choose the first of several values.
+  // Validate before citation rewriting and cache lookup, including any older cached response.
+  if (selectors.length > 1 || (axis !== null && axis.trim().length === 0)) {
+    return new Response(
+      JSON.stringify({
+        error: "invalid axis parameter",
+        message: "Provide exactly one non-empty axis identifier, or omit axis for the full board.",
+        known: AXES.map((a) => a.axis),
+      }, null, 2),
+      { status: 400, headers: errorHeaders },
+    );
+  }
+  const selectedRaw = axis !== null ? AXES.filter((a) => a.axis === axis) : AXES;
+  if (axis !== null && selectedRaw.length === 0) {
+    return new Response(
+      JSON.stringify({ error: "unknown axis", known: AXES.map((a) => a.axis) }, null, 2),
+      { status: 404, headers: errorHeaders },
+    );
+  }
 
   // ?format=cite — a citation block whose sha256 is over the exact bytes its `url` serves
   // (functions/api/_gspc_cite.ts). The bytes are read from THIS handler, in-process, under the
@@ -531,13 +559,6 @@ export const onRequestGet: PagesFunction = async (context) => {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
-  const selectedRaw = axis ? AXES.filter((a) => a.axis === axis) : AXES;
-  if (axis && selectedRaw.length === 0) {
-    return new Response(
-      JSON.stringify({ error: "unknown axis", known: AXES.map((a) => a.axis) }, null, 2),
-      { status: 404, headers: { "content-type": "application/json; charset=utf-8" } },
-    );
-  }
   // The PUBLIC view: our own models removed from every leader slot. Everything downstream
   // (totals, separation stats, means, the axes array, the living stamp) derives from this,
   // so a council model can never re-enter a public count.
@@ -653,6 +674,15 @@ export const onRequestGet: PagesFunction = async (context) => {
 
   const body = {
     schema: "csoai.gspc-axes/0.5",
+    daily_report_quotation: {
+      policy_as_of: dailyReportHolds.as_of,
+      held_axes: Object.fromEntries(
+        Object.entries(dailyReportHolds.axes).filter(([axisId]) =>
+          selected.some((row) => row.axis === axisId),
+        ),
+      ),
+      note: "Correction IDs for the returned axes. The daily report withholds their figures. Read each axis's limitations and applicable corrections before quoting a figure.",
+    },
     issuer: "CSOAI Ltd (GB, Companies House 16939677)",
     doi: "10.5281/zenodo.21991104",
     doi_note: "GSPC Methodology and the Frozen Corpus Anchor (the canonical methodology record — one citable spine, HB.0). Supersedes the stale 21755656 (an unrelated EAT-benchmark dataset).",
@@ -753,8 +783,7 @@ export const onRequestGet: PagesFunction = async (context) => {
         axes: selected.length,
         measured_axes: measured,
         unmeasured_axes: unmeasured,
-        // Retained for consumers that read it. Under the swept canon we quote only
-        // what we measured, so quotable_axes == measured_axes by construction.
+        // Legacy alias of measured_axes. Daily-report holds are in daily_report_quotation.
         quotable_axes: measured,
         public_count: axisCountLine(selected.length, measured),
         // Quote this BESIDE public_count. measured counts axis that carry a run; it has

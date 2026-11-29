@@ -31,11 +31,13 @@ import {
   type X402Accept,
   type X402Env,
 } from "./_x402";
+import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
+import { mapBindingsFor } from "../_lib/provisionBinding";
 import { railMode } from "./_x402_config";
 import { signPayload, canonicalBytes, PAYLOAD_CAP_BYTES } from "../_lib/cardSign";
 import { VERDICT_RE } from "./rwa/evidence";
 
-export type RasEnv = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
+export type RasEnv = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
 
 export const RAS_SKU = { skuId: "ras_fresh_read", tier: "per_read" } as const;
 export const RAS_RECEIPT_SCHEMA = "https://councilof.ai/schema/card-v0.json";
@@ -57,6 +59,7 @@ export type RasComputation =
       /** Unsigned bulk returned beside the receipt (its digest is inside payload). */
       evidence?: Record<string, unknown>;
       unmeasured?: string[];
+      regulatory_context?: Awaited<ReturnType<typeof frozenComparisonReceipt>>["receipt"];
     }
   | { delivered: false; status?: number; error: string; reason: string; detail?: Record<string, unknown> };
 
@@ -160,10 +163,14 @@ export async function rasDoor(spec: RasDoorSpec): Promise<Response> {
     );
   }
 
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, spec.schema));
+  c.regulatory_context = regulatory.receipt;
+  const signedPayload = { ...c.payload, regulatory_context: { sha256: regulatory.sha256, current_law_claim_state: "REVIEW_REQUIRED" } };
+
   // 5. Sign the leaf (the same rule /api/board-sign applies), then refuse anything that reads as a verdict.
   let leaf;
   try {
-    leaf = await signPayload(c.payload, env.BOARD_SIGN_KEY_PKCS8_B64);
+    leaf = await signPayload(signedPayload, env.BOARD_SIGN_KEY_PKCS8_B64);
   } catch (e) {
     return rasJson({ schema: spec.schema, error: "uncheckable", reason: (e as Error).message, settled: false }, 500);
   }
@@ -175,7 +182,7 @@ export async function rasDoor(spec: RasDoorSpec): Promise<Response> {
     subject: c.subject,
     as_of: String(c.payload.fetched_at || new Date().toISOString()),
     source_urls: c.source_urls,
-    payload: c.payload,
+    payload: signedPayload,
     ...(leaf.did ? { did: leaf.did } : { did_intended: "did:web:csoai.org#board-attestation-1" }),
     sha256: leaf.sha256,
     sig_ed25519: leaf.sig_ed25519,
@@ -186,12 +193,12 @@ export async function rasDoor(spec: RasDoorSpec): Promise<Response> {
   // The verdict guard reads OUR words only. `payload.target`, `subject` and `source_urls` carry
   // strings a buyer or a target chose (a URL, a host, a contract address); a probe of
   // https://certified.example/ must not be refused for the target's own spelling.
-  const ours = { ...receipt, subject: null, source_urls: null, payload: { ...c.payload, target: null } };
+  const ours = { ...receipt, subject: null, source_urls: null, payload: { ...signedPayload, target: null } };
   const text = new TextDecoder().decode(canonicalBytes(ours));
   if (VERDICT_RE.test(text)) {
     return rasJson({ schema: spec.schema, error: "refused", reason: `receipt carries a verdict word: ${text.match(VERDICT_RE)![0]}`, settled: false }, 500);
   }
-  if (canonicalBytes(c.payload).byteLength > PAYLOAD_CAP_BYTES) {
+  if (canonicalBytes(signedPayload).byteLength > PAYLOAD_CAP_BYTES) {
     return rasJson({ schema: spec.schema, error: "uncheckable", reason: "payload over cap", settled: false }, 500);
   }
 
@@ -216,6 +223,7 @@ export async function rasDoor(spec: RasDoorSpec): Promise<Response> {
       schema: spec.schema,
       kind: "receipt",
       result: c.payload,
+      ...(c.regulatory_context ? { regulatory_context: c.regulatory_context } : {}),
       ...(c.evidence ? { evidence: c.evidence } : {}),
       receipt,
       settle: payment.settlement || null,
