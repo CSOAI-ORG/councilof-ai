@@ -354,7 +354,7 @@ def sign_via_oidc_with_retry(body: dict, signer=sign_via_oidc_attested,
     raise AssertionError("unreachable retry state")
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, acquire_regulations: bool = False) -> int:
     global DST, LEDGER
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source-dir", type=Path, help="sign only this isolated unsigned-card directory")
@@ -478,8 +478,19 @@ def main(argv: list[str] | None = None) -> int:
             continue
         try:
             if "regulatory_at_measurement" in body:
-                card_regulatory_screen.verify_staged(body["regulatory_at_measurement"], args.measurement_snapshot)
-            receipt = card_regulatory_screen.at_check()
+                staged_receipt = body["regulatory_at_measurement"]
+                archive = args.measurement_snapshot
+                if archive is None and args.evidence_dir is not None and isinstance(staged_receipt, dict):
+                    digest = staged_receipt.get("report_sha256")
+                    if digest:
+                        candidate = args.evidence_dir / card_regulatory_screen.archive_name(digest)
+                        if candidate.is_symlink():
+                            raise ValueError("Unsafe regulatory snapshot path")
+                        if candidate.is_file():
+                            archive = candidate
+                card_regulatory_screen.verify_staged(staged_receipt, archive)
+            receipt = (card_regulatory_screen.new_observation(DST) if acquire_regulations
+                       else card_regulatory_screen.at_check())
         except (KeyError, TypeError, ValueError, OSError) as error:
             print(f"UNSIGNED {fp.name} — regulatory screening failed ({type(error).__name__})", file=sys.stderr)
             failures += 1
@@ -583,4 +594,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(acquire_regulations=True))

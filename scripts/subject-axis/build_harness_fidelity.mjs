@@ -115,7 +115,7 @@ const gridSha = sha256hex(readFileSync(gridPath));
 const methodSha = sha256hex(readFileSync(new URL(import.meta.url)));
 const live = await pool(rows, r => fetchSubject(r.url), CONCURRENCY);
 const observedAt = new Date().toISOString();
-const regulatoryAtMeasurement = cardRegulatoryScreen();
+const regulatoryAtMeasurement = cardRegulatoryScreen(true);
 
 const classes = Object.keys(PATTERNS);
 // presence/2.0: refuse to run if the detector cannot return both outcomes.

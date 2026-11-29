@@ -21,6 +21,7 @@ def test_eight_source_failure_records_keep_screen_and_risk_state():
         result = finance.run(write=False)
     assert len(result["runs"]) == 8
     for row in result["runs"].values():
+        assert row["content_id"] == finance.run_content_id(row)
         assert row["regulatory_at_measurement"]["frozen_rows"] == 417
         assert row["regulatory_at_measurement"]["claim_state"] == "REVIEW_REQUIRED"
     assert result["snapshot"]["risk_verdict"] == "UNMEASURED"

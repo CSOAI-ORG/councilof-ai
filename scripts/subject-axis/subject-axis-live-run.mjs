@@ -191,7 +191,7 @@ if (!SELF_TEST.ok) { console.error(JSON.stringify(SELF_TEST, null, 2)); process.
 
 const methodSha256 = sha256hex(readFileSync(new URL(import.meta.url)));
 const observedAt = new Date().toISOString();
-const regulatoryAtMeasurement = cardRegulatoryScreen();
+const regulatoryAtMeasurement = cardRegulatoryScreen(true);
 
 // ---------------------------------------------------------------- PART A
 // Claim-maintenance wave 2: re-read the 77 claim URLs of wave 1 twice (or preserve existing wave-2 baseline).

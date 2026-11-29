@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const entry = fileURLToPath(new URL("../../packages/venturi-capsule/card_regulatory_screen.py", import.meta.url));
 
-export function cardRegulatoryScreen() {
-  return JSON.parse(execFileSync("python3", [entry], { encoding: "utf8", timeout: 15_000 }));
+export function cardRegulatoryScreen(acquire = false) {
+  const args = acquire ? [entry, "--new-artifact"] : [entry];
+  return JSON.parse(execFileSync("python3", args, { encoding: "utf8", timeout: acquire ? 260_000 : 15_000, maxBuffer: 4 * 1024 * 1024 }));
 }

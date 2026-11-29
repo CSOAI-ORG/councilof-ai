@@ -96,7 +96,7 @@ const frameDate = new Date().toISOString();
 // ---- one pass over the frame, two pattern sets ----------------------------
 const live = await pool(rows, (r) => fetchSubject(r.url), CONCURRENCY);
 const observedAt = new Date().toISOString();
-const regulatoryAtMeasurement = cardRegulatoryScreen();
+const regulatoryAtMeasurement = cardRegulatoryScreen(true);
 const methodSha = sha256hex(readFileSync(new URL(import.meta.url)));
 
 const summary = {};

@@ -76,3 +76,33 @@ def test_old_receipt_can_replay_on_exact_archived_snapshot(tmp_path, monkeypatch
         pass
     else:
         raise AssertionError("wrong archived bytes accepted")
+
+
+def test_new_mill_source_archive_lands_and_verifies_after_release_changes(tmp_path, monkeypatch):
+    import batch_source_refresh
+    import card_regulatory_screen as screen
+    import land_mill_cards as landing
+    from datetime import datetime, timezone
+    staged, signed = tmp_path / "staged", tmp_path / "signed"
+    inbox, evidence = tmp_path / "inbox", tmp_path / "evidence"
+    staged.mkdir()
+    snapshot = measurement_scope.read_report()
+    when = datetime.now(timezone.utc).isoformat()
+    def acquire():
+        return snapshot, {"requested_at": when, "completed_at": when, "mode": "OFFICIAL_ACQUISITION_UNAVAILABLE"}
+    monkeypatch.setattr(batch_source_refresh, "for_new_batch", acquire)
+    portable = screen.new_observation()
+    assert portable["snapshot"] == snapshot and portable["source_acquisition"]["mode"] == "OFFICIAL_ACQUISITION_UNAVAILABLE"
+    compact = screen.new_observation(staged)
+    archive = staged / screen.archive_name(compact["report_sha256"])
+    raw = archive.read_bytes()
+    assert sha256(raw).hexdigest() == compact["report_sha256"]
+    wrap = stage_unsigned("unit/source-replay", "governance", 2, 5, "n<30 unquotable", regulatory_receipt=compact)
+    (staged / "unsigned-scope.json").write_text(json.dumps(wrap))
+    monkeypatch.setattr(measurement_scope, "REPORT", tmp_path / "unavailable-release.json")
+    result = landing.land(staged, inbox, signed, "48123", evidence)
+    assert len(result["landed"]) == 1, result
+    screen.verify_staged(compact, evidence / archive.name)
+    archive.write_bytes(b'{}')
+    assert len(landing.land(staged, tmp_path / "tampered", signed, "48123", evidence)["landed"]) == 0
+    assert (evidence / archive.name).read_bytes() == raw
