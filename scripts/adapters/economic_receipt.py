@@ -64,9 +64,13 @@ def review_candidates(source, env, rows):
 
 
 
-def held(source):
-    return {"source_id":source,"state":"UNCHECKABLE","source_sha256":None,
+def held(source, reason=None):
+    item = {"source_id":source,"state":"UNCHECKABLE","source_sha256":None,
             "observed_at":None,"periods":[],"candidate_count":None,"null_count":None}
+    # Retain only the fixed FRED hold code, never arbitrary exception/source text.
+    if source == "fred-unemployment" and reason == ctx.SourceTermsReviewRequired.code:
+        item["reason"] = reason
+    return item
 
 
 def summary(source, env, rows):
@@ -114,6 +118,7 @@ def build(core_dir, context_dir):
                 raise ValueError("incomplete context source roster")
             for source,item in indexed.items():
                 if item["state"]!="PROBED":
+                    rows[source]=held(source,item.get("reason"))
                     continue
                 try:
                     raw=(folder/(source+".raw")).read_bytes()
