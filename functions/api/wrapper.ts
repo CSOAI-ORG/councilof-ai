@@ -199,9 +199,10 @@ async function call(chain: string, pin: Pin, to: string, data: string) {
 }
 
 /** BigInt ratio, six places, truncated — no float anywhere in the card. */
-export function ratioString(numerator: bigint, denominator: bigint): string | null {
+export function ratioString(numerator: bigint, denominator: bigint, numeratorDecimals = 0, denominatorDecimals = 0): string | null {
+  if (![numeratorDecimals, denominatorDecimals].every(n => Number.isInteger(n) && n >= 0 && n <= 255)) throw new Error("invalid ERC-20 decimals");
   if (denominator === 0n) return null;
-  const scaled = (numerator * 1_000_000n) / denominator;
+  const scaled = (numerator * 10n ** BigInt(denominatorDecimals) * 1_000_000n) / (denominator * 10n ** BigInt(numeratorDecimals));
   return `${scaled / 1_000_000n}.${(scaled % 1_000_000n).toString().padStart(6, "0")}`;
 }
 
@@ -252,21 +253,27 @@ export async function buildPayload(entry: RosterEntry, memo: PinMemo = new Map()
     (payload.wrapped as Record<string, unknown>).rpc = wp.rpc;
     (payload.wrapped as Record<string, unknown>).block = blockOut(wp);
     source_urls.add(wp.rpc);
-    const [dec, ts, eb] = await Promise.all([
+    const [dec, ts, eb, originDec] = await Promise.all([
       call(entry.wrapped.chain, wp, entry.wrapped.address, SEL.decimals),
       call(entry.wrapped.chain, wp, entry.wrapped.address, SEL.totalSupply),
       readsEscrow && cp ? call(entry.canonical.chain, cp, entry.canonical.address, SEL.balanceOf + pad32(entry.escrow!)) : Promise.resolve(null),
+      readsEscrow && cp ? call(entry.canonical.chain, cp, entry.canonical.address, SEL.decimals) : Promise.resolve(null),
     ]);
     const decimals = Number(dec.value);
-    (payload.reads as Record<string, unknown>).wrapped_total_supply = { query: "totalSupply()", operator: ts.operator, raw_sha256: ts.raw_sha256, atomic: ts.value.toString(), normalized: normalize(ts.value, decimals), decimals };
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255) throw new Error("invalid wrapped ERC-20 decimals");
+    (payload.reads as Record<string, unknown>).wrapped_total_supply = { query: "totalSupply()", operator: ts.operator, raw_sha256: ts.raw_sha256, decimals_raw_sha256: dec.raw_sha256, atomic: ts.value.toString(), normalized: normalize(ts.value, decimals), decimals };
     source_urls.add(ts.url);
-    if (readsEscrow && cp && eb) {
+    source_urls.add(dec.url);
+    if (readsEscrow && cp && eb && originDec) {
+      const canonicalDecimals = Number(originDec.value);
+      if (!Number.isInteger(canonicalDecimals) || canonicalDecimals < 0 || canonicalDecimals > 255) throw new Error("invalid canonical ERC-20 decimals");
       (payload.canonical as Record<string, unknown>).rpc = cp.rpc;
       (payload.canonical as Record<string, unknown>).block = blockOut(cp);
       source_urls.add(cp.rpc);
       source_urls.add(eb.url);
-      (payload.reads as Record<string, unknown>).escrow_balance = { query: `balanceOf(${entry.escrow})`, operator: eb.operator, raw_sha256: eb.raw_sha256, atomic: eb.value.toString(), normalized: normalize(eb.value, decimals), decimals };
-      payload.escrow_over_wrapped = ratioString(eb.value, ts.value);
+      source_urls.add(originDec.url);
+      (payload.reads as Record<string, unknown>).escrow_balance = { query: `balanceOf(${entry.escrow})`, operator: eb.operator, raw_sha256: eb.raw_sha256, decimals_raw_sha256: originDec.raw_sha256, atomic: eb.value.toString(), normalized: normalize(eb.value, canonicalDecimals), decimals: canonicalDecimals };
+      payload.escrow_over_wrapped = ratioString(eb.value, ts.value, canonicalDecimals, decimals);
       payload.state = "ESCROW_PARITY_READ";
     } else if (entry.backing_model === "native") {
       payload.escrow_over_wrapped = null;
@@ -285,8 +292,9 @@ export async function buildPayload(entry: RosterEntry, memo: PinMemo = new Map()
     unmeasured.push("chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)");
   }
   payload.unmeasured = unmeasured;
-  const reads = payload.reads as Record<string, { raw_sha256: string }>;
-  payload.inputs_sha256 = await sha256Hex(new TextEncoder().encode(Object.values(reads).map((r) => r.raw_sha256).join("\n")));
+  const reads = payload.reads as Record<string, { raw_sha256: string; decimals_raw_sha256: string }>;
+  payload.inputs_sha256_rule = "amount_then_decimals_per_read_v2";
+  payload.inputs_sha256 = await sha256Hex(new TextEncoder().encode(Object.values(reads).flatMap((r) => [r.raw_sha256, r.decimals_raw_sha256]).join("\n")));
   return { payload, fetched_at, source_urls: [...source_urls].length ? [...source_urls] : [w.rpc] };
 }
 
@@ -295,7 +303,7 @@ export function toPreview(card: Record<string, unknown>): Record<string, unknown
   const c = JSON.parse(JSON.stringify(card)) as Record<string, unknown>;
   const p = c.payload as Record<string, unknown>;
   delete c.sig_ed25519; delete c.did; delete c.sha256; delete p.inputs_sha256;
-  for (const r of Object.values((p.reads as Record<string, Record<string, unknown>>) || {})) delete r.raw_sha256;
+  for (const r of Object.values((p.reads as Record<string, Record<string, unknown>>) || {})) { delete r.raw_sha256; delete r.decimals_raw_sha256; }
   return { ...c, preview: true, preview_note: "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact." };
 }
 

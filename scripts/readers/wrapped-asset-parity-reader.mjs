@@ -38,7 +38,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { normalizeAtomicAmount } from "./evm-erc20-reader.mjs";
 
 export const SCHEMA = "csoai.wrapped-asset-parity/0.1";
-export const READER_REVISION = "scripts/readers/wrapped-asset-parity-reader.mjs@0.2.0";
+export const READER_REVISION = "scripts/readers/wrapped-asset-parity-reader.mjs@0.2.1";
 export const FINALITY = "RPC_FINALIZED_TAG_HASH_MATCHED_BY_SECOND_OPERATOR_NOT_INDEPENDENTLY_PROVEN_FINAL";
 
 /** Ordered keyless endpoints per chain — the same bytes functions/api/wrapper.ts imports. */
@@ -477,9 +477,10 @@ async function call(ep, pin, to, data) {
 }
 
 /** Ratio as a decimal string with 6 places, computed in BigInt — no float in the record. */
-export function ratioString(numerator, denominator) {
+export function ratioString(numerator, denominator, numeratorDecimals = 0, denominatorDecimals = 0) {
+  if (![numeratorDecimals, denominatorDecimals].every(n => Number.isInteger(n) && n >= 0 && n <= 255)) throw new Error("invalid ERC-20 decimals");
   if (denominator === 0n) return null;
-  const scaled = (numerator * 1_000_000n) / denominator;
+  const scaled = (numerator * 10n ** BigInt(denominatorDecimals) * 1_000_000n) / (denominator * 10n ** BigInt(numeratorDecimals));
   const whole = scaled / 1_000_000n;
   const frac = (scaled % 1_000_000n).toString().padStart(6, "0");
   return `${whole}.${frac}`;
@@ -502,12 +503,16 @@ export async function readPair(entry, pins) {
   try {
     const dec = await call(w, pins[entry.wrapped.chain], entry.wrapped.address, SEL.decimals);
     const decimals = Number(dec.value);
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255) throw new Error("invalid wrapped ERC-20 decimals");
     const ts = await call(w, pins[entry.wrapped.chain], entry.wrapped.address, SEL.totalSupply);
-    rec.reads.wrapped_total_supply = { query: "totalSupply()", operator: ts.operator, raw: ts.raw, raw_sha256: ts.raw_sha256, atomic: ts.value.toString(), normalized: normalizeAtomicAmount(ts.value.toString(), decimals), decimals };
+    rec.reads.wrapped_total_supply = { query: "totalSupply()", operator: ts.operator, raw: ts.raw, raw_sha256: ts.raw_sha256, decimals_raw_sha256: dec.raw_sha256, atomic: ts.value.toString(), normalized: normalizeAtomicAmount(ts.value.toString(), decimals), decimals };
     if (entry.backing_model === "escrow") {
+      const originDec = await call(c, pins[entry.canonical.chain], entry.canonical.address, SEL.decimals);
+      const canonicalDecimals = Number(originDec.value);
+      if (!Number.isInteger(canonicalDecimals) || canonicalDecimals < 0 || canonicalDecimals > 255) throw new Error("invalid canonical ERC-20 decimals");
       const eb = await call(c, pins[entry.canonical.chain], entry.canonical.address, SEL.balanceOf + pad32(entry.escrow));
-      rec.reads.escrow_balance = { query: `balanceOf(${entry.escrow})`, operator: eb.operator, raw: eb.raw, raw_sha256: eb.raw_sha256, atomic: eb.value.toString(), normalized: normalizeAtomicAmount(eb.value.toString(), decimals), decimals };
-      rec.escrow_over_wrapped = ratioString(eb.value, ts.value);
+      rec.reads.escrow_balance = { query: `balanceOf(${entry.escrow})`, operator: eb.operator, raw: eb.raw, raw_sha256: eb.raw_sha256, decimals_raw_sha256: originDec.raw_sha256, atomic: eb.value.toString(), normalized: normalizeAtomicAmount(eb.value.toString(), canonicalDecimals), decimals: canonicalDecimals };
+      rec.escrow_over_wrapped = ratioString(eb.value, ts.value, canonicalDecimals, decimals);
       rec.state = "ESCROW_PARITY_READ";
     } else if (entry.backing_model === "native") {
       rec.escrow_over_wrapped = null;
