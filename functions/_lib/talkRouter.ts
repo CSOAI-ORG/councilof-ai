@@ -13,8 +13,9 @@
  *      (sharedToolResult / measurementToolResult / paidToolResult), so the answer cannot
  *      disagree with the MCP door.
  *   3. talk(text, origin) returns the tool's own summary line and selected fields verbatim,
- *      a citation (tool name + record id + URL) and the tool's own state label. Nothing is
- *      authored here: every number in an answer is a field of a tool's output.
+ *      a citation (tool name + record id + URL) and the tool's own state label. Measurement
+ *      numbers come from tool output. First-use product help is separately labelled authored
+ *      guidance, with no tool call or measurement claim.
  *
  * WHAT IT DOES NOT DO
  *   - It never pays. x_payment is stripped from every routed call; a paid tool called without it
@@ -35,7 +36,9 @@ import { PAID_TOOL_NAMES, paidToolResult } from "../mcp/_paid";
 import { EVIDENCE_TOOL_NAMES, evidenceToolResult } from "../mcp/_evidence";
 import { ROUTE_TOOL_NAMES, routeToolResult } from "../mcp/_route";
 import { ROUTER_READ_TOOLS, routerReadResult } from "./talkReads";
+import { isResearchQuery } from "./researchRead.mjs";
 import { BUY_INTENT, buyingAnswer } from "../api/_buying";
+import { guidanceTopic, guidanceAnswer, type GuidanceTopic } from "./talkGuidance";
 
 type Json = Record<string, unknown>;
 
@@ -44,7 +47,8 @@ export type ToolCall = { tool: string; args: Json };
 export type Plan =
   | { kind: "tools"; intent: string; calls: ToolCall[] }
   | { kind: "needs_input"; intent: string; tool: string; missing: string; example: string }
-  | { kind: "help"; intent: "help" | "unknown" | "buying" };
+  | { kind: "help"; intent: "help" | "unknown" | "buying" | "gspc-definition" }
+  | { kind: "help"; intent: "guidance"; topic: GuidanceTopic };
 
 export type Citation = { tool: string; record_id: string | null; url: string | null };
 
@@ -175,6 +179,12 @@ export function routeIntent(raw: string): Plan {
   const t = text.toLowerCase().replace(/\s+/g, " ");
   if (!t) return { kind: "help", intent: "unknown" };
 
+  // Definition is not measurement. A public Ask smoke query asking what
+  // GSPC stands for incorrectly returned board totals, not the definition.
+  // Keep this narrow authored answer separate from live measured counts.
+  if (/\b(?:what (?:does|do) (?:the )?gspc (?:stand for|mean)|define (?:the )?gspc|expand (?:the )?gspc|gspc (?:acronym|definition|meaning))\b/.test(t))
+    return { kind: "help", intent: "gspc-definition" };
+
   // 1. A pasted measurement capsule.
   if (/measurement-capsule|capsule_id/.test(t)) {
     const json = firstJsonObject(text);
@@ -245,6 +255,9 @@ export function routeIntent(raw: string): Plan {
     return { kind: "tools", intent: "is there a best model", calls: [{ tool: "board_totals", args: {} }] };
   // 4c. A named model ("qwen3:8b", "is gpt-4o safe?"): what is published about it, read from the list
   //     built from the signed cards. A count is not a safety verdict, and the answer says so.
+  // Read-only published research remains separate from model scores and paid actions.
+  // Preserve the existing authored product/navigation help before lexical research lookup.
+  if (isResearchQuery(text) && !guidanceTopic(text)) return { kind: "tools", intent: "search retained public research", calls: [{tool:"research_evidence_search", args:{query:text}}] };
   const model = extractModel(text);
   if (model) return { kind: "tools", intent: `what is published about ${model}`, calls: [{ tool: "model_lookup", args: { model } }] };
 
@@ -269,11 +282,16 @@ export function routeIntent(raw: string): Plan {
   if (/\bwhat (does|do) [a-z0-9 .'-]{0,40}\bmeasure\b/.test(t))
     return { kind: "tools", intent: "board totals", calls: [{ tool: "board_totals", args: {} }] };
 
+  // Concrete entities, measurements and procurement keep their existing precedence.
+  const topic = guidanceTopic(text);
+  if (topic) return { kind: "help", intent: "guidance", topic };
+
   if (/^(hi|hey|hello|help|menu|start)\b|what can (you|i)|capabilit|which tools|what tools/.test(t)) return { kind: "help", intent: "help" };
   return { kind: "help", intent: "unknown" };
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+const clipText = (s: string, n: number): string => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
 const rec = (v: unknown): Json | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : null);
 
 /** In-process dispatch to the same functions POST /mcp calls. x_payment never passes. */
@@ -317,6 +335,10 @@ export function citationOf(tool: string, p: Json, origin: string): Citation {
     const idx = rec(p.index);
     if (idx && str(idx.source) && idx.state !== "UNREACHABLE") return { tool, record_id: str(idx.head), url: str(idx.source) };
   }
+  if (tool === "research_evidence_search") {
+    const first = Array.isArray(p.results) ? rec(p.results[0]) : null;
+    return {tool, record_id:str(p.source_revision), url:str(first?.url) ?? str(p.source)};
+  }
   const recordId =
     str(p.id) ?? str(capsuleId?.recomputed) ?? str(p.key) ?? str(p.merkle_root) ?? str(p.index_root) ??
     str(p.sha256) ?? str(p.card_sha256) ?? (tool === "get_axis" && str(p.axis) ? `axis:${p.axis}` : null) ??
@@ -338,7 +360,7 @@ const SHOW: Record<string, string[]> = {
   list_cards: [],
   x402_trust: ["as_of", "headline"],
   mcp_trust: ["as_of", "headline", "partial", "doctrine"],
-  corrections_summary: ["count", "signature_state_reported", "signature_verification", "correction_latency", "recent", "note"],
+  corrections_summary: ["count", "signature_state_reported", "signature_verification"],
   model_lookup: ["model", "cards", "axes", "whose", "other_matches", "note"],
   claim_maintenance_register: ["as_of", "totals", "subject_count", "registry_count", "right_of_reply", "does_not_prove", "note"],
   measurement_index: ["as_of", "n_capsules_total", "n_batches", "index_root"],
@@ -381,6 +403,13 @@ function renderOutcome(o: ToolOutcome): string {
       }
       lines.push(`- ${k}: ${fmt(v)}`);
     }
+    if (o.tool === "research_evidence_search") {
+      for (const value of Array.isArray(p.results) ? p.results : []) {
+        const row = rec(value); if (!row) continue;
+        lines.push(`\n**${fmt(row.title)}**\n${fmt(row.excerpt)}\nSource: ${fmt(row.url)}\nSource SHA-256: ${fmt(row.source_sha256)}`);
+      }
+      if (str(p.note)) lines.push(`\n${p.note}`);
+    }
     if (o.tool === "board_totals" && Array.isArray(p.counts)) {
       for (const c of p.counts as Json[]) lines.push(`- ${c.name}: ${fmt(c.value)} (${fmt(c.kind)})`);
       const sep = rec(p.separation);
@@ -391,6 +420,19 @@ function renderOutcome(o: ToolOutcome): string {
       if (idx) lines.push(`- index n_cards_declared: ${fmt(idx.n_cards_declared)}`);
       const store = rec(p.card_store_count_endpoint);
       if (store) lines.push(`- card store count endpoint: ${fmt(store.count)}`);
+    }
+    if (o.tool === "corrections_summary") {
+      // 24 Nov 2026: `recent` and `correction_latency` went through fmt() as raw JSON, so the answer to
+      // "show the latest corrections" ran to ~14,000 characters, 95% of it JSON. Each recent row now reads
+      // as one line: its id, its date and what was wrong, clipped but never reworded.
+      for (const value of Array.isArray(p.recent) ? p.recent : []) {
+        const c = rec(value); if (!c) continue;
+        const wrong = str(c.what_was_wrong);
+        lines.push(`- ${fmt(c.id)} (${str(c.date) ?? "undated"}): ${wrong ? clipText(wrong.replace(/\s+/g, " "), 240) : "no description recorded"}`);
+      }
+      const lat = rec(p.correction_latency);
+      if (lat) lines.push(`- correction_latency: ${fmt(lat.exact)} exact, ${fmt(lat.upper_bound)} upper bound, ${fmt(lat.unmeasured)} unmeasured`);
+      if (str(p.note)) lines.push(`- note: ${p.note}`);
     }
     if (o.tool === "mcp_trust") {
       const en = rec(p.enumeration);
@@ -403,7 +445,7 @@ function renderOutcome(o: ToolOutcome): string {
 }
 
 export const HELP_TEXT =
-  "I answer by calling the same tools as POST /mcp (plus three read-only router reads: corrections, Claim Maintenance and the list of models measured) and quoting their output. I can:\n" +
+  "I answer by calling the same tools as POST /mcp (plus read-only router reads for corrections, Claim Maintenance, model records and retained public research) and quoting their output. I can:\n" +
   "- **board totals** — \"what does the board say\" (board_totals)\n" +
   "- **one axis** — \"how did safety measure\" (get_axis)\n" +
   "- **a model** — \"qwen3:8b\" or \"is gpt-4o safe?\" → how many signed results are on file for it, a count and not a verdict (model_lookup)\n" +
@@ -413,6 +455,7 @@ export const HELP_TEXT =
   "- **a signed card** — paste a 64-hex card id (verify_card); \"is <hex> included in the root\" (verify_inclusion)\n" +
   "- **the public root** — \"show the public root\" (get_root); **signed cards** — \"list signed cards\" (list_cards)\n" +
   "- **x402 doors** — \"x402 census\" (x402_trust); **capsules** — \"measurement index\" (measurement_index)\n" +
+  "- **published research** — Find research on measured reuse (research_evidence_search); source-linked retained notes, not new scores.\n" +
   "- **corrections** — \"show corrections\" (corrections_summary); **Claim Maintenance** — \"claim maintenance status\" (claim_maintenance_register)\n" +
   "- **paid tools** — commission_card, art50_marking_evidence, rwa_evidence, receipts_batch: I return the 402 challenge; payment comes from your own wallet, never from me.\n" +
   "- **how to buy** — wallet or invoice, and what to email: https://councilof.ai/faq/#buying (the chat answers \"how do I buy?\" with the same statement)\n\n" +
@@ -447,6 +490,17 @@ export async function executePlan(
   onEvent?: (e: { phase: "start" | "end"; call: ToolCall; outcome?: ToolOutcome; id: string }) => void | Promise<void>,
 ): Promise<TalkAnswer> {
   if (plan.kind === "help") {
+    if (plan.intent === "gspc-definition") {
+      return {
+        kind: "help", intent: "gspc-definition", grounded: false,
+        answer: "GSPC stands for Governance, Safety, Provenance and Continuity. It is the Council of AI's measurement board, not a conformity certification or a promise that any model is safe.\n\nSource: https://councilof.ai/cite/gspc (published board citation); https://councilof.ai/methodology/.",
+        label: "PUBLISHED_GUIDANCE", tool_calls: [], citations: [],
+        answered_by: "published board citation (authored definition; no tool called)",
+      };
+    }
+    if (plan.intent === "guidance") {
+      return { kind: "help", intent: "guidance", grounded: false, answer: guidanceAnswer(plan.topic), label: "GUIDANCE", tool_calls: [], citations: [], answered_by: "published product guidance (no tool called)" };
+    }
     // The buying answer is authored in _buying.ts (pinned to client/src/lib/buying.ts), never here.
     // It already carries the product links, the written-scope requirement and the boundary that an
     // enquiry purchases, books, pays for and delivers nothing.
@@ -490,7 +544,7 @@ export async function executePlan(
   }
   const answer =
     outcomes.map(renderOutcome).join("\n\n") +
-    "\n\n_Every line above is a field of the named tool's output (the same tools POST /mcp serves). Measurement, not certification; no trust grade is given._";
+    "\n\n_Every line above is a field of the named tool's output (MCP tools or the explicitly named read-only research/record readers). Measurement, not certification; no trust grade is given._";
   return {
     kind: "tools", intent: plan.intent, grounded: true, answer,
     label: outcomes[0]?.label ?? null, tool_calls: outcomes, citations: outcomes.map((o) => o.citation),

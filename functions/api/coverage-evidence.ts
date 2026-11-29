@@ -1,3 +1,5 @@
+import { postObservationState } from "./_bookkeeping_budget";
+import { recordPaidResponse } from "./_x402_delivery_record";
 /**
  * GET /api/coverage-evidence — the TUI-2 coverage evidence row, as an x402 paid door.
  *
@@ -151,10 +153,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     return json(previewBody(prev.id, prev.row));
   }
 
-  if (!asset) {
-    if (hasPaymentHeader(request)) return challenge("required query parameter 'asset' is missing");
-    return json({ error: "bad_request", error_description: "required query parameter 'asset' is missing", hint: "asset = numeric DefiLlama id (or a symbol/name; collisions ask for the id)", kind: KIND, free_preview: `${resourceUrl}?asset=tether&preview=1`, catalog: `${origin}/api/x402` }, 400);
-  }
+  // The bare path IS this door's resource.url (path-scoped above), so a paymentless GET of it is
+  // an indexer or a stranger following the listing: it gets the discovery 402, exactly as the
+  // middleware already answers a paymentless POST of the same path and as /api/wrapper answers
+  // its id-less door. A raw 400 here read as a dead listing. The missing input rides input_note.
+  if (!asset) return challenge("required query parameter 'asset' is missing — asset = numeric DefiLlama id (or a symbol/name; collisions ask for the id)");
 
   const resolved = resolve(asset);
   if (!resolved) {
@@ -198,8 +201,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     network: paid.settlement?.network ?? null,
     bazaar: paid.settlement?.bazaar ?? null,
   };
-  return json(fullBody(id, row, payment), 200, paid.paymentResponse ? { "x-payment-response": paid.paymentResponse } : {});
+  return recordPaidResponse(json(fullBody(id,row,payment),200,paid.paymentResponse?{"x-payment-response":paid.paymentResponse}:{}),{kv:env.REVENUE_KV,transaction:paid.settlement?.transaction,resource:resourceUrl,confirmedPaid:paid.ok,successfulOutput:true,paymentResponse:paid.paymentResponse,buyer:paid.buyer,buyerState:paid.purchaseState,observationState:postObservationState(paid)});
 };
+
+/** Gold-402's gate POSTs {}. Query string still selects the paid tier; body is ignored. */
+export const onRequestPost = onRequestGet;
 
 // HEAD must answer exactly as GET would (same status, PAYMENT-REQUIRED on the 402,
 // no body): Pages answers HEAD with 404 unless the route exports it (_head.test).

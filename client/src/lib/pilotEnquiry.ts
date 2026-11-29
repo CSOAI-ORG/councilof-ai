@@ -32,6 +32,20 @@ export function wrapperEnquiryHref(pair: string, asOf: string): string {
 export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | 'message'> | null {
   const params = new URLSearchParams(search);
   const arm = params.get('arm');
+  if (arm === 'council-membership' || arm === 'council-sponsorship') {
+    const membership = arm === 'council-membership';
+    return {
+      subject: membership ? 'Council of AI organisational membership enquiry' : 'Council of AI sponsorship enquiry',
+      message: [
+        'Organisation and public URL:',
+        'Contact role:',
+        membership ? 'Evidence workflow or recurring support you need:' : 'Programme or public work you would like to support:',
+        'Public output or evidence link, if relevant:',
+        '',
+        'Please reply with eligibility, scope and terms before any payment.',
+      ].join('\n'),
+    };
+  }
   if (arm === 'working-group') return workingGroupEnquiry(params.get('group'), params.get('stage'));
   if (arm === 'invoice') {
     const product = BUYING_ENQUIRIES.find((p) => p.product === params.get('product'));
@@ -101,10 +115,10 @@ export function prepareEnquiry(input: EnquiryFields): EnquiryDraft {
 }
 
 /**
- * The existing Contact form's recipient; never supplied by query or form data. Until 6 Oct 2026
- * this was contact@csoai.org while the footer, JSON-LD, security.txt and the invoice handoff
- * named nicholas@csoai.org; nothing confirms contact@ reaches a monitored inbox, so the form
- * uses the one mailbox constant too.
+ * The existing Contact form's recipient; never supplied by query or form data. It is the one
+ * mailbox constant, like every other surface. From 6 Oct to 16 Nov 2026 that constant was the
+ * owner's own address; since 16 Nov it is contact@csoai.org, which lands in the same
+ * monitored inbox.
  */
 export const CONTACT_ENQUIRY_EMAIL = CONTACT_MAILBOX;
 

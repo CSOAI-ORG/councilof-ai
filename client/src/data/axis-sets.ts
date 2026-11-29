@@ -81,6 +81,10 @@ export interface AxisRow {
   evidence: EvidenceLink[];
   /** The artifact's own note, verbatim. */
   note: string | null;
+  /** A held row's stated limit, verbatim from GET /api/gspc `limit` (the ten subject axes held since
+   *  18 Nov, claim-maintenance and governance, #4680). Any page that prints a figure from the row
+   *  prints this beside it. */
+  limit?: string | null;
   /** Whether a signed per-model card backs THIS row's model and number, as the board itself
    *  declares it (/api/gspc axes[].leader_card_state). null = the board declared no backing card.
    *  Never inferred from the card index: a card filed under the same axis may record a different
@@ -369,6 +373,7 @@ export function loadBoard(raw: unknown, provenance = "Live from the board endpoi
       interval: interval(a.interval),
       measuredOn: a.leader ?? (measured ? a.fleet ?? null : null),
       separation: a.separation ?? null,
+      limit: typeof a.limit === "string" && a.limit.trim() ? a.limit : null,
       runAttestation: attestation,
       whyUnmeasured: measured
         ? null
@@ -830,7 +835,7 @@ export const AXIS_SETS: AxisSet[] = [
       "That a financial row is a rating, a risk opinion, or investment advice. It records which flags an account carries — what that implies about risk is not measured here.",
     ],
     relation:
-      "This page shows only rows cleared for public-page display. The full GET /api/gspc count includes rows withheld from this view pending the owner's release decision, so the visible-row count here can be lower. This is a display filter; the API itself remains public and is the authority for its full count. The other sets measure different things over different populations, so their counts are separate by design.",
+      "This page shows only rows cleared for public-page display. If the owner holds a row back, the full GET /api/gspc count still includes it, so the visible-row count here would then be lower. This is a display filter; the API itself remains public and is the authority for its full count. The other sets measure different things over different populations, so their counts are separate by design.",
     countAuthority: "GET /api/gspc → totals.public_count",
     artifact: { href: "/api/gspc", label: "/api/gspc" },
     detailPage: { href: "/dashboard?tab=board", label: "the full board, axis by axis" },

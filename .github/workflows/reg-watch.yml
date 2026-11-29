@@ -47,7 +47,7 @@ jobs:
             exit 1
           fi
       - name: Test exact mappings, history preservation and archive rendering
-        run: node --test scripts/build-daily-signal.node-test.mjs scripts/build-daily-product.node-test.mjs scripts/build-axis-reports.ownership.test.mjs
+        run: node --test scripts/build-daily-signal.node-test.mjs scripts/build-daily-product.node-test.mjs scripts/daily-maintenance-metadata.node-test.mjs scripts/build-axis-reports.ownership.test.mjs
       - name: Derive reports from the committed public source snapshot
         run: |
           set -euo pipefail
@@ -125,6 +125,41 @@ jobs:
         id: research-watch
         continue-on-error: true
         run: node scripts/research/watch-sources.mjs
+      # Reuse this daily run. No additional schedule, signing or board mutation.
+      - name: Economic source qualification (read-only, metadata summary only)
+        id: economic-qualification
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          PYTHONPATH: scripts
+        run: |
+          set -euo pipefail
+          capture_root=$(mktemp -d)
+          trap 'rm -rf -- "$capture_root"' EXIT
+          receipt="$RUNNER_TEMP/economic-receipt-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          failed=0
+          if ! python3 -m adapters.economic_components "$capture_root/core" --capture --out "$capture_root/qualified.json" > "$capture_root/core.log" 2>&1; then
+            failed=1
+          fi
+          if ! python3 -m adapters.economic_context "$capture_root/context" > "$capture_root/context.log" 2>&1; then
+            failed=1
+          fi
+          python3 -m adapters.economic_receipt --core "$capture_root/core" --context "$capture_root/context" --out "$receipt" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' 'receipt_ready=true' >> "$GITHUB_OUTPUT"
+          if [ "$(jq -r '.uncheckable_sources' "$receipt")" != 0 ]; then failed=1; fi
+          if [ "$failed" != 0 ]; then
+            printf '%s\n' 'Economic sources: one or more UNCHECKABLE; successful sources remain distinct. Candidates remain UNMEASURED.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          printf '%s\n' 'Economic sources: PROBED; candidates remain UNMEASURED. No board update.' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain economic qualification metadata receipt only
+        if: always() && steps.economic-qualification.outputs.receipt_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: economic-source-qualification-receipt
+          path: ${{ runner.temp }}/economic-receipt-${{ github.run_id }}-${{ github.run_attempt }}.json
+          retention-days: 30
+          if-no-files-found: error
       - name: Watchdog source status selftest (offline)
         run: node --test scripts/watchdog/source-status.test.mjs
       - name: Run metadata-only incident-source checks
@@ -139,7 +174,20 @@ jobs:
           set -euo pipefail
           git config user.name "reg-watch"
           git config user.email "nicholas@csoai.org"
-          git add reg-watch-state.json reg-watch-events/ research-watch-state.json research-review-requests/ watchdog-source-status.json watchdog-daily-index.json 2>/dev/null || true
+          # State snapshots are mandatory. Optional event directories may not
+          # exist on a no-event day; never hide a staging error for the snapshots.
+          git add -- reg-watch-state.json research-watch-state.json watchdog-source-status.json watchdog-daily-index.json
+          for entry in reg-watch-events research-review-requests; do
+            if [ -d "$entry" ] || [ -n "$(git ls-files -- "$entry")" ]; then
+              git add -- "$entry"
+            fi
+          done
+          # A live metadata read must refresh its observation timestamp.
+          # Do not label an empty staging result as a successful fresh read.
+          if git diff --cached --quiet -- watchdog-source-status.json; then
+            echo "::error::Watchdog source snapshot was not refreshed and staged."
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "no state change"
             exit 0
@@ -160,7 +208,12 @@ jobs:
         run: node scripts/regulator-calendar.mjs --selftest
       - name: Regulator calendar — compute T-7/T-2/T-0 alerts
         id: calendar
-        run: node scripts/regulator-calendar.mjs --out "$RUNNER_TEMP/regulator-alerts.json"
+        run: |
+          # The live board gives each axis's newest measurement date. Best effort: without it
+          # the alert prints "not read" for that date and still fires.
+          curl -fsS -m 30 -A "csoai-reg-watch (+https://councilof.ai/contact)" https://councilof.ai/api/gspc -o "$RUNNER_TEMP/gspc.json" || rm -f "$RUNNER_TEMP/gspc.json"
+          node scripts/regulator-calendar.mjs --out "$RUNNER_TEMP/regulator-alerts.json" \
+            --board "$RUNNER_TEMP/gspc.json" --windows-out "$RUNNER_TEMP/regulator-windows.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Regulator calendar — open one issue per alert (deduplicated by title)
         if: steps.calendar.outputs.alerts != '0'
         env:

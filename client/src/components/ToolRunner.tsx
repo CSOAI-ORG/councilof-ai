@@ -21,6 +21,7 @@ import {
   type ToolResult,
 } from "../lib/sovTools";
 import { stateMeaning } from "@/lib/resultCard";
+import { CensusToolOutput } from "./CensusToolOutput";
 import { hashArgs, recordToolReceipt } from "@/lib/toolReceipts";
 
 export type JsonSchema = {
@@ -364,6 +365,13 @@ export function challengeFromResult(
         amount,
         resource,
         nonce: typeof a.nonce === "string" ? a.nonce : null,
+        ...(() => {const identity=bag.purchase_request??holder.purchase_request;
+          if(!identity||typeof identity!=="object"||Array.isArray(identity))return {};
+          const r=identity as Record<string,unknown>;
+          return typeof r.url==="string"&&r.resource===resource&&(r.method==="GET"||r.method==="POST")&&
+            typeof r.body_sha256==="string"&&/^[a-f0-9]{64}$/.test(r.body_sha256)
+            ?{purchaseRequest:{url:r.url,resource,method:r.method,body_sha256:r.body_sha256}}:{};
+        })(),
         maxTimeoutSeconds:
           typeof a.maxTimeoutSeconds === "number" ? a.maxTimeoutSeconds : null,
         extra:
@@ -1243,7 +1251,9 @@ export default function ToolRunner({
                       </button>
                     </div>
                   </header>
-                  {output.result.text.length > 4000 ? (
+                  {active.name === "x402_trust" ? (
+                    <CensusToolOutput result={output.result} />
+                  ) : output.result.text.length > 4000 ? (
                     <details className="bg-[#04120c]">
                       <summary className="cursor-pointer px-4 py-3 text-xs font-semibold text-emerald-50">
                         View complete machine response ({output.result.text.length.toLocaleString()} characters)

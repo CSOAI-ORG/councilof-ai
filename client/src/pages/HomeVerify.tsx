@@ -1,6 +1,9 @@
 /** Council of AI front door: one proposition, one results surface, distinct next steps. */
+import { HomeWatchdog, HomeLearningJourney, HomeJourneyQuestions } from "@/components/home/HomePublicJourney";
+import HomeDistribution from "@/components/home/HomeDistribution";
 import HomeHero from "@/components/home/HomeHero";
 import HomeResults from "@/components/home/HomeResults";
+import HomeMine from "@/components/home/HomeMine";
 import HomeProducts from "@/components/home/HomeProducts";
 import HomeEvidence from "@/components/home/HomeEvidence";
 import HomeDevelopers from "@/components/home/HomeDevelopers";
@@ -44,10 +47,17 @@ export default function HomeVerify() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_LD) }}
       />
       <HomeHero />
+      <HomeWatchdog />
       <HomeResults />
+      {/* Public distribution figures (own artifact + 48h staleness guard).
+          Restored 2026-11-16 after the Sep rebuild left it composed nowhere. */}
+      <HomeDistribution />
+      <HomeMine />
       <HomeProducts />
+      <HomeLearningJourney />
       <HomeEvidence />
       <HomeDevelopers />
+      <HomeJourneyQuestions />
       <HomeUpdates />
     </div>
   );

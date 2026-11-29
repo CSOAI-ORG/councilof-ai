@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
+import { distributionRead } from "./llms-txt-distribution.mjs";
 
 /**
  * scripts/llms-txt.mjs opens "llms.txt / llms-full.txt — DERIVED, never typed", and it was right
@@ -270,11 +271,20 @@ describe("llms distribution and timestamp sections are derived, stated and bound
     expect(src).toMatch(/readJSON\("public\/interop\/ots\/manifest\.json"\)/);
   });
 
-  it("every published download figure is the artifact's own value", () => {
+  // The figures are CSOAI's and MEOK AI Labs' own by_entity rows, never the account's `totals`, which
+  // adds the two (18 Nov 2026; scripts/llms-txt-distribution.test.ts). Each entity prints both of its
+  // windows or neither, by the home page's rule.
+  const printedRows = () => {
+    const read = distributionRead(dist);
+    expect(read.reason, "the committed census is readable by the producer's rule").toBeUndefined();
+    const pairs = [["CSOAI", read.csoai], ...(read.meok ? [["MEOK AI Labs", read.meok]] : [])] as const;
+    return pairs.flatMap(([entity, w]: any) => [[`${entity} since first release`, w.lifetime], [`${entity} 30-day`, w.recent]]);
+  };
+
+  it("every published download figure is the artifact's own by_entity value", () => {
     for (const f of files) {
       const out = R(f);
-      expect(out, `${f} must print the artifact's 30-day total`).toContain(fmt(dist.totals.downloads_30d.value));
-      expect(out, `${f} must print the artifact's cumulative total`).toContain(fmt(dist.totals.downloads_all_time.value));
+      for (const [name, row] of printedRows()) expect(out, `${f} must print ${name}`).toContain(fmt(row.value));
       expect(out, `${f} must print the package population`).toContain(fmt(dist.packages.length));
     }
   });
@@ -282,15 +292,15 @@ describe("llms distribution and timestamp sections are derived, stated and bound
   it("no download figure is printed without its state and its denominator", () => {
     for (const f of files) {
       const out = R(f);
-      for (const key of ["downloads_30d", "downloads_all_time"] as const) {
-        const row = dist.totals[key];
+      for (const [name, row] of printedRows()) {
         const line = out.split("\n").find((l: string) => l.includes(fmt(row.value)) && l.includes("state"));
-        expect(line, `${f}: ${key} is printed without a state`).toBeTruthy();
-        expect(line, `${f}: ${key} is printed without covered/attempted`)
+        expect(line, `${f}: ${name} is printed without a state`).toBeTruthy();
+        expect(line, `${f}: ${name} is printed without covered/attempted`)
           .toContain(`${fmt(row.covered)} of ${fmt(row.attempted)}`);
-        expect(line, `${f}: ${key} is printed without the artifact's as_of`).toContain(row.as_of);
+        expect(line, `${f}: ${name} is printed without the artifact's as_of`).toContain(row.as_of);
+        if (row.state === "PARTIAL") expect(line, `${f}: a PARTIAL figure is a lower bound`).toMatch(/LOWER BOUND/);
       }
-      expect(out, `${f} must say a PARTIAL total is a lower bound`).toMatch(/LOWER BOUND/);
+      expect(out, `${f} must keep: a download is not adoption`).toMatch(/A download is distribution\. It is not adoption/);
     }
   });
 
@@ -454,5 +464,56 @@ describe("a frozen candidate re-checks green at a later wall-clock time", () => 
   it("the check still has teeth: a future as_of, or a section with none, is red", () => {
     expect(otsAsOfVerdict(otsRecordedAsOf(frozenSection(LATER_WALL_CLOCK)), CANDIDATE_AS_OF)).toBeTruthy();
     expect(otsAsOfVerdict(null, LATER_WALL_CLOCK)).toBeTruthy();
+  });
+});
+
+/**
+ * The lead (the blockquote under the title) is what an answer engine quotes first (front-door lane,
+ * 21 Nov 2026; one story with the home hero, /about/ and /investors/ since 24 Nov). It makes each
+ * claim plainly, with its live source on the same line. It prints no board count and no download
+ * figure: counts are read from GET /api/gspc, and download figures appear only in the Distribution
+ * section, which the census producer writes. It carries no word the outward gate refuses, because
+ * the claim boundary right below it states what we do not do.
+ */
+describe("the llms.txt lead puts a source beside every claim", () => {
+  const lead = (f: string) => R(f).split("\n").slice(1).filter((l) => l.startsWith("> "));
+  const LEAD_SOURCES: [string, RegExp, string][] = [
+    ["what we measure", /measures AI models, agents and the systems they call/, "https://councilof.ai/methodology/"],
+    ["the company record", /UK Companies House 16939677/, "https://find-and-update.company-information.service.gov.uk/company/16939677"],
+    ["the live board", /The results are on a live board, free to read/, "https://councilof.ai/api/gspc"],
+    ["free verification", /re-check our signed records for free, with no account/, "https://councilof.ai/gspc-verify/"],
+    ["the public keys", /public keys/, "https://csoai.org/.well-known/did.json"],
+    ["the corrections ledger", /Our corrections are published in a signed ledger/, "https://councilof.ai/api/corrections"],
+    ["distribution", /downloads of CSOAI's own packages/, "https://councilof.ai/interop/distribution-latest.json"],
+    ["the drafts that cite ours", /another author's Internet-Drafts cite our IETF Internet-Drafts/, "https://datatracker.ietf.org/doc/draft-templeman-scitt-framing-space/referencedby/"],
+    ["the W3C test set", /W3C AI KR Community Group/, "https://github.com/w3c-cg/aikr/pull/25"],
+    ["the x402 proposal", /x402 Foundation/, "https://github.com/x402-foundation/x402/issues/4127"],
+    ["where we take part", /Where we take part/, "https://councilof.ai/memberships/"],
+    ["the dispute route", /To object to, dispute or request a correction/, "https://councilof.ai/dispute/"],
+  ];
+
+  for (const f of ["scripts/llms/llms.txt.tmpl", "public/llms.txt"]) {
+    it(`${f}: each claim sits on the same line as its source`, () => {
+      const lines = lead(f);
+      expect(lines.length).toBeGreaterThanOrEqual(5);
+      for (const [name, claim, source] of LEAD_SOURCES) {
+        const line = lines.find((l) => claim.test(l));
+        expect(line, `the lead no longer says ${name}`).toBeTruthy();
+        expect(line, `${name} has lost its source`).toContain(source);
+      }
+    });
+  }
+
+  it("the published lead is the template's lead, word for word", () => {
+    expect(lead("public/llms.txt")).toEqual(lead("scripts/llms/llms.txt.tmpl"));
+  });
+
+  it("types no board count or download figure, and carries no word the outward gate refuses", () => {
+    const text = lead("public/llms.txt").join("\n");
+    expect(text, "board counts are read from GET /api/gspc, never frozen into the lead").not.toMatch(/\b\d+\s+(?:axes|axis|measured)\b/i);
+    expect(text, "download figures belong to the Distribution section, written from the census").not.toMatch(/\d{1,3}(?:,\d{3})+/);
+    expect(text).toContain("A download is distribution, not adoption, and MEOK AI Labs' packages are never added to ours.");
+    expect(text).not.toMatch(/certif|accredit|endorse|compliant/i);
+    expect(text, "a membership label waits on /interop/memberships.json").not.toMatch(/Linux Foundation|\bLF\b/);
   });
 });

@@ -101,6 +101,56 @@
           "free": {
             "const": true
           },
+          "freshness": {
+            "description": "Signed census timestamp age at evaluated_at, separate from signature validity or current delivery. Responses may be cached for 300 seconds; consumers needing current age re-evaluate as_of. The 27-hour display budget follows the existing daily job health window.",
+            "properties": {
+              "age_seconds": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "as_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "current_delivery_proven": {
+                "const": false
+              },
+              "evaluated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "max_age_seconds": {
+                "const": 97200
+              },
+              "scope": {
+                "const": "SIGNED_CENSUS_TIMESTAMP_ONLY"
+              },
+              "state": {
+                "enum": [
+                  "WITHIN_READBACK_BUDGET",
+                  "STALE",
+                  "UNCHECKABLE"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "evaluated_at",
+              "as_of",
+              "age_seconds",
+              "max_age_seconds",
+              "scope",
+              "current_delivery_proven"
+            ],
+            "type": "object"
+          },
           "index": {
             "type": [
               "object",
@@ -785,7 +835,7 @@
         }
       ],
       "description": "RWA asset evidence: one signed card of one XRPL issued asset's on-ledger state, read live per request. Reads the AccountRoot flags, Domain, the two-way xrp-ledger.toml check and the gateway obligation, each raw fetch hashed. States: PROBED, UNCHECKABLE (an unreachable source is never a failure) or UNMEASURED. Free unsigned preview; verification is free.",
-      "free_preview": "https://councilof.ai/api/rwa/evidence?asset=<symbol>&preview=1",
+      "free_preview": "https://councilof.ai/api/rwa/evidence?asset=RLUSD&preview=1",
       "method": "GET",
       "paid_for": "issuance",
       "url": "https://councilof.ai/api/rwa/evidence?asset=RLUSD"
@@ -841,7 +891,7 @@
         }
       ],
       "description": "Wrapped-asset parity evidence: one signed card of one bridged or wrapped token pair, read live from public RPC. Reads the wrapped totalSupply and the origin-chain bridge-escrow balance at finalized blocks whose hash a second RPC operator confirmed, raw reads hashed. States: ESCROW_PARITY_READ, UNCHECKABLE_NATIVE_ISSUANCE, INDEXED_CUSTODIAL or UNMEASURED. UNMEASURED answers 200 preview-only and is never sold. Free preview; verification is free.",
-      "free_preview": "https://councilof.ai/api/wrapper?id=<wrapped-symbol:chain>&preview=1",
+      "free_preview": "https://councilof.ai/api/wrapper?id=usdc.e:arbitrum&preview=1",
       "method": "GET",
       "no_sale": {
         "body": {

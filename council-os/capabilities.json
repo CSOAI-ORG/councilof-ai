@@ -2405,6 +2405,35 @@
       "paid_for": "assembly"
     },
     {
+      "id": "api-coverage-evidence-post",
+      "kind": "http",
+      "path": "/api/coverage-evidence",
+      "method": "POST",
+      "name": "Coverage evidence (POST)",
+      "description": "GET /api/coverage-evidence — the TUI-2 coverage evidence row, as an x402 paid door.",
+      "description_state": "DOCUMENTED",
+      "audience": "both",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.coverage-evidence/0.1"
+      ],
+      "surfaces": [
+        "llms",
+        "nav"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/coverage-evidence",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/coverage-evidence.ts"
+    },
+    {
       "id": "api-coverage-truth",
       "kind": "http",
       "path": "/api/coverage-truth",
@@ -3815,6 +3844,33 @@
         "safe": true
       },
       "source": "functions/api/include.ts"
+    },
+    {
+      "id": "api-institutions",
+      "kind": "http",
+      "path": "/api/institutions",
+      "method": "GET",
+      "name": "Institutions register",
+      "description": "GET /api/institutions — the dated institutions register, derived in-process from the committed artifact public/interop/institutions-register.json (schema csoai.institutions-register/0.1). Totals count the register's own rows by kind, labelled catalogued; rows are observations, never a count of customers.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.institutions/0.1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/institutions",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/institutions.ts"
     },
     {
       "id": "api-interop-bulk",
@@ -5825,6 +5881,34 @@
       "source": "functions/api/request-attestation.ts"
     },
     {
+      "id": "api-research-commons",
+      "kind": "http",
+      "path": "/api/research-commons",
+      "method": "GET",
+      "name": "Research commons",
+      "description": "GET /api/research-commons — read-only CouncilOS/H.I.M. consumer of the isolated EAT feed's daily source metadata.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.auto-eat.research-commons/0.1",
+        "csoai.councilos-eat-research-commons/0.1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/research-commons",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/research-commons.ts"
+    },
+    {
       "id": "api-research-plan",
       "kind": "http",
       "path": "/api/research-plan",
@@ -7323,6 +7407,35 @@
       "paid_for": "assembly"
     },
     {
+      "id": "api-wrapper-changes-post",
+      "kind": "http",
+      "path": "/api/wrapper/changes",
+      "method": "POST",
+      "name": "Wrapper changes (POST)",
+      "description": "GET /api/wrapper/changes?id=<pair> — delta of wrapped supply and escrow since the previous ledger snapshot (from public/interop/wrapped-asset-parity-*.json).",
+      "description_state": "DOCUMENTED",
+      "audience": "both",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.wrapper.changes/0.1"
+      ],
+      "surfaces": [
+        "llms",
+        "nav"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/wrapper/changes",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/wrapper/changes.ts"
+    },
+    {
       "id": "api-wrapper-index-json",
       "kind": "http",
       "path": "/api/wrapper/index.json",
@@ -8512,7 +8625,7 @@
       "id": "board_totals",
       "kind": "mcp_tool",
       "name": "board_totals",
-      "description": "Live GSPC board totals from https://councilof.ai/api/gspc. Returns the slot count and the measured count as two labelled numbers WITH their kind — a slot is a declared position on the board, a measurement is a real run behind it; the two are never summed and never swapped — plus the board's separation line, and as_of dates for the board and for this fetch. Compact by default; pass detail \"full\" for the long-form count grammar, the per-family counts and the board's full measured_on block. We measure, never certify. If the board cannot be fetched the answer is a distinct UNREACHABLE state: no cached number is ever presented as live.",
+      "description": "Read the live GSPC board overview. Use this for declared, measured and unmeasured counts; use get_axis for one dimension and verify_card for one signed record. The default summary includes distinct count kinds, separation (TIE and UNTESTED are not wins) and source dates. detail=\"full\" adds count grammar, family totals and the full measured_on block, preserving the legacy full payload. Fetch failure is UNREACHABLE, never a cached live result. Measurement, not certification or authority to act.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -8652,7 +8765,7 @@
       "id": "get_axis",
       "kind": "mcp_tool",
       "name": "get_axis",
-      "description": "One axis row from the live GSPC board at https://councilof.ai/api/gspc — every axis the board carries, behavioural and financial families alike, addressed by the axis id exactly as the board spells it: n, accuracy, interval, MEASURED or UNMEASURED status, family, kind, the bank or run-artifact URL behind the row, and dates. An unmeasured axis is a first-class answer — a declared slot with no run behind it, published so the gap is visible — never an error and never a zero. Never a certification.",
+      "description": "Read one live board dimension by its axis id. Prefer this when a dimension is supplied or selected at runtime; axis_* tools select one fixed dimension with no arguments. Use board_totals for the overview. Returns applicable metrics, original evidence dates and links; a leader is named only when SEPARATED. UNMEASURED is not zero or pass/fail; BAD_INPUT, NOT_ON_BOARD and UNREACHABLE remain distinct. Check the referenced method before comparing results. Measurement, not certification or permission.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -8708,7 +8821,7 @@
       "id": "get_root",
       "kind": "mcp_tool",
       "name": "get_root",
-      "description": "GET the permissionless public-root at https://councilof.ai/root.json. Returns merkle_root, card_count, as_of, and UNMEASURED notes. Separate from GSPC. Three states: VALID (fetched), UNREACHABLE (could not fetch), UNCHECKABLE (body unreadable). Never a certificate.",
+      "description": "Read the published public-root metadata at https://councilof.ai/root.json. Returns merkle_root, card_count, as_of, kind and note. VALID means the JSON was retrieved; it does not verify a signature or a measurement. UNREACHABLE means the root response could not be read. Separate from GSPC measurement. Never a certificate.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",

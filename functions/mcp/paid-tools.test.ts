@@ -330,6 +330,8 @@ describe("/mcp tools/list — the free list then the paid list, catalogue free, 
     // stdio_alternative must not assert what another package's current version ships — that drifts on
     // its release schedule. It states the mechanism instead.
     expect(g.stdio_alternative).toMatch(MECHANISM);
+    // The second channel this door reads since #4517 is named where a client reads how to pay.
+    expect(g.stdio_alternative).toContain('_meta["x402/payment"]');
     expect(g.stdio_alternative).not.toMatch(WRONG_REASON);
     const i = await call(
       rpc("initialize", {
@@ -338,7 +340,7 @@ describe("/mcp tools/list — the free list then the paid list, catalogue free, 
         clientInfo: { name: "t", version: "0" },
       }),
     );
-    expect(i.result.serverInfo.version).toBe("1.4.4");
+    expect(i.result.serverInfo.version).toBe("1.5.0");
     // Counts are derived from the two definition files, never typed (2026-09-15: the text said
     // "Eight free" while tools/list served nine free tools).
     expect(i.result.instructions).toContain(`${FREE.tools.length} free read-only tools`);
@@ -348,6 +350,7 @@ describe("/mcp tools/list — the free list then the paid list, catalogue free, 
     expect(i.result.instructions).toMatch(/witness_hash is quarantined/);
     expect(i.result.instructions).toMatch(/Measurement, not certification/);
     expect(i.result.instructions).toMatch(MECHANISM);
+    expect(i.result.instructions).toContain('_meta["x402/payment"]');
     expect(i.result.instructions).not.toMatch(WRONG_REASON);
   });
 });
@@ -417,25 +420,325 @@ describe("/mcp tools/call — paid tools", () => {
     expect(JSON.stringify(r)).not.toContain(token);
   });
 
-  // PAYMENT SEMANTICS UNCHANGED by the 2026-09-26 isError switch: payment is read ONLY from the
-  // x_payment argument. A client that puts a payload in _meta["x402/payment"] (the x402 MCP
-  // transport's field, not read here yet) gets the challenge again, and nothing is forwarded.
-  it("a payload sent only in _meta['x402/payment'] is not forwarded: same challenge, nothing charged", async () => {
+  // x402 MCP transport, "Payment Payload Transmission" and "Settlement Response Delivery"
+  // (x402-foundation/x402 specs/transports-v2/mcp.md). Until 2026-11-20 payment was read only from
+  // the x_payment argument: a client that followed the spec and retried with its PaymentPayload in
+  // _meta["x402/payment"] was sent the challenge again on every retry and could never buy.
+  const META_PAYLOAD = {
+    x402Version: 2,
+    accepted: { scheme: "exact", network: "eip155:8453", amount: "100000", payTo: "0xpay" },
+    payload: { signature: "0xabc", authorization: { from: "0xpayer", note: "naïve — non-ASCII survives" } },
+  };
+  // Exactly what the metered route does with X-PAYMENT (functions/api/_x402.ts verifyX402Payment):
+  // atob, then JSON.parse, with no UTF-8 step. A header this door builds must survive that.
+  const decodeHeader = (value: string | null) => JSON.parse(atob((value ?? "").trim()));
+
+  it("a payload in _meta['x402/payment'] reaches the route as X-PAYMENT, and the settlement comes back in _meta", async () => {
     const seen = stubOrigin({ deployed: ["/api/request-attestation"] });
     const r = await call(
       rpc("tools/call", {
         name: "commission_card",
         arguments: { subject: "qwen3" },
-        _meta: { "x402/payment": { x402Version: 2, payload: { signature: "0xabc" } } },
+        _meta: { "x402/payment": META_PAYLOAD },
       }),
     );
-    expect(r.result.isError).toBe(true);
-    const sc = r.result.structuredContent;
-    expect(sc.status).toBe("PAYMENT_REQUIRED");
-    expect(sc.payment_presented).toBe(false);
-    expect(sc.nothing_charged).toBe(true);
     expect(seen).toHaveLength(1);
-    expect(seen[0].headers.get("x-payment")).toBeNull();
+    expect(decodeHeader(seen[0].headers.get("x-payment"))).toEqual(META_PAYLOAD);
+    expect(r.result.isError).toBe(false);
+    const sc = r.result.structuredContent;
+    expect(sc.status).toBe("DELIVERED");
+    expect(sc.payment_presented).toBe(true);
+    expect(sc.settlement_state).toBe("REPORTED_BY_ROUTE");
+    expect(sc.nothing_charged).toBeUndefined();
+    const meta = (r.result as unknown as { _meta?: Record<string, { success: boolean; transaction: string }> })._meta;
+    expect(meta?.["x402/payment-response"]).toMatchObject({ success: true, transaction: `0x${"a".repeat(64)}` });
+    // The payment itself is never echoed back.
+    expect(JSON.stringify(r)).not.toContain("0xabc");
+  });
+
+  it("the x_payment argument is unchanged, and its settlement is also returned in _meta", async () => {
+    const seen = stubOrigin({ deployed: ["/api/request-attestation"] });
+    const r = await call(
+      rpc("tools/call", { name: "commission_card", arguments: { subject: "qwen3", x_payment: "eyJ4NDAyIjoxfQ==" } }),
+    );
+    expect(seen[0].headers.get("x-payment")).toBe("eyJ4NDAyIjoxfQ==");
+    expect(r.result.structuredContent.status).toBe("DELIVERED");
+    const meta = (r.result as unknown as { _meta?: Record<string, { success: boolean }> })._meta;
+    expect(meta?.["x402/payment-response"]).toMatchObject({ success: true });
+  });
+
+  it("no settlement is invented: no receipt header, or an unreadable one, leaves _meta off the result", async () => {
+    for (const receipt of [false, "unreadable"] as const) {
+      stubOrigin({ deployed: ["/api/request-attestation"], receipt });
+      const r = await call(
+        rpc("tools/call", {
+          name: "commission_card",
+          arguments: { subject: "qwen3" },
+          _meta: { "x402/payment": META_PAYLOAD },
+        }),
+      );
+      expect(r.result.structuredContent.status).toBe("DELIVERED");
+      expect((r.result as unknown as { _meta?: unknown })._meta).toBeUndefined();
+    }
+  });
+
+  it("a refused _meta payment gets the challenge again as an error, with no settlement in _meta", async () => {
+    const seen = stubOrigin({ deployed: ["/api/request-attestation"], paidOk: false });
+    const r = await call(
+      rpc("tools/call", {
+        name: "commission_card",
+        arguments: { subject: "qwen3" },
+        _meta: { "x402/payment": META_PAYLOAD },
+      }),
+    );
+    expect(decodeHeader(seen[0].headers.get("x-payment"))).toEqual(META_PAYLOAD);
+    expect(r.result.isError).toBe(true);
+    const sc = r.result.structuredContent as unknown as Record<string, unknown>;
+    expect(sc.status).toBe("PAYMENT_REQUIRED");
+    expect(sc.x402Version).toBe(2);
+    expect(sc.payment_presented).toBe(true);
+    expect(sc.settlement_state).toBe("UNCONFIRMED");
+    expect((r.result as unknown as { _meta?: unknown })._meta).toBeUndefined();
+  });
+
+  it("payment in both channels is refused before any request is made", async () => {
+    const seen = stubOrigin({ deployed: ["/api/request-attestation"] });
+    const r = await call(
+      rpc("tools/call", {
+        name: "commission_card",
+        arguments: { subject: "qwen3", x_payment: "eyJ4NDAyIjoxfQ==" },
+        _meta: { "x402/payment": META_PAYLOAD },
+      }),
+    );
+    expect(seen).toHaveLength(0);
+    expect(r.result.isError).toBe(true);
+    const sc = r.result.structuredContent as unknown as Record<string, unknown>;
+    expect(sc.status).toBe("BAD_ARGUMENTS");
+    expect(sc.reason).toMatch(/not both/);
+    expect(sc.nothing_charged).toBe(true);
+    expect(sc.payment_forwarded).toBe(false);
+  });
+
+  it("a _meta payment that is not an object, or is oversized, is refused before any request is made", async () => {
+    for (const bad of ["eyJ4NDAyIjoxfQ==", ["x"], 7, { pad: "x".repeat(17 * 1024) }]) {
+      const seen = stubOrigin({ deployed: ["/api/request-attestation"] });
+      const r = await call(
+        rpc("tools/call", { name: "commission_card", arguments: { subject: "qwen3" }, _meta: { "x402/payment": bad } }),
+      );
+      expect(seen).toHaveLength(0);
+      expect(r.result.isError).toBe(true);
+      const sc = r.result.structuredContent as unknown as Record<string, unknown>;
+      expect(sc.status).toBe("BAD_ARGUMENTS");
+      expect(sc.nothing_charged).toBe(true);
+    }
+  });
+
+  it("a free preview stays free: preview=true with a _meta payment is refused, nothing forwarded", async () => {
+    const seen = stubOrigin({ deployed: ["/api/receipts/batch"] });
+    const r = await call(
+      rpc("tools/call", {
+        name: "receipts_batch",
+        arguments: { from: "2026-08-31T00:00:00Z", preview: true },
+        _meta: { "x402/payment": META_PAYLOAD },
+      }),
+    );
+    expect(seen).toHaveLength(0);
+    expect(r.result.structuredContent.status).toBe("BAD_ARGUMENTS");
+    expect(r.result.structuredContent.reason).toMatch(/preview is free/);
+  });
+
+  it("a free tool never forwards a _meta payment", async () => {
+    const seen: Request[] = [];
+    vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
+      const req = u instanceof Request ? u : new Request(String(u), init);
+      seen.push(req);
+      return new Response(JSON.stringify({ totals: { public_count: 1 } }), { status: 200 });
+    });
+    await call(
+      rpc("tools/call", { name: "board_totals", arguments: {}, _meta: { "x402/payment": META_PAYLOAD } }),
+    );
+    for (const req of seen) {
+      expect(req.headers.get("x-payment")).toBeNull();
+      expect(req.headers.get("payment-signature")).toBeNull();
+    }
+  });
+
+  it("the header is pure ASCII, so a non-ASCII payload reads the same under the route's decoder", async () => {
+    const seen = stubOrigin({ deployed: ["/api/request-attestation"] });
+    const payload = { ...META_PAYLOAD, resource: { url: `${ORIGIN}/api/request-attestation?subject=qwen3`, description: "Évidence — 測定 · 🧪" } };
+    await call(
+      rpc("tools/call", { name: "commission_card", arguments: { subject: "qwen3" }, _meta: { "x402/payment": payload } }),
+    );
+    const header = seen[0].headers.get("x-payment") ?? "";
+    expect(atob(header)).toMatch(/^[\x20-\x7e]+$/);
+    expect(decodeHeader(header)).toEqual(payload);
+  });
+
+  it("a request on the current protocol version carries its _meta payment to the route as well", async () => {
+    const seen = stubOrigin({ deployed: ["/api/request-attestation"] });
+    const CURRENT = "2026-07-28";
+    const response = await onRequest({
+      request: new Request(`${ORIGIN}/mcp`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "MCP-Protocol-Version": CURRENT,
+          "Mcp-Method": "tools/call",
+          "Mcp-Name": "commission_card",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: "modern-pay",
+          method: "tools/call",
+          params: {
+            name: "commission_card",
+            arguments: { subject: "qwen3" },
+            _meta: {
+              "io.modelcontextprotocol/protocolVersion": CURRENT,
+              "io.modelcontextprotocol/clientCapabilities": {},
+              "x402/payment": META_PAYLOAD,
+            },
+          },
+        }),
+      }),
+      env: {},
+      params: {},
+    } as never);
+    const r = await decode(response, "modern-pay");
+    expect(r.error).toBeUndefined();
+    expect(seen).toHaveLength(1);
+    expect(decodeHeader(seen[0].headers.get("x-payment"))).toEqual(META_PAYLOAD);
+    expect(r.result.structuredContent.status).toBe("DELIVERED");
+    const meta = (r.result as unknown as { _meta?: Record<string, { success: boolean }> })._meta;
+    expect(meta?.["x402/payment-response"]).toMatchObject({ success: true });
+  });
+
+  // receipts_batch: the unpaid call may omit `to`, and the challenge names the window end. A spec
+  // client retries with the same arguments, so the window it pays for is the one its payload names.
+  const BATCH_FROM = "2026-08-31T00:00:00Z";
+  const BATCH_TO = "2026-09-01T00:00:00.000Z";
+  const batchPayload = (resource: unknown) => ({ ...META_PAYLOAD, resource });
+
+  it("receipts_batch: a _meta payment without `to` buys the window its payload's resource names", async () => {
+    const seen = stubOrigin({ deployed: ["/api/receipts/batch"] });
+    const r = await call(
+      rpc("tools/call", {
+        name: "receipts_batch",
+        arguments: { from: BATCH_FROM },
+        _meta: {
+          "x402/payment": batchPayload({
+            url: `${ORIGIN}/api/receipts/batch?from=${encodeURIComponent(BATCH_FROM)}&to=${encodeURIComponent(BATCH_TO)}`,
+          }),
+        },
+      }),
+    );
+    expect(seen).toHaveLength(1);
+    const asked = new URL(seen[0].url).searchParams;
+    expect(asked.get("from")).toBe(BATCH_FROM);
+    expect(asked.get("to")).toBe(BATCH_TO);
+    expect(seen[0].headers.get("x-payment")).toBeTruthy();
+    expect(r.result.structuredContent.status).toBe("DELIVERED");
+  });
+
+  it("receipts_batch: an explicit `to` argument is never overridden by the payload", async () => {
+    const seen = stubOrigin({ deployed: ["/api/receipts/batch"] });
+    await call(
+      rpc("tools/call", {
+        name: "receipts_batch",
+        arguments: { from: BATCH_FROM, to: "2026-08-31T12:00:00Z" },
+        _meta: {
+          "x402/payment": batchPayload({
+            url: `${ORIGIN}/api/receipts/batch?from=${encodeURIComponent(BATCH_FROM)}&to=${encodeURIComponent(BATCH_TO)}`,
+          }),
+        },
+      }),
+    );
+    expect(new URL(seen[0].url).searchParams.get("to")).toBe("2026-08-31T12:00:00Z");
+  });
+
+  it("receipts_batch: a payload naming another origin, route or window start supplies no `to`", async () => {
+    const q = `from=${encodeURIComponent(BATCH_FROM)}&to=${encodeURIComponent(BATCH_TO)}`;
+    for (const resource of [
+      { url: `https://example.com/api/receipts/batch?${q}` },
+      { url: `${ORIGIN}/api/evidence-bundle?${q}` },
+      { url: `${ORIGIN}/api/receipts/batch?from=2026-01-01T00%3A00%3A00Z&to=${encodeURIComponent(BATCH_TO)}` },
+      { url: "not a url" },
+      undefined,
+    ]) {
+      const seen = stubOrigin({ deployed: ["/api/receipts/batch"] });
+      const r = await call(
+        rpc("tools/call", {
+          name: "receipts_batch",
+          arguments: { from: BATCH_FROM },
+          _meta: { "x402/payment": batchPayload(resource) },
+        }),
+      );
+      expect(seen).toHaveLength(0);
+      expect(r.result.structuredContent.status).toBe("BAD_ARGUMENTS");
+      expect(r.result.structuredContent.reason).toMatch(/to is required when paying/);
+    }
+  });
+
+  it("the challenge names both ways to pay", async () => {
+    stubOrigin({ deployed: ["/api/request-attestation"] });
+    const r = await call(rpc("tools/call", { name: "commission_card", arguments: { subject: "qwen3" } }));
+    const sc = r.result.structuredContent as unknown as { how_to_pay: string; nothing_charged: boolean };
+    expect(sc.nothing_charged).toBe(true);
+    expect(sc.how_to_pay).toMatch(/x_payment=/);
+    expect(sc.how_to_pay).toContain('_meta["x402/payment"]');
+    // 24 Nov 2026: real models put _meta beside params and tried base64 by hand. The text now says
+    // where _meta goes, puts the channel that needs no encoding first, and says base64 is optional.
+    expect(sc.how_to_pay).toContain('params._meta["x402/payment"]');
+    expect(sc.how_to_pay).toMatch(/never at the top level/);
+    expect(sc.how_to_pay.indexOf("params._meta")).toBeLessThan(sc.how_to_pay.indexOf("x_payment="));
+    expect(sc.how_to_pay).toMatch(/base64 is not required/);
+    expect(sc.how_to_pay).toMatch(/must be a string, not an object/);
+  });
+
+  // What the text promises about x_payment is what the route does: functions/api/_x402.ts reads the
+  // header as JSON when it starts with "{", and as base64 otherwise. The wrapper must pass both through.
+  it("x_payment reaches the route unchanged as JSON text or as base64", async () => {
+    const seen: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const req = input instanceof Request ? input : new Request(String(input));
+        seen.push(req.headers.get("x-payment") ?? "");
+        return new Response(JSON.stringify({ x402Version: 2, error: "Payment required", accepts: [] }), { status: 402, headers: { "content-type": "application/json" } });
+      }),
+    );
+    const payload = JSON.stringify({ x402Version: 2, payload: { signature: "0xabc" } });
+    for (const form of [payload, btoa(payload)]) {
+      await call(rpc("tools/call", { name: "commission_card", arguments: { subject: "qwen3", x_payment: form } }));
+      expect(seen.at(-1)).toBe(form);
+    }
+  });
+
+  it("a top-level _meta is refused with words that say where it belongs, and nothing is run", async () => {
+    const fetched = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetched);
+    const body = { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "commission_card", arguments: { subject: "qwen3" } }, _meta: { "x402/payment": { x402Version: 2 } } };
+    const post = (path: string) =>
+      onRequest({
+        request: new Request(`https://councilof.ai${path}`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) }),
+        env: {},
+        waitUntil: () => {},
+      } as never);
+    const full = await post("/mcp");
+    expect(full.status).toBe(400);
+    const fullBody = (await full.json()) as { error: { code: number; message: string }; id: number };
+    expect(fullBody.error.code).toBe(-32600);
+    expect(fullBody.id).toBe(4);
+    expect(fullBody.error.message).toContain('params._meta["x402/payment"]');
+    expect(fullBody.error.message).toMatch(/Nothing was run and nothing was charged/);
+    // The free door refuses it too, and says nothing about payment.
+    const free = await post("/mcp/free");
+    const freeBody = (await free.json()) as { error: { code: number; message: string } };
+    expect(freeBody.error.code).toBe(-32600);
+    expect(freeBody.error.message).toMatch(/params\._meta/);
+    expect(freeBody.error.message).not.toMatch(/x402|pay|charg/i);
+    expect(fetched).not.toHaveBeenCalled();
   });
 
   it("paid: keeps delivery distinct while reporting a present, unverified route receipt", async () => {
@@ -480,6 +783,7 @@ describe("/mcp tools/call — paid tools", () => {
         name: "receipts_batch",
         arguments: {
           from: "2026-08-31T00:00:00Z",
+          to: "2026-09-01T00:00:00Z",
           x_payment: token,
         },
       }),
@@ -529,6 +833,7 @@ describe("/mcp tools/call — paid tools", () => {
           name: "receipts_batch",
           arguments: {
             from: "2026-08-31T00:00:00Z",
+            to: "2026-09-01T00:00:00Z",
             x_payment: token,
           },
         }),
@@ -828,5 +1133,93 @@ describe("a dated amount is said in the 402 human line, built from the challenge
     const line = await summaryFor(undefined);
     expect(line).toMatch(/^PAYMENT_REQUIRED/);
     expect(line).not.toMatch(/launch amount/i);
+  });
+});
+
+describe("/mcp paid tools — a call that delivered nothing is an error, in the route's own words", () => {
+  const routeNotFound = () =>
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response(
+          JSON.stringify({
+            schema: "csoai.rwa-evidence/0.1",
+            error: "not_found",
+            reason: "asset ZZZ is not in the public reader",
+            note: "No payment was taken for a 404.",
+          }),
+          { status: 404 },
+        ),
+    );
+
+  it("a deployed route's own JSON 404 is HTTP_404 with its reason, never NOT_DEPLOYED", async () => {
+    routeNotFound();
+    const r = await call(rpc("tools/call", { name: "rwa_evidence", arguments: { asset: "ZZZ", preview: true } }));
+    const sc = r.result.structuredContent;
+    expect(sc.status).toBe("HTTP_404");
+    expect(sc.reason).toBe("asset ZZZ is not in the public reader");
+    expect(sc.delivery_state).toBe("NOT_DELIVERED");
+    expect(r.result.isError).toBe(true);
+    expect(r.result.content[0].text).not.toMatch(/not deployed/i);
+  });
+
+  it("after x_payment, a refusal says the route reported no settlement instead of asking for a wallet inspection first", async () => {
+    routeNotFound();
+    const token = "eyJ0ZXN0Ijoibm90LWZvdW5kIn0";
+    const r = await call(rpc("tools/call", { name: "rwa_evidence", arguments: { asset: "ZZZ", x_payment: token } }));
+    const sc = r.result.structuredContent;
+    expect(sc.status).toBe("HTTP_404");
+    expect(sc.payment_presented).toBe(true);
+    expect(sc.settlement_state).toBe("UNCONFIRMED");
+    expect(r.result.isError).toBe(true);
+    expect(r.result.content[0].text).toMatch(/refused the request and reported no settlement/);
+    expect(JSON.stringify(r)).not.toContain(token);
+  });
+
+  it("every 4xx from a route is a failed call, with the route's body passed through", async () => {
+    stubOrigin({ deployed: ["/api/request-attestation"], errorStatus: 400 });
+    const r = await call(rpc("tools/call", { name: "commission_card", arguments: { subject: "bad subject with spaces!" } }));
+    expect(r.result.structuredContent.status).toBe("HTTP_400");
+    expect(r.result.structuredContent.body).toEqual({ error: "upstream_error" });
+    expect(r.result.isError).toBe(true);
+  });
+
+  it("preview and x_payment together are refused before any request, so no authorization is forwarded", async () => {
+    const seen = stubOrigin({
+      deployed: ["/api/rwa/evidence", "/api/receipts/batch", "/api/art50/marking-evidence", "/api/evidence-bundle"],
+    });
+    for (const [name, args] of [
+      ["rwa_evidence", { asset: "RLUSD" }],
+      ["receipts_batch", { from: "2026-08-31T00:00:00Z", to: "2026-09-01T00:00:00Z" }],
+      ["art50_marking_evidence", { url: "https://example.org/a.jpg" }],
+      ["evidence_bundle", { obligation: "dora" }],
+    ] as const) {
+      const r = await call(
+        rpc("tools/call", { name, arguments: { ...args, preview: true, x_payment: "eyJ0ZXN0IjoicHJldmlldyJ9" } }),
+      );
+      expect(r.result.structuredContent.status, name).toBe("BAD_ARGUMENTS");
+      expect(r.result.structuredContent.reason, name).toMatch(/preview is free/);
+      expect(r.result.isError, name).toBe(true);
+    }
+    expect(seen).toHaveLength(0);
+  });
+
+  it("a paid receipts_batch names its window end, so the paid bytes can hash to the preview's batch_sha256", async () => {
+    const seen = stubOrigin({ deployed: ["/api/receipts/batch"] });
+    const r = await call(
+      rpc("tools/call", {
+        name: "receipts_batch",
+        arguments: { from: "2026-08-31T00:00:00Z", x_payment: "eyJ0ZXN0Ijoibm8tdG8ifQ" },
+      }),
+    );
+    expect(r.result.structuredContent.status).toBe("BAD_ARGUMENTS");
+    expect(r.result.structuredContent.reason).toMatch(/to is required when paying/);
+    expect(r.result.isError).toBe(true);
+    expect(seen).toHaveLength(0);
+    // Unpaid, `to` may still default to now: that call costs nothing and its answer names the window.
+    const preview = await call(
+      rpc("tools/call", { name: "receipts_batch", arguments: { from: "2026-08-31T00:00:00Z", preview: true } }),
+    );
+    expect(preview.result.structuredContent.status).toBe("DELIVERED");
   });
 });

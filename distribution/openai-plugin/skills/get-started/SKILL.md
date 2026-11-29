@@ -14,14 +14,14 @@ https://councilof.ai/mcp/free: 49 read-only tools, no sign-in, nothing on it mov
 4. Evidence for one obligation: `evidence_bundle_preview` lists the already-signed cards relevant to article-50, article-53, dora or cra. Relevant-to is never a determination; Article 53 output is evidence for review, not a legal determination.
 
 Tools on this door:
-- `board_totals` — Live GSPC board totals from https://councilof.ai/api/gspc.
-- `get_axis` — One axis row from the live GSPC board at https://councilof.ai/api/gspc — every axis the board carries, behavioural and financial families alike, addressed by the axis id exactly as the board spells it: n, accuracy, interval, MEASURED or UNMEASURED status, family, kind, the bank or run-artifact URL behind the row, and dates.
+- `board_totals` — Read the live GSPC board overview.
+- `get_axis` — Read one live board dimension by its axis id.
 - `verify_card` — Verify a signed gspc.measurement-card under the published rule (https://councilof.ai/signed/HOW-TO-VERIFY.md): recompute the id from the canonical body bytes, then check the Ed25519 signature under a key PINNED in this verifier and published in the did:web:csoai.org DID document: #card-attestation-1 (the card key of the signed card index) or #card-attestation-2 (the card key added on rotation, 27 Sep 2026; a card names the key it was signed under), plus the board key for the cards it signed.
 - `list_cards` — The published signed-card index (https://councilof.ai/signed/card_index.json): what the index declares (n_cards) and how many rows it actually carries, reported next to — never reconciled with — the count the card store endpoint (https://councilof.ai/api/cards) reports for itself.
-- `get_root` — GET the permissionless public-root at https://councilof.ai/root.json.
+- `get_root` — Read the published public-root metadata at https://councilof.ai/root.json.
 - `get_card` — GET one public-root card-v0 leaf by sha256 (64 hex) from https://councilof.ai/cards/{sha16}.json.
 - `verify_inclusion` — Check a sha256 against the live public-root merkle via GET /api/proof?sha=.
-- `x402_trust` — GET the latest x402 catalog trust snapshot: counts of how many catalogued x402 resources open a correct 402 challenge vs how many are phantom on the wire.
+- `x402_trust` — Read the dated x402 catalog snapshot: counts of catalog rows by observed HTTP response or request-error category.
 - `mcp_trust` — GET the latest MCP handshake trust snapshot (https://councilof.ai/interop/mcp-trust/latest.json): counts of how many internet-facing MCP servers answer a correct initialize handshake, how many respond with an auth challenge, and how many are unreachable.
 - `measurement_index` — Read the latest signed measurement-capsule index published at https://councilof.ai/measurement-capsules/latest.json: the index root over every capsule, each batch (adapter, kind, capsule count, measurement states, batch Merkle root, record sha256, record signature and OpenTimestamps state), the index's own board signature re-verified here against the pinned did:web:csoai.org#board-attestation-1 key, and the anchor states published beside it (OpenTimestamps, Rekor, XRPL) — PENDING is never called attested.
 - `verify_capsule` — Verify one measurement capsule.

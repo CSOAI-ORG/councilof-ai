@@ -4,17 +4,17 @@
   "title": "Open measurement mechanism: coverage of the frozen provision corpus",
   "url": "https://councilof.ai/mechanism/",
   "json": "https://councilof.ai/mechanism/coverage.json",
-  "edited": "2026-09-27",
+  "edited": "2026-11-20",
   "generated_from": {
     "path": "scripts/mechanism/coverage.source.json",
-    "sha256": "0ecd7cb974ea09affe32b08c4fb9b766872ddbf4a2051b8c556dfc0b991620bc",
+    "sha256": "e2215daf679c5141b5731924dc2e5e8cdbb3f7dd3a42d8b8cfdece2de66e79b4",
     "producer": "scripts/mechanism/build-coverage.mjs"
   },
   "statements": [
     "This report counts what the published data holds. Every number in it is derived by scripts/mechanism/build-coverage.mjs from committed files; none is typed.",
     "A provision marked PREDICATE has a deterministic check whose result a stranger can re-run. It is a measurement of one observable the provision names, not a finding that anyone complies with or breaches it.",
     "A provision marked RELATED_MEASURE is one that a measured board axis points to as relevant. The pointer is informative: the axis does not test the provision.",
-    "HASH_ONLY means the provision is in the frozen manifest as an identifier and a SHA-256, and nothing tests it. The source text bytes behind those hashes were not recovered, so the manifest is not an inspectable legal corpus.",
+    "HASH_ONLY means the provision is in the frozen manifest as an identifier and a SHA-256, and nothing tests it. Its source text is published beside the manifest and regenerates the hash, so the text can be read; reading it is not measuring it.",
     "Measurement, not certification. No compliance label, endorsement or regulator relationship is stated or implied."
   ],
   "hierarchy": [
@@ -31,7 +31,7 @@
     {
       "level": "version",
       "label": "Version",
-      "means": "Which text of the instrument was frozen. Today the manifest pins each provision by a SHA-256 of normalised text; the source bytes that produced those hashes were not recovered."
+      "means": "Which text of the instrument was frozen. The manifest pins each provision by a SHA-256 of normalised text (normaliser v1.0.0). The source texts that produce those hashes are published beside it, and the producer fails unless every one regenerates its hash and the root."
     },
     {
       "level": "provision",
@@ -78,10 +78,44 @@
     "provisions": 417,
     "instruments": 6,
     "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-    "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
-    "source_database_state": "NOT_RECOVERED",
+    "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
+    "source_database_state": "SOURCE_BYTES_RECOVERED",
+    "inventory_state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+    "inventory_source_database_state": "NOT_RECOVERED",
+    "source_texts": {
+      "path": "/interop/frozen-provision-sources-v1.jsonl",
+      "sha256": "6224a54c8e8fc9ae095edf1c4cdcf2bb96dc2b6ac12103963f743a56deb0f3e2",
+      "state": "SOURCE_BYTES_RECOVERED",
+      "rows": 417,
+      "hashes_reproduced": 417,
+      "corpus_root_reproduced": true,
+      "normaliser_version": "1.0.0",
+      "rows_by_source_kind": {
+        "cellar_xhtml_refetch": 126,
+        "git_db": 291
+      },
+      "texts_at_frozen_cap": [
+        "32022L2464:1",
+        "32022L2464:25",
+        "32022L2464:29",
+        "32022L2464:3",
+        "32022L2555:32",
+        "32022L2555:6",
+        "32022R2554:3",
+        "32024R1689:3",
+        "32024R1689:5",
+        "32024R2847:13",
+        "32024R2847:3"
+      ],
+      "verifiers": [
+        "node scripts/mechanism/frozen-sources.mjs",
+        "python3 scripts/mechanism/verify_frozen_sources.py --selftest"
+      ],
+      "note": "Recovered after the freeze: the EU AI Act articles and annexes from a re-fetch of the Cellar XHTML manifestation of Regulation (EU) 2024/1689; GDPR, CRA, DORA, NIS2 and CSRD from the regulations database of CSOAI-ORG/eu-ai-act-compliance-mcp. Each row names its source. The original eurlex_sync capped content at the frozen length cap, so a text of exactly that length was cut there before hashing: its v1 hash covers the cut text, and a change after the cut is invisible to it. Those rows carry truncated_at_10000: true and are listed in texts_at_frozen_cap; full-text anchors for them are a later corpus version, and the v1 manifest is unchanged.",
+      "licence": "EU legislative text from EUR-Lex / Cellar (Publications Office of the European Union), reused under Commission Decision 2011/833/EU. Only the official Journal edition is authentic."
+    },
     "watcher": "NOT BUILT — local corpus only; no authority is polled",
-    "limitation": "The public manifest proves the 417 identifiers, their frozen hashes and their aggregate root. It does not include the exact normalized source-text bytes needed to regenerate each per-provision hash, and no authority watcher was active when it was frozen."
+    "limitation": "The published source texts regenerate every per-provision hash and the corpus root with normaliser v1.0.0, so the manifest is now an inspectable corpus. They were recovered after the freeze, not saved with it; the stamped regulatory inventory still records the state it was issued with (inventory_state). Some texts are cut at the frozen length cap. No authority watcher was active when the corpus was frozen, and none is today."
   },
   "recovered_counts": [
     {
@@ -143,9 +177,10 @@
           "id": "CELEX 32024R1689"
         },
         "version": {
-          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
           "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-          "source_bytes": "NOT_RECOVERED"
+          "source_bytes": "SOURCE_BYTES_RECOVERED",
+          "source_rows": 126
         },
         "provision": {
           "state": "HASHED",
@@ -206,9 +241,10 @@
           "id": "CELEX 32016R0679"
         },
         "version": {
-          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
           "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-          "source_bytes": "NOT_RECOVERED"
+          "source_bytes": "SOURCE_BYTES_RECOVERED",
+          "source_rows": 99
         },
         "provision": {
           "state": "HASHED",
@@ -264,9 +300,10 @@
           "id": "CELEX 32024R2847"
         },
         "version": {
-          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
           "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-          "source_bytes": "NOT_RECOVERED"
+          "source_bytes": "SOURCE_BYTES_RECOVERED",
+          "source_rows": 71
         },
         "provision": {
           "state": "HASHED",
@@ -322,9 +359,10 @@
           "id": "CELEX 32022R2554"
         },
         "version": {
-          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
           "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-          "source_bytes": "NOT_RECOVERED"
+          "source_bytes": "SOURCE_BYTES_RECOVERED",
+          "source_rows": 64
         },
         "provision": {
           "state": "HASHED",
@@ -380,9 +418,10 @@
           "id": "CELEX 32022L2555"
         },
         "version": {
-          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
           "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-          "source_bytes": "NOT_RECOVERED"
+          "source_bytes": "SOURCE_BYTES_RECOVERED",
+          "source_rows": 46
         },
         "provision": {
           "state": "HASHED",
@@ -438,9 +477,10 @@
           "id": "CELEX 32022L2464"
         },
         "version": {
-          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_UNRESOLVED",
+          "state": "HASH_MANIFEST_VERIFIED_SOURCE_BYTES_RECOVERED",
           "frozen_at": "2026-08-12T05:22:20.629949+00:00",
-          "source_bytes": "NOT_RECOVERED"
+          "source_bytes": "SOURCE_BYTES_RECOVERED",
+          "source_rows": 11
         },
         "provision": {
           "state": "HASHED",
@@ -2061,6 +2101,11 @@
       "n_capsules": 33,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [
         "agent-card-signature"
       ],
@@ -2078,6 +2123,11 @@
       "n_capsules": 8,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/busabase/record.json"
@@ -2090,6 +2140,11 @@
       "n_capsules": 1,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/claim_watch/record.json"
@@ -2102,6 +2157,13 @@
       "n_capsules": 9148,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 1129,
+      "provision_ids_bound_by_sidecar": [
+        "INTL-owasp-llm-top10-2026:LLM01"
+      ],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [
         "contract-parity.TOOLS",
         "contract-parity.VERSION",
@@ -2127,6 +2189,11 @@
       "n_capsules": 388,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/cross_ledger/record.json"
@@ -2139,6 +2206,11 @@
       "n_capsules": 3,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/meok/record.json"
@@ -2151,6 +2223,13 @@
       "n_capsules": 14,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 14,
+      "provision_ids_bound_by_sidecar": [
+        "US-NIST-AIRMF-1.0-2023:MEASURE-2.13"
+      ],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/mill_cross_runtime-5ae00c1f4c2e/record.json"
@@ -2163,6 +2242,13 @@
       "n_capsules": 140,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 140,
+      "provision_ids_bound_by_sidecar": [
+        "US-NIST-AIRMF-1.0-2023:MEASURE-2.13"
+      ],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/mill_cross_runtime-78226433e9e4/record.json"
@@ -2172,9 +2258,14 @@
       "adapter": "operations",
       "kind": "operations",
       "capsule_schema": "csoai.measurement-capsule/0.2",
-      "n_capsules": 1006,
+      "n_capsules": 106,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/operations/record.json"
@@ -2187,6 +2278,11 @@
       "n_capsules": 122,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/public_signals/record.json"
@@ -2199,6 +2295,11 @@
       "n_capsules": 170,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 0,
+      "provision_ids_bound_by_sidecar": [],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [],
       "owasp_items": [],
       "record": "/measurement-capsules/v0.2/self_parity/record.json"
@@ -2211,6 +2312,13 @@
       "n_capsules": 496,
       "capsules_binding_a_provision": 0,
       "provision_ids_bound": [],
+      "provision_map": "UNMAPPED",
+      "capsules_bound_by_sidecar": 496,
+      "provision_ids_bound_by_sidecar": [
+        "INTL-owasp-llm-top10-2026:LLM01"
+      ],
+      "capsules_bound_by_draft": 0,
+      "provision_ids_draft": [],
       "owasp_checks": [
         "tool-drift"
       ],
@@ -2222,6 +2330,141 @@
       "record": "/measurement-capsules/v0.2/tool_drift/record.json"
     }
   ],
+  "capsule_binding": {
+    "state": "CAPSULE_BOUND",
+    "CAPSULE_BOUND": 1779,
+    "capsules": 10629,
+    "bound_in_capsule": 0,
+    "bound_by_sidecar": 1779,
+    "CAPSULE_BOUND_DRAFT": 0,
+    "provision_ids_draft": [],
+    "provision_ids_bound": [
+      "INTL-owasp-llm-top10-2026:LLM01",
+      "US-NIST-AIRMF-1.0-2023:MEASURE-2.13"
+    ],
+    "capsules_by_map_classification": {
+      "UNMAPPED": 10629
+    },
+    "derived_from": "bound_in_capsule counts published capsules that carry the 0.3 provisions field, each checked as pinned to the frozen manifest; bound_by_sidecar counts the rows of the sidecar, which this producer re-derives from the same batches and the backfill map and requires byte-for-byte. CAPSULE_BOUND is their sum and counts reviewed mappings only. CAPSULE_BOUND_DRAFT counts the capsules that a DRAFT proposal in the proposals file would bind if the owner reviewed it (the sidecar's draft_bound_by_sidecar); it is never part of CAPSULE_BOUND.",
+    "sidecar": {
+      "path": "/mechanism/capsule-provision-bindings.json",
+      "sha256": "e19faa1d6be49a06efa9fb107902c1764b4ffa72df7b9bb67034f0c9c5a11c7e",
+      "producer": "scripts/mechanism/backfill-capsule-provisions.mjs"
+    },
+    "map": {
+      "path": "/mechanism/capsule-provision-map.json",
+      "sha256": "c28b1118dfb554f55a3f108bc7a9210959c2823c167df7b1860a847ac0df3590"
+    },
+    "note": "A bound capsule names a provision of the frozen manifest. It is not a finding that the capsule measures what the provision requires, and never a compliance determination."
+  },
+  "provision_mapping_proposals": {
+    "path": "/mechanism/provision-mapping-proposals.json",
+    "sha256": "e456ab4f1da0945c31f9053d05152d3c4c179523c4dec8a740946b7d89825db9",
+    "corpus_root": "8d057a301973ec0307566152362cf711a661eea956426fe960ee9e28a49c25c0",
+    "proposals": {
+      "adapter": 3,
+      "predicate": 1,
+      "axis": 21
+    },
+    "by_status": {
+      "DRAFT": {
+        "adapter": 0,
+        "predicate": 0,
+        "axis": 3
+      },
+      "REVIEWED": {
+        "adapter": 3,
+        "predicate": 1,
+        "axis": 16
+      },
+      "REJECTED": {
+        "adapter": 0,
+        "predicate": 0,
+        "axis": 2
+      }
+    },
+    "subjects_with_proposals": {
+      "adapter": [
+        "contract_parity",
+        "mill_cross_runtime",
+        "tool_drift"
+      ],
+      "predicate": [
+        "cra-13-cvd"
+      ],
+      "axis": [
+        "affect",
+        "company-practice",
+        "cross-reality",
+        "custody-disclosure",
+        "distribution-integrity",
+        "effect-binding",
+        "harness-fidelity",
+        "humanoid-deployment",
+        "lab-practice",
+        "machinery-conformity",
+        "measurer-integrity",
+        "regulator-transparency",
+        "regulatory-framework",
+        "reserve-attestation"
+      ]
+    },
+    "subjects_left_unmapped": {
+      "adapter": [
+        "a2a_card",
+        "busabase",
+        "claim_watch",
+        "cross_ledger",
+        "meok",
+        "operations",
+        "public_signals",
+        "self_parity"
+      ],
+      "predicate": [
+        "cra-13-support-period",
+        "cra-19-importer",
+        "gdpr-13",
+        "gdpr-14",
+        "gdpr-37"
+      ],
+      "axis": [
+        "ai-adoption-components",
+        "claim-maintenance",
+        "humanoid-labour-index",
+        "interop-conformance",
+        "interpretability-reproducibility",
+        "labour-components",
+        "provenance-controls",
+        "serving-fidelity",
+        "watchdog-ingest"
+      ]
+    },
+    "provision_ids": [
+      "32016R0679:59",
+      "32024R1689:14",
+      "32024R1689:5",
+      "32024R1689:50",
+      "32024R1689:70",
+      "32024R1689:71",
+      "32024R2847:13",
+      "CN-anthropomorphic-ai-interaction-measures-2026:8",
+      "EU-machinery-2023:annex-I",
+      "EU-mica-2023:30",
+      "EU-mica-2023:36",
+      "EU-mica-2023:48",
+      "INTL-g7-hiroshima-code-2023:3",
+      "INTL-mitre-atlas-2026:AML.M0028",
+      "INTL-mitre-atlas-2026:AML.M0029",
+      "INTL-owasp-llm-top10-2026:LLM01",
+      "US-15USC45-FTCAct-1914:s45",
+      "US-CA-AB1405-2026:SEC-1:11549.83.",
+      "US-CA-SB243-companionchatbots-2025:SEC-1:22602.",
+      "US-CA-SB53-TFAIA-2025:SEC-2:22757.12.",
+      "US-CA-SB813-2026:SEC-1:8898.3.",
+      "US-NIST-AIRMF-1.0-2023:MEASURE-2.13"
+    ],
+    "note": "A proposal is a pointer from a measurement to a corpus v3 provision with the verbatim span it rests on. Only status REVIEWED counts toward CAPSULE_BOUND; DRAFT is counted in CAPSULE_BOUND_DRAFT. Neither is a compliance determination."
+  },
   "routes_today": [
     {
       "id": "verify-server",

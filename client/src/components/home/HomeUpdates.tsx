@@ -23,7 +23,7 @@ export default function HomeUpdates() {
             </p>
             <div className="hp-editorial-links">
               <a
-                href="https://huggingface.co/datasets/csoai/gspc-daily-reports"
+                href="https://huggingface.co/datasets/csoai/gspc-daily-reports/tree/main/reports"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -51,6 +51,18 @@ export default function HomeUpdates() {
                 <div>
                   <strong>The public changelog</strong>
                   <p>Follow merged changes at their source.</p>
+                </div>
+                <ArrowUpRight size={20} aria-hidden="true" />
+              </a>
+              <a
+                href="https://huggingface.co/datasets/csoai/evidence-weekly"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>04</span>
+                <div>
+                  <strong>Weekly evidence digest</strong>
+                  <p>Signed, machine-generated adoption and board state, every week.</p>
                 </div>
                 <ArrowUpRight size={20} aria-hidden="true" />
               </a>
@@ -88,7 +100,7 @@ export default function HomeUpdates() {
               commissioned.
             </p>
           </div>
-          <a href="/contact?arm=run" className="hp-button hp-button-dark">
+          <a href="/contact/?arm=run" className="hp-button hp-button-dark">
             Start a scoped enquiry <ArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>

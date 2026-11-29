@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { ArrowUpRight } from "lucide-react";
-import LivingBoardStrip from "./LivingBoardStrip";
 import { separationRead } from "./LiveBoardGlance";
 import { useGspcBoard, type GspcPayload } from "../board/useGspcBoard";
 import { boardRunDates } from "@/lib/boardRunDates";
+
+const GSPC_SPACE = "https://huggingface.co/spaces/csoai/gspc-board";
+const GSPC_SPACE_EMBED = "https://csoai-gspc-board.static.hf.space/index.html";
 
 /** One board, one count line. Figures remain coupled to their separation and source dates. */
 export default function HomeResults({
@@ -14,6 +17,7 @@ export default function HomeResults({
   error?: string | null;
 }) {
   const live = useGspcBoard();
+  const [embedRequested, setEmbedRequested] = useState(false);
   const data = injected === undefined ? live.data : injected;
   const error = injected === undefined ? live.error : injectedError;
   const separation = separationRead(data);
@@ -34,11 +38,9 @@ export default function HomeResults({
       <div className="section-shell">
         <div className="hp-section-heading">
           <div>
-            <p className="hp-eyebrow">01 / Published results</p>
+            <p className="hp-eyebrow">Governance · Safety · Provenance · Continuity</p>
             <h2 id="home-board-h">
-              The living board.
-              <br />
-              <span>The detail matters.</span>
+              GSPC Living Board
             </h2>
           </div>
           <div className="hp-heading-aside">
@@ -46,8 +48,8 @@ export default function HomeResults({
               Read each result with its test, sample and date. A measured axis
               can still produce a tie or leave a comparison untested.
             </p>
-            <Link href="/board" className="hp-text-link">
-              Open the full board <ArrowUpRight size={16} aria-hidden="true" />
+            <Link href="/board/" className="hp-text-link">
+              Browse the Council site board <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -78,26 +80,48 @@ export default function HomeResults({
             </a>
           </div>
         )}
-        {readable ? (
-          <div data-testid="home-living-strip">
-            <LivingBoardStrip
-              data={data}
-              showHeader={false}
-              showFooter={false}
-            />
-          </div>
-        ) : null}
         <div className="hp-board-context">
           <p>
-            {readable && dates ? <>Run dates: {dates}. </> : null}
-            <a href="/api/gspc">Source: GET /api/gspc</a>. Each percentage is
-            one axis’s published top figure, with its own sample; it is not an
-            overall model score.
+            Search models, open an axis and follow its evidence. The Hugging Face
+            Space and Council site board read the same{" "}
+            <a href="/api/gspc">public GSPC data</a>.
+            {readable && dates ? <> Published run dates: {dates}.</> : null}
           </p>
+          <a href={GSPC_SPACE} className="hp-text-link">
+            Open on Hugging Face <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <a href="/gspc-verify/#check-record" className="hp-text-link">
+            Try verifying a published card <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
           <Link href="/models-measured/" className="hp-text-link">
             Browse measured models <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
+          <Link
+            href="/notes/model-gaps-too-small-to-call/"
+            className="hp-text-link"
+            data-testid="results-why-no-leader"
+          >
+            Why no leader is shown <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </div>
+        <details
+          className="hp-reading-guide"
+          onToggle={(event) => {
+            if (event.currentTarget.open) setEmbedRequested(true);
+          }}
+        >
+          <summary>Explore the interactive board here</summary>
+          {embedRequested && (
+            <iframe
+              className="hp-gspc-space"
+              src={GSPC_SPACE_EMBED}
+              title="Interactive GSPC Living Board on Hugging Face"
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+              referrerPolicy="no-referrer"
+            />
+          )}
+        </details>
         <details className="hp-reading-guide">
           <summary>How to read the results</summary>
           <div className="hp-reading-grid">

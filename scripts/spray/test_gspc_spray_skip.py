@@ -627,3 +627,83 @@ def test_pypi_refuses_a_snapshot_version_below_its_own_source():
     why = spray.pypi_stale_source_refusal("0.2.20260928.1", "0.2.20260928", _proj("0.2.20260922"))
     assert why and "sorts below" in why
     assert spray.pypi_stale_source_refusal(None, "0.2.20260929", _proj("0.2.20260922"))
+
+
+def _pypi_release_for_the_root_date(monkeypatch, tmp_path, bundled_fp, bundled_as_of):
+    """PyPI already serves 0.2.20261119, the release for this root date, bundling the given snapshot."""
+    src = tmp_path / "pypi" / "csoai-gspc"
+    src.mkdir(parents=True)
+    (src / "pyproject.toml").write_text('version = "0.2.20261119"\n')
+    monkeypatch.setattr(spray, "HERE", tmp_path)
+    monkeypatch.setenv("PYPI_API_TOKEN", "test-token")
+    description = (f"\n## Bundled snapshot — as of {bundled_as_of}\n\n**lid**\n\n"
+                   f"spray-fingerprint: {bundled_fp}\n\nspray-source-version: 0.2.20261119\n")
+    info = {"version": "0.2.20261119", "description": description}
+
+    def fake_http(url, *, method="GET", data=None, headers=None, timeout=60.0):
+        if url == f"https://pypi.org/pypi/{spray.PYPI_PROJECT}/json":
+            return 200, json.dumps({"info": info, "releases": {"0.2.20261119": [{}]}}).encode(), {}
+        if url == f"https://pypi.org/pypi/{spray.PYPI_PROJECT}/0.2.20261119/json":
+            return 200, json.dumps({"info": info}).encode(), {}
+        raise AssertionError(f"unexpected request {method} {url}")
+
+    monkeypatch.setattr(spray, "http", fake_http)
+
+
+def test_pypi_same_root_date_release_names_the_older_board_it_bundles(monkeypatch, tmp_path):
+    """19 Nov 2026: 0.2.20261119 bundled the board read before two held axes were released, and the root
+    then moved to 13:03:53Z on the same date. The row said the board "waits for tomorrow's run" and
+    reported the new as_of as seen. It must name what the existing release bundles."""
+    _pypi_release_for_the_root_date(monkeypatch, tmp_path, "a" * 64, "2026-11-19T03:15:46Z")
+    tr = {"as_of": "2026-11-19T13:03:53Z", "fingerprint": "9" * 64, "lid": "x", "read_at": "x"}
+    [row] = spray.spray_pypi(tr, tmp_path, dry_run=True, force=False)
+    assert row["status"] == "UNCHANGED"
+    assert row["as_of_seen"] == "2026-11-19T03:15:46Z", "the row must show the as_of the release bundles"
+    assert "a" * 16 in row["detail"] and "9" * 16 in row["detail"]
+    assert "tomorrow" not in row["detail"] and "root dated after 2026-11-19" in row["detail"]
+
+
+def test_pypi_same_root_date_release_that_bundles_this_board_says_so(monkeypatch, tmp_path):
+    _pypi_release_for_the_root_date(monkeypatch, tmp_path, "9" * 64, "2026-11-19T13:03:53Z")
+    tr = {"as_of": "2026-11-19T13:03:53Z", "fingerprint": "9" * 64, "lid": "x", "read_at": "x"}
+    [row] = spray.spray_pypi(tr, tmp_path, dry_run=True, force=False)
+    assert row["status"] == "UNCHANGED" and row["as_of_seen"] == "2026-11-19T13:03:53Z"
+    assert "already bundles fingerprint 9999999999999999" in row["detail"]
+
+
+def _zenodo_run_due(monkeypatch, tmp_path, newversion_status, newversion_body):
+    """A scheduled run that is due to mint a version; Zenodo answers the first write as given."""
+    monkeypatch.setattr(spray, "zenodo_token", lambda: "test-token")
+    hit = _hit("2026-09-05T09:00:28Z")
+    monkeypatch.setattr(spray, "zenodo_versions", lambda: [hit])
+    monkeypatch.setattr(spray, "zenodo_previous", lambda hits: {})
+    monkeypatch.setattr(spray, "zenodo_cadence", lambda hits, as_of, prev, counts: {"state": "DUE", "why": "test"})
+    monkeypatch.setattr(spray, "stage_zenodo", lambda tr, snap, out, hits=None: {"files": [], "metadata": {}})
+    calls = []
+
+    def fake_http(url, *, method="GET", data=None, headers=None, timeout=60.0):
+        calls.append((method, url))
+        assert method == "POST" and url.endswith("/actions/newversion"), f"nothing may follow a refused newversion: {method} {url}"
+        return newversion_status, newversion_body, {}
+
+    monkeypatch.setattr(spray, "http", fake_http)
+    snap = tmp_path / "snap"
+    snap.mkdir()
+    (snap / "SNAPSHOT.json").write_text(json.dumps({"counts": _counts()}))
+    tr = {"as_of": "2026-11-22T00:00:00Z", "fingerprint": "f" * 64}
+    return spray.spray_zenodo(tr, snap, dry_run=False, force=False), calls
+
+
+def test_zenodo_permission_denied_is_blocked_not_failed(monkeypatch, tmp_path):
+    """Every scheduled spray since 29 Sep 2026 ended red on newversion HTTP 403 "Permission denied." (run
+    44927284819, for one). A credential that cannot write is an owner action, so the row is BLOCKED, as for
+    every other surface without a working credential, and the run stops crying wolf over it."""
+    rows, calls = _zenodo_run_due(monkeypatch, tmp_path, 403, b'{"status": 403, "message": "Permission denied."}')
+    assert [r["status"] for r in rows] == ["BLOCKED"]
+    assert "HTTP 403" in rows[0]["detail"] and "Nothing was written" in rows[0]["detail"]
+    assert len(calls) == 1, "the refusal came on the first write; nothing else may be sent"
+
+
+def test_zenodo_server_error_on_newversion_still_fails(monkeypatch, tmp_path):
+    rows, _ = _zenodo_run_due(monkeypatch, tmp_path, 500, b'{"status": 500, "message": "Internal error"}')
+    assert [r["status"] for r in rows] == ["FAILED"]

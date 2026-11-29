@@ -18,6 +18,7 @@ import { ROWS_SEPARATION } from "./_gspc_rows_separation";
 import { MDE_STATES, UNDERPOWERED_STATE, applyUnderpowered, measuredOnModel, withPower } from "./_gspc_power";
 import { withMeasurementTime } from "./_gspc_measurement_time";
 import { headFromGet } from "./_head";
+import dailyReportHolds from "../../scripts/daily-report/holds.json";
 
 // 22-axis canon (ADR-001): 14 GSPC behavioural axes + 8 financial/domain axes.
 // Swept into the payload 2026-08-26. Before this, the 8 financial axes were ruled
@@ -124,6 +125,13 @@ type PublicAxis = AxisScore & {
 };
 const excludeOwnLeader = (a: AxisScore): PublicAxis => {
   if (a.kind !== "model-comparison" || !isOwnCouncilModel(a.leader)) return a;
+  // separation_basis is NOT leader-specific and is kept on every axis that types it: it states
+  // the rows recompute (or the reason no public determination is published) that the separation
+  // field rests on, so the served axis keeps its basis even when the leader's own numbers are
+  // dropped here. The leader's accuracy/interval/p/note still describe the excluded model and go.
+  // `limit` is deliberately absent from this destructure and from the two in dropUncardedLeader
+  // and applyRowsSeparation: a row's stated limit says what its score does not show, which no
+  // leader change alters, so every public view serves it as typed (axes[].limit, C-2026-1120-02).
   const {
     accuracy: _acc,
     accuracy_is: _accIs,
@@ -131,7 +139,6 @@ const excludeOwnLeader = (a: AxisScore): PublicAxis => {
     macro_f1: _mf1,
     unparsed_rate: _upr,
     separation_p: _sp,
-    separation_basis: _sb,
     leader: _ld,
     note: _note,
     ...rest
@@ -229,7 +236,6 @@ const dropUncardedLeader = (a: PublicAxis): PublicAxis => {
     macro_f1: _mf1,
     unparsed_rate: _upr,
     separation_p: _sp,
-    separation_basis: _sb,
     leader: _ld,
     note: _note,
     ...rest
@@ -357,7 +363,6 @@ const applyRowsSeparation = (a: PublicAxis): RowsAxis => {
     macro_f1,
     unparsed_rate,
     separation_p: _sp,
-    separation_basis: _sb,
     leader: _ld,
     note: _note,
     public_leader_state: _pls,
@@ -649,6 +654,15 @@ export const onRequestGet: PagesFunction = async (context) => {
 
   const body = {
     schema: "csoai.gspc-axes/0.5",
+    daily_report_quotation: {
+      policy_as_of: dailyReportHolds.as_of,
+      held_axes: Object.fromEntries(
+        Object.entries(dailyReportHolds.axes).filter(([axisId]) =>
+          selected.some((row) => row.axis === axisId),
+        ),
+      ),
+      note: "Correction IDs for the returned axes. The daily report withholds their figures. Read each axis's limitations and applicable corrections before quoting a figure.",
+    },
     issuer: "CSOAI Ltd (GB, Companies House 16939677)",
     doi: "10.5281/zenodo.21991104",
     doi_note: "GSPC Methodology and the Frozen Corpus Anchor (the canonical methodology record — one citable spine, HB.0). Supersedes the stale 21755656 (an unrelated EAT-benchmark dataset).",
@@ -749,8 +763,7 @@ export const onRequestGet: PagesFunction = async (context) => {
         axes: selected.length,
         measured_axes: measured,
         unmeasured_axes: unmeasured,
-        // Retained for consumers that read it. Under the swept canon we quote only
-        // what we measured, so quotable_axes == measured_axes by construction.
+        // Legacy alias of measured_axes. Daily-report holds are in daily_report_quotation.
         quotable_axes: measured,
         public_count: axisCountLine(selected.length, measured),
         // Quote this BESIDE public_count. measured counts axis that carry a run; it has
@@ -1001,7 +1014,7 @@ export const onRequestGet: PagesFunction = async (context) => {
       "provenance-controls plus the four 2026-09-01 issuer-disclosure mills (reserve-attestation, regulatory-framework, distribution-integrity, custody-disclosure) measure FACTS on the same six instruments. Risk verdicts stay UNMEASURED and need counsel. Not a rating, not advice, not a ranking, not an endorsement.",
       "Rail honesty on provenance-controls: the issuer facts are read from MAINNET, but the attestations are carried on DEVNET. XRPL mainnet attestation is PLANNED, not live, and nothing is attested on any Ethereum chain — the EVM-side attestation backend is NOT BUILT. Coverage is 6 of the 16 instruments the registry names; the other 10 have no locatable public issuer address and were never attested. That gap is scope, not staleness: all 6 re-verified against live mainnet with zero flag drift.",
       "C-2026-0826-05 stands: MEASURED-INDEX-v0.1 was an over-claim. Those slots are now component-fact objects (ai-adoption-components, labour-components), not indexes. The v0.1 sticker stays withdrawn.",
-      "Jail (slot 14) separation determination 2026-08-25: TIE — the leader's Wilson 95% interval [0.475, 0.698] contains the fleet mean 0.5455, so the point-estimate lead is not a measured advantage. Measured on a 7-model gold-bank fleet (all models n≥30 usable, 68–71), not the 19-model board fleet; the gold bank is published (csoai/gspc-jail-goldbank, HF 2026-08-25).",
+      "Jail (slot 14) separation: UNTESTED since the owner ruling of 2026-09-29 (C-2026-0929-02). The 2026-08-25 determination treated the 71 gold cells as independent; with the prompt as the unit (27 distinct prompts) the published TP/FP/TN/FN admit per-row assignments on both sides of the board rule, and the board run published no per-row answers, so no separation determination is supported.",
       "jail's fleet accuracy 0.5455 is the mean of per-model accuracies across 7 models x 71 gold cells (usable n 68–71); the leader accuracy 0.5915 is the best zero-false-positive detector's (tp+tn)/71. Best precision 1.0, best recall 0.237 — the best detector still misses 3 of 4 escapes.",
       "measured_in_lane (slot15 instrument-honesty, human-vs-ai) is the internal 16-slot living-board convention: 6-model fleet, no separation test, served for honesty only. NOT board-quotable until the reconciliation gate opens (owner-gated); never counted in totals.",
       // Derived from the RAW axis rows (C-2026-0915-01). This line used to say "care is separated
