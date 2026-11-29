@@ -130,8 +130,10 @@ export function ResearchWatchStatus({ watch, loading, error }: {
   loading: boolean;
   error: boolean;
 }) {
+  const candidate: unknown = watch?.candidate_submission;
   const submission = error ? "UNCHECKABLE" : loading ? "Loading…"
-    : watch?.candidate_submission?.trim() || "not reported";
+    : candidate === undefined ? "not reported"
+    : typeof candidate === "string" ? candidate.trim() || "not reported" : "UNCHECKABLE";
   return <p className="mt-1 text-[13px] leading-relaxed text-emerald-950/80" aria-live="polite">
     {watch?.confirmation ?? "A change needs two successful observations before review."}
     {" "}Candidate submission in this response: {submission}. A source change is not a measurement or legal conclusion.

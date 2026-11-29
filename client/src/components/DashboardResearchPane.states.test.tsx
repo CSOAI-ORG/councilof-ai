@@ -41,6 +41,15 @@ describe("Research status is only as definite as the response", () => {
     const html = renderToStaticMarkup(<ResearchWatchStatus loading={false} error={false} watch={{ candidate_submission: "NONE" }} />);
     expect(html).toContain("Candidate submission in this response: NONE");
   });
+
+  it("renders present non-string submission fields as uncheckable without throwing", () => {
+    for (const value of [0, false, {}, null]) {
+      const watch = { candidate_submission: value } as unknown as { candidate_submission: string };
+      const html = renderToStaticMarkup(<ResearchWatchStatus loading={false} error={false} watch={watch} />);
+      expect(html).toContain("UNCHECKABLE");
+      expect(html).not.toContain("NONE");
+    }
+  });
 });
 
 describe("Published measurement and quotation permission remain separate", () => {
