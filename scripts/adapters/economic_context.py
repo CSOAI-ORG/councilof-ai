@@ -22,6 +22,15 @@ SOURCES = {
     "fred-unemployment": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE&cosd=2025-01-01&coed=2025-12-31",
 }
 MAX_BYTES = 1_000_000
+USER_AGENT = "CSOAI-economic-qualification/0.1 (+https://councilof.ai/auth.md; contact@csoai.org)"
+
+
+class SourceTermsReviewRequired(ValueError):
+    """Automatic collection is held until the source-specific use is reviewed."""
+    code = "SOURCE_TERMS_REVIEW_REQUIRED"
+
+    def __init__(self):
+        super().__init__(self.code)
 
 
 def row(region, period, metric, value, definition, **extra):
@@ -125,9 +134,15 @@ PARSERS={"oecd-ai":oecd,"ons-unemployment":ons,"imf-growth":imf,"fred-unemployme
 
 def fetch(source):
     if source not in SOURCES:raise ValueError("unknown source")
+    # FRED terms reviewed 2026-11-29 require a use-specific decision before
+    # automatic collection. Offline parsers remain available for local fixtures.
+    # See docs/operations/economic-source-use-review-20261129.md; no override.
+    if source == "fred-unemployment":
+        raise SourceTermsReviewRequired()
     result=subprocess.run(["curl","--disable","-fsSL","--max-redirs","3","--max-time","15",
         "--max-filesize",str(MAX_BYTES),"--proto","=https","--proto-redir","=https",
         "-H","Accept: "+("text/csv" if source=="fred-unemployment" else "application/json"),
+        "-H","User-Agent: "+USER_AGENT,
         SOURCES[source]],capture_output=True,timeout=20)
     if result.returncode or not result.stdout or len(result.stdout)>MAX_BYTES:
         raise ValueError("source fetch failed")
@@ -159,6 +174,9 @@ def capture(folder, getter=fetch, clock=lambda:datetime.now(timezone.utc).isofor
             if not isinstance(raw,bytes) or not raw or len(raw)>MAX_BYTES:raise ValueError("invalid source bytes")
             (folder/(source+".raw")).write_bytes(raw)
             results.append(qualify(source,raw,clock()))
+        except SourceTermsReviewRequired:
+            results.append({"source":source,"state":"UNCHECKABLE","component_candidates":[],
+                            "reason":SourceTermsReviewRequired.code})
         except Exception:
             results.append({"source":source,"state":"UNCHECKABLE","component_candidates":[]})
     result={"sources":results,"writes_board":False,"index_formula":False}
