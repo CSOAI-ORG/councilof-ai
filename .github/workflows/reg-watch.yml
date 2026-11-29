@@ -147,6 +147,22 @@ jobs:
           path: ${{ runner.temp }}/regulatory-impact
           if-no-files-found: ignore
           retention-days: 30
+      - name: Capture frozen sources and replay affected dependencies
+        run: |
+          set -euo pipefail
+          bytes="$RUNNER_TEMP/frozen-official-bytes"
+          python3 scripts/mechanism/capture_frozen_live.py --out public/mechanism/frozen-live-comparison.json --retain "$bytes"
+          python3 scripts/mechanism/regulatory_reaction.py --comparison public/mechanism/frozen-live-comparison.json --spine-dir "$bytes" --out public/mechanism/regulatory-reaction.json
+      - name: Retain source evidence for independent replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: frozen-regulatory-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/frozen-official-bytes
+            public/mechanism/frozen-live-comparison.json
+            public/mechanism/regulatory-reaction.json
+          if-no-files-found: error
+          retention-days: 30
       - name: GSPC research source detector selftest (offline)
         run: node --test scripts/research/watch-sources.test.mjs
       - name: Run the GSPC research source detector
@@ -204,6 +220,7 @@ jobs:
           git config user.email "nicholas@csoai.org"
           # State snapshots are mandatory. Optional event directories may not
           # exist on a no-event day; never hide a staging error for the snapshots.
+          git add -- public/mechanism/frozen-live-comparison.json public/mechanism/regulatory-reaction.json
           git add -- reg-watch-state.json research-watch-state.json watchdog-source-status.json watchdog-daily-index.json
           for entry in reg-watch-events research-review-requests; do
             if [ -d "$entry" ] || [ -n "$(git ls-files -- "$entry")" ]; then

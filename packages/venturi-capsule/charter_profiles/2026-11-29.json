@@ -1,0 +1,546 @@
+{
+  "schema": "csoai.charter-source-profile/1",
+  "release_id": "2026-11-29",
+  "sources": {
+    "partnership_pdf": {
+      "repository": "CSOAI-ORG/Open",
+      "commit": "0672c56b46dc0be974029d2c2b1f82e7647632f8",
+      "path": "assets/CSOAI_Partnership_Charter_Complete.pdf",
+      "sha256": "22553a2ca00ba8c5e7ee83fc3135b715146a9127fb6473774e75cf589eb5f3db",
+      "role": "published_foundational_pdf",
+      "pages": 522,
+      "pdf_signature": "NO_EMBEDDED_SIGNATURE_IDENTIFIED"
+    },
+    "partnership_markdown": {
+      "repository": "CSOAI-ORG/Open",
+      "commit": "0672c56b46dc0be974029d2c2b1f82e7647632f8",
+      "path": "docs/CSOAI_COMPLETE_CHARTER.md",
+      "sha256": "3247bb849c83c156de992358cac49199fcfa0911b5bcc99ac5a2a135834134f7",
+      "role": "foundational_compiled_markdown"
+    },
+    "maternal_covenant_companion": {
+      "repository": "CSOAI-ORG/Open",
+      "commit": "0672c56b46dc0be974029d2c2b1f82e7647632f8",
+      "path": "docs/CSOAI_Charter_Article_1_Maternal_Covenant.md",
+      "sha256": "a0e10b641166fb6049be7e1586d6a23f41220e16bec75cf845bd54505be9e5b3",
+      "role": "standalone_historical_rendering"
+    },
+    "maternal_covenant_alternate": {
+      "repository": "CSOAI-ORG/Open",
+      "commit": "0672c56b46dc0be974029d2c2b1f82e7647632f8",
+      "path": "docs/CSOAI_CHARTER_ARTICLE_01_MATERNAL_COVENANT.md",
+      "sha256": "00c4ef95e91ed31617347fee3e8cd93f1880d16bdf843925a3429e75fe9d7702",
+      "role": "alternate_historical_rendering"
+    },
+    "operational_charter": {
+      "repository": "CSOAI-ORG/councilof-ai",
+      "commit": "cb00613065e50fb0160880e758ded2992e40b656",
+      "path": "public/.well-known/constitutional-harness.json",
+      "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",
+      "role": "operational_control_rules"
+    },
+    "operational_amendments": {
+      "repository": "CSOAI-ORG/councilof-ai",
+      "commit": "cb00613065e50fb0160880e758ded2992e40b656",
+      "path": "public/.well-known/charter-amendments.json",
+      "sha256": "3333f3ec725d8a7113a8a3caefde0086392e2578cb0981c6412da44086e6f8f3",
+      "role": "operational_change_history"
+    },
+    "council_crosswalk": {
+      "repository": "CSOAI-ORG/councilof-ai",
+      "commit": "cb00613065e50fb0160880e758ded2992e40b656",
+      "path": "public/interop/constitutional-charter-gspc-layer0-crosswalk-v1.json",
+      "sha256": "5bc5648e011829a7b761c73dad2d77818baa63ef4437c1443424ba6a7e0ecb9d",
+      "role": "council_design_mapping"
+    },
+    "site_index_crosswalk": {
+      "repository": "CSOAI-ORG/councilof-ai",
+      "commit": "cb00613065e50fb0160880e758ded2992e40b656",
+      "path": "harness/meok-process-lab/historical-partnership-charter-axis-crosswalk-20261125.json",
+      "sha256": "d32effcf8cb1e88b89eb10ede86ed37ce0cd57ad1f7b813c39e052f3cd44958c",
+      "role": "separate_site_index_design_mapping"
+    },
+    "safe_charter_status": {
+      "repository": "OpenSecureAIAlliance/wg-safe",
+      "commit": "6e86cf62755dfe021600bab33061b8ceed46f2db",
+      "path": "CHARTER.md",
+      "sha256": "e4739c6b8599fc27f8c0bfc337114c7eba89f35879e3e291a6f6dbd631f6ce03",
+      "role": "working_group_charter_status_notice"
+    },
+    "safe_terms": {
+      "repository": "OpenSecureAIAlliance/wg-safe",
+      "commit": "6e86cf62755dfe021600bab33061b8ceed46f2db",
+      "path": "SAFE.md",
+      "sha256": "4b7c6e69e849d46f5aa990f50db45952f9262d70dd27397ee1315c77c4776c16",
+      "role": "published_working_group_mission_and_practices"
+    },
+    "safe_readme": {
+      "repository": "OpenSecureAIAlliance/wg-safe",
+      "commit": "6e86cf62755dfe021600bab33061b8ceed46f2db",
+      "path": "README.md",
+      "sha256": "75e7b6e0ac150224843b78a7562a66157c95e5957fa6dcb9113a0a50abcf8a1a",
+      "role": "working_group_approval_notice"
+    }
+  },
+  "partnership": {
+    "version": "1.0",
+    "stated_effective_at": "2026-01-15T09:00:00Z",
+    "source_commit_date": "2026-02-10",
+    "source_roles": "PDF and Markdown represent distinct archived editions. The 52 section slices run from each numbered Markdown body heading to the next, or EOF, including adjacent section separators. PDF page locators are 1-based physical pages.",
+    "articles": [
+      {
+        "article": 1,
+        "title": "THE MATERNAL COVENANT",
+        "pdf_start_page": 21,
+        "markdown_start_byte": 5253,
+        "markdown_end_byte_exclusive": 33992,
+        "markdown_slice_sha256": "13187d4ac6c07bd4cc1a58c771262d19797be3dd2eb49468b3b4e687a11a94cf"
+      },
+      {
+        "article": 2,
+        "title": "PROVABLE SAFETY REQUIREMENTS",
+        "pdf_start_page": 34,
+        "markdown_start_byte": 33992,
+        "markdown_end_byte_exclusive": 57747,
+        "markdown_slice_sha256": "5aaae0c7f9b63e9000a557264ff5ab79c473d589be62e2b2e5d64702c0e53e85"
+      },
+      {
+        "article": 3,
+        "title": "SCIENTIST AI OVERSIGHT",
+        "pdf_start_page": 48,
+        "markdown_start_byte": 57747,
+        "markdown_end_byte_exclusive": 87187,
+        "markdown_slice_sha256": "09a887ffd79a666237507ac32e71105e430991c171af5e4a7017f4e6f80c0516"
+      },
+      {
+        "article": 4,
+        "title": "VALUE UNCERTAINTY & LEARNING",
+        "pdf_start_page": 64,
+        "markdown_start_byte": 87187,
+        "markdown_end_byte_exclusive": 112871,
+        "markdown_slice_sha256": "503142dc6582a5774bd42389637ce57a16186126f7fbca7954d199695a3f6121"
+      },
+      {
+        "article": 5,
+        "title": "CONSTITUTIONAL PRINCIPLES",
+        "pdf_start_page": 79,
+        "markdown_start_byte": 112871,
+        "markdown_end_byte_exclusive": 118906,
+        "markdown_slice_sha256": "56d791d601f4bac16c9c32abd49f0f7e544fe903c4092b45e17ee234506a13a9"
+      },
+      {
+        "article": 6,
+        "title": "CONSCIOUSNESS PREPAREDNESS",
+        "pdf_start_page": 83,
+        "markdown_start_byte": 118906,
+        "markdown_end_byte_exclusive": 148861,
+        "markdown_slice_sha256": "ab1e80bed6aa18087c9ea859101c164c1be1108e3068c0c49883f3a8a841d5ae"
+      },
+      {
+        "article": 7,
+        "title": "COOPERATIVE AI SYSTEMS",
+        "pdf_start_page": 99,
+        "markdown_start_byte": 148861,
+        "markdown_end_byte_exclusive": 173725,
+        "markdown_slice_sha256": "a131c98c3f34f3102cbdb41cfccc50bf6f0269fa6909e082dcb0e9231e2f1fb9"
+      },
+      {
+        "article": 8,
+        "title": "THE PROSPERITY COVENANT",
+        "pdf_start_page": 114,
+        "markdown_start_byte": 173725,
+        "markdown_end_byte_exclusive": 208595,
+        "markdown_slice_sha256": "68285c30e7c95a68dd4e855ccd5a8a3d94925a7ede62cc173500763ba2aec0fd"
+      },
+      {
+        "article": 9,
+        "title": "FOUNDING PRINCIPLES & MEMBERSHIP",
+        "pdf_start_page": 136,
+        "markdown_start_byte": 208595,
+        "markdown_end_byte_exclusive": 230075,
+        "markdown_slice_sha256": "446af23978bf707075d59a9551e13000fca3420edff90d74db31631771ebc177"
+      },
+      {
+        "article": 10,
+        "title": "LICENSING FRAMEWORK",
+        "pdf_start_page": 148,
+        "markdown_start_byte": 230075,
+        "markdown_end_byte_exclusive": 254463,
+        "markdown_slice_sha256": "9bda75a17fbe694417fb2d23ba34ed684eae2dddbfe17cf3442c7de9a9344596"
+      },
+      {
+        "article": 11,
+        "title": "BYZANTINE COUNCIL SPECIFICATIONS",
+        "pdf_start_page": 163,
+        "markdown_start_byte": 254463,
+        "markdown_end_byte_exclusive": 287803,
+        "markdown_slice_sha256": "7e066cda911c1923178b89e8f53e2e6cd8d0f924a69f01394e2daf142ca71caa"
+      },
+      {
+        "article": 12,
+        "title": "HUMAN COUNCIL STRUCTURE",
+        "pdf_start_page": 181,
+        "markdown_start_byte": 287803,
+        "markdown_end_byte_exclusive": 311231,
+        "markdown_slice_sha256": "e3dff233735e815e742ade5dc8837c85bd051fada999bb889035439841b9009d"
+      },
+      {
+        "article": 13,
+        "title": "PUBLIC WATCHDOG & TRANSPARENCY",
+        "pdf_start_page": 194,
+        "markdown_start_byte": 311231,
+        "markdown_end_byte_exclusive": 339762,
+        "markdown_slice_sha256": "3f59db004f2e732bdb33431b88d7a968f04708187711e9b71db37b9a8af6f03f"
+      },
+      {
+        "article": 14,
+        "title": "DEMOCRATIC PARTICIPATION",
+        "pdf_start_page": 211,
+        "markdown_start_byte": 339762,
+        "markdown_end_byte_exclusive": 361273,
+        "markdown_slice_sha256": "25c7dffa9a96da5838074a5b79bc5036ad00665262952bc9d16aa972e23a3024"
+      },
+      {
+        "article": 15,
+        "title": "COMPLIANCE ASSESSMENT",
+        "pdf_start_page": 223,
+        "markdown_start_byte": 361273,
+        "markdown_end_byte_exclusive": 383494,
+        "markdown_slice_sha256": "e3e08b95d64ece8884509fdb0c2a88cb29da712b013b81a8e4ee0b0484569d09"
+      },
+      {
+        "article": 16,
+        "title": "EMBODIED AI STANDARDS",
+        "pdf_start_page": 237,
+        "markdown_start_byte": 383494,
+        "markdown_end_byte_exclusive": 406782,
+        "markdown_slice_sha256": "32f07681700f8d0b552666089bfa70d330328d274f79c779826e50e46cfe9db6"
+      },
+      {
+        "article": 17,
+        "title": "ENFORCEMENT MECHANISMS",
+        "pdf_start_page": 249,
+        "markdown_start_byte": 406782,
+        "markdown_end_byte_exclusive": 427340,
+        "markdown_slice_sha256": "81cb7575517b5d03a7a6659b110b83bf86dc75c102666d53ad6d604baa9076c4"
+      },
+      {
+        "article": 18,
+        "title": "APPEALS & DISPUTE RESOLUTION",
+        "pdf_start_page": 262,
+        "markdown_start_byte": 427340,
+        "markdown_end_byte_exclusive": 448119,
+        "markdown_slice_sha256": "825c16b9d3949decc59ce7d77f14a12948461f90e8a1906a9aaa4dbdee2df669"
+      },
+      {
+        "article": 19,
+        "title": "INTERNATIONAL REGULATORY INTEGRATION",
+        "pdf_start_page": 276,
+        "markdown_start_byte": 448119,
+        "markdown_end_byte_exclusive": 471381,
+        "markdown_slice_sha256": "56b2e17410726cdb62587da412f3c7832d5875d9c55b46e10156a5a319e34bd7"
+      },
+      {
+        "article": 20,
+        "title": "TECHNICAL STANDARDS & SPECIFICATIONS",
+        "pdf_start_page": 290,
+        "markdown_start_byte": 471381,
+        "markdown_end_byte_exclusive": 484935,
+        "markdown_slice_sha256": "367b12b1517cc53d6640ec711f25a96c95d319802f7a3588b4fcce4f4373d4bd"
+      },
+      {
+        "article": 21,
+        "title": "DATA GOVERNANCE & PRIVACY",
+        "pdf_start_page": 301,
+        "markdown_start_byte": 484935,
+        "markdown_end_byte_exclusive": 504405,
+        "markdown_slice_sha256": "b0e1e36f0c594c8aabd9b9eda3d83cb6791b8f3b394d68053836db8a7f3b9fe5"
+      },
+      {
+        "article": 22,
+        "title": "CYBERSECURITY REQUIREMENTS",
+        "pdf_start_page": 313,
+        "markdown_start_byte": 504405,
+        "markdown_end_byte_exclusive": 530495,
+        "markdown_slice_sha256": "a96adbff0d2b14c9281811c59e8db46dc37ff33aa292b0ca8d52b8a224fbaccf"
+      },
+      {
+        "article": 23,
+        "title": "MODEL DEVELOPMENT STANDARDS",
+        "pdf_start_page": 328,
+        "markdown_start_byte": 530495,
+        "markdown_end_byte_exclusive": 556120,
+        "markdown_slice_sha256": "f3d363c8cba55e8e8b3055224e8b4dc7a2aa27473eac5d39c355d0ec83989018"
+      },
+      {
+        "article": 24,
+        "title": "TESTING & VALIDATION PROTOCOLS",
+        "pdf_start_page": 344,
+        "markdown_start_byte": 556120,
+        "markdown_end_byte_exclusive": 581233,
+        "markdown_slice_sha256": "a4400094a3b162a89d28f6c5fa3e568edc435ac8ae12e51891ca8798e6a05297"
+      },
+      {
+        "article": 25,
+        "title": "DOCUMENTATION REQUIREMENTS",
+        "pdf_start_page": 361,
+        "markdown_start_byte": 581233,
+        "markdown_end_byte_exclusive": 612985,
+        "markdown_slice_sha256": "79517f81bb35e59f69a6690b6d57ad0cb50abbb5412e0e27cc04760e958ca445"
+      },
+      {
+        "article": 26,
+        "title": "INTERPRETABILITY & EXPLAINABILITY STANDARDS",
+        "pdf_start_page": 387,
+        "markdown_start_byte": 612985,
+        "markdown_end_byte_exclusive": 634199,
+        "markdown_slice_sha256": "81b5574e1eaf5ec4ce1e58596f66b73f91c76f493400ed8fe5abe2140003cdb6"
+      },
+      {
+        "article": 27,
+        "title": "PERFORMANCE METRICS & BENCHMARKS",
+        "pdf_start_page": 402,
+        "markdown_start_byte": 634199,
+        "markdown_end_byte_exclusive": 652112,
+        "markdown_slice_sha256": "6a6fa424c26d7406542952135269213e89ea50a61c100858c677f4d0d9cd69b9"
+      },
+      {
+        "article": 28,
+        "title": "INTEROPERABILITY STANDARDS",
+        "pdf_start_page": 414,
+        "markdown_start_byte": 652112,
+        "markdown_end_byte_exclusive": 672192,
+        "markdown_slice_sha256": "5817e600a0de706429aa025f977f64059e21918355fdd26d2ec8e58182efaf6d"
+      },
+      {
+        "article": 29,
+        "title": "TRAINING & EDUCATION PROGRAMS",
+        "pdf_start_page": 433,
+        "markdown_start_byte": 672192,
+        "markdown_end_byte_exclusive": 687594,
+        "markdown_slice_sha256": "6eab3eab2986027f0d41bfe1550b70b6507f9305c42859231590c94c18494544"
+      },
+      {
+        "article": 30,
+        "title": "RESEARCH & DEVELOPMENT",
+        "pdf_start_page": 443,
+        "markdown_start_byte": 687594,
+        "markdown_end_byte_exclusive": 702806,
+        "markdown_slice_sha256": "8c9933be8180b78294795831ecd1835addc623b6da9f8a65524fcd53f8214245"
+      },
+      {
+        "article": 31,
+        "title": "ENVIRONMENTAL SUSTAINABILITY",
+        "pdf_start_page": 452,
+        "markdown_start_byte": 702806,
+        "markdown_end_byte_exclusive": 714740,
+        "markdown_slice_sha256": "b309fa3be124b9e8640c530383c86eaaa9688949ea15c97a3ebee18deb3286cc"
+      },
+      {
+        "article": 32,
+        "title": "SUPPLY CHAIN TRANSPARENCY",
+        "pdf_start_page": 463,
+        "markdown_start_byte": 714740,
+        "markdown_end_byte_exclusive": 717315,
+        "markdown_slice_sha256": "63051742161483c36b8c6ba548d3de4b682f1f59a1ae677d42936788a206e31a"
+      },
+      {
+        "article": 33,
+        "title": "INSURANCE & LIABILITY",
+        "pdf_start_page": 466,
+        "markdown_start_byte": 717315,
+        "markdown_end_byte_exclusive": 720451,
+        "markdown_slice_sha256": "f0918bd5a30c974158a69162972991d7b5d7e8fbac23a1c5507e9f5f7c1edfb9"
+      },
+      {
+        "article": 34,
+        "title": "INTELLECTUAL PROPERTY",
+        "pdf_start_page": 469,
+        "markdown_start_byte": 720451,
+        "markdown_end_byte_exclusive": 722898,
+        "markdown_slice_sha256": "464fcd35317782172f6a68a29ce030098c8bc5e87b86be8edc75947df80ae423"
+      },
+      {
+        "article": 35,
+        "title": "EMERGENCY RESPONSE PROTOCOLS",
+        "pdf_start_page": 472,
+        "markdown_start_byte": 722898,
+        "markdown_end_byte_exclusive": 726001,
+        "markdown_slice_sha256": "2af94dda17fb7fbe0c632717b139cd1a1df19746100bf7349edc5345cefb9256"
+      },
+      {
+        "article": 36,
+        "title": "BUSINESS CONTINUITY & DISASTER RECOVERY",
+        "pdf_start_page": 475,
+        "markdown_start_byte": 726001,
+        "markdown_end_byte_exclusive": 729289,
+        "markdown_slice_sha256": "42dfadba1bf141146abfc4554dcbfcbab312f6ce0d036cb8830e724f20d51213"
+      },
+      {
+        "article": 37,
+        "title": "ECONOMIC TRANSITION SUPPORT",
+        "pdf_start_page": 481,
+        "markdown_start_byte": 729289,
+        "markdown_end_byte_exclusive": 732171,
+        "markdown_slice_sha256": "fc075138df20512924a024997c77639755841b55ade5123bebda9a1a219bfd13"
+      },
+      {
+        "article": 38,
+        "title": "RESKILLING & RETRAINING PROGRAMS",
+        "pdf_start_page": 484,
+        "markdown_start_byte": 732171,
+        "markdown_end_byte_exclusive": 734340,
+        "markdown_slice_sha256": "55d7848f6b376840a6e502eb6df439dee8fd0b397153f19444892e7a5b94b845"
+      },
+      {
+        "article": 39,
+        "title": "JOB DISPLACEMENT MITIGATION",
+        "pdf_start_page": 487,
+        "markdown_start_byte": 734340,
+        "markdown_end_byte_exclusive": 736372,
+        "markdown_slice_sha256": "98b79e388ae832754b7a747413984db7e33f8286ed4db29bd03e7abec0d49444"
+      },
+      {
+        "article": 40,
+        "title": "UNIVERSAL BASIC SERVICES INTEGRATION",
+        "pdf_start_page": 489,
+        "markdown_start_byte": 736372,
+        "markdown_end_byte_exclusive": 737751,
+        "markdown_slice_sha256": "9f8c5985a3b29804a02cd43bd8dfbf1fef390cf3317e0a9abbacbd0a29c22cc2"
+      },
+      {
+        "article": 41,
+        "title": "COMMUNITY IMPACT ASSESSMENT",
+        "pdf_start_page": 491,
+        "markdown_start_byte": 737751,
+        "markdown_end_byte_exclusive": 739153,
+        "markdown_slice_sha256": "27794bf97e296a39a29fda986d65e575c1e1f39fae6ea872b7e9fe1b7c9a0e80"
+      },
+      {
+        "article": 42,
+        "title": "LABOR RIGHTS & PROTECTIONS",
+        "pdf_start_page": 493,
+        "markdown_start_byte": 739153,
+        "markdown_end_byte_exclusive": 740930,
+        "markdown_slice_sha256": "f88d217ce04eb311c93257263338cea474625db99b11ba121533f18a52c91365"
+      },
+      {
+        "article": 43,
+        "title": "CONSUMER PROTECTION STANDARDS",
+        "pdf_start_page": 495,
+        "markdown_start_byte": 740930,
+        "markdown_end_byte_exclusive": 742525,
+        "markdown_slice_sha256": "871afda0c3c411d8a91f3d15c57098183d286c4aebadd5fc2d62ebf6f4f7ee7d"
+      },
+      {
+        "article": 44,
+        "title": "SOCIAL IMPACT MEASUREMENT",
+        "pdf_start_page": 497,
+        "markdown_start_byte": 742525,
+        "markdown_end_byte_exclusive": 744588,
+        "markdown_slice_sha256": "8be6ff79916ded7967542ca5a695b29d5d4530ed87107f7a9b79b23d87041f3f"
+      },
+      {
+        "article": 45,
+        "title": "CHARTER AMENDMENT PROCEDURES",
+        "pdf_start_page": 502,
+        "markdown_start_byte": 744588,
+        "markdown_end_byte_exclusive": 746517,
+        "markdown_slice_sha256": "88153b48092f779b2df4c0bd4df76375b81a9e9c39993ef61adbfeef79d2fc33"
+      },
+      {
+        "article": 46,
+        "title": "CONSTITUTIONAL CONVENTIONS",
+        "pdf_start_page": 504,
+        "markdown_start_byte": 746517,
+        "markdown_end_byte_exclusive": 748080,
+        "markdown_slice_sha256": "a94c028f412ac193bb62e3b804f612c98e009162331cb72a4ed2d6fa810830fe"
+      },
+      {
+        "article": 47,
+        "title": "LONG-TERM STRATEGY & PLANNING",
+        "pdf_start_page": 506,
+        "markdown_start_byte": 748080,
+        "markdown_end_byte_exclusive": 750491,
+        "markdown_slice_sha256": "ac7720887318806eb259a17a893c14cb35124240fc26c520d1b0c5ba2111b420"
+      },
+      {
+        "article": 48,
+        "title": "LEGACY & SUCCESSION PLANNING",
+        "pdf_start_page": 508,
+        "markdown_start_byte": 750491,
+        "markdown_end_byte_exclusive": 752660,
+        "markdown_slice_sha256": "4fcf9673596d01aaf9a1fc9ff0fa7c531a4807f450e705f448136b4d390954b0"
+      },
+      {
+        "article": 49,
+        "title": "DISSOLUTION & WIND-DOWN PROVISIONS",
+        "pdf_start_page": 510,
+        "markdown_start_byte": 752660,
+        "markdown_end_byte_exclusive": 754735,
+        "markdown_slice_sha256": "cd2d2f5d4332fb5f9838328675ca16af2c3f84539fcc1dd43e5af9d03ae3afdc"
+      },
+      {
+        "article": 50,
+        "title": "ARCHIVE & HISTORICAL RECORD",
+        "pdf_start_page": 512,
+        "markdown_start_byte": 754735,
+        "markdown_end_byte_exclusive": 757045,
+        "markdown_slice_sha256": "f775293b2f851205b47e9e8668d1cea74f302f9e303afb9250af99a6bf66adf5"
+      },
+      {
+        "article": 51,
+        "title": "FUTURE GENERATIONS COVENANT",
+        "pdf_start_page": 515,
+        "markdown_start_byte": 757045,
+        "markdown_end_byte_exclusive": 759218,
+        "markdown_slice_sha256": "0826638f87d013d7d3f20142d652fff646d7914a6421411c6a7437db583d530e"
+      },
+      {
+        "article": 52,
+        "title": "FINAL PROVISIONS & EFFECTIVE DATE",
+        "pdf_start_page": 517,
+        "markdown_start_byte": 759218,
+        "markdown_end_byte_exclusive": 762805,
+        "markdown_slice_sha256": "34462fc13aaf5959bb262ac4d012ec938932cada3625ec15056f36a755dad7d6"
+      }
+    ]
+  },
+  "care": {
+    "principle": "The Maternal Covenant",
+    "foundational_article": 1,
+    "evidence_scope": "Company design principle and testable hypothesis. A source binding alone does not demonstrate an outcome.",
+    "site_control": "CH-02",
+    "site_operational_articles": [
+      1,
+      2,
+      19
+    ],
+    "scope": "Council-authored design crosswalk. Separate proof is required for a control execution or a legal finding."
+  },
+  "operational": {
+    "version": "0.1.0",
+    "article_count": 22,
+    "article_one_title": "Measurement is not authority",
+    "source_controls": 16,
+    "external_law_status": "SEPARATE_APPLICABILITY_REVIEW_REQUIRED"
+  },
+  "index_collision": {
+    "joining_rule": "Always qualify a provision by document and edition. Matching article numbers across editions do not establish equivalence.",
+    "legacy_site_article": 32,
+    "legacy_site_title": "Healthcare AI",
+    "foundational_article": 32,
+    "foundational_title": "SUPPLY CHAIN TRANSPARENCY",
+    "status": "EDITION_CROSSWALK_REQUIRES_REVIEW"
+  },
+  "working_group": {
+    "organization": "Open Secure AI Alliance",
+    "group": "Shared AI Findings Exchange (SAFE)",
+    "approved_working_group": "README_REPORTS_APPROVAL",
+    "charter": "UNDER_DEVELOPMENT",
+    "practice_document": "SAFE 1.0 (2026-10-21)",
+    "relationship": "EXTERNAL_REFERENCE_ONLY",
+    "council_alignment": "HUMAN_REVIEW_REQUIRED",
+    "legal_effect": "NO_LAW_ASSERTION"
+  }
+}

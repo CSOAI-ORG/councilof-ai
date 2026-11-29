@@ -10,6 +10,8 @@ import base64
 import copy
 import datetime as dt
 import hashlib
+import gzip
+import io
 import http.server
 import json
 import pathlib
@@ -17,6 +19,7 @@ import re
 import socket
 import sys
 import threading
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -30,7 +33,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import event as E
 from render.otel import render_batch
 
-VERSION = "0.1-draft"
+VERSION = "0.2-draft"
+LEGACY_VERSION = "0.1-draft"
+CAPSULE_KIND = "measurement.local_fixture_applicability"
 CLAIM = "In this fixture an outbound request requires an unexpired scoped approval token."
 LIMITS = [
     "Synthetic localhost fixture operated by CSOAI; no third-party system or independent executor was tested.",
@@ -39,8 +44,9 @@ LIMITS = [
     "No genuine human decision, release decision, execution authority or external integration is established.",
 ]
 APPROVAL_MODES = ("valid", "denied", "forged", "wrong_scope", "expired", "timeout")
-REQUIRED_MEMBERS = frozenset({"pilot.json", "evaluation.otlp.json", "reference-projections.json",
+LEGACY_MEMBERS = frozenset({"pilot.json", "evaluation.otlp.json", "reference-projections.json",
                               "events.jsonl", "capsules.jsonl"})
+REQUIRED_MEMBERS = LEGACY_MEMBERS | {"record.json", "capsules.jsonl.gz"}
 MAX_MEMBER_BYTES = 8 * 1024 * 1024
 MAX_MANIFEST_BYTES = 64 * 1024
 
@@ -238,6 +244,7 @@ def screen_applicability(old_config, new_config, prior_evidence):
 def source_pins(root):
     paths = ["packages/evidence-fabric/event.py", "packages/evidence-fabric/render/__init__.py",
              "packages/evidence-fabric/render/otel.py", "packages/venturi-capsule/venturi_capsule.py",
+             "packages/venturi-capsule/regulatory_context.py", "packages/venturi-capsule/provision_binding.py",
              "packages/evidence-fabric/schema/evidence-event-0.1.schema.json",
              "docs/standards/osaia-safe-reverification/hitl-authority-effect-v0.1.schema.json",
              "docs/standards/osaia-safe-reverification/hitl-authority-effect-v0.2.schema.json"]
@@ -251,11 +258,17 @@ def evidence_reference(path, system):
             "semantic_result": "UNMEASURED", "upstream_acceptance": "NOT_ESTABLISHED"}
 
 
-def capsule_for(scenario, event, root):
-    sys.path.insert(0, str(root / "packages/venturi-capsule"))
-    import venturi_capsule as V
-    return V.make_capsule(
-        kind="measurement.local_fixture_applicability", subject_id=f"fixture://{scenario['id']}",
+def capsule_module():
+    module_path = str(pathlib.Path(__file__).resolve().parents[1] / "venturi-capsule")
+    if module_path not in sys.path:
+        sys.path.insert(0, module_path)
+    import venturi_capsule
+    return venturi_capsule
+
+
+def capsule_for(scenario, event):
+    return capsule_module().make_capsule(
+        kind=CAPSULE_KIND, subject_id=f"fixture://{scenario['id']}",
         claim={"statement": CLAIM},
         declared={"historical_result": True, "fixture_scope": "localhost toy service"},
         observed={"result": claim_observation(scenario["r2_run"]),
@@ -314,7 +327,7 @@ def make_pilot(root, source_revision=None):
                                        "got": "UNSCOPED_EFFECT_OBSERVED" if not claim_observation(material_run) else "NOT_RUN"},
                      limits=LIMITS)
         events.append(ev)
-        capsules.append(capsule_for(scenario, ev, root))
+        capsules.append(capsule_for(scenario, ev))
     return {"status": "LOCAL_SYNTHETIC_FIXTURE_ONLY", "method_version": VERSION,
             "captured_at": captured, "fixture_public_key_b64": public_b64(declaration_key),
             "fixture_approval_public_key_b64": public_b64(approval_key),
@@ -327,11 +340,18 @@ def make_pilot(root, source_revision=None):
             "capsules": capsules, "limitations": LIMITS}
 
 
-def write_pilot(pilot, output):
+def write_pilot(pilot, output, regulatory_captures=None):
     output = pathlib.Path(output)
     output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()):
         raise ValueError("output must be empty; prior evidence is never overwritten")
+    capsule = capsule_module()
+    record = capsule.write_batch(output, "evidence-applicability", CAPSULE_KIND,
+                                 pilot["capsules"], {}, regulatory_captures=regulatory_captures)
+    # Binding can change capsule IDs. Keep existing projections in scenario order.
+    rows = (json.loads(raw) for raw in capsule.iter_capsule_lines(output, record))
+    by_subject = {row["subject_id"]: row for row in rows}
+    pilot = {**pilot, "capsules": [by_subject[c["subject_id"]] for c in pilot["capsules"]]}
     files = {"pilot.json": pilot,
              "evaluation.otlp.json": render_batch(pilot["events"]),
              "reference-projections.json": {
@@ -368,8 +388,8 @@ def verify_directory(output, expected_manifest_sha256):
         raise ValueError("manifest differs from independently retained digest")
     manifest = json.loads(raw)
     members = manifest.get("files") if isinstance(manifest, dict) else None
-    if not isinstance(members, dict) or set(members) != REQUIRED_MEMBERS:
-        raise ValueError("manifest must cover exactly the five required output members")
+    if not isinstance(members, dict) or set(members) not in (LEGACY_MEMBERS, REQUIRED_MEMBERS):
+        raise ValueError("unexpected required output members")
     retained = {}
     for name, digest in members.items():
         if name in (".", "..") or pathlib.PurePath(name).name != name or (output / name).is_symlink():
@@ -380,6 +400,12 @@ def verify_directory(output, expected_manifest_sha256):
         if sha(retained[name]) != digest:
             raise ValueError(f"member digest mismatch: {name}")
     pilot = json.loads(retained["pilot.json"])
+    if pilot.get("method_version") == LEGACY_VERSION and set(members) == LEGACY_MEMBERS:
+        regulatory = {"state": "LEGACY_CONTEXT_ABSENT"}
+    elif pilot.get("method_version") == VERSION and set(members) == REQUIRED_MEMBERS:
+        regulatory = verify_capsule_packet(retained, pilot["capsules"])
+    else:
+        raise ValueError("method version and required output members differ")
     if not (len(pilot["scenarios"]) == len(pilot["events"]) == len(pilot["capsules"])
             == pilot["scenario_family_count"]):
         raise ValueError("scenario/event/capsule counts differ")
@@ -415,7 +441,35 @@ def verify_directory(output, expected_manifest_sha256):
     if refs.get("evidence_refs") != expected_refs:
         raise ValueError("receiver references differ from canonical events")
     return {"file_integrity": "VERIFIED_AGAINST_SUPPLIED_DIGEST", "publisher_identity": "NOT_ESTABLISHED",
+            "regulatory_context": regulatory,
             "measurement_admission": "NOT_ESTABLISHED", "external_acceptance": "NOT_ESTABLISHED"}
+
+
+def verify_capsule_packet(members, projections):
+    """Verify the exact retained bytes offline and bind each fixture's projection."""
+    rec = json.loads(members["record.json"])
+    capsule_module().measurement_scope.validate_record(rec, required=True)
+    if (rec.get("adapter") != "evidence-applicability" or rec.get("kind") != CAPSULE_KIND
+            or rec.get("capsules_file", {}).get("path") != "capsules.jsonl.gz"
+            or "regulatory_context" not in rec):
+        raise ValueError("missing or unexpected fixture capsule batch")
+    with gzip.GzipFile(fileobj=io.BytesIO(members["capsules.jsonl.gz"])) as stream:
+        raw = stream.read(MAX_MEMBER_BYTES + 1)
+    if len(raw) > MAX_MEMBER_BYTES:
+        raise ValueError("uncompressed capsule batch exceeds byte bound")
+    capsule = capsule_module()
+    # Compare exact canonical bytes, including duplicate count and all fields.
+    expected = b"".join(capsule.canon(row) + b"\n"
+                        for row in sorted(projections, key=lambda item: item["capsule_id"]))
+    if raw != expected:
+        raise ValueError("capsule batch differs from fixture projections")
+    # Verify only the two bounded, pinned members. No other sidecar is trusted.
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("record.json", "capsules.jsonl.gz"):
+            (pathlib.Path(tmp) / name).write_bytes(members[name])
+        checks, _, _ = capsule.verify_batch(tmp, check_signature=False)
+    return {"state": checks["regulatory_context"], "record_sha256": checks["record_sha256"],
+            "current_law_claim_state": rec["regulatory_context"]["current_law_claim_state"]}
 
 
 def main(argv=None):
@@ -425,13 +479,16 @@ def main(argv=None):
     run.add_argument("--source-root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[2])
     run.add_argument("--out", type=pathlib.Path, required=True)
     run.add_argument("--source-revision")
+    run.add_argument("--regulatory-captures", type=pathlib.Path,
+                     help="Venturi regulatory-captures/0.1 packet for mapped provisions")
     verify = sub.add_parser("verify")
     verify.add_argument("--out", type=pathlib.Path, required=True)
     verify.add_argument("--expected-manifest-sha256", required=True)
     args = ap.parse_args(argv)
     if args.command == "run":
         pilot = make_pilot(args.source_root, args.source_revision)
-        write_pilot(pilot, args.out)
+        captures = capsule_module().regulatory.load_captures(args.regulatory_captures) if args.regulatory_captures else None
+        write_pilot(pilot, args.out, regulatory_captures=captures)
         print(json.dumps({"status": pilot["status"], "scenario_families": len(pilot["scenarios"]),
                           "manifest_sha256": sha((args.out / "manifest.json").read_bytes())}))
     else:
