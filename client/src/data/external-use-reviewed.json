@@ -5,16 +5,16 @@
   "records": [
     {
       "id": "independent-a2a-capsule-reconstruction",
-      "category": "Independent implementation",
-      "title": "Independent reconstruction of one A2A capsule batch",
+      "category": "Separate implementation",
+      "title": "Specification-based reconstruction of one A2A capsule batch",
       "event": "Pinned reproduction published 24 November 2026",
-      "summary": "Xinghua Zhao published an independent checker for the Council’s 33-record A2A measurement capsule batch.",
+      "summary": "Xinghua Zhao published a specification-based checker for the Council’s 33-record A2A measurement capsule batch.",
       "detail": "The published run reconstructed all 33 identifiers, confirmed the exact canonical lines and their order, and matched the batch root, compressed archive hash and recorded outcome counts.",
-      "boundary": "The published run does not test signatures or timestamps. Its scope is the identified batch and its four reported comparisons.",
+      "boundary": "The author also wrote the messages citing these checks and describes them as a second implementation from specification text, not independent third-party validation. This run checks the identified batch and four reported comparisons; it does not verify signatures, timestamp proofs or the signed index, or re-verify checks reported inside the capsules.",
       "revision": "5a20a98a9553fe3a007f500ddf204ff1567d6efe",
       "sources": [
         {
-          "label": "Pinned independent checker and instructions",
+          "label": "Pinned checker and instructions",
           "href": "https://github.com/zhaoxinghua09-cell/independent-recomputations/tree/5a20a98a9553fe3a007f500ddf204ff1567d6efe#2-a-measurement-capsule-batch"
         },
         {
@@ -27,7 +27,7 @@
         }
       ],
       "stage": "EXTERNAL_IMPLEMENTATION",
-      "stage_label": "Outside batch reconstruction",
+      "stage_label": "Specification-based reconstruction",
       "source_event_date": "2026-11-24",
       "what_it_enables": "An engineer can rebuild the batch root from the pinned archive and compare it with the published record.",
       "next_gate": "Record an external recipient’s verification of a scoped evidence delivery, with permission to cite their result.",
