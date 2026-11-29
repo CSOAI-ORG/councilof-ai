@@ -15,7 +15,7 @@ function listedReceipts(receipts: Record<string, () => Response>, days = true) {
       return json(days ? [{ type: "directory", path: dir }] : []);
     }
     if (url === `${hf}/api/datasets/csoai/evidence-index/tree/main/${dir}`) {
-      return json(Object.keys(receipts).map(name => ({ type: "file", path: `${dir}/${name}` })));
+      return json([{ type: "file", path: `${dir}/measurement-index-v0.2-2026-11-28.json` }, ...Object.keys(receipts).map(name => ({ type: "file", path: `${dir}/${name}` }))]);
     }
     if (url === `${hf}/api/datasets/csoai/evidence-index/commits/main`) return json([]);
     const prefix = `${hf}/datasets/csoai/evidence-index/resolve/main/${dir}/`;
@@ -39,7 +39,7 @@ describe("Listed Rekor evidence cannot disappear when its contents are unavailab
     expect(html).not.toContain("No Rekor receipt");
   });
 
-  it.each([{}, null, [], { logIndex: -1 }, { logIndex: 1.5 }, { logIndex: "4" }])("keeps a malformed receipt visible: %j", async body => {
+  it.each([{}, null, [], { logIndex: -1 }, { logIndex: 1.5 }, { logIndex: "4" }].map(body => ({ body })))("keeps a malformed receipt visible: $body", async ({ body }) => {
     listedReceipts({ "bad.rekor-receipt.json": () => json(body) });
     const anchors = await loadAnchors();
     const html = renderToStaticMarkup(<RekorReceiptList anchors={anchors} />);
@@ -54,7 +54,7 @@ describe("Listed Rekor evidence cannot disappear when its contents are unavailab
     expect(renderToStaticMarkup(<RekorReceiptList anchors={broken} />)).toContain("Listed, but");
     listedReceipts({});
     const empty = await loadAnchors();
-    expect(renderToStaticMarkup(<RekorReceiptList anchors={empty} />)).toBe("No Rekor receipt was listed for the newest day.");
+    expect(renderToStaticMarkup(<RekorReceiptList anchors={empty} />)).toBe("No Rekor receipt was listed for the newest published index day.");
   });
 
   it("shows a valid zero log index beside an unreadable receipt", async () => {
