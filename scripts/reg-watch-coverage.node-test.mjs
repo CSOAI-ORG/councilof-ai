@@ -4,6 +4,32 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+test("only the watched act's proven consolidations enter its version fingerprint", () => {
+  const parser = fileURLToPath(new URL("reg-watch-cellar.py", import.meta.url));
+  const rdf = `<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      xmlns:c="http://publications.europa.eu/ontology/cdm#">
+    <rdf:Description rdf:about="http://publications.europa.eu/resource/celex/32024R1689">
+      <c:resource_legal_consolidated_by_act_consolidated rdf:resource="http://publications.europa.eu/resource/consolidation/2008R0300%2F20260802"/>
+      <c:resource_legal_consolidated_by_act_consolidated rdf:resource="http://publications.europa.eu/resource/consolidation/2024R1689%2F20260727"/>
+      <c:resource_legal_consolidated_by_act_consolidated rdf:resource="http://publications.europa.eu/resource/celex/02024R1689-20240712"/>
+      <c:resource_legal_consolidated_by_act_consolidated rdf:resource="http://publications.europa.eu/resource/cellar/unresolved-fixture"/>
+      <c:resource_legal_amended_by_resource_legal rdf:resource="http://publications.europa.eu/resource/oj/L_202601744"/>
+      <c:resource_legal_corrected_by_resource_legal rdf:resource="http://publications.europa.eu/resource/oj/L_202590802"/>
+      <c:resource_legal_amendment_proposed_by_resource_legal rdf:resource="http://publications.europa.eu/resource/comnat/COM_2025_0836_FIN"/>
+    </rdf:Description>
+  </rdf:RDF>`;
+  const run = spawnSync("python3", [parser, "32024R1689"], { input: rdf, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(JSON.parse(run.stdout), [
+    ["amended_by", "oj/L_202601744"],
+    ["consolidated_by", "celex/02024R1689-20240712"],
+    ["consolidated_by", "consolidation/2024R1689%2F20260727"],
+    ["corrected_by", "oj/L_202590802"],
+    ["proposed_amendment", "comnat/COM_2025_0836_FIN"],
+  ]);
+});
 
 test("all frozen instruments get a document check; changed pages need confirmation and error pages never qualify", t => {
   const root = mkdtempSync(join(tmpdir(), "reg-watch-coverage-"));

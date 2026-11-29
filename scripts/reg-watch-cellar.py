@@ -3,6 +3,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from urllib.parse import unquote
 
 CDM = "{http://publications.europa.eu/ontology/cdm#}"
 RDF = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
@@ -28,6 +29,10 @@ def project(celex, stream):
     ]
     if not records:
         raise ValueError("Requested CELEX subject absent from Cellar notice")
+    act = celex[1:]
+    own_consolidation = re.compile(
+        rf"(?:consolidation/{act}/|celex/0{act}-)\d{{8}}(?:_\d+)?"
+    )
     relations = set()
     for record in records:
         for item in record:
@@ -39,7 +44,12 @@ def project(celex, stream):
             target = item.get(RDF + "resource", "")
             if not target.startswith(PREFIX):
                 raise ValueError("Unrecognised Cellar relationship target")
-            relations.add((kind, target.removeprefix(PREFIX)))
+            target = target.removeprefix(PREFIX)
+            # The act's Cellar notice also links consolidations of related acts.
+            # Only editions of this act belong in its version fingerprint.
+            if kind == "consolidated_by" and not own_consolidation.fullmatch(unquote(target)):
+                continue
+            relations.add((kind, target))
     return [[kind, target] for kind, target in sorted(relations)]
 
 

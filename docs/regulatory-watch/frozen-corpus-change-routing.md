@@ -23,6 +23,8 @@ The existing Reg-watch job reads the instrument CELEX IDs from the authoritative
 
 The [Publications Office describes Cellar and official data-reuse interfaces](https://eur-lex.europa.eu/content/help/data-reuse/reuse-contents-eurlex-details.html). The [Official Journal](https://eur-lex.europa.eu/content/help/oj/about-oj.html?locale=en) is the authoritative publication. A consolidation is a documentary view. Validate chronology and relationship type against the official notices before deciding impact.
 
+Cellar notices can link a watched act to consolidated editions of related acts. Only a consolidation identifier that identifies the watched act enters that act’s version fingerprint. Targets with unresolved instrument identity do not count as editions. Amendment, proposal, corrigendum and repeal references retain their own relationship types.
+
 ## Review and admission
 
 1. Compare the linked official version and affected IDs against the prior text. Record the act type, publication date, applicability date if known, capture digest and any access or licence restriction. Inaccessible text is unresolved.
