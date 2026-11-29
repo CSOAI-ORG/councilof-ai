@@ -7,6 +7,8 @@ import re
 import sys
 import tempfile
 from collections import Counter, defaultdict
+from datetime import datetime
+from urllib.parse import urlsplit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,6 +84,51 @@ def simulation(provision, before, after):
             "assurance_fault_twin": outcomes}
 
 
+def catalogue_work(report, summary, read_pin):
+    pin = report["files_sha256"].get("discovery_candidates.jsonl")
+    if pin is None or summary.get("catalogue_capture_state") == "UNAVAILABLE":
+        return {"state": "CATALOGUE_CANDIDATES_UNAVAILABLE", "captured_candidates": None, "requests": []}
+    rows = [json.loads(line) for line in read_pin(pin).splitlines()]
+    upstream_state = report["catalogue_delivery"]["state"]
+    expected_state = "REVIEW_QUEUE_AVAILABLE" if rows else "NO_RETAINED_CANDIDATES"
+    if len(rows) != report["counts"]["discovery_candidates"] or upstream_state != expected_state:
+        raise ValueError("Catalogue candidate accounting failed")
+
+    requests = {}
+    for row in rows:
+        key, source, native = row["request_id"], row["source"], row["identifier"]
+        old, new, event = row["previous_digest"], row["digest"], row["event"]
+        presence = {"ENTRY_REVISED": (True, True), "ENTRY_ADDED_TO_INDEX": (False, True),
+                    "ABSENT_FROM_PUBLISHER_INDEX": (True, False), "ENTERED_OBSERVED_WINDOW": (False, True)}
+        if (not re.fullmatch("[a-z][a-z0-9-]{0,63}", source)
+                or not isinstance(native, str) or not 0 < len(native) <= 4096 or any(ord(c) < 32 for c in native)
+                or event not in presence or presence[event] != (old is not None, new is not None)
+                or row.get("publication_kind") not in ("INSTITUTIONAL_DIRECTORY", "PUBLISHER_INDEX_METADATA")
+                or any(not isinstance(v, str) or not SHA.fullmatch(v)
+                                      for v in (old, new) if v is not None)
+                or row["route"] != "VERIFY_PUBLICATION_STATUS_AND_ASSESS_SCOPE"
+                or row["legal_applicability"] != "UNASSESSED"):
+            raise ValueError("Catalogue candidate cannot establish a review event")
+        identity = json.dumps([source, native, event, old, new, row["url"]], ensure_ascii=False, separators=(",", ":")).encode()
+        if key != digest(identity) or key in requests:
+            raise ValueError("Invalid or duplicate catalogue request identity")
+        if (any(not SHA.fullmatch(row[field]) for field in ("source_response_sha256", "source_index_sha256", "receipt_sha256"))
+                or any(type(row[field]) is not int or row[field] <= 0 for field in ("run_id", "run_attempt"))):
+            raise ValueError("Missing catalogue capture provenance")
+        url = urlsplit(row["url"])
+        observed = datetime.fromisoformat(row["observed_at"].replace("Z", "+00:00"))
+        if (url.scheme != "https" or not url.hostname or url.username or url.password
+                or observed.tzinfo is None or observed.utcoffset() is None):
+            raise ValueError("Invalid catalogue observation URL or time")
+        requests[key] = {k: row[k] for k in ("request_id", "source", "identifier", "url", "event", "previous_digest",
+                            "digest", "observed_at", "source_response_sha256", "source_index_sha256", "run_id",
+                            "run_attempt", "receipt_sha256", "route", "publication_kind", "legal_applicability")}
+        requests[key].update(state="AWAITING_HUMAN_REVIEW", enactment_verified=False,
+                             correction_issued=False, measurement_state="UNMEASURED")
+    return {"state": upstream_state, "sha256": pin, "captured_candidates": len(rows),
+            "requests": [requests[k] for k in sorted(requests)]}
+
+
 def upstream_work(summary, directory, local_requests):
     state = (summary or {}).get("state", "NO_UPSTREAM_SNAPSHOT")
     if state != "UPSTREAM_OBSERVATION_VERIFIED" or directory is None:
@@ -151,6 +198,7 @@ def upstream_work(summary, directory, local_requests):
     return {"state": "VERIFIED_REVIEW_BRANCH_INPUT", "commit": summary["commit"],
             "rows_sha256": summary["rows_sha256"], "report_sha256": summary["report_sha256"],
             "provisions_examined": len(rows), "upstream_classes": dict(classes),
+            "official_catalogue": catalogue_work(report, summary, read_pin),
             "stale_drafts_state": stale_state, "stale_drafts_sha256": stale_pin,
             "stale_drafts_reviewable": sum(map(len, drafts.values())) if stale_state == "ROWS_VERIFIED" else None,
             "review_requests": sorted(queue, key=lambda row: row["provision_id"])}
