@@ -173,6 +173,25 @@ export default function Article50Pack() {
           </p>
         </section>
 
+        <section aria-labelledby="delivered-output-heading" className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 mb-8">
+          <h2 id="delivered-output-heading" className="text-lg font-semibold mb-2">Check your delivered file</h2>
+          <p className="text-sm text-zinc-400 leading-relaxed mb-4">
+            Compare the bytes you started with and the bytes your audience receives. Use public
+            samples or files you have permission to submit. The free preview returns an unsigned result.
+          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium">
+            <Link href="/dashboard/?tab=art50" className="rounded-md bg-emerald-400 px-4 py-2.5 text-zinc-950 hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400">
+              Open the free marking preview
+            </Link>
+            <a
+              href="https://github.com/CSOAI-ORG/councilof-ai/blob/d6f7c0f4f4fb5b6251b998691825b96f100c83b1/docs/measure/ARTICLE50-DELIVERED-OUTPUT-2026-11-27.md"
+              className="inline-flex items-center py-2.5 text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
+            >
+              Read the worked comparison
+            </a>
+          </div>
+        </section>
+
         {/* Per-check table, rendered from the verified bytes */}
         {findingVerified && cells.length > 0 && (
           <section className="mb-8">
