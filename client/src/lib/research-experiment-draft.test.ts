@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { webcrypto } from "node:crypto";
+import { Blob as NodeBlob } from "node:buffer";
+import { TextDecoder, TextEncoder } from "node:util";
+import ResearchExperimentDraft from "../components/ResearchExperimentDraft";
 import { createResearchDraft, validateResearchProjection } from "./research-experiment-draft.mjs";
+import { createPrivateRevision, MAX_REVISION_BYTES } from "./research-experiment-revision.mjs";
 
 const clock = Date.parse("2026-11-25T02:30:00Z");
 function fixture() {
@@ -55,4 +63,110 @@ it("accepts the 25-source projection and holds a 26th source",()=>{
   p.repositories.push({...p.repositories[0],repository:"example/repo25"});
   p.coverage.repositories_checked=26;p.coverage.repositories_observed=26;
   expect(()=>validateResearchProjection(p,clock)).toThrow();
+});
+
+describe("private revision file journey", () => {
+  let container: HTMLDivElement, root: Root, downloads: NodeBlob[], pending: Promise<ArrayBuffer>[];
+  async function settle() {
+    for (let i = 0; i < 4; i++) { await Promise.resolve(); await Promise.all(pending); }
+  }
+  function control(labelText: string) {
+    const label = Array.from(container.querySelectorAll("label")).find(el => el.textContent?.startsWith(labelText));
+    const element = label?.querySelector("input,textarea,select");
+    if (!element) throw Error("Missing control: " + labelText);
+    return element as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  }
+  async function setControl(label: string, value: string) {
+    const element = control(label), proto = element instanceof HTMLSelectElement ? HTMLSelectElement.prototype : element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(element, value);
+      element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+      await settle();
+    });
+  }
+  function button(text: string) {
+    const element = Array.from(container.querySelectorAll("button")).find(el => el.textContent === text);
+    if (!element) throw Error("Missing button: " + text);
+    return element;
+  }
+  async function click(text: string) { await act(async () => { button(text).click(); await settle(); }); }
+  async function fillPlan() {
+    await setControl("Source revision", "open-policy-agent/opa");
+    await setControl("Research question", input.question);
+    await setControl("Baseline", input.baseline);
+    await setControl("Candidate", input.candidate);
+  }
+  async function importFile(file: { size: number; type?: string; arrayBuffer: () => Promise<ArrayBuffer> }) {
+    const element = control("Reopen private revision JSON");
+    Object.defineProperty(element, "files", { configurable: true, value: [file] });
+    await act(async () => { element.dispatchEvent(new Event("change", { bubbles: true })); await settle(); });
+  }
+  beforeEach(async () => {
+    vi.useFakeTimers(); vi.setSystemTime(clock);
+    downloads = []; pending = [];
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("TextEncoder", TextEncoder); vi.stubGlobal("TextDecoder", TextDecoder); vi.stubGlobal("Blob", NodeBlob);
+    vi.stubGlobal("crypto", { subtle: { digest: vi.fn((algorithm: any, data: any) => { const result = webcrypto.subtle.digest(algorithm, data); pending.push(result); return result; }) } });
+    vi.stubGlobal("URL", { createObjectURL: (blob: NodeBlob) => { downloads.push(blob); return "blob:synthetic-local-download"; }, revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, text: async () => JSON.stringify(fixture()) })));
+    container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
+    await act(async () => { root.render(createElement(ResearchExperimentDraft)); await settle(); });
+  });
+  afterEach(async () => {
+    await act(async () => { root.unmount(); vi.runOnlyPendingTimers(); });
+    container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers();
+  });
+  it("saves a revision and invalidates its cache when the user edits", async () => {
+    await fillPlan(); await click("Save private revision");
+    expect(downloads).toHaveLength(1); const original = await downloads[0].text();
+    const first = JSON.parse(original); expect(button("Download unchanged revision")).toBeTruthy();
+    await setControl("Candidate", "Edited candidate");
+    expect(container.textContent).not.toContain("Download unchanged revision");
+    await click("Save successor revision");
+    const second = JSON.parse(await downloads[1].text());
+    expect(JSON.parse(second.revision_text).predecessor_sha256).toBe(first.revision_sha256);
+    expect(second.revision_sha256).not.toBe(first.revision_sha256); expect(await downloads[0].text()).toBe(original);
+  });
+  it("does not resurrect a stale save after an edit during hashing", async () => {
+    await fillPlan(); let release!: (value: ArrayBuffer) => void;
+    (globalThis.crypto.subtle.digest as any).mockImplementationOnce(() => new Promise<ArrayBuffer>(resolve => { release = resolve; }));
+    await click("Save private revision"); await setControl("Candidate", "Newer edit");
+    await act(async () => { release(new Uint8Array(32).buffer); await settle(); });
+    expect(downloads).toHaveLength(0); expect(container.textContent).not.toContain("Download unchanged revision");
+    expect(control("Candidate").value).toBe("Newer edit");
+  });
+  it("leaves the existing form and saved revision intact after an invalid import", async () => {
+    await fillPlan(); await click("Save private revision"); const original = await downloads[0].text();
+    await importFile({ size: 8, type: "application/json", arrayBuffer: async () => new TextEncoder().encode("not json").buffer });
+    expect(control("Research question").value).toBe(input.question); expect(control("Source revision").value).toBe("open-policy-agent/opa");
+    await click("Download unchanged revision"); expect(await downloads[1].text()).toBe(original);
+  });
+  it("checks file size before reading bytes and preserves the current draft on refusal", async () => {
+    await fillPlan(); const read = vi.fn(async () => new ArrayBuffer(0));
+    await importFile({ size: MAX_REVISION_BYTES + 1, arrayBuffer: read });
+    expect(read).not.toHaveBeenCalled(); expect(control("Research question").value).toBe(input.question); expect(container.textContent).toContain("too large");
+  });
+  it("keeps an edit made while an older file import is pending", async () => {
+    await fillPlan(); const saved = await createPrivateRevision(fixture(), "open-policy-agent/opa", input, null, null, clock);
+    let release!: (value: ArrayBuffer) => void;
+    await importFile({ size: saved.fileText.length, arrayBuffer: () => new Promise(resolve => { release = resolve; }) });
+    await setControl("Candidate", "Edit after import started");
+    await act(async () => { release(new TextEncoder().encode(saved.fileText).buffer); await settle(); });
+    expect(control("Candidate").value).toBe("Edit after import started"); expect(container.textContent).not.toContain("Download unchanged revision");
+  });
+  it("reopens historical forecasts while source is unavailable and preserves exact BOM bytes", async () => {
+    const pairedInput = { ...input, question: "Synthetic historical question?", metric: "paired_brier", direction: "at_most", threshold: 0.25, sampleSize: 1 };
+    const raw = JSON.stringify({ question: pairedInput.question, cases: [{ id: "historical-case", source: "synthetic:fixture", outcome: null, reference: 0.5, candidate: 0.5 }] });
+    const saved = await createPrivateRevision(fixture(), "open-policy-agent/opa", pairedInput, raw, null, clock);
+    await act(async () => { root.unmount(); });
+    root = createRoot(container); vi.setSystemTime(clock + 7 * 86400000); vi.mocked(fetch).mockRejectedValue(new Error("Synthetic unavailable source"));
+    await act(async () => { root.render(createElement(ResearchExperimentDraft)); await settle(); });
+    const original = "\uFEFF" + saved.fileText, buffer = new TextEncoder().encode(original);
+    await importFile({ size: buffer.byteLength, type: "image/png", arrayBuffer: async () => buffer.buffer });
+    expect(container.textContent).toContain("Saved baseline: " + input.baseline); expect(container.textContent).toContain("Saved candidate: " + input.candidate);
+    expect(container.textContent).toContain("Saved metric: paired brier"); expect(container.textContent).toContain("1 cases · 0 complete pairs · 1 excluded");
+    expect(container.textContent).toContain("Research source unavailable"); expect(container.querySelector("form")).toBeNull();
+    await click("Download unchanged revision"); expect(await downloads[0].text()).toBe(original);
+  });
 });
