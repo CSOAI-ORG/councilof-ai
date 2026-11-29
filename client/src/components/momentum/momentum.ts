@@ -110,7 +110,8 @@ export function isMomentum(p: unknown): p is MomentumPayload {
 
 async function readOne(url: string): Promise<MomentumPayload | null> {
   try {
-    const r = await fetch(url, { headers: { accept: "application/json" } });
+    // Revalidate the canonical URL so a prior browser response cannot mask a deployed correction.
+    const r = await fetch(url, { cache: "no-cache", headers: { accept: "application/json" } });
     if (!r.ok) return null;
     const t = (await r.text()).trim();
     if (!t || t.startsWith("<")) return null;
@@ -191,3 +192,4 @@ export function fmtStamp(iso: string): string {
 export function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
+
