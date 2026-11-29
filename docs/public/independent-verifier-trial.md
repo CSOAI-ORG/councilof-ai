@@ -4,6 +4,8 @@ Try the existing free verifier on one public historical measurement card and ret
 
 CSOAI's own reproduction is recorded below. Independent outside use remains unestablished by that reproduction. No payment or positive endorsement is requested.
 
+For a command-line trial, [recompute a complete public capsule batch offline](#recompute-a-capsule-batch-offline).
+
 ## One small task
 
 1. Open [this exact public card JSON](https://councilof.ai/signed/cards/82994353b8f94337746ddf73700b0edc425d695d43910dbfeb53d118d5a09a1c.json) and copy its complete JSON.
