@@ -41,3 +41,13 @@ footer{color:var(--muted)}
 .embed .masthead,.embed .hero,.embed .offer,.embed .footer{display:none}
 .embed .section{padding-block:1rem}
 @media(max-width:675px){.hero-grid,.offer-grid{grid-template-columns:1fr}.stats,.decisions{grid-template-columns:1fr}.stat strong{display:inline-block;margin-right:.4rem}}
+
+.coverage{border-top:1px solid var(--line)}
+.coverage .button{font:inherit;background:transparent;cursor:pointer}
+.coverage h3{margin:1.25rem 0 .25rem}
+.coverage h3+p{margin:.3rem 0}
+.coverage .resource-links{margin-top:1rem}
+.coverage summary{cursor:pointer;font-weight:650;padding:.5rem 0}
+.coverage table{width:min(100%,36rem);border-collapse:collapse}
+.coverage th,.coverage td{padding:.28rem .6rem;text-align:left;border-bottom:1px solid var(--line)}
+.coverage td:last-child,.coverage th:last-child{text-align:right;font-variant-numeric:tabular-nums}
