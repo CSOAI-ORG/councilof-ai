@@ -84,7 +84,7 @@ type Anchors = {
     verification?: { result?: string; at?: string };
     bitcoin_attested_days?: { date: string; heights: number[] }[];
   } | null;
-  rekor: { subject: string; logIndex: number }[];
+  rekor: { path: string; subject: string; logIndex: number | null; error: string | null }[];
   commit: { id: string; title: string; date: string } | null;
 };
 
@@ -117,7 +117,7 @@ type TreeEntry = { type: string; path: string };
 const tree = (p: string) => getJson<TreeEntry[]>(`${HF}/api/datasets/${HF_DS}/tree/main/${p}`);
 const resolve = (p: string) => `${HF}/datasets/${HF_DS}/resolve/main/${p}`;
 
-async function loadAnchors(): Promise<Anchors> {
+export async function loadAnchors(): Promise<Anchors> {
   const days = (await tree("measurement-index"))
     .filter((e) => e.type === "directory")
     .map((e) => e.path)
@@ -132,9 +132,10 @@ async function loadAnchors(): Promise<Anchors> {
       for (const f of files.filter((x) => x.endsWith(".rekor-receipt.json"))) {
         try {
           const rc = await getJson<{ subject?: string; logIndex?: number }>(resolve(f));
-          if (typeof rc.logIndex === "number") out.rekor.push({ subject: rc.subject ?? f.split("/").pop()!, logIndex: rc.logIndex });
+          if (!rc || typeof rc.logIndex !== "number" || !Number.isSafeInteger(rc.logIndex) || rc.logIndex < 0) throw new Error("Rekor log index is unavailable or malformed");
+          out.rekor.push({ path: f, subject: typeof rc.subject === "string" && rc.subject.trim() ? rc.subject : f.split("/").pop()!, logIndex: rc.logIndex, error: null });
         } catch {
-          /* a receipt that cannot be read is simply not listed */
+          out.rekor.push({ path: f, subject: f.split("/").pop()!, logIndex: null, error: "Receipt unavailable or malformed; its contents could not be checked." });
         }
       }
     }
@@ -152,6 +153,23 @@ async function loadAnchors(): Promise<Anchors> {
     out.commit = null;
   }
   return out;
+}
+
+export function RekorReceiptList({ anchors }: { anchors: Anchors }) {
+  if (!anchors.day) return <>No measurement-index day was listed; Rekor publication is uncheckable.</>;
+  if (!anchors.rekor.length) return <>No Rekor receipt was listed for the newest day.</>;
+  return <ul className="space-y-1">
+    {anchors.rekor.map((receipt) => <li key={receipt.path} className="break-all">
+      {receipt.logIndex !== null ? <>
+        <a className="underline underline-offset-4" href={`https://search.sigstore.dev/?logIndex=${receipt.logIndex}`}>
+          logIndex {receipt.logIndex}
+        </a>{" "}<span className="text-slate-600">— {receipt.subject}</span>
+      </> : <>
+        <a className="underline underline-offset-4" href={resolve(receipt.path)}>{receipt.subject}</a>
+        <span className="text-amber-800"> — Listed, but {receipt.error?.toLowerCase()}</span>
+      </>}
+    </li>)}
+  </ul>;
 }
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
@@ -350,20 +368,7 @@ export default function MeasurementCapsules() {
               </dd>
               <dt className="font-semibold text-slate-900">Rekor (Sigstore)</dt>
               <dd className="text-slate-800">
-                {anc.rekor.length ? (
-                  <ul className="space-y-1">
-                    {anc.rekor.map((r) => (
-                      <li key={r.logIndex} className="break-all">
-                        <a className="underline underline-offset-4" href={`https://search.sigstore.dev/?logIndex=${r.logIndex}`}>
-                          logIndex {r.logIndex}
-                        </a>{" "}
-                        <span className="text-slate-600">— {r.subject}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  "No Rekor receipt published for the newest day."
-                )}
+                <RekorReceiptList anchors={anc} />
               </dd>
               <dt className="font-semibold text-slate-900">Hugging Face</dt>
               <dd className="break-all text-slate-800">

@@ -276,7 +276,7 @@ export default function Mechanism() {
           </Table>
           <p className="text-[15px] text-slate-700">
             State of the manifest: <code>{c.state}</code>, frozen {c.frozen_at.slice(0, 10)}. Source text bytes:{" "}
-            <code>{c.source_database_state}</code>. Watcher: {c.watcher}. {c.limitation}
+            <code>{c.source_database_state}</code>. The frozen corpus has no provision-level amendment watcher. The scheduled source detector runs separately and routes changed instrument pages for review.
           </p>
 
           <h3 className="pt-2 text-lg font-semibold">By instrument</h3>
@@ -394,7 +394,7 @@ export default function Mechanism() {
               {noAuthority.length} of the {d.instruments.length} corpus instruments have no authority routing record:{" "}
               {noAuthority.map((i) => i.name).join(", ")}.
             </li>
-            <li>No obligation register, no applicability rules and no watcher exist for any instrument.</li>
+            <li>Obligation and applicability assessments remain outside this corpus. The instrument-source detector does not identify individual amended provisions or expire evidence.</li>
             <li>
               Provisions with a deterministic predicate: {d.totals.PREDICATE}. Provisions that are hashes nothing tests:{" "}
               {d.totals.HASH_ONLY} of {c.provisions}.

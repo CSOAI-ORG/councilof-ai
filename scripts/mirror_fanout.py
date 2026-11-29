@@ -433,13 +433,32 @@ class SurfaceListing:
     error: Optional[str] = None
 
 
+def _listing_names(items, key: str, *, typed: bool = False) -> set:
+    """Reject an unreadable listing shape; a successful empty array is valid."""
+    if not isinstance(items, list):
+        raise ValueError("file listing is not an array")
+    names = set()
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("file listing entry is not an object")
+        if typed and item.get("type") == "directory":
+            continue
+        if typed and item.get("type") != "file":
+            raise ValueError("file listing entry has an unknown type")
+        name = item.get(key)
+        if not isinstance(name, str) or not name:
+            raise ValueError("file listing entry has no valid name")
+        names.add(name)
+    return names
+
+
 def hf_listing(fetch: Fetcher) -> SurfaceListing:
     r = fetch(f"https://huggingface.co/api/datasets/{HF_REPO}/tree/main?recursive=1")
     if not r.ok:
         return SurfaceListing(names=set(), error=r.error or f"HTTP {r.status}")
     try:
         items = json.loads(r.body)
-        return SurfaceListing(names={i["path"] for i in items if i.get("type") == "file"})
+        return SurfaceListing(names=_listing_names(items, "path", typed=True))
     except Exception as e:
         return SurfaceListing(names=set(), error=f"unparseable listing: {e}")
 
@@ -450,7 +469,7 @@ def kaggle_listing(fetch: Fetcher) -> SurfaceListing:
         return SurfaceListing(names=set(), error=r.error or f"HTTP {r.status}")
     try:
         d = json.loads(r.body)
-        return SurfaceListing(names={f["name"] for f in d.get("datasetFiles", [])})
+        return SurfaceListing(names=_listing_names(d.get("datasetFiles"), "name"))
     except Exception as e:
         return SurfaceListing(names=set(), error=f"unparseable listing: {e}")
 
@@ -461,7 +480,7 @@ def _zenodo_record_listing(fetch: Fetcher, recid: str) -> SurfaceListing:
         return SurfaceListing(names=set(), error=r.error or f"HTTP {r.status}")
     try:
         d = json.loads(r.body)
-        return SurfaceListing(names={f["key"] for f in d.get("files", [])})
+        return SurfaceListing(names=_listing_names(d.get("files"), "key"))
     except Exception as e:
         return SurfaceListing(names=set(), error=f"unparseable listing: {e}")
 
@@ -637,6 +656,10 @@ def surfaces_by_name(names: Optional[Iterable[str]]) -> list[Surface]:
 # ---------------------------------------------------------------------------
 # Manifest build
 # ---------------------------------------------------------------------------
+class IncompleteRefreshError(RuntimeError):
+    """The source or a required listing could not be measured; retain prior bytes."""
+
+
 def build_manifest(
     root: str,
     artifacts: list[str],
@@ -648,18 +671,29 @@ def build_manifest(
     fetch = fetch or (lambda u: anonymous_fetch(u, ua=ua))
     surfaces = surfaces_by_name(only_surfaces)
 
+    # Do not silently shrink the artifact set or turn an access/schema failure
+    # into evidence that nothing was published. main() opens the output only
+    # after a complete build, so these holds preserve the last manifest/proof.
+    missing = [rel for rel in artifacts if not os.path.isfile(os.path.join(root, rel))]
+    if missing:
+        raise IncompleteRefreshError("missing artifact(s): " + ", ".join(missing))
     listings: dict[str, SurfaceListing] = {}
     for s in surfaces:
-        listings[s.name] = s.list_fn(fetch) if s.list_fn else SurfaceListing(names=None)
+        listing = s.list_fn(fetch) if s.list_fn else SurfaceListing(names=None)
+        if listing.error is not None:
+            raise IncompleteRefreshError(f"{s.name} listing unavailable: {listing.error}")
+        if s.list_fn is not None and listing.names is None:
+            raise IncompleteRefreshError(f"{s.name} listing unavailable: no measured file set")
+        listings[s.name] = listing
 
     entries = []
     for rel in artifacts:
         abspath = os.path.join(root, rel)
-        if not os.path.isfile(abspath):
-            print(f"  ! missing on disk, skipped: {rel}", file=sys.stderr)
-            continue
-        with open(abspath, "rb") as fh:
-            data = fh.read()
+        try:
+            with open(abspath, "rb") as fh:
+                data = fh.read()
+        except OSError as error:
+            raise IncompleteRefreshError(f"artifact unreadable: {rel}: {error}") from error
         digest = sha256_bytes(data)
         mirrors = []
         for s in surfaces:
@@ -1078,7 +1112,11 @@ def main(argv=None) -> int:
             wait_for_hf_readback(flats)
 
     print(f"\n== anonymous readback probe (UA: {'browser' if args.browser_ua else 'tool'}) ==")
-    manifest = build_manifest(root, artifacts, only_surfaces=args.surface, ua=ua)
+    try:
+        manifest = build_manifest(root, artifacts, only_surfaces=args.surface, ua=ua)
+    except IncompleteRefreshError as error:
+        print("[mirror-refresh] HELD: " + str(error), file=sys.stderr)
+        return 2
     summarize(manifest)
 
     if not args.no_write:
