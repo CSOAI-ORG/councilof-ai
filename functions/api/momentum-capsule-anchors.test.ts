@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { capsulesFigure, EVIDENCE_INDEX, HF, type Deps } from "./_momentum";
+import { describe, expect, it, vi } from "vitest";
+import { capsulesFigure, EVIDENCE_INDEX, HF, SCHEMA, type Deps } from "./_momentum";
+import { _resetMomentumCache, onRequestGet } from "./momentum";
 
 const DAY = "2026-11-29";
 const AS_OF = `${DAY}T02:10:09Z`;
@@ -74,4 +75,41 @@ describe("capsule timestamps retain the dated scope of the reported anchors", ()
     expect(result.fig.detail).toBe(`index of ${DAY} · Bitcoin timestamp binding to these index bytes not established`);
     expect(result.anchors.some(a => a.id === "bitcoin_block")).toBe(false);
   });
+});
+
+it("does not serve the old schema-only edge representation on the canonical URL", async () => {
+  const oldKey = `https://councilof.ai/api/momentum?schema=${encodeURIComponent(SCHEMA)}`;
+  const oldText = `index of ${DAY} · in Bitcoin block 970162`;
+  const cached = new Map<string, Response>([[oldKey, json({ schema: SCHEMA, figures: [{ id: "capsules", detail: oldText }] })]]);
+  const matched: string[] = [];
+  const upstream = vi.fn(fixture({ bitcoin_attested_days: [{ date: "2026-10-06", heights: [970162] }] }).fetch);
+  const pending: Promise<unknown>[] = [];
+  _resetMomentumCache();
+  vi.stubGlobal("fetch", upstream);
+  vi.stubGlobal("caches", { default: {
+    match: async (key: Request) => { matched.push(key.url); return cached.get(key.url)?.clone(); },
+    put: async (key: Request, response: Response) => { cached.set(key.url, response.clone()); },
+  } });
+  const ctx = { request: new Request("https://councilof.ai/api/momentum"), waitUntil: (p: Promise<unknown>) => pending.push(p) };
+  try {
+    const fresh = await onRequestGet(ctx as any);
+    const payload = await fresh.json();
+    await Promise.all(pending);
+    expect(fresh.status).toBe(200);
+    expect(fresh.headers.get("x-momentum-cache")).toBe("MISS");
+    expect(fresh.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(payload.schema).toBe(SCHEMA);
+    expect(payload.figures.find((f: { id: string }) => f.id === "capsules").detail).toContain("binding to these index bytes not established");
+    expect(JSON.stringify(payload)).not.toContain(oldText);
+    expect(matched[0]).not.toBe(oldKey);
+    expect(new URL(matched[0]).searchParams.get("representation")).toBe("capsule-anchor-scope-2026-11-29");
+    const calls = upstream.mock.calls.length;
+    const reused = await onRequestGet(ctx as any);
+    expect(reused.headers.get("x-momentum-cache")).toBe("HIT");
+    expect(await reused.json()).toEqual(payload);
+    expect(upstream.mock.calls.length).toBe(calls);
+  } finally {
+    vi.unstubAllGlobals();
+    _resetMomentumCache();
+  }
 });
