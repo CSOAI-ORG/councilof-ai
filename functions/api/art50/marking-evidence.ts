@@ -5,12 +5,13 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  * /api/art50/marking-evidence — the Article 50 marking-evidence pack.
  *
  * ONE QUESTION, MEASURED BY BYTES: does this generative output carry a machine-readable mark that
- * the named methods can DETECT, right now? The answer is a point-in-time measurement, signed
- * (Ed25519, did:web:csoai.org#board-attestation-1) and timestamped, beside the verbatim Article
- * 50(2) text (hash + EUR-Lex URL) and the dates it turns on, each with its verbatim basis (no fine
- * ceiling since 2026-09-30 — see functions/_lib/art50Law.ts). It is an independently
- * signed, timestamped measurement. It is not a conformity opinion, not a guarantee, and it is
- * never described as legal evidence — a self-signed card is admissible but carries no presumption.
+ * the named methods can DETECT, right now? The answer reports point-in-time observations and
+ * fetched_at, beside the verbatim Article 50(2) text (hash + EUR-Lex URL) and the dates it turns
+ * on, each with its verbatim basis (see functions/_lib/art50Law.ts). A record is Ed25519-signed
+ * under did:web:csoai.org#board-attestation-1 when the Pages key is present; inspect signed and
+ * unsigned_reason, then verify any signature. Neither a reported time nor a signature establishes
+ * independent observation, signer identity, root inclusion or an independently verified timestamp.
+ * This is not a conformity opinion, a guarantee or a certificate.
  *
  *   GET  ?url=<https://…>                      fetch the bytes (≤ 20 MiB), measure
  *   POST <raw bytes>                           buyer-supplied bytes (any non-JSON content-type)
@@ -18,8 +19,8 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  *
  *   &preview=1                                 FREE: the same measurement, unsigned, no card sha
  *   (no flag)                                  x402 rail: 402 challenge (price lives only there)
- *                                              → paid: signed card-v0 leaf
- *   &commissioned_by=<org>&invoice=gbp         invoice rail: signed pack now, payment
+ *                                              → paid: card-v0 leaf; inspect signature state
+ *   &commissioned_by=<org>&invoice=gbp         invoice rail: pack now, payment
  *                                              {mode:"invoice-gbp", reference:"CSOAI-A50-<id>"} —
  *                                              the owner invoices in GBP; no price stated here.
  *
@@ -58,9 +59,10 @@ type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespa
 export const KIND = "csoai.art50.marking-evidence/0.1";
 /**
  * The frozen provision this check is the predicate of, from the committed capsule-provision map (never typed
- * here). The free preview carries it beside the measurement. It is never inside the signed leaf (its bytes,
- * size cap and signature are unchanged), and the paid response is left byte-identical: that seam is frozen by
- * scripts/test_paid_delivery_records.mjs.
+ * here). The free preview carries it beside the measurement, never inside the signed leaf.
+ * The delivery-record compatibility test retains its historical response fixture; its only declared
+ * Article50 envelope migration corrects the note's signing/timestamp claim. New leaves also use
+ * accurate attests wording. Historical records are not rewritten; the signing method and cap are unchanged.
  */
 export const PROVISIONS = mapBindingsFor(null, KIND);
 const provisionsBlock = { provisions: PROVISIONS, provisions_note: BINDING_NOTE };
@@ -301,7 +303,7 @@ async function leafPayload(m: Measurement, fetched_at: string, payment: Record<s
   const t = LEAF_TRIM_LEVELS[level];
   return {
     kind: KIND,
-    attests: "point-in-time detection of a machine-readable mark by the methods listed in checked[]; independently signed, timestamped measurement — not a conformity opinion, not a guarantee",
+    attests: "point-in-time observations by methods in checked[] at the reported fetched_at; signature and root inclusion require separate checks — not a conformity opinion, not a guarantee",
     subject: { sha256: m.subject.sha256, bytes: m.subject.bytes, container: m.subject.container, source: m.subject.source },
     fetched_at,
     checked: m.checked.map((c) => (c.note && t.note > 0 ? { method: c.method, result: c.result, note: c.note.slice(0, t.note) } : { method: c.method, result: c.result })),
@@ -641,7 +643,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
         : {}),
       verify: `${origin}/gspc-verify`,
       verify_how: "paste `card` into the free checker at /gspc-verify, or POST it to /api/verify; both read card-v0 leaves under the pinned did:web:csoai.org#board-attestation-1 key",
-      note: "Independently signed, timestamped measurement of mark detection at fetched_at, by C2PA and IPTC metadata methods only (see scope). Not a conformity opinion, not a guarantee, not a certificate. Root inclusion follows the public-root workflow.",
+      note: "Point-in-time C2PA and IPTC metadata observations at the reported fetched_at (see scope). The signed field reports whether this record carries a signature; verify it under the stated key. A signature or reported time does not establish independent observation, signer identity, or an independently verified timestamp. Root inclusion requires separate evidence. Not a conformity opinion, not a guarantee, not a certificate.",
     },
     200,
     paymentResponseHeader ? { "x-payment-response": paymentResponseHeader } : {},
