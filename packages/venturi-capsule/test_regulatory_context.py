@@ -47,7 +47,8 @@ class RegulatoryContextTests(unittest.TestCase):
             result = v.write_batch(folder, "unmapped", "local", [capsule], {})
             self.assertEqual(result["regulatory_context"]["unmapped_capsules"], 1)
             self.assertEqual(result["regulatory_context"]["unmapped_state"], "PROVISION_MAPPING_UNESTABLISHED")
-            result.pop("regulatory_context")
+            for key in ('regulatory_context', 'charter_context', 'regulatory_snapshot', 'regulatory_screen'):
+                result.pop(key)
             (Path(folder) / "record.json").write_text(json.dumps(result))
             self.assertEqual(v.verify_batch(folder, check_signature=False)[0]["regulatory_context"],
                              "LEGACY_CONTEXT_ABSENT")

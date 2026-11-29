@@ -1,32 +1,29 @@
-# Harness X and Layer 0 regulatory evidence
+# Regulatory evidence for a measurement
 
-The common Venturi batch writer emits regulatory comparison context for new batches. Every capsule resolves through its frozen provision bindings to the corresponding comparison rows, or to an explicit unmapped state. A mapped provision with no comparable source observation is marked unavailable. Existing signed measurements and capsule preimages are preserved. The existing batch signature binds the batch record digest, including the comparison context.
+The Venturi batch writer carries the complete registered v1 comparison, a pinned reference to the wider corpus-watch rows, and the edition of the Council charter used on the run. The board signature binds the batch-record digest. An individual capsule in the batch resolves to this shared record through its verified inclusion. Ship the batch record with exported capsules to preserve the regulatory context.
 
-Supply producer observations with the existing build command:
+## What the receiver can verify
 
-```sh
-python3 packages/venturi-capsule/venturi_capsule.py build --adapter ADAPTER --src SOURCE --out BATCH --regulatory-captures CAPTURES.json
+`regulatory_snapshot` embeds the English-edition observation for every frozen v1 identifier. `regulatory_screen` recomputes the frozen root, counts, and source ages at batch construction. `regulatory_context` records the separate producer-to-provision mapping. A byte comparison across 417 entries establishes neither the applicability of 417 provisions to this activity nor a successful measurement against all their requirements. `current_law_claim_state` stays `REVIEW_REQUIRED`. A technical capsule with missing evidence carries that limitation. The batch signer requires the charter and regulatory profile on new issuance. Previously signed records retain their original verification path.
+
 ```
-
-The input is `csoai.regulatory-captures/0.1` with `by_provision` indexed by the exact provision ID. Each observation carries the HTTPS source, edition identifier, exact response SHA-256, UTC fetch time, normaliser version and normalised provision SHA-256. Source retrieval, edition selection and extraction must occur upstream. A different normaliser is uncomparable. A matching digest covers only the captured comparison scope and can be partial for a historical length-capped provision.
-
-Harness X reads the full comparison context through its existing portable verifier. Supply an independently trusted board DID document when checking a signed batch offline:
-
-```sh
-python3 packages/evidence-fabric/portable_skill_verify.py --artifact BATCH --did did.json
+python3 packages/evidence-fabric/portable_skill_verify.py --artifact BATCH --did independently-pinned-did.json
 python3 scripts/layer0/regulatory_measurement.py BATCH CAPSULE_ID
 ```
 
-The Layer 0 command selects a single capsule's comparison after verifying the batch. The verification result concerns the record bindings and comparison logic. Producer observations do not establish source authenticity, current edition, applicable jurisdiction or legal compliance by themselves. The current-law status remains REVIEW_REQUIRED. Any later production admission step must use verified source observations and a scoped applicability determination. An unmapped measurement remains usable as historical or technical evidence within its stated scope.
+The source-acquisition job resolves the official Cellar subject, selects its latest linked consolidation dated on or before the observation, and separately reads the original English document as a positive control. Only recipes reproducing the original frozen digest qualify for comparison with the selected edition. Missing language editions, ambiguous article identities and legacy extraction caps are visible. The capture's document URL, version, timestamp and raw hash identify the exact evidence. Amendments awaiting consolidation, other languages, local transposition and applicability require their own evidence. Source age and publisher-to-receiver detection latency are distinct measurements.
 
-## Live-source integration replay
+```
+python3 scripts/mechanism/capture_frozen_live.py --out public/mechanism/frozen-live-comparison.json --retain /tmp/council-regulatory-inputs
+python3 scripts/mechanism/regulatory_reaction.py --comparison public/mechanism/frozen-live-comparison.json --spine-dir /tmp/council-regulatory-inputs --out public/mechanism/regulatory-reaction.json
+```
 
-On 29 November 2026 the original AI Act Cellar XHTML and the official consolidated version `02024R1689-20260727` were fetched. The existing [pinned article extractor](https://github.com/CSOAI-ORG/eu-ai-act-compliance-mcp/blob/63a22ad28c75a2d7a92ae96c34dcb48b104f95ac/scripts/eurlex_sync.py) and the repository v1 normaliser reproduced the frozen Article 50 anchor from the original edition. The consolidated Article 50 differs, including amended paragraph 7 wording on the treatment of codes of practice. The whole-article comparison routes review and does not say an Article 50(2) marking test changed. The replay used an unsigned integration fixture with UNMEASURED state.
+The existing regulatory watcher runs this capture daily and stages its generated outputs through the protected source-state process. The capture retains authority response bytes by SHA-256 for replay. The checked-in v3 inventory carries its own root and date. The independent `corpus-watch` candidate carries its immutable Git revision, row-set SHA-256, upstream capture time and counts. All its retained rows can be independently counted from the pinned JSONL. Its classifications use a different extraction method from the v1 same-recipe test. Registry-only entries, unknowns and the unchecked pinned editions remain visible.
 
-| Field | SHA-256 |
-|---|---|
-| Frozen Article 50 | `7acac08345151e9d00babc21ffbc91af3768c7043288f3cbbedd3c838e10d22c` |
-| Consolidated Cellar XHTML | `5e7719f77e8a606b257dc25958ee3222c4383300a5a34270a5b850a2ce8b8715` |
-| Consolidated Article 50, v1 normaliser | `67ce08ff4a81dbd8c81c7b98c9cf9329bb1684d038797eebdc93cf1cd4c21a9a` |
+## Charter, authority and reaction
 
-[Consolidated version](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727) · [Official amending act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744) · [Cellar discovery and impact routing](https://github.com/CSOAI-ORG/councilof-ai/pull/5039)
+The versioned charter profile retains the January Partnership Charter PDF, each of the 52 sections in its archived Markdown, Article 1's Maternal Covenant, the 22-article operational charter and its Council-authored 16-control crosswalk. Numbers are namespaced by edition. Historical source and operational Article 1 have different subjects. The external SAFE WG charter and practice document have separate provenance and status. The company principle of CARE can be tested through observed controls. Including its source digest records the edition used. It supplies no evidence that an outcome was achieved.
+
+The reaction receipt lists affected review candidates, replays scoped MEOK cache invalidation and exercises the checked-in assurance fault simulator. A different extraction digest routes reconsideration. Actual changes to signed findings, public corrections, payments and assets require a separate authorised decision and verified effect. Neither the captured source nor an index row grants that authority.
+
+The local `scripts/pilot/layer0-regulatory-claim-comparison.mjs` exercise compares the real operational precheck with a declared unguarded baseline on identical named actions. Its output is limited to those actions and this charter edition.

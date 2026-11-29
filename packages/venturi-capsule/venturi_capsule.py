@@ -55,6 +55,8 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import provision_binding as provision_files
 import regulatory_context as regulatory
+import measurement_scope
+import charter_context
 
 SCHEMA = "csoai.measurement-capsule/0.2"
 SCHEMA_V03 = "csoai.measurement-capsule/0.3"  # 0.2 + the optional provisions binding (only when present)
@@ -470,6 +472,9 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
         states[c["measurement_state"]] = states.get(c["measurement_state"], 0) + 1
     if not items:
         sys.exit(f"NO_INPUT: adapter {adapter} produced no capsules")
+    snapshot = measurement_scope.read_report()
+    if regulatory_captures is None and snapshot is not None:
+        regulatory_captures = {key: row['capture'] for key, row in snapshot['by_provision'].items()}
     context = regulatory.context_for(regulatory_refs, len(items) - regulatory_bound, regulatory_bound,
                                      regulatory_captures or {}, (manifest or {}).get("normaliser_version"))
     items.sort()
@@ -498,6 +503,9 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
                              "format": "gzip (mtime 0, no filename, level 9) of canonical JSON lines sorted by capsule_id"},
            "authority_state": AUTHORITY_STATE}
     rec.update(meta() if callable(meta) else meta)  # callable: adapters fill their stats while being consumed
+    rec['charter_context'] = charter_context.charter_context()
+    rec['regulatory_snapshot'] = snapshot
+    rec['regulatory_screen'] = measurement_scope.screen(snapshot, built)
     rec["regulatory_context"] = context
     if bindings and SCHEMA_V03 in schemas:  # the map bound this batch's capsules
         rec["provision_binding"] = {
@@ -521,7 +529,7 @@ def build(a):
     try:
         caps = mod.capsules(a.src, stats, aux=getattr(a, "aux", None))
         rec = write_batch(a.out, mod.NAME, mod.KIND, caps, lambda: mod.meta(a.src, stats),
-                          regulatory_captures=regulatory.load_captures(getattr(a, "regulatory_captures", None)))
+                          regulatory_captures=regulatory.load_captures(a.regulatory_captures) if getattr(a, "regulatory_captures", None) else None)
     except adapters.PendingSource as e:
         print(json.dumps({"adapter": a.adapter, "state": "PENDING_SOURCE", "why": str(e)}))
         sys.exit(3)
@@ -659,6 +667,7 @@ def sign(a):
                        not_a_grade="The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the record's own instruments measured.")
         pins = [("record sha altered", sha(raw)), ("as_of altered" if as_of else "schema altered", as_of or rec.get("schema"))]
     else:
+        measurement_scope.validate_record(rec, required=True)
         path = artifact_path_for(a.out)
         payload = dict(common, artifact={"path": path, "sha256": sha(raw), "schema": rec["schema"], "as_of": rec["as_of"]},
                        merkle_root=rec["merkle_root"], n_capsules=rec["n_capsules"], states=rec["states"],
@@ -729,7 +738,7 @@ def iter_capsule_lines(out, rec):
                 yield l
 
 
-def verify_batch(out, check_signature=True, did_document=None):
+def verify_batch(out, check_signature=True, did_document=None, include_receipt_fields=False):
     out = pathlib.Path(out)
     raw = (out / "record.json").read_bytes(); rec = json.loads(raw)
     if rec["schema"] == RECORD_SCHEMA_V01:
@@ -741,11 +750,16 @@ def verify_batch(out, check_signature=True, did_document=None):
     ids, bad, auth_bad, jcs_bad, h, n_raw = [], [], [], [], hashlib.sha256(), 0
     bound, unpinned, manifest = 0, [], None
     regulatory_refs = {}
+    preserved_states, preserved_limits = [], {}
     for l in iter_capsule_lines(out, rec):
         h.update(l); n_raw += len(l)
         if not l.strip():
             continue
         c = json.loads(l)
+        if include_receipt_fields:
+            preserved_states.append(c["measurement_state"])
+            for limitation in c["limitations"]:
+                preserved_limits[limitation] = None
         if jcs and jcs_divergence(c, l.rstrip(b"\n")):
             jcs_bad.append(c["capsule_id"])
         if capsule_id(c) != c["capsule_id"]:
@@ -779,10 +793,13 @@ def verify_batch(out, check_signature=True, did_document=None):
     res = {"schema": rec["schema"], "capsules": len(ids), "ids": "all recompute",
            "merkle_root": f"recomputes ({'v0.1 rule' if root_fn is merkle_root_v01 else 'v0.2 RFC 6962 rule'})",
            "record_sha256": sha(raw), "no_authority_fields": True}
+    if include_receipt_fields:
+        res["preserved_states"] = preserved_states
+        res["preserved_limits"] = list(preserved_limits)
+    res["regulatory_screen"] = measurement_scope.validate_record(rec)
     if "regulatory_context" in rec:
-        if manifest is None:
-            _, manifest = provision_files.load()
-        normaliser = ((manifest or {}).get("normaliser_version") if manifest is not None
+        # An unmapped standalone producer has no frozen manifest or normaliser.
+        normaliser = (manifest["normaliser_version"] if bound and manifest is not None
                       else rec["regulatory_context"].get("frozen_normaliser_version"))
         regulatory.verify_context(rec["regulatory_context"], regulatory_refs, len(ids) - bound, bound, normaliser)
         res["regulatory_context"] = "COVERAGE_AND_COMPARISONS_VERIFIED"

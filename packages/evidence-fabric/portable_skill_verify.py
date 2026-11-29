@@ -75,8 +75,13 @@ def _verify_capsule_batch(folder: Path, did_path: Optional[str], receipt: dict) 
                 raise ValueError("Capsule path must be a regular, local batch file")
         signed = (folder / "record.signed.json").exists()
         did = json.loads(Path(did_path).read_bytes()) if did_path and signed else None
-        result, raw_record, _ = capsule.verify_batch(folder, check_signature=did is not None, did_document=did)
+        result, raw_record, _ = capsule.verify_batch(folder, check_signature=did is not None, did_document=did,
+                                                     include_receipt_fields=True)
+        receipt["preserved_states"] = result["preserved_states"]
+        receipt["preserved_limits"] = result["preserved_limits"]
         receipt["regulatory_context"] = result["regulatory_context"]
+        receipt['regulatory_screen'] = raw_record.get('regulatory_screen', {'state': result['regulatory_screen']})
+        receipt['charter_context'] = raw_record.get('charter_context')
         receipt["regulatory_observations"] = raw_record.get("regulatory_context")
         receipt["current_law_claim_state"] = "REVIEW_REQUIRED"
         receipt["signed"] = signed

@@ -25,6 +25,9 @@ def main():
                   "signature": verification["signature"],
                   "regulatory_context": verification["regulatory_context"],
                   "current_law_claim_state": "REVIEW_REQUIRED", "comparisons": []}
+        result['regulatory_screen'] = record.get('regulatory_screen', {'state': verification['regulatory_screen']})
+        result['capsule_observed_at'] = capsule.get('observed_at')
+        result['charter_context'] = record.get('charter_context')
         if context:
             for provision in capsule.get("provisions", []):
                 key = provision["provision_id"]
