@@ -72,7 +72,7 @@ export async function exportColiseum({ buildDir, outputDir, licensePath, sourceC
     "Session reports are downloaded locally; they are never automatically uploaded or reused for training.", "",
     "Canonical source: https://github.com/CSOAI-ORG/councilof-ai/tree/" + sourceCommit,
     "Public board: https://councilof.ai/board/",
-    "Board feed: https://api.meok.ai/gspc/board", "",
+    "Public GSPC data: https://councilof.ai/api/gspc", "",
     "Code is MIT; see LICENSE. Retained historical board-printer source has its own licence/history.",
     "",
   ].join("\n")));
