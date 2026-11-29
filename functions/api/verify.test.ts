@@ -52,6 +52,17 @@ describe("/api/verify", () => {
     const card = { payload, sig_ed25519: null, sha256: await sha256Hex(canonicalBytes(payload)) };
     const pack = { schema: "csoai.art50.marking-evidence/0.1", card, law: { regulatory_context: receipt } };
     expect(await (await call(pack)).json()).toMatchObject({ regulatory_receipt_binding: "MATCHED", cryptographic_state: "UNCHECKABLE" });
+    for (const wrapper of [
+      { schema: "csoai.population-door/0.1", kind: "slice", attestation: card },
+      { schema: "csoai.ras.x402-check/0.1", kind: "receipt", receipt: card },
+    ]) {
+      const full = { ...wrapper, regulatory_context: receipt };
+      expect(await (await call(full)).json()).toMatchObject({ regulatory_receipt_binding: "MATCHED" });
+      expect(await (await call({ ...full, regulatory_context: {} })).json()).toMatchObject({ state: "INVALID" });
+    }
+    const rwaPayload = { ...payload, kind: "csoai.eater.xrpl-issuer/0.1" };
+    const rwaCard = { ...card, payload: rwaPayload, sha256: await sha256Hex(canonicalBytes(rwaPayload)) };
+    expect(await (await call({ card: rwaCard, regulatory_context: receipt })).json()).toMatchObject({ regulatory_receipt_binding: "MATCHED" });
     const tampered = { ...pack, law: { regulatory_context: { ...receipt, scoped_provisions: 418 } } };
     expect(await (await call(tampered)).json()).toMatchObject({
       regulatory_receipt_binding: "MISMATCH", cryptographic_state: "UNCHECKABLE", state: "INVALID",

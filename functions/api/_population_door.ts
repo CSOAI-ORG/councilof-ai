@@ -33,6 +33,8 @@ import {
   CSOAI_LID,
   type X402Env,
 } from "./_x402";
+import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
+import { mapBindingsFor } from "../_lib/provisionBinding";
 import { railMode } from "./_x402_config";
 import { POPULATION_DESCRIPTIONS } from "./_x402_descriptions";
 import { signPayload, canonicalBytes, sha256Hex } from "../_lib/cardSign";
@@ -40,7 +42,7 @@ import { POPULATIONS, POPULATION_IDS, findPopulation, makeIo, toPreview, type Re
 
 import { makeDeliveryManifest, deliveryReadFailure, expectedDigest, rowCommitment, EXPECTED_ROWS_HEADER } from "./_population_manifest";
 
-type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
+type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
 
 export const SCHEMA = "csoai.population-door/0.1";
 export const LEAF_KIND = "csoai.population.slice/0.1";
@@ -129,7 +131,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const manifest = await makeDeliveryManifest(entry, reading, origin);
     return json(manifest, 200, { "x-csoai-rows-sha256": manifest.evidence.rows_sha256, "access-control-allow-headers": `content-type, ${EXPECTED_ROWS_HEADER}` });
   }
-  const head = toPreview(reading);
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, LEAF_KIND));
+  const head = { ...toPreview(reading), regulatory_context: regulatory.receipt };
   // The 402's description is the CANONICAL text (functions/api/x402-descriptions.json pop_<id>) — the
   // bytes the manifest, llms.txt and the Bazaar extension's catalogue entry all carry (2026-09-28).
   // The live reading (count, as_of, state) rides in csoai.reading_sentence and csoai.preview instead.
@@ -225,6 +228,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const rows_sha256 = committedRows.rows_sha256;
   const payload: Record<string, unknown> = {
     kind: LEAF_KIND,
+    regulatory_context: { sha256: regulatory.sha256, current_law_claim_state: "REVIEW_REQUIRED" },
     attests: "a digest of the slice as read from the named artifact(s) at fetched_at — a read, not a grade, not a rank, not a verdict about any row",
     id: entry.id,
     state: reading.state,
