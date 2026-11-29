@@ -56,14 +56,14 @@ async function loadAndVerify(name: string): Promise<{ sidecar: Sidecar; res: Ed2
 }
 
 function VerifyBadge({ res, error }: { res: Ed25519Result | null; error?: string | null }) {
-  if (error) return <span className="text-amber-400 text-sm">⚠ evidence unavailable — see error</span>;
-  if (!res) return <span className="text-zinc-400 text-sm">verifying…</span>;
+  if (error) return <span className="text-amber-800 text-sm">⚠ evidence unavailable — see error</span>;
+  if (!res) return <span className="text-slate-600 text-sm">verifying…</span>;
   if (!res.supported)
-    return <span className="text-amber-400 text-sm font-medium">⚠ can't check here — verify offline</span>;
+    return <span className="text-amber-800 text-sm font-medium">⚠ can't check here — verify offline</span>;
   return res.ok ? (
-    <span className="text-emerald-400 text-sm font-semibold">✅ signature valid · body digest matches</span>
+    <span className="text-emerald-700 text-sm font-semibold">✅ signature valid · body digest matches</span>
   ) : (
-    <span className="text-red-400 text-sm font-semibold">❌ signature or integrity check failed</span>
+    <span className="text-red-700 text-sm font-semibold">❌ signature or integrity check failed</span>
   );
 }
 
@@ -125,26 +125,26 @@ export default function Article50Pack() {
   const sidecarCells = cells.filter((c) => c.config === "sidecar_oracle");
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-4xl px-5 py-12">
-        <nav className="text-sm text-zinc-500 mb-6">
-          <Link href="/" className="hover:text-zinc-300">Home</Link>
+        <nav className="text-sm text-slate-600 mb-6">
+          <Link href="/" className="hover:text-emerald-800">Home</Link>
           <span className="mx-2">/</span>
-          <Link href="/provbench" className="hover:text-zinc-300">ProvBench</Link>
+          <Link href="/provbench" className="hover:text-emerald-800">ProvBench</Link>
           <span className="mx-2">/</span>
-          <span className="text-zinc-300">EU Article 50 evidence pack</span>
+          <span className="text-slate-700">EU Article 50 evidence pack</span>
         </nav>
 
         <h1 className="text-3xl font-semibold tracking-tight mb-3">
           EU AI Act Article 50 — content-marking durability evidence
         </h1>
-        <p className="text-zinc-400 leading-relaxed mb-2">
+        <p className="text-slate-600 leading-relaxed mb-2">
           This pack examines specific content-marking durability checks relevant to Article 50.
           C2PA credentials are the format tested here; this pack does not establish that they are
           the exclusive means of meeting Article 50. Findings concern the recorded instrument,
           assets and transforms, not every real-world handling operation.
         </p>
-        <p className="text-zinc-500 text-sm mb-8">
+        <p className="text-slate-600 text-sm mb-8">
           This page fetches the published artifacts and attempts detached-signature verification
           <em> in your browser</em> against the pinned public key below. A successful check establishes
           integrity under that key for those bytes. It does not independently reproduce the run,
@@ -152,19 +152,19 @@ export default function Article50Pack() {
         </p>
 
         {(err || oscalErr) && (
-          <div className="rounded-lg border border-red-800 bg-red-950/40 p-4 mb-8 text-red-300 text-sm">
+          <div className="rounded-lg border border-red-300 bg-red-50 p-4 mb-8 text-red-800 text-sm">
             {err && <p>ProvBench findings unavailable: {err}</p>}
             {oscalErr && <p>OSCAL artifact unavailable: {oscalErr}</p>}
           </div>
         )}
 
         {/* Verification state; no finding is asserted before successful verification */}
-        <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 mb-8">
-          <div className="flex items-center justify-between mb-4">
+        <section className="rounded-xl border border-emerald-900/15 bg-white p-6 mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-semibold">Artifact verification</h2>
             <VerifyBadge res={pb?.res ?? null} error={err} />
           </div>
-          <p className="text-zinc-400 text-sm leading-relaxed">
+          <p className="text-slate-600 text-sm leading-relaxed">
             {findingVerified
               ? cells.length > 0
                 ? "The verified artifact's per-check rows are shown below. Read each check and its limits separately; no aggregate survival claim is made here."
@@ -173,19 +173,19 @@ export default function Article50Pack() {
           </p>
         </section>
 
-        <section aria-labelledby="delivered-output-heading" className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 mb-8">
+        <section aria-labelledby="delivered-output-heading" className="rounded-xl border border-emerald-900/15 bg-white p-5 mb-8">
           <h2 id="delivered-output-heading" className="text-lg font-semibold mb-2">Check your delivered file</h2>
-          <p className="text-sm text-zinc-400 leading-relaxed mb-4">
+          <p className="text-sm text-slate-600 leading-relaxed mb-4">
             Compare the bytes you started with and the bytes your audience receives. Use public
             samples or files you have permission to submit. The free preview returns an unsigned result.
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium">
-            <Link href="/dashboard/?tab=art50" className="rounded-md bg-emerald-400 px-4 py-2.5 text-zinc-950 hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400">
+            <Link href="/dashboard/?tab=art50" className="rounded-md bg-emerald-700 px-4 py-2.5 text-white hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
               Open the free marking preview
             </Link>
             <a
               href="https://github.com/CSOAI-ORG/councilof-ai/blob/d6f7c0f4f4fb5b6251b998691825b96f100c83b1/docs/measure/ARTICLE50-DELIVERED-OUTPUT-2026-11-27.md"
-              className="inline-flex items-center py-2.5 text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
+              className="inline-flex items-center py-2.5 text-emerald-800 underline underline-offset-4 hover:text-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
             >
               Read the worked comparison
             </a>
@@ -196,7 +196,7 @@ export default function Article50Pack() {
         {findingVerified && cells.length > 0 && (
           <section className="mb-8">
             <h2 className="text-lg font-semibold mb-3">Survival by check — recorded values</h2>
-            <p className="text-sm text-zinc-400 mb-4">
+            <p className="text-sm text-slate-600 mb-4">
               Counts, rates and clustered intervals are copied from the verified bytes; this page
               does not rerun the instrument. The sidecar-oracle configuration supplies the manifest
               directly, and issuer resolution depends on the test credential. Signature validity,
@@ -206,10 +206,10 @@ export default function Article50Pack() {
             {[["Embedded credential", embedded], ["Detached sidecar (oracle-assisted)", sidecarCells]].map(
               ([label, rows]) => (
                 <div key={label as string} className="mb-5">
-                  <div className="text-sm text-zinc-400 mb-2">{label as string}</div>
-                  <div className="overflow-x-auto rounded-lg border border-zinc-800">
+                  <div className="text-sm text-slate-600 mb-2">{label as string}</div>
+                  <div className="overflow-x-auto rounded-lg border border-emerald-900/15">
                     <table className="w-full text-sm">
-                      <thead className="bg-zinc-900 text-zinc-400">
+                      <thead className="bg-emerald-50 text-slate-600">
                         <tr>
                           <th className="text-left font-medium px-3 py-2">Check</th>
                           <th className="text-right font-medium px-3 py-2">Survived</th>
@@ -219,15 +219,15 @@ export default function Article50Pack() {
                       </thead>
                       <tbody>
                         {(rows as PooledCell[]).map((c) => (
-                          <tr key={c.check} className="border-t border-zinc-800/70">
-                            <td className="px-3 py-2 text-zinc-300">{c.check}</td>
+                          <tr key={c.check} className="border-t border-emerald-900/10">
+                            <td className="px-3 py-2 text-slate-700">{c.check}</td>
                             <td className="px-3 py-2 text-right tabular-nums">
                               {c.survived}/{c.n_measured}
                             </td>
                             <td className="px-3 py-2 text-right tabular-nums">
                               {(c.rate * 100).toFixed(0)}%
                             </td>
-                            <td className="px-3 py-2 text-right tabular-nums text-zinc-400">
+                            <td className="px-3 py-2 text-right tabular-nums text-slate-600">
                               {c.ci_clustered
                                 ? `[${(c.ci_clustered[0] * 100).toFixed(1)}, ${(c.ci_clustered[1] * 100).toFixed(1)}]%`
                                 : "—"}
@@ -244,15 +244,15 @@ export default function Article50Pack() {
         )}
 
         {/* Machine-readable + signatures */}
-        <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 mb-8">
+        <section className="rounded-xl border border-emerald-900/15 bg-white p-6 mb-8">
           <h2 className="text-lg font-semibold mb-4">Machine-readable evidence</h2>
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <a href={`${BASE}/article50_oscal.json`} download className="text-emerald-400 hover:underline font-medium">
+                <a href={`${BASE}/article50_oscal.json`} download className="text-emerald-700 hover:underline font-medium">
                   article50_oscal.json
                 </a>
-                <span className="text-zinc-500 ml-2">
+                <span className="text-slate-600 ml-2">
                   OSCAL 1.1.0 assessment-results · control EU-AI-ACT-50
                 </span>
               </div>
@@ -260,15 +260,15 @@ export default function Article50Pack() {
             </div>
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <a href={`${BASE}/provbench.json`} download className="text-emerald-400 hover:underline font-medium">
+                <a href={`${BASE}/provbench.json`} download className="text-emerald-700 hover:underline font-medium">
                   provbench.json
                 </a>
-                <span className="text-zinc-500 ml-2">measurement artifact · check signature status</span>
+                <span className="text-slate-600 ml-2">measurement artifact · check signature status</span>
               </div>
               <VerifyBadge res={pb?.res ?? null} error={err} />
             </div>
           </div>
-          <p className="text-zinc-500 text-xs mt-4 leading-relaxed">
+          <p className="text-slate-600 text-sm mt-4 leading-relaxed">
             The badges check each artifact&apos;s fetched .body bytes and detached signature sidecar.
             They do not establish that a separately downloaded .json envelope matches those bytes,
             or validate its regulatory mappings. Each artifact has its own verification state.
@@ -276,36 +276,36 @@ export default function Article50Pack() {
         </section>
 
         {/* Trust anchor */}
-        <section className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-6 mb-8">
+        <section className="rounded-xl border border-emerald-900/15 bg-white p-6 mb-8">
           <h2 className="text-lg font-semibold mb-2">Verify it yourself</h2>
-          <p className="text-zinc-400 text-sm mb-3">
+          <p className="text-slate-600 text-sm mb-3">
             This page attempts WebCrypto Ed25519 verification. If unsupported, independently verify
             the exact artifacts and pinned key before relying on any findings. The existing offline command:
           </p>
-          <pre className="bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs overflow-x-auto text-zinc-300">
+          <pre className="bg-slate-50 border border-emerald-900/15 rounded-lg p-3 text-sm overflow-x-auto text-slate-700">
 python3 sign.py --verify provbench.json</pre>
-          <div className="mt-4 text-xs">
-            <div className="text-zinc-500 mb-1">Published Ed25519 public key</div>
-            <code className="text-emerald-300 break-all">{PUBKEY}</code>
+          <div className="mt-4 text-sm">
+            <div className="text-slate-600 mb-1">Published Ed25519 public key</div>
+            <code className="text-emerald-800 break-all">{PUBKEY}</code>
           </div>
           {pb?.res && (
-            <div className="mt-4 text-xs text-zinc-500">
+            <div className="mt-4 text-sm text-slate-600">
               provbench.json body sha256 (recomputed here):{" "}
-              <code className="text-zinc-400 break-all">{pb.res.sha256}</code>
+              <code className="text-slate-600 break-all">{pb.res.sha256}</code>
             </div>
           )}
         </section>
 
         {/* Honest scope */}
-        <section className="text-xs text-zinc-500 leading-relaxed border-t border-zinc-800 pt-6">
+        <section className="text-sm text-slate-600 leading-relaxed border-t border-emerald-900/15 pt-6">
           <p className="mb-2">
-            <strong className="text-zinc-400">Integrity scope:</strong> only a supported, successful
+            <strong className="text-slate-600">Integrity scope:</strong> only a supported, successful
             badge establishes that the fetched .body bytes match the stated digest and verify under
             the pinned public key. Displayed values are read from those bytes, not independently
             remeasured or recomputed from the underlying trials.
           </p>
           <p className="mb-2">
-            <strong className="text-zinc-400">Identity and freshness:</strong> this page does not
+            <strong className="text-slate-600">Identity and freshness:</strong> this page does not
             independently bind the signing key to CSOAI&apos;s legal identity or establish that the
             record is current. A valid signature does not validate the artifact&apos;s narrative,
             credential-trust statements, or legal interpretations.
