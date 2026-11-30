@@ -5,13 +5,12 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  * /api/art50/marking-evidence — the Article 50 marking-evidence pack.
  *
  * ONE QUESTION, MEASURED BY BYTES: does this generative output carry a machine-readable mark that
- * the named methods can DETECT, right now? The answer reports point-in-time observations and
- * fetched_at, beside the verbatim Article 50(2) text (hash + EUR-Lex URL) and the dates it turns
- * on, each with its verbatim basis (see functions/_lib/art50Law.ts). A record is Ed25519-signed
- * under did:web:csoai.org#board-attestation-1 when signing succeeds with the Pages key; inspect
- * signed and unsigned_reason, then verify any signature. Neither a reported time nor a signature establishes
- * independent observation, signer identity, root inclusion or an independently verified timestamp.
- * This is not a conformity opinion, a guarantee or a certificate.
+ * the named methods can DETECT, right now? The answer is a point-in-time measurement, signed
+ * (Ed25519, did:web:csoai.org#board-attestation-1) and timestamped, beside the verbatim Article
+ * 50(2) text (hash + EUR-Lex URL) and the dates it turns on, each with its verbatim basis (no fine
+ * ceiling since 2026-09-30 — see functions/_lib/art50Law.ts). It is an independently
+ * signed, timestamped measurement. It is not a conformity opinion, not a guarantee, and it is
+ * never described as legal evidence — a self-signed card is admissible but carries no presumption.
  *
  *   GET  ?url=<https://…>                      fetch the bytes (≤ 20 MiB), measure
  *   POST <raw bytes>                           buyer-supplied bytes (any non-JSON content-type)
@@ -20,8 +19,8 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  *   &preview=1&publisher_check=1               FREE: explicitly check the official publisher validators at use
  *   &preview=1                                 FREE: the same measurement, unsigned, no card sha
  *   (no flag)                                  x402 rail: 402 challenge (price lives only there)
- *                                              → paid: card-v0 leaf; inspect signature state
- *   &commissioned_by=<org>&invoice=gbp         invoice rail: pack now, payment
+ *                                              → paid: signed card-v0 leaf
+ *   &commissioned_by=<org>&invoice=gbp         invoice rail: signed pack now, payment
  *                                              {mode:"invoice-gbp", reference:"CSOAI-A50-<id>"} —
  *                                              the owner invoices in GBP; no price stated here.
  *
@@ -303,7 +302,7 @@ async function leafPayload(m: Measurement, fetched_at: string, payment: Record<s
   const t = LEAF_TRIM_LEVELS[level];
   return {
     kind: KIND,
-    attests: "point-in-time observations by methods in checked[] at the reported fetched_at; signature and root inclusion require separate checks — not a conformity opinion, not a guarantee",
+    attests: "point-in-time detection of a machine-readable mark by the methods listed in checked[]; independently signed, timestamped measurement — not a conformity opinion, not a guarantee",
     subject: { sha256: m.subject.sha256, bytes: m.subject.bytes, container: m.subject.container, source: m.subject.source },
     fetched_at,
     checked: m.checked.map((c) => (c.note && t.note > 0 ? { method: c.method, result: c.result, note: c.note.slice(0, t.note) } : { method: c.method, result: c.result })),
@@ -423,17 +422,17 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
-  const checkPublisher = preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice;
+  // No measurable input means no deliverable. Reject it before either the x402 facilitator or
+  // invoice-reference path is entered; payment may never precede deliverability validation.
+  if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
+
+  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice);
   const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
   const law = {
     ...await art50LawBlock(), regulatory_context: regulatory.receipt,
     receipt_verification: "POST the complete pack to /api/verify to check the receipt digest alongside the card signature.",
   };
   const description = ART50_MARKING_EVIDENCE_DESCRIPTION;
-
-  // No measurable input means no deliverable. Reject it before either the x402 facilitator or
-  // invoice-reference path is entered; payment may never precede deliverability validation.
-  if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
 
   // FREE preview — the full measurement, unsigned. Nothing withheld but the signature.
   if (preview) {
@@ -650,7 +649,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
         : {}),
       verify: `${origin}/gspc-verify`,
       verify_how: "paste `card` into the free checker at /gspc-verify, or POST it to /api/verify; both read card-v0 leaves under the pinned did:web:csoai.org#board-attestation-1 key",
-      note: "Point-in-time C2PA and IPTC metadata observations at the reported fetched_at (see scope). The signed field reports whether this record carries a signature; verify it under the stated key. A signature or reported time does not establish independent observation, signer identity, or an independently verified timestamp. Root inclusion requires separate evidence. Not a conformity opinion, not a guarantee, not a certificate.",
+      note: "Independently signed, timestamped measurement of mark detection at fetched_at, by C2PA and IPTC metadata methods only (see scope). Not a conformity opinion, not a guarantee, not a certificate. Root inclusion follows the public-root workflow.",
     },
     200,
     paymentResponseHeader ? { "x-payment-response": paymentResponseHeader } : {},

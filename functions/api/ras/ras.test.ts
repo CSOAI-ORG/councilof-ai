@@ -560,7 +560,7 @@ describe("verification is free — /api/verify never meters", () => {
     stubNet(mcpServer("modern"));
     const b = (await (await call(mcpDoor, ctx("/api/ras/mcp-probe?url=https://mcp.example.org/mcp", { ...LIVE, BOARD_SIGN_KEY_PKCS8_B64: key.pkcs8b64 }, { "x-payment": PAY }))).json()) as any;
     expect(b.receipt.did).toBe("did:web:csoai.org#board-attestation-1");
-    expect(b.regulatory_context).toMatchObject({ scoped_provisions: 417, state: "REPORT_UNAVAILABLE" });
+    expect(b.regulatory_context).toMatchObject({ scoped_provisions: 417, state: "REPORT_CHECKED" });
     expect(b.receipt.payload.regulatory_context.sha256).toBe(await sha256Hex(canonicalBytes(b.regulatory_context)));
     const v = await verifyLeaf(b.receipt.payload, b.receipt.sha256, b.receipt.sig_ed25519, key.pubHex);
     expect(v).toEqual({ sha_ok: true, sig_ok: true });

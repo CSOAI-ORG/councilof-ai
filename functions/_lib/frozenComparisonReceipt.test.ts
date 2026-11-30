@@ -119,33 +119,22 @@ describe("a measurement's comparison receipt", () => {
     });
   });
 
-  it("recovers an absent or failed static binding using only the fixed public Council file", async () => {
-    const raw = JSON.stringify(fixture());
-    const publicRead = vi.fn(async (req: Request) => {
-      expect(req.url).toBe("https://councilof-ai.pages.dev" + REPORT_PATH);
-      expect(req.redirect).toBe("error");
-      return new Response(raw);
-    });
-    vi.stubGlobal("fetch", publicRead);
+  it("recovers exact released bytes offline when the asset binding is absent or fails", async () => {
+    const raw = readFileSync("public/mechanism/frozen-live-comparison.json");
+    const checkedAfterRelease = new Date(Date.parse(JSON.parse(raw.toString()).observed_at) + 120_000).toISOString();
+    const network = vi.fn(async () => { throw new Error("unexpected network call"); });
+    vi.stubGlobal("fetch", network);
     try {
       for (const assets of [undefined, { fetch: async () => new Response(null, { status: 404 }) },
         { fetch: async () => { throw new Error("binding unavailable"); } }]) {
-        const r = await frozenComparisonReceipt(assets, checked, binding);
-        expect(r.receipt).toMatchObject({ state: "REPORT_CHECKED", report_transport: "PUBLIC_PAGES_ASSET",
-          report_sha256: await sha256Hex(new TextEncoder().encode(raw)) });
+        const { receipt } = await frozenComparisonReceipt(assets, checkedAfterRelease, binding);
+        expect(receipt).toMatchObject({ state: "REPORT_CHECKED", report_transport: "BUNDLED_RELEASE_SNAPSHOT",
+          report_sha256: createHash("sha256").update(raw).digest("hex"), counts: { fresh_at_use: 0 },
+          scoped_provisions: 417, current_law_claim_state: "REVIEW_REQUIRED" });
       }
       const invalid = await frozenComparisonReceipt({ fetch: async () => new Response("{}") }, checked, binding);
       expect(invalid.receipt.state).toBe("REPORT_INVALID");
-      expect(publicRead).toHaveBeenCalledTimes(3);
-    } finally { vi.unstubAllGlobals(); }
-  });
-
-  it("keeps the full expected denominator on upstream failure", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
-    try {
-      const data = await frozenComparisonReceipt(undefined, checked, binding);
-      expect(data.receipt).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, report_sha256: null, counts: null });
-      expect(data.receipt.charter_context.foundational_article).toBe(1);
+      expect(network).not.toHaveBeenCalled();
     } finally { vi.unstubAllGlobals(); }
   });
 });

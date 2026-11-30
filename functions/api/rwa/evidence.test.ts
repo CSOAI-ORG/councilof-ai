@@ -109,7 +109,7 @@ describe("/api/rwa/evidence — doors", () => {
     const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL&preview=1"));
     expect(r.status).toBe(200);
     const { card, regulatory_context } = await r.json();
-    expect(regulatory_context).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417,
+    expect(regulatory_context).toMatchObject({ state: "REPORT_CHECKED", scoped_provisions: 417,
       current_law_claim_state: "REVIEW_REQUIRED", global_coverage: "UNESTABLISHED" });
     expect(card.preview).toBe(true);
     expect(card).not.toHaveProperty("sig_ed25519");

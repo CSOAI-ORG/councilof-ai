@@ -1,4 +1,5 @@
 import { corpus_root as frozenV3Root, counts as frozenV3Counts, built_at as frozenV3BuiltAt } from "../../public/interop/corpus-v3/manifest.json";
+import releaseSnapshot from "../../public/mechanism/frozen-live-comparison.json";
 import charter from "../../packages/venturi-capsule/charter_profiles/2026-11-29.json";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { checkPublisherValidators } from "./publisherValidators";
@@ -6,7 +7,6 @@ import { canonicalBytes, sha256Hex } from "./cardSign";
 import type { ProvisionBinding } from "./provisionBinding";
 
 export const REPORT_PATH = "/mechanism/frozen-live-comparison.json";
-const PAGES_REPORT_URL = "https://councilof-ai.pages.dev" + REPORT_PATH;
 const CHARTER_CONTEXT = {
   schema: "csoai.measurement-charter-context/1",
   profile_id: charter.release_id,
@@ -156,23 +156,21 @@ async function readReport(response: Response) {
   return bytes;
 }
 
-function reportRequest(url: string) {
-  return new Request(url, { redirect: "error", signal: AbortSignal.timeout(5000) });
-}
-
 async function comparisonSource(assets: AssetBinding | undefined) {
   if (assets) {
     let response: Response | undefined;
     try {
-      response = await assets.fetch(reportRequest("https://councilof.ai" + REPORT_PATH));
+      response = await assets.fetch(new Request("https://councilof.ai" + REPORT_PATH,
+        { redirect: "error", signal: AbortSignal.timeout(3000) }));
     } catch {
-      // Some Pages deployments serve this file publicly without exposing it on ASSETS.
+      // Pages may expose the release asset over HTTP while its worker binding is unavailable.
     }
     if (response?.ok) return { response, transport: "RELEASE_ASSET" };
     await response?.body?.cancel();
   }
-  // Fixed Council-owned static path. The caller cannot supply a report URL.
-  return { response: await fetch(reportRequest(PAGES_REPORT_URL)), transport: "PUBLIC_PAGES_ASSET" };
+  // The publisher emits compact sorted UTF-8 JSON plus LF. Verify byte parity in CI.
+  const body = new TextDecoder().decode(canonicalBytes(releaseSnapshot)) + "\n";
+  return { response: new Response(body), transport: "BUNDLED_RELEASE_SNAPSHOT" };
 }
 
 /** Evaluate the complete pinned EU manifest before issuance. Source observations can be missing,
