@@ -41,8 +41,8 @@
       "title": "EvalEval accepted replayable GSPC per-item records",
       "event": "Maintainer merge: 29 November 2026",
       "summary": "The Every Eval Ever datastore maintainer merged a Council submission containing 66 paired evaluation records and per-item sidecars.",
-      "detail": "On 29 November, the maintainer reported checking 132 files and 4,509 binary-result rows locally and with the datastore validator: all files passed, with no warnings, duplicates against PR 234 or checksum/score mismatches reported. The public collection contains 66 aggregate JSON files and 66 JSONL sidecars.",
-      "boundary": "This establishes scoped external data validation and acceptance into the datastore. It does not establish a new model evaluation, independent validation of the measurement method, regulatory endorsement, paid delivery or customer adoption.",
+      "detail": "On 29 November, the maintainer reported checking 132 files and 4,509 binary-result rows locally and with the datastore validator: all files passed, with no warnings, duplicates against PR 234 or checksum/score mismatches reported. The public collection contains 66 aggregate JSON files and 66 JSONL sidecars. At a pinned upstream dataset revision, a 30 November first-party readback matched all 66 unique generated-index entries to the source aggregate path set. One 237-row sidecar and its aggregate matched flat and source bytes; the reported score was recomputed and a changed-byte hash failed.",
+      "boundary": "This establishes scoped external data validation and acceptance into the datastore. It does not establish a new model evaluation, independent validation of the measurement method, regulatory endorsement, paid delivery or customer adoption. Existing scientific quotation holds remain in force.",
       "revision": "PR 241, validator fingerprint a6edde8419848df434a2076cfdf433d94a7a93df2bb3c66f94e18c1fa83c47c7",
       "sources": [
         {
@@ -52,6 +52,10 @@
         {
           "label": "Published collection",
           "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/tree/main/data/councilof-ai__gspc-peritem-rows"
+        },
+        {
+          "label": "Pinned upstream flat index (66 aggregate records)",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/resolve/b7049f2953955fe1ef28f28a6b5729ce95180f7b/flat/indexes/by_collection/councilof-ai__gspc-peritem-rows.jsonl"
         }
       ],
       "stage": "EXTERNAL_RERUN",
@@ -95,7 +99,7 @@
       "title": "EvalEval contributor converted 24 signed measurement cards",
       "event": "Upstream merge: 23 November 2026",
       "summary": "An EvalEval contributor, j-chim, submitted 24 aggregate records derived from Council's signed-card corpus, spanning eight open-weight models and three 30-item banks.",
-      "detail": "The contributor described re-verifying the cards' IDs, signatures, scores and model/bank identity. The upstream validator reported 24 of 24 files passing with no warnings or failures before the maintainer merged the contribution.",
+      "detail": "The contributor described re-verifying the cards' IDs, signatures, scores and model/bank identity. The upstream validator reported 24 of 24 files passing with no warnings or failures before the maintainer merged the contribution. At the same pinned revision, a 30 November first-party readback matched all 24 unique generated-index entries to the source aggregate path set and verified one matching flat/source aggregate.",
       "boundary": "This is a contributor's conversion and schema validation of published card records. It does not establish a new model run, correctness of the underlying method, an institutional endorsement or paid customer use.",
       "revision": "PR 234, validator fingerprint 37fbeb78cb73488a441c6a1580d7c9a4940a7bf245d4e667aa9047ebf3726b18",
       "sources": [
@@ -106,6 +110,10 @@
         {
           "label": "Published collection",
           "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/tree/main/data/councilof-ai__gspc-card-corpus"
+        },
+        {
+          "label": "Pinned upstream flat index (24 aggregate records)",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/resolve/b7049f2953955fe1ef28f28a6b5729ce95180f7b/flat/indexes/by_collection/councilof-ai__gspc-card-corpus.jsonl"
         }
       ],
       "stage": "EXTERNAL_IMPLEMENTATION",
