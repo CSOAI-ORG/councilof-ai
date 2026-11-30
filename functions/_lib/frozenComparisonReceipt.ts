@@ -1,10 +1,23 @@
 import { corpus_root as frozenV3Root, counts as frozenV3Counts, built_at as frozenV3BuiltAt } from "../../public/interop/corpus-v3/manifest.json";
+import charter from "../../packages/venturi-capsule/charter_profiles/2026-11-29.json";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { checkPublisherValidators } from "./publisherValidators";
 import { canonicalBytes, sha256Hex } from "./cardSign";
 import type { ProvisionBinding } from "./provisionBinding";
 
 export const REPORT_PATH = "/mechanism/frozen-live-comparison.json";
+const PAGES_REPORT_URL = "https://councilof-ai.pages.dev" + REPORT_PATH;
+const CHARTER_CONTEXT = {
+  schema: "csoai.measurement-charter-context/1",
+  profile_id: charter.release_id,
+  profile_sha256: "35476d9a771abb3f4ddf4fa6dd63b10afe5153f119557c2ec9e97c86106b0daf",
+  foundational_principle: charter.care.principle,
+  foundational_article: charter.care.foundational_article,
+  partnership_pdf_sha256: charter.sources.partnership_pdf.sha256,
+  operational_charter_sha256: charter.sources.operational_charter.sha256,
+  wg_charter_state_at_capture: charter.working_group.charter,
+  scope: "SOURCE_LINEAGE_ONLY",
+};
 const ANCHORS: Record<string, string> = frozen.anchors;
 const MAX_CAPTURE_AGE_MS = 60_000;
 const MAX_REPORT_BYTES = 2 * 1024 * 1024;
@@ -143,6 +156,25 @@ async function readReport(response: Response) {
   return bytes;
 }
 
+function reportRequest(url: string) {
+  return new Request(url, { redirect: "error", signal: AbortSignal.timeout(5000) });
+}
+
+async function comparisonSource(assets: AssetBinding | undefined) {
+  if (assets) {
+    let response: Response | undefined;
+    try {
+      response = await assets.fetch(reportRequest("https://councilof.ai" + REPORT_PATH));
+    } catch {
+      // Some Pages deployments serve this file publicly without exposing it on ASSETS.
+    }
+    if (response?.ok) return { response, transport: "RELEASE_ASSET" };
+    await response?.body?.cancel();
+  }
+  // Fixed Council-owned static path. The caller cannot supply a report URL.
+  return { response: await fetch(reportRequest(PAGES_REPORT_URL)), transport: "PUBLIC_PAGES_ASSET" };
+}
+
 /** Evaluate the complete pinned EU manifest before issuance. Source observations can be missing,
  * stale or different. None of these states establishes worldwide coverage or legal applicability. */
 export async function frozenComparisonReceipt(
@@ -154,22 +186,19 @@ export async function frozenComparisonReceipt(
     comparison_unit: "English extraction spans, normaliser " + frozen.normaliser_version,
     freshness_objective_seconds: MAX_CAPTURE_AGE_MS / 1000,
     global_coverage: "UNESTABLISHED", current_law_claim_state: "REVIEW_REQUIRED",
-    bindings,
+    bindings, charter_context: CHARTER_CONTEXT,
   };
   let outcome;
   let reportHash: string | null = null;
   try {
-    if (!assets) throw new Error("missing asset binding");
-    // Resolve the release's own static asset. Never accept a report or URL from a buyer.
-    const request = new Request("https://councilof.ai" + REPORT_PATH, { redirect: "error", signal: AbortSignal.timeout(3000) });
-    const response = await assets.fetch(request);
+    const { response, transport } = await comparisonSource(assets);
     const bytes = await readReport(response);
     reportHash = await sha256Hex(bytes);
     const report = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     const comparison = inspectReport(report, utcTime(checkedAt), bindings);
     const ids = [...new Set(Object.keys(ANCHORS).map(id => id.split(":")[0]))].sort();
     const official_at_use = checkOfficialAtUse ? await checkPublisherValidators(report.documents, ids) : undefined;
-    outcome = { state: "REPORT_CHECKED", ...comparison, ...(official_at_use ? { official_at_use } : {}) };
+    outcome = { state: "REPORT_CHECKED", report_transport: transport, ...comparison, ...(official_at_use ? { official_at_use } : {}) };
   } catch {
     outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null, frozen_v3_inventory: null, global_spine: null,
       ...(checkOfficialAtUse ? { official_at_use: { current_source_claim: "HOLD_NO_VALIDATED_REPORT" } } : {}) };

@@ -109,8 +109,43 @@ describe("a measurement's comparison receipt", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
+  it("binds the same dated January lineage as the portable capsule", async () => {
+    const r = await evaluate(fixture());
+    const bytes = readFileSync("packages/venturi-capsule/charter_profiles/2026-11-29.json");
+    expect(r.charter_context).toMatchObject({
+      profile_sha256: createHash("sha256").update(bytes).digest("hex"),
+      foundational_article: 1, foundational_principle: "The Maternal Covenant",
+      scope: "SOURCE_LINEAGE_ONLY",
+    });
+  });
+
+  it("recovers an absent or failed static binding using only the fixed public Council file", async () => {
+    const raw = JSON.stringify(fixture());
+    const publicRead = vi.fn(async (req: Request) => {
+      expect(req.url).toBe("https://councilof-ai.pages.dev" + REPORT_PATH);
+      expect(req.redirect).toBe("error");
+      return new Response(raw);
+    });
+    vi.stubGlobal("fetch", publicRead);
+    try {
+      for (const assets of [undefined, { fetch: async () => new Response(null, { status: 404 }) },
+        { fetch: async () => { throw new Error("binding unavailable"); } }]) {
+        const r = await frozenComparisonReceipt(assets, checked, binding);
+        expect(r.receipt).toMatchObject({ state: "REPORT_CHECKED", report_transport: "PUBLIC_PAGES_ASSET",
+          report_sha256: await sha256Hex(new TextEncoder().encode(raw)) });
+      }
+      const invalid = await frozenComparisonReceipt({ fetch: async () => new Response("{}") }, checked, binding);
+      expect(invalid.receipt.state).toBe("REPORT_INVALID");
+      expect(publicRead).toHaveBeenCalledTimes(3);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it("keeps the full expected denominator on upstream failure", async () => {
-    const data = await frozenComparisonReceipt(undefined, checked, binding);
-    expect(data.receipt).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, report_sha256: null, counts: null });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+    try {
+      const data = await frozenComparisonReceipt(undefined, checked, binding);
+      expect(data.receipt).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, report_sha256: null, counts: null });
+      expect(data.receipt.charter_context.foundational_article).toBe(1);
+    } finally { vi.unstubAllGlobals(); }
   });
 });
