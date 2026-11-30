@@ -251,6 +251,32 @@ def canadian_impact(summary, directory):
             "legal_effect": "UNASSESSED", "human_decision_recorded": False, "correction_issued": False}
 
 
+def policy_impact(summary, directory):
+    if not summary or summary.get("state") != "INDEX_REPLAY_VERIFIED" or directory is None:
+        return {"state": "POLICY_INDEX_UNAVAILABLE"}
+    from capture_oecd_policy import unpack, BASELINE_SHA
+    def retained(pin):
+        if not SHA.fullmatch(pin):
+            raise ValueError("Invalid policy input digest")
+        data = (directory / pin).read_bytes()
+        if digest(data) != pin:
+            raise ValueError("Policy input bytes differ")
+        return data
+    manifest = json.loads(retained(summary["manifest_sha256"]))
+    meta = manifest["files"]["differences.json.gz"]
+    changes = unpack(retained(meta["sha256"]), meta["decompressed_sha256"])
+    classes = Counter(row[1] for row in changes)
+    expected = {k:v for k,v in summary["comparison_counts"].items() if k != "UNCHANGED"}
+    if (manifest["current_sha256"] != summary["index_sha256"] or manifest["baseline_sha256"] != BASELINE_SHA
+            or classes != expected or len({row[0] for row in changes}) != len(changes)):
+        raise ValueError("Policy reaction ledger does not replay")
+    return {"state": "POLICY_INDEX_REVIEW_AVAILABLE", "indexed_entries": summary["entries"],
+            "review_rows": len(changes), "source_change_classes": dict(classes),
+            "differences_sha256": meta["sha256"], "differences_url": summary["manifest_url"].removesuffix("manifest.json") + "differences.json.gz",
+            "routing": "CORPUS_WATCH_CATALOGUE_REVIEW", "legal_effect": "UNASSESSED",
+            "production_delivery": "UNOBSERVED", "human_decision_recorded": False, "correction_issued": False}
+
+
 def project(raw, root=ROOT, spine_dir=None):
     report = json.loads(raw)
     sources = {}
@@ -317,6 +343,7 @@ def project(raw, root=ROOT, spine_dir=None):
             "routing_source_sha256": sources, "comparison_counts": dict(counts),
             "global_spine": upstream_work(report.get("global_spine"), spine_dir, reviews),
             **({"publisher_collection_reviews": {"ca_federal": canadian_impact(report["publisher_collections"].get("ca_federal"), spine_dir)}} if "publisher_collections" in report else {}),
+            **({"policy_catalogue_reviews": {"oecd_ai": policy_impact(report["policy_catalogues"].get("oecd_ai"), spine_dir)}} if "policy_catalogues" in report else {}),
             "source_recovery_required": missing, "review_requests": reviews,
             "applicability": "REVIEW_REQUIRED", "production_delivery": "UNOBSERVED",
             "measurement_state": "UNMEASURED", "signed": False,
