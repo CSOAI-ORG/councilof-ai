@@ -1,5 +1,8 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { deriveClaimReactions, reactionSummary } from "../../../_lib/claimReactions";
+import { onRequestGet } from "./index";
 
 const line = (o: Record<string, unknown>) =>
   JSON.stringify({ schema: "csoai.claim-event/0.1", ...o });
@@ -106,6 +109,35 @@ describe("claim reaction projection", () => {
     expect(r[2].reaction_state).toBe("NO_CHANGE");
   });
 
+  it("keeps the prior supported state when an intermediate event fails its checks", () => {
+    const rows = [
+      line({ seq: 0, subject_sealed_id: "s1", claim: "c1", recorded_state: "CLAIM_MEASURED" }),
+      line({ seq: 1, subject_sealed_id: "s1", claim: "c1", recorded_state: "UNMEASURED", checks_all_pass: false }),
+      line({ seq: 2, subject_sealed_id: "s1", claim: "c1", recorded_state: "UNMEASURED", checks_all_pass: true }),
+    ];
+    expect(deriveClaimReactions(rows)[1].reason).toContain("checks did not reproduce");
+    const r = deriveClaimReactions(rows, 1);
+    expect(r[0].reaction_state).toBe("RECHECK_REQUIRED");
+    expect(r[0].reason).toContain("CLAIM_MEASURED to UNMEASURED");
+  });
+
+  it("does not invent a cross-subject transition without a sealed subject", () => {
+    const r = deriveClaimReactions([
+      line({ seq: 0, claim: "c1", recorded_state: "CLAIM_MEASURED" }),
+      line({ seq: 1, claim: "c1", recorded_state: "UNMEASURED" }),
+    ]);
+    expect(r[1].reaction_state).toBe("NO_CHANGE");
+    expect(r[1].counter_reaction.required).toBe(false);
+  });
+
+  it("keeps distinct sealed-subject and claim pairs apart", () => {
+    const r = deriveClaimReactions([
+      line({ seq: 0, subject_sealed_id: "s:1", claim: "c", recorded_state: "CLAIM_MEASURED" }),
+      line({ seq: 1, subject_sealed_id: "s", claim: "1:c", recorded_state: "UNMEASURED" }),
+    ]);
+    expect(r[1].reaction_state).toBe("NO_CHANGE");
+  });
+
   it("requires review when declared checks fail, even on a signed confirmation", () => {
     const [r] = deriveClaimReactions([
       line({ seq: 0, object_state: "SIGNED", change_state: "CONFIRMED", checks_all_pass: false }),
@@ -133,5 +165,52 @@ describe("claim reaction projection", () => {
     expect(r.map((x) => x.reaction_state)).toEqual(["BASELINE_ONLY", "DELIVERY_RECEIPT"]);
     expect(r.map((x) => x.receipt_state)).toEqual([null, "DELIVERY_RECEIPT"]);
     expect(reactionSummary(r).n_counter_reaction_required).toBe(0);
+  });
+});
+
+describe("reaction feed evidence binding", () => {
+  const feedDirectory = "/claims/events/v0.1/";
+  const request = (since?: number, alterFeed = false) => onRequestGet({
+    request: new Request(`https://councilof.ai/api/claims/reactions${since === undefined ? "" : `?since=${since}`}`),
+    env: {
+      ASSETS: {
+        fetch: async (url: Request | string) => {
+          const path = new URL(typeof url === "string" ? url : url.url).pathname;
+          const filename = path.slice(feedDirectory.length);
+          if (!path.startsWith(feedDirectory) || !["events.jsonl", "head.json", "head.signed.json"].includes(filename)) {
+            return new Response(null, { status: 404 });
+          }
+          const bytes = readFileSync(new URL(`../../../../public${path}`, import.meta.url), "utf8");
+          return new Response(alterFeed && filename === "events.jsonl" ? bytes + "\n" : bytes);
+        },
+      },
+    },
+  } as Parameters<typeof onRequestGet>[0]);
+
+  it("binds a cursor-filtered projection to the complete signed source feed", async () => {
+    const bytes = readFileSync(new URL(`../../../../public${feedDirectory}events.jsonl`, import.meta.url));
+    const all = await request();
+    expect(all.status).toBe(200);
+    const full = await all.json();
+    expect(full.source_head).toMatchObject({
+      url: "/api/claims/events/head",
+      feed_sha256: createHash("sha256").update(bytes).digest("hex"),
+      feed_n_lines: full.n_events,
+    });
+    expect(full.source_head.date).toEqual(expect.any(String));
+    const slice = await request(0);
+    expect(slice.status).toBe(200);
+    const page = await slice.json();
+    expect(page.source_head).toEqual(full.source_head);
+    expect(page.reactions).toEqual(full.reactions.filter((row: { event_seq: number }) => row.event_seq > 0));
+  });
+
+  it("withholds the source binding and projection on changed feed bytes", async () => {
+    const response = await request(undefined, true);
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body.error).toBe("claim_event_feed_does_not_verify");
+    expect(body).not.toHaveProperty("source_head");
+    expect(body).not.toHaveProperty("reactions");
   });
 });

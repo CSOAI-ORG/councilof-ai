@@ -66,7 +66,22 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
       ].join('\n'),
     };
   }
-  if (arm === 'pilot') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+  if (arm === 'pilot') {
+    if (params.get('source') !== 'traction') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+    return {
+      subject: PILOT_SUBJECT,
+      message: [
+        'Organisation / project:',
+        'Decision and target date:',
+        'Public example, result or discrepancy:',
+        'Evidence source you can authorise for review:',
+        'What would count as an acceptable result?',
+        '',
+        'Please reply with a written scope before any order. Keep sensitive records out of this initial enquiry.',
+        'Entry page: Council of AI public evidence.',
+      ].join('\n'),
+    };
+  }
   if (arm === 'ledger') {
     const context = wrapperContext(params.get('pair'), params.get('as_of'));
     if (context) return {

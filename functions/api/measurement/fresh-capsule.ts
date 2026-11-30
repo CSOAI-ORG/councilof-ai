@@ -212,7 +212,7 @@ export async function measure(endpoint: string, dimension: Dimension, assets?: A
   }
   const reads = [...docs, init, ...(list ? [list] : [])];
   const regulatory = await frozenComparisonReceipt(
-    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND), checkOfficialAtUse,
+    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND), checkOfficialAtUse && state !== "UNCHECKABLE",
   );
   const capsule: Json = {
     schema: SCHEMA,
@@ -269,7 +269,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   }
   if (why) return bad();
 
-  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS, !preview && hasPaymentHeader(request));
+  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS, true);
   const state = capsule.measurement_state as string;
   if (preview) {
     const { sources: _s, ...shown } = capsule;

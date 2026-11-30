@@ -2049,16 +2049,25 @@ def spray_pypi(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict
         (pkg / "README.md").write_text(readme.rstrip() + "\n" + block)
         if BANNED.search((pkg / "README.md").read_text()):
             return [result("pypi", "FAILED", page, detail="README would carry a banned word")]
+        dist = Path(d) / "dist"
         try:
-            run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(Path(d) / "dist"), str(pkg)])
+            run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(dist), str(pkg)])
         except RuntimeError as e:
             return [result("pypi", "FAILED", page, detail=f"build: {e}")]
+        try:
+            wheel, = dist.glob("*.whl")
+            aliases = "csoai_gspc/axis_aliases.json"
+            with zipfile.ZipFile(wheel) as archive:
+                if archive.read(aliases) != (pkg / aliases).read_bytes():
+                    raise ValueError("wheel axis aliases differ from the source")
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
+            return [result("pypi", "FAILED", page, detail=f"wheel alias check: {e}")]
         env = {**os.environ}
         if token:
             env.update(TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
         try:
             up = run([sys.executable, "-m", "twine", "upload", "--non-interactive", "--skip-existing",
-                      *[str(p) for p in sorted((Path(d) / "dist").iterdir())]], env=env)
+                      *[str(p) for p in sorted(dist.iterdir())]], env=env)
         except RuntimeError as e:
             return [result("pypi", "FAILED", page, detail=f"twine: {str(e).replace(token or '∅', '***')}")]
         if "Skipping" in up.stdout + up.stderr:   # PyPI's JSON lagged behind an upload this run did not make

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import policy from "../../public/mechanism/oecd-ai-policy-observation.json";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, sha256Hex } from "../_lib/cardSign";
 import { onRequestPost as assess } from "./assess";
@@ -20,7 +21,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("regulatory context on public screening and detection measurements", () => {
   it.each(routes)("$name checks the official publisher and covers its evidence with the existing signature", async route => {
-    const publisher = vi.fn(async () => new Response(null, { headers: { etag: '"observed"' } }));
+    const policyUrl = "https://api.oecd.ai/policy-initiatives/public?page=1&perPage=1&orderBy=id";
+    const publisher = vi.fn(async (url: string) => url === policyUrl
+      ? Response.json({ currentPage:1, perPage:1, total:policy.entries })
+      : new Response(null, { headers: { etag: '"observed"' } }));
     vi.stubGlobal("fetch", publisher);
     const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
     const secret = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", keys.privateKey))));
@@ -29,7 +33,12 @@ describe("regulatory context on public screening and detection measurements", ()
     }), env: { ASSESS_SIGNING_KEY_PKCS8_B64: secret, ASSETS: { fetch: async () => new Response(report) } } } as never);
     const out = await response.json();
     expect(response.status).toBe(200);
-    expect(publisher).toHaveBeenCalledTimes(1);
+    expect(publisher).toHaveBeenCalledTimes(3);
+    expect(publisher).toHaveBeenCalledWith("https://laws.e-gov.go.jp/bulkdownload/", expect.objectContaining({redirect:"manual"}));
+    expect(publisher).toHaveBeenCalledWith(policyUrl, expect.objectContaining({ redirect: "manual" }));
+    expect(out.regulatory_context.policy_catalogues.oecd_ai).toMatchObject({
+      state:"OFFICIAL_COUNT_MATCH_AT_ISSUANCE", entries:policy.entries, full_publisher_index_reread_at_issuance:false
+    });
     expect(publisher).toHaveBeenCalledWith(official, expect.objectContaining({ method: "HEAD" }));
     expect(out.regulatory_context).toMatchObject({ scoped_provisions: 417, counts: { unavailable: 417 },
       global_coverage: "UNESTABLISHED", current_law_claim_state: "REVIEW_REQUIRED",

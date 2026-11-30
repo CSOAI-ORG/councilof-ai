@@ -17,7 +17,7 @@ on:
       target:
         description: "Existing public front page to maintain"
         type: choice
-        options: [both, organisation, dataset]
+        options: [both, organisation, dataset, model-records]
         default: both
       dry_run:
         description: "Preview without publishing"
@@ -48,6 +48,11 @@ jobs:
           sparse-checkout: |
             scripts/hf/polish_frontdoors.py
             scripts/hf/test_polish_frontdoors.py
+            scripts/hf/product_cards.py
+            scripts/hf/publish_product_cards.py
+            scripts/hf/test_model_record_roles.py
+            scripts/hf/fixtures/model-record-roles-2026-11-30.jsonl
+            scripts/privacy
             scripts/hf/templates/gspc-board.md
             scripts/hf/templates/gspc-benchmark-suite.md
             scripts/gspc-one/HF_README.md
@@ -62,7 +67,9 @@ jobs:
         run: python -m pip install --quiet "huggingface_hub==1.26.0"
 
       - name: Verify presentation and provenance guards
-        run: python scripts/hf/test_polish_frontdoors.py
+        run: |
+          python scripts/hf/test_polish_frontdoors.py
+          PYTHONPATH=scripts/hf python -m unittest discover -s scripts/hf -p test_model_record_roles.py
 
       - name: Preview selected public pages, then publish with readback
         env:
@@ -84,6 +91,7 @@ jobs:
             both) targets=(--target organisation --target dataset) ;;
             organisation) targets=(--target organisation) ;;
             dataset) targets=(--target dataset) ;;
+            model-records) targets=() ;;
             *) echo "Unsupported public-page target" >&2; exit 2 ;;
           esac
           case "$dry_run" in
@@ -97,6 +105,19 @@ jobs:
           report="$RUNNER_TEMP/hf-frontdoors"
           mkdir -p "$report"
           git rev-parse HEAD > "$report/source-commit.txt"
+          if [ "$target" = model-records ]; then
+            # Fixed reviewed public parents only, never a fresh broad discovery
+            # sweep. The existing publisher checks parent, bytes and inventory.
+            python scripts/hf/product_cards.py \
+              --model-records-only \
+              --audit scripts/hf/fixtures/model-record-roles-2026-11-30.jsonl \
+              --out "$report/preview"
+            python scripts/privacy/publication_gate.py "$report/preview"
+            publish_args=()
+            if [ "$dry_run" = false ]; then publish_args+=(--publish); fi
+            python scripts/hf/publish_product_cards.py --preview "$report/preview" "${publish_args[@]}"
+            exit 0
+          fi
           python scripts/hf/polish_frontdoors.py "${targets[@]}" --out "$report/preview"
           if [ "$dry_run" = false ]; then
             # The publisher re-reads the public parent, preserves its metadata and
@@ -111,6 +132,9 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          if [ -d "$RUNNER_TEMP/hf-frontdoors" ]; then
+            python scripts/privacy/publication_gate.py "$RUNNER_TEMP/hf-frontdoors"
+          fi
           python - <<'PY'
           import os
           import re
@@ -120,6 +144,11 @@ jobs:
           if not root.exists():
               raise SystemExit(0)
           allowed = {"source-commit.txt"}
+          allowed.update({
+              "preview/manifest.json", "preview/publication-receipt.jsonl",
+              "preview/model--csoai--council-safe.md",
+              "preview/model--csoai--clan-csoai-plain.md",
+          })
           for phase in ("preview", "published"):
               allowed.add(f"{phase}/receipt.json")
               for target in ("organisation", "dataset"):

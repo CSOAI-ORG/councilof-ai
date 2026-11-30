@@ -97,7 +97,7 @@ describe("free preview — every reading is derived from the artifact bytes", ()
       expect(b.n === null || Number.isInteger(b.n), id).toBe(true);
       expect(Array.isArray(b.source) && b.source.length > 0, id).toBe(true);
       expect(typeof b.head.identification, id).toBe("string");
-      expect(b.regulatory_context).toMatchObject({ scoped_provisions: 417, state: "REPORT_UNAVAILABLE" });
+      expect(b.regulatory_context).toMatchObject({ scoped_provisions: 417, state: "REPORT_CHECKED" });
       expect(JSON.stringify(b)).not.toMatch(/\$\s?\d/);
     }
   });
