@@ -1123,6 +1123,7 @@ jobs:
           node --test scripts/academy/*.node-test.mjs
           node scripts/academy/module-inventory.mjs --check
           python3 -m pytest -q scripts/test_public_root.py -k kinds_index
+          python3 -B scripts/test_xrpl_impersonation_adapter.py
           python3 -m pytest -q harness/gspc-top100/test_priority_pick.py harness/gspc-top100/test_inflight_cells.py
           # The pre-send mail check: no address but the one being checked may ever be put to a mail server.
           python3 -m pytest -q scripts/outward-gate/test_contact_reachability.py

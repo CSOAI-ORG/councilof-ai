@@ -1024,6 +1024,13 @@ def main() -> int:
     if args.validate_committed:
         return EXIT_OK
 
+    # Check the proposed public XRPSCAN mirrors before collecting other inputs.
+    # A privacy hold preserves the previous watch observations and signed root.
+    xrpl_impersonation_out = xrpl_impersonation.collect(ROOT)
+    if xrpl_impersonation_out["sidecar"]["status"] == xrpl_impersonation.PRIVACY_HOLD:
+        print("HALT: XRPSCAN mirror publication held by privacy preflight", file=sys.stderr)
+        return EXIT_BAD
+
     xrpl_out = xrpl.collect()
     notices_out = swift_notices.collect()
     benji_out = benji.collect()
@@ -1044,12 +1051,6 @@ def main() -> int:
     # and docs/PROVABLE-ARCHIVE-METHOD.md.
     evm_out = evm_permissions.collect()
     evm_events_out = evm_permission_events.collect(ROOT)
-    # TUI-3 measurement lane (V3, 2026-09-12). XRPL impersonation scan fetches
-    # XRPSCAN token ranking live (never raises; dark network -> committed
-    # snapshot/ABSENT). The other three are pure file readers of committed,
-    # archived-source packs under public/interop/. Facts, not grades; every
-    # number carries archived bytes + sha256 + retrieval metadata.
-    xrpl_impersonation_out = xrpl_impersonation.collect(ROOT)
     # XRPL 16-identity per-field state matrix (TUI-3, 2026-09-13): primary
     # account_info evidence at the validated ledger + xrpl.fi metrics; emits
     # leaves ONLY on change vs the committed matrix (signed deltas, no churn).
