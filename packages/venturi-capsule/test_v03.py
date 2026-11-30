@@ -57,7 +57,7 @@ class NoBindingIsV02(unittest.TestCase):
 
     def test_v02_batch_record_bytes_keep_capsule_schema_string(self):
         with tempfile.TemporaryDirectory() as d:
-            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {})
+            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}, capture_for_run=None)
             self.assertEqual(rec["capsule_schema"], "csoai.measurement-capsule/0.2")
             self.assertEqual(rec["schema"], v.RECORD_SCHEMA)
 
@@ -114,7 +114,7 @@ class BatchesAndVerify(unittest.TestCase):
 
     def test_03_batch_builds_and_verifies(self):
         with tempfile.TemporaryDirectory() as d:
-            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, self._caps03(), {})
+            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, self._caps03(), {}, capture_for_run=None)
             self.assertEqual(rec["capsule_schema"], v.SCHEMA_V03)
             res, _, ids = v.verify_batch(d, check_signature=False)
             self.assertEqual(res["capsules"], 3)
@@ -123,13 +123,13 @@ class BatchesAndVerify(unittest.TestCase):
     def test_mixed_batch_names_both_schemas(self):
         with tempfile.TemporaryDirectory() as d:
             caps = ALL_FIXTURES["cross_ledger"]()[:1] + self._caps03()[1:]
-            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, caps, {})
+            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, caps, {}, capture_for_run=None)
             self.assertEqual(rec["capsule_schema"], [v.SCHEMA, v.SCHEMA_V03])
             v.verify_batch(d, check_signature=False)
 
     def test_verify_refuses_a_malformed_binding(self):
         with tempfile.TemporaryDirectory() as d:
-            v.write_batch(d, "cross_ledger", cross_ledger.KIND, self._caps03(), {})
+            v.write_batch(d, "cross_ledger", cross_ledger.KIND, self._caps03(), {}, capture_for_run=None)
             p = pathlib.Path(d)
             rec = json.loads((p / "record.json").read_text())
             lines = gzip.decompress((p / "capsules.jsonl.gz").read_bytes()).decode().splitlines()
@@ -151,7 +151,7 @@ class BatchesAndVerify(unittest.TestCase):
             c["provisions"] = v.provision_binding(manifest(), [("32024R1689:50", "PREDICATE")])
             c["capsule_id"] = v.capsule_id(c)
             with self.assertRaises(ValueError):  # schema says 0.2 but carries the field
-                v.write_batch(d, "cross_ledger", cross_ledger.KIND, [c], {})
+                v.write_batch(d, "cross_ledger", cross_ledger.KIND, [c], {}, capture_for_run=None)
 
 
 if __name__ == "__main__":
