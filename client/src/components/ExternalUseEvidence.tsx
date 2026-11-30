@@ -9,10 +9,10 @@ export default function ExternalUseEvidence({ compact = false, inverted = false,
     <section aria-labelledby={`${id}-heading`} data-testid="external-use-evidence">
       <h2 id={`${id}-heading`} className="text-2xl font-bold tracking-tight">Public evidence of outside use</h2>
       <p className={`mt-3 max-w-3xl text-base leading-7 ${muted}`}>
-        Public records show external execution, outside implementation, reviewed reproduction of another contributor's tests and technical citation.
+        Public records show external execution, outside implementation, upstream data validation, reviewed reproduction of another contributor's tests and technical citation.
         Each example has its own scope and primary source.
       </p>
-      <p className={`mt-2 text-sm ${muted}`}>Sources reviewed <time dateTime={EXTERNAL_USE_REVIEWED}>{reviewedLabel}</time>.</p>
+      <p className={`mt-2 text-sm ${muted}`}>Latest source review <time dateTime={EXTERNAL_USE_REVIEWED}>{reviewedLabel}</time>.</p>
       <p className={`mt-2 text-sm ${muted}`}>
         Each source is a separate event. These records are not a customer count, a regulatory endorsement, or proof of paid demand.
         <a href="/interop/external-use.json" className={`ml-1 font-semibold underline underline-offset-4 ${link}`}>Inspect the machine-readable reviewed evidence</a>.

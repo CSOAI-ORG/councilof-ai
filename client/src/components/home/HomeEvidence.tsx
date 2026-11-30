@@ -109,6 +109,18 @@ export default function HomeEvidence() {
         <div className="section-shell">
           <p className="hp-eyebrow">In the public record</p>
           <ExternalUseEvidence compact id="home-external-use" />
+          <p className="mt-6 text-sm text-muted-foreground">
+            Published consultation response · <time dateTime="2026-10-08">8 October 2026</time>
+          </p>
+          <a
+            href="https://assets.publishing.service.gov.uk/media/6adb87142263175ac2aca3e0/Council_of_AI.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hp-text-link"
+          >
+            Our response to the UK CMA search-choice consultation (PDF)
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </>
