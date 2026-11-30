@@ -1,3 +1,5 @@
+import { oecdPolicyReceipt } from "./oecdPolicyReceipt";
+import policyObservation from "../../public/mechanism/oecd-ai-policy-observation.json";
 import { corpus_root as frozenV3Root, counts as frozenV3Counts, built_at as frozenV3BuiltAt } from "../../public/interop/corpus-v3/manifest.json";
 import releaseSnapshot from "../../public/mechanism/frozen-live-comparison.json";
 import charter from "../../packages/venturi-capsule/charter_profiles/2026-11-29.json";
@@ -196,11 +198,12 @@ export async function frozenComparisonReceipt(
     const report = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     const comparison = inspectReport(report, utcTime(checkedAt), bindings);
     const ids = [...new Set(Object.keys(ANCHORS).map(id => id.split(":")[0]))].sort();
-    const [official_at_use, canada] = await Promise.all([
+    const [official_at_use, canada, oecd] = await Promise.all([
       checkOfficialAtUse ? checkPublisherValidators(report.documents, ids) : undefined,
       canadaSectionReceipt(report.publisher_collections?.ca_federal, checkOfficialAtUse, utcTime(checkedAt)),
+      oecdPolicyReceipt(report.policy_catalogues?.oecd_ai ?? policyObservation, checkOfficialAtUse, utcTime(checkedAt)),
     ]);
-    outcome = { state: "REPORT_CHECKED", report_transport: transport, ...comparison, publisher_collections: { ca_federal: canada }, ...(official_at_use ? { official_at_use } : {}) };
+    outcome = { state: "REPORT_CHECKED", report_transport: transport, ...comparison, publisher_collections: { ca_federal: canada }, policy_catalogues: { oecd_ai: oecd }, ...(official_at_use ? { official_at_use } : {}) };
   } catch {
     outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null, frozen_v3_inventory: null, global_spine: null,
       ...(checkOfficialAtUse ? { official_at_use: { current_source_claim: "HOLD_NO_VALIDATED_REPORT" } } : {}) };

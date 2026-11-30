@@ -93,7 +93,7 @@ def capture(retain=None):
             artifacts = dict(zip(FILES, pool.map(artifact, FILES)))
         summarize(artifacts,m)
         official = git_head(PUBLISHER, SOURCE_REF)
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         if retain:
             retain=Path(retain); retain.mkdir(parents=True,exist_ok=True)
             for data in [raw,*artifacts.values()]:

@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 
 from legacy_quoted_spans import audit_nested_spans
 from frozen_parser import compare, extract
+from capture_oecd_policy import capture as capture_oecd_policy
 from capture_canada_sections import capture as capture_canada_sections
 from capture_global_spine import capture as capture_global_spine
 from normaliser_v1 import NORMALISER_VERSION, corpus_root, provision_hash
@@ -179,7 +180,8 @@ def main():
     groups = collections.defaultdict(dict)
     for key, anchor in anchors.items():
         groups[key.split(':')[0]][key] = anchor
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+        policies = pool.submit(capture_oecd_policy, args.retain)
         canada = pool.submit(capture_canada_sections, args.retain)
         work = [pool.submit(observe, instrument, values, args.retain) for instrument, values in sorted(groups.items())]
         results = [future.result() for future in work]
@@ -190,6 +192,7 @@ def main():
               'scope': 'Frozen v1 English extraction spans only. The selected linked edition can lag amendments; applicability, complete article text and worldwide coverage require separate evidence.'}
     if len(rows) != manifest['provisions'] or corpus_root({k: r['frozen_sha256'] for k, r in rows.items()}) != manifest['corpus_root']:
         raise ValueError('Output does not reproduce the exact frozen manifest')
+    report['policy_catalogues'] = {'oecd_ai': policies.result()}
     report['publisher_collections'] = {'ca_federal': canada.result()}
     report['global_spine'] = capture_global_spine(args.retain)
     inventory_raw = (ROOT / 'public/interop/corpus-v3/manifest.json').read_bytes()

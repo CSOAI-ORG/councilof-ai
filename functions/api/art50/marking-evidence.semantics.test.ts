@@ -109,7 +109,7 @@ describe("Article50 observations, record signature and timestamp meaning", () =>
         if (rail === "invoice") {
           const hosts = transport.mock.calls.map(([input]) => new URL(input instanceof Request ? input.url : String(input)).hostname);
           expect(hosts.length).toBeGreaterThan(0);
-          expect(hosts.every(host => ["publications.europa.eu", "api.github.com"].includes(host))).toBe(true);
+          expect(hosts.every(host => ["publications.europa.eu", "api.github.com", "api.oecd.ai"].includes(host))).toBe(true);
           expect(hosts).not.toContain("facilitator.example");
         }
         else expect(response.headers.get("x-payment-response")).toBeTruthy();

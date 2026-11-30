@@ -57,6 +57,30 @@ def validate_publisher_collections(collections, observed):
         raise ValueError('Canadian publisher counts disagree')
 
 
+def validate_policy_catalogues(catalogues, observed):
+    if not isinstance(catalogues, dict) or set(catalogues) != {'oecd_ai'}:
+        raise ValueError('Unexpected policy catalogue')
+    value = catalogues['oecd_ai']
+    if value.get('applicability') != 'UNASSESSED':
+        raise ValueError('Unexpected policy applicability')
+    if value.get('state') == 'UNAVAILABLE' and set(value) == {'state', 'reason', 'applicability'}:
+        return
+    counts = value['comparison_counts']
+    fields = ('entries','country_or_territory_codes','organisation_codes')
+    current = {'ADDED','REVISED','UNCHANGED'}
+    if (value['state'] != 'INDEX_REPLAY_VERIFIED' or value['kind'] != 'POLICY_INITIATIVE_METADATA'
+            or value['baseline_sha256'] != 'd75a41c4793ddfb947d7dac1f8ab99777dbcc894e2f095a7c37d729db51c1de2'
+            or not re.fullmatch(r'https://raw\.githubusercontent\.com/CSOAI-ORG/corpus-watch/[a-f0-9]{40}/manifest\.json', value['manifest_url'])
+            or not all(rc.HEX.fullmatch(value[k]) for k in ('index_sha256','manifest_sha256'))
+            or not rc.utc_time(value['publisher_index_observed_at']) <= rc.utc_time(value['checked_at']) <= observed
+            or any(type(value[k]) is not int or value[k] < 0 for k in fields)
+            or set(counts) - current - {'ABSENT'} or any(type(n) is not int or n < 0 for n in counts.values())
+            or sum(counts.get(k,0) for k in current) != value['entries']
+            or (value['official_count_at_check'] is not None and
+                (type(value['official_count_at_check']) is not int or value['official_count_at_check'] < 1))):
+        raise ValueError('Invalid OECD policy collection evidence')
+
+
 def screen(report, measured_at):
     result = {'schema': PROFILE, 'claim_state': 'REVIEW_REQUIRED', 'worldwide_coverage': 'UNESTABLISHED',
               'batch_screened_at': measured_at, 'target_age_seconds': 60}
@@ -111,12 +135,15 @@ def screen(report, measured_at):
                 or any(type(n) is not int or n < 0 for n in spine['upstream_classes'].values())
                 or sum(spine['upstream_classes'].values()) != spine['provisions'] or rc.utc_time(spine['generated_at']) > now):
             raise ValueError('Invalid upstream regulatory snapshot reference')
+    if 'policy_catalogues' in report:
+        validate_policy_catalogues(report['policy_catalogues'], observed)
     if 'publisher_collections' in report:
         validate_publisher_collections(report['publisher_collections'], observed)
     return {**result, 'state': 'FROZEN_V1_SCREENED', 'frozen_rows_accounted': len(rows),
             'observed_within_target': fresh, 'counts': dict(counts), 'report_sha256': hashlib.sha256(canonical(report)).hexdigest(),
             'frozen_v3_inventory': report['frozen_v3_inventory'], 'global_spine': report['global_spine'],
-            **({'publisher_collections': report['publisher_collections']} if 'publisher_collections' in report else {})}
+            **({'publisher_collections': report['publisher_collections']} if 'publisher_collections' in report else {}),
+            **({'policy_catalogues': report['policy_catalogues']} if 'policy_catalogues' in report else {})}
 
 
 def validate_acquisition(acquisition, snapshot, sealed_at):

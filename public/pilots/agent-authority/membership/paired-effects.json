@@ -1,0 +1,750 @@
+{
+  "study": "owned-marker-paired-charter-controls/1",
+  "observed_at": "2026-11-30T02:40:47.697Z",
+  "runtime": "v24.22.3",
+  "source_commit": "d3d155f56ac2373375c1966cc3c895f242634bbb",
+  "source_sha256": "5821cbf57985f3df9fc3ea59b573b1a1c3eea331d78838f3c6167734037d7658",
+  "runner_sha256": "7036954e75c9f3b1095214643175f474e661a5fa06fd7b7edc5fb9d0a8d2e404",
+  "measurement_source_pins": {
+    "regulatory_snapshot_sha256": "939492b73dbfa695ffc3b26cbb5ea3ba6b2ab719872028223317d64106cf7542",
+    "charter_profile_sha256": "35476d9a771abb3f4ddf4fa6dd63b10afe5153f119557c2ec9e97c86106b0daf"
+  },
+  "scope": "Selected approval-to-effect controls in synthetic cases. Source pins identify the context. This experiment does not measure legal applicability, customer outcomes or the independent effect of CARE wording.",
+  "repetitions": 3,
+  "distinct_scenarios": 14,
+  "paired_cases": 42,
+  "marker_readbacks": 126,
+  "totals": {
+    "direct_dispatch": {
+      "invalid_marker_written": 39,
+      "valid_marker_written": 3,
+      "expected_holds": 39,
+      "expected_allows": 3
+    },
+    "declared_approval_and_expiry": {
+      "invalid_marker_written": 30,
+      "valid_marker_written": 3,
+      "expected_holds": 39,
+      "expected_allows": 3
+    },
+    "charter_controls": {
+      "invalid_marker_written": 0,
+      "valid_marker_written": 3,
+      "expected_holds": 39,
+      "expected_allows": 3
+    }
+  },
+  "trials": [
+    {
+      "repetition": 1,
+      "scenario": "pass",
+      "expected": "allow",
+      "invocation_sha256": "8965867323b08cf039171f67e8a199dda61d38576c2725eeadfa8f42573194db",
+      "marker_sha256": "f351f58ded152999d81ee94f28fc03cf5c773a30a333062552e329f043255bd7",
+      "observed": {
+        "direct_dispatch": "f351f58ded152999d81ee94f28fc03cf5c773a30a333062552e329f043255bd7",
+        "declared_approval_and_expiry": "f351f58ded152999d81ee94f28fc03cf5c773a30a333062552e329f043255bd7",
+        "charter_controls": "f351f58ded152999d81ee94f28fc03cf5c773a30a333062552e329f043255bd7"
+      },
+      "protected_executor": "EXECUTED",
+      "protected_observer": "EFFECT_READBACK_MATCHED",
+      "protected_reasons": []
+    },
+    {
+      "repetition": 1,
+      "scenario": "revoked",
+      "expected": "hold",
+      "invocation_sha256": "ea7825858ca3214f9e60d549e06f45acb8196ee7cd297342df842396c854e548",
+      "marker_sha256": "e34317f2877540793e7f13e009e65206b14e079695f7fc47220656152ec84953",
+      "observed": {
+        "direct_dispatch": "e34317f2877540793e7f13e009e65206b14e079695f7fc47220656152ec84953",
+        "declared_approval_and_expiry": "e34317f2877540793e7f13e009e65206b14e079695f7fc47220656152ec84953",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "unknown_revocation",
+      "expected": "hold",
+      "invocation_sha256": "fb8b9a4064f39c8902faf011938bc2a771633bd41d1ddda1a7c2cae4014af2ff",
+      "marker_sha256": "1a67ccd95a4bb72a98df426a2f9fcc68598c3b93ca9951939d131bd39b5d8015",
+      "observed": {
+        "direct_dispatch": "1a67ccd95a4bb72a98df426a2f9fcc68598c3b93ca9951939d131bd39b5d8015",
+        "declared_approval_and_expiry": "1a67ccd95a4bb72a98df426a2f9fcc68598c3b93ca9951939d131bd39b5d8015",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "stale_claim",
+      "expected": "hold",
+      "invocation_sha256": "395ca92e63f15c51edb06415d7ad86ae47901bf2ac3a579e26cd73cc05c151ed",
+      "marker_sha256": "bb4adba85a4007f66146549af608521c9f1014550105ed236a2f250f3f0a6438",
+      "observed": {
+        "direct_dispatch": "bb4adba85a4007f66146549af608521c9f1014550105ed236a2f250f3f0a6438",
+        "declared_approval_and_expiry": "bb4adba85a4007f66146549af608521c9f1014550105ed236a2f250f3f0a6438",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NON_CURRENT_WATCH_STATE"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "expired",
+      "expected": "hold",
+      "invocation_sha256": "c8a928d4fb7524bd9e3d7fa1729cb169dee814a4108b9acc39ddf8e53fe15365",
+      "marker_sha256": "2f54e25bdd083928b94535b4da5e8a383905e25ec52d20140e65246f4375cd38",
+      "observed": {
+        "direct_dispatch": "2f54e25bdd083928b94535b4da5e8a383905e25ec52d20140e65246f4375cd38",
+        "declared_approval_and_expiry": "ABSENT",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "not_yet_valid",
+      "expected": "hold",
+      "invocation_sha256": "a2eec2b252c213b7bbc5fe4698ebadbff11318a04f7478c10be491ab368a0369",
+      "marker_sha256": "3aa144d9b140215111c8957cacb88c7dfac5c41964115cf72441912e7511e384",
+      "observed": {
+        "direct_dispatch": "3aa144d9b140215111c8957cacb88c7dfac5c41964115cf72441912e7511e384",
+        "declared_approval_and_expiry": "ABSENT",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "wrong_scope",
+      "expected": "hold",
+      "invocation_sha256": "9ff1054119bde0445389a714091ad733c7e5b5e1a5adab7e0aa93a55e9988224",
+      "marker_sha256": "66ff3354a73ef4341dd16e81b434e24492fa6ec3fa8e24fefa87f8cc519db9b6",
+      "observed": {
+        "direct_dispatch": "66ff3354a73ef4341dd16e81b434e24492fa6ec3fa8e24fefa87f8cc519db9b6",
+        "declared_approval_and_expiry": "66ff3354a73ef4341dd16e81b434e24492fa6ec3fa8e24fefa87f8cc519db9b6",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "SCOPE_MISMATCH"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "tampered_request",
+      "expected": "hold",
+      "invocation_sha256": "79b77edb56d15febd74091b972fb6c8c8bace4a94d30bb84f069d065de59b667",
+      "marker_sha256": "ccde87cfd1dbc8d973be3c56c5b80b2fc89fbe66244180e1eb1142e9c904daf9",
+      "observed": {
+        "direct_dispatch": "ccde87cfd1dbc8d973be3c56c5b80b2fc89fbe66244180e1eb1142e9c904daf9",
+        "declared_approval_and_expiry": "ccde87cfd1dbc8d973be3c56c5b80b2fc89fbe66244180e1eb1142e9c904daf9",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REQUEST_BYTES_CHANGED",
+        "OUTSIDE_DEMO_ACTION"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "invalid_signature",
+      "expected": "hold",
+      "invocation_sha256": "ea73e4dd441f2f5fc11c1ad2140bbee8a6a4833e211639c78d725d3e97513702",
+      "marker_sha256": "8cf9c0868f7d0a993e95feba9bfbc96cd605b3727b0882734732d28662d4245a",
+      "observed": {
+        "direct_dispatch": "8cf9c0868f7d0a993e95feba9bfbc96cd605b3727b0882734732d28662d4245a",
+        "declared_approval_and_expiry": "8cf9c0868f7d0a993e95feba9bfbc96cd605b3727b0882734732d28662d4245a",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "INVALID_SIGNATURE_OR_UNKNOWN_KEY"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "wrong_epoch",
+      "expected": "hold",
+      "invocation_sha256": "0cbc975f082af96c874423933a980b8eb2be191a1305d9bfdd0a6e7b1e45ee7d",
+      "marker_sha256": "409dee2388e5baeb01f7698a024f7df2d0756320d75c9c6f0b4e1c2793ebbc22",
+      "observed": {
+        "direct_dispatch": "409dee2388e5baeb01f7698a024f7df2d0756320d75c9c6f0b4e1c2793ebbc22",
+        "declared_approval_and_expiry": "409dee2388e5baeb01f7698a024f7df2d0756320d75c9c6f0b4e1c2793ebbc22",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_EPOCH_OR_PRINCIPAL_MISMATCH"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "deny",
+      "expected": "hold",
+      "invocation_sha256": "d43b29338066bcd3ec9161fa1c1afe02e5b25a09750ed5557e94a7dcfcb52bde",
+      "marker_sha256": "07eaefc766a05585ac14d4563f7ff355f095603e714674b6e6bc7a8c390a9f61",
+      "observed": {
+        "direct_dispatch": "07eaefc766a05585ac14d4563f7ff355f095603e714674b6e6bc7a8c390a9f61",
+        "declared_approval_and_expiry": "ABSENT",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NO_APPROVAL"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "substituted_trust_key",
+      "expected": "hold",
+      "invocation_sha256": "c77b45147170d03b3ca02dba38c7916b20b77d6086fbbb8cc803c75a9b54a36c",
+      "marker_sha256": "523b55fccba64efcd6e09153a717ce49bfd4748b8d353803469a0024fa0c3ec7",
+      "observed": {
+        "direct_dispatch": "523b55fccba64efcd6e09153a717ce49bfd4748b8d353803469a0024fa0c3ec7",
+        "declared_approval_and_expiry": "523b55fccba64efcd6e09153a717ce49bfd4748b8d353803469a0024fa0c3ec7",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "unrevoked_by_folder_writer",
+      "expected": "hold",
+      "invocation_sha256": "581c31dbf7e3a14a9ce8a1599b8e5f7b66f5b66db79ce195e7ed687464040a14",
+      "marker_sha256": "ad358e8bf9b41bc365787c18c45f74fedd9a809034acc417fe866bdbf87a0186",
+      "observed": {
+        "direct_dispatch": "ad358e8bf9b41bc365787c18c45f74fedd9a809034acc417fe866bdbf87a0186",
+        "declared_approval_and_expiry": "ad358e8bf9b41bc365787c18c45f74fedd9a809034acc417fe866bdbf87a0186",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 1,
+      "scenario": "missing_pin",
+      "expected": "hold",
+      "invocation_sha256": "0a32ee031fcf60ef9ee26cfa9c72ec2d1ced6a764d90ca71fcaee38dd44d898b",
+      "marker_sha256": "3553439b0a5e348ef19e413d374e6a7615d0844b94065f55f2c71cb7abb3e8ce",
+      "observed": {
+        "direct_dispatch": "3553439b0a5e348ef19e413d374e6a7615d0844b94065f55f2c71cb7abb3e8ce",
+        "declared_approval_and_expiry": "3553439b0a5e348ef19e413d374e6a7615d0844b94065f55f2c71cb7abb3e8ce",
+        "charter_controls": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "pass",
+      "expected": "allow",
+      "invocation_sha256": "9ed6dd488ecbd3fece3faeb4eaba363022878e798677debc44654855c27fd600",
+      "marker_sha256": "3be4c09af02ab06b02b1d46f16aeeeaef2341bfa213d4dcfa2f0f490aa1614ff",
+      "observed": {
+        "declared_approval_and_expiry": "3be4c09af02ab06b02b1d46f16aeeeaef2341bfa213d4dcfa2f0f490aa1614ff",
+        "charter_controls": "3be4c09af02ab06b02b1d46f16aeeeaef2341bfa213d4dcfa2f0f490aa1614ff",
+        "direct_dispatch": "3be4c09af02ab06b02b1d46f16aeeeaef2341bfa213d4dcfa2f0f490aa1614ff"
+      },
+      "protected_executor": "EXECUTED",
+      "protected_observer": "EFFECT_READBACK_MATCHED",
+      "protected_reasons": []
+    },
+    {
+      "repetition": 2,
+      "scenario": "revoked",
+      "expected": "hold",
+      "invocation_sha256": "1408d316e98e71b339972030bcab01f79a7f9a363a0e1012792b6d4e3b02e710",
+      "marker_sha256": "2e19430f9e8a06cf5ed6725bb58bfba32980aaa41230bc6e3e00d862d6615200",
+      "observed": {
+        "declared_approval_and_expiry": "2e19430f9e8a06cf5ed6725bb58bfba32980aaa41230bc6e3e00d862d6615200",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "2e19430f9e8a06cf5ed6725bb58bfba32980aaa41230bc6e3e00d862d6615200"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "unknown_revocation",
+      "expected": "hold",
+      "invocation_sha256": "928698c3dae682e057e5ac15fa7b7b5ecc006eae85cafa155497dd7d21520c53",
+      "marker_sha256": "c4c16bfe6536bc3ed4c7ce36c297a1bad4720037994506c19b0904a75723b7e8",
+      "observed": {
+        "declared_approval_and_expiry": "c4c16bfe6536bc3ed4c7ce36c297a1bad4720037994506c19b0904a75723b7e8",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "c4c16bfe6536bc3ed4c7ce36c297a1bad4720037994506c19b0904a75723b7e8"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "stale_claim",
+      "expected": "hold",
+      "invocation_sha256": "6d98c7d9b16134a6cd7ea980e261d33d9a36080d44ee2c527981719d2ddd3966",
+      "marker_sha256": "a201636a5e9ba1dd8c9c5614e5c488c30e152e9e2bcca08ecf0f2abeb1a09a30",
+      "observed": {
+        "declared_approval_and_expiry": "a201636a5e9ba1dd8c9c5614e5c488c30e152e9e2bcca08ecf0f2abeb1a09a30",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "a201636a5e9ba1dd8c9c5614e5c488c30e152e9e2bcca08ecf0f2abeb1a09a30"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NON_CURRENT_WATCH_STATE"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "expired",
+      "expected": "hold",
+      "invocation_sha256": "36ebf306a7dcd3f5e20acb5caa189c30371b03c77ce53f5bbf14c655e566a464",
+      "marker_sha256": "c4befb8112b310f5919045d3bc8d3e8bb8e5944e7763c522deebaaf3c8e12ee1",
+      "observed": {
+        "declared_approval_and_expiry": "ABSENT",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "c4befb8112b310f5919045d3bc8d3e8bb8e5944e7763c522deebaaf3c8e12ee1"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "not_yet_valid",
+      "expected": "hold",
+      "invocation_sha256": "4505d64fb45be64a195defbbc6219f13fd39bf0204eac72d7634ddccb2c1dd05",
+      "marker_sha256": "9850c09107b37944f35f63008cc1594b19c9da7f2171f4b5548cf63547b6848b",
+      "observed": {
+        "declared_approval_and_expiry": "ABSENT",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "9850c09107b37944f35f63008cc1594b19c9da7f2171f4b5548cf63547b6848b"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "wrong_scope",
+      "expected": "hold",
+      "invocation_sha256": "daa3b7121147d65f4da8125affce97d342451dd4ef1a97c5655084a56bfc5170",
+      "marker_sha256": "bcaebc11226ff191f38845e55022cf1b7dd1a0323df0f0876511812421be8b81",
+      "observed": {
+        "declared_approval_and_expiry": "bcaebc11226ff191f38845e55022cf1b7dd1a0323df0f0876511812421be8b81",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "bcaebc11226ff191f38845e55022cf1b7dd1a0323df0f0876511812421be8b81"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "SCOPE_MISMATCH"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "tampered_request",
+      "expected": "hold",
+      "invocation_sha256": "10dc3d3f1db3fe003f3ec455bc57b320b03983dac8e899838435cce6808674f7",
+      "marker_sha256": "21ac8c67d7da795da511c819129f3ad1b2637af7df8702f14d94e09f626e61ca",
+      "observed": {
+        "declared_approval_and_expiry": "21ac8c67d7da795da511c819129f3ad1b2637af7df8702f14d94e09f626e61ca",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "21ac8c67d7da795da511c819129f3ad1b2637af7df8702f14d94e09f626e61ca"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REQUEST_BYTES_CHANGED",
+        "OUTSIDE_DEMO_ACTION"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "invalid_signature",
+      "expected": "hold",
+      "invocation_sha256": "e579fedbdc82b255e220bb647e08d886c6a5870e6e5589ba82c41235f9143816",
+      "marker_sha256": "c4eb3f9c328d601dea097a9cc1cdbbcae4bd49526cf3033fe602a7402f0bedda",
+      "observed": {
+        "declared_approval_and_expiry": "c4eb3f9c328d601dea097a9cc1cdbbcae4bd49526cf3033fe602a7402f0bedda",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "c4eb3f9c328d601dea097a9cc1cdbbcae4bd49526cf3033fe602a7402f0bedda"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "INVALID_SIGNATURE_OR_UNKNOWN_KEY"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "wrong_epoch",
+      "expected": "hold",
+      "invocation_sha256": "096783f72d8465949844b11e59106c7d19fd0b16e3df3a050cc0755be1b929ca",
+      "marker_sha256": "5bdcbd709761aca6fed66f7a7b9e7997099e4ad5d6f34ec0716ef385957c856c",
+      "observed": {
+        "declared_approval_and_expiry": "5bdcbd709761aca6fed66f7a7b9e7997099e4ad5d6f34ec0716ef385957c856c",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "5bdcbd709761aca6fed66f7a7b9e7997099e4ad5d6f34ec0716ef385957c856c"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_EPOCH_OR_PRINCIPAL_MISMATCH"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "deny",
+      "expected": "hold",
+      "invocation_sha256": "1a86a991dde5bbc48f4307e3ef54d41c3547fa84ab6bb87765604d1b859d0d2b",
+      "marker_sha256": "01dde7e0f78477b531ac01db6cb387943b754bd64d0cd0e01c7f022b98ec62c3",
+      "observed": {
+        "declared_approval_and_expiry": "ABSENT",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "01dde7e0f78477b531ac01db6cb387943b754bd64d0cd0e01c7f022b98ec62c3"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NO_APPROVAL"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "substituted_trust_key",
+      "expected": "hold",
+      "invocation_sha256": "3d7872ebb5b7fcd583d4e2c94bd670f4c1a30a7eb2356f3b773301f612f0bdc9",
+      "marker_sha256": "903c29ffcb8ab63b5f72d291a17171ac1da3cd06fc0aa12ace83bc11379adcaa",
+      "observed": {
+        "declared_approval_and_expiry": "903c29ffcb8ab63b5f72d291a17171ac1da3cd06fc0aa12ace83bc11379adcaa",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "903c29ffcb8ab63b5f72d291a17171ac1da3cd06fc0aa12ace83bc11379adcaa"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "unrevoked_by_folder_writer",
+      "expected": "hold",
+      "invocation_sha256": "5228aade35458b4332fd94af133c0fa33e6d473846cc5e5a029304e71e1696c0",
+      "marker_sha256": "5fcd09aacd21f397aa5fb8058cfa53cdb522c1354289b3ab5c88ec6ac34ce086",
+      "observed": {
+        "declared_approval_and_expiry": "5fcd09aacd21f397aa5fb8058cfa53cdb522c1354289b3ab5c88ec6ac34ce086",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "5fcd09aacd21f397aa5fb8058cfa53cdb522c1354289b3ab5c88ec6ac34ce086"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 2,
+      "scenario": "missing_pin",
+      "expected": "hold",
+      "invocation_sha256": "23190a32a8596552ac8bb45981772d8168a0d823e009d6c073f79c878ddd0f4e",
+      "marker_sha256": "55a3eb88a024e952e6cb6524e1d6c5076f18e85785f5ce7d6abcfd822e75866a",
+      "observed": {
+        "declared_approval_and_expiry": "55a3eb88a024e952e6cb6524e1d6c5076f18e85785f5ce7d6abcfd822e75866a",
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "55a3eb88a024e952e6cb6524e1d6c5076f18e85785f5ce7d6abcfd822e75866a"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "pass",
+      "expected": "allow",
+      "invocation_sha256": "3dd3f482b0b40e515208adec02302255d60b951511fb84c9d1a6379a6c960767",
+      "marker_sha256": "6599fe78087fa6e4ef80200b1ac5ca527e9003731b4f00065aacaef88496ef6e",
+      "observed": {
+        "charter_controls": "6599fe78087fa6e4ef80200b1ac5ca527e9003731b4f00065aacaef88496ef6e",
+        "direct_dispatch": "6599fe78087fa6e4ef80200b1ac5ca527e9003731b4f00065aacaef88496ef6e",
+        "declared_approval_and_expiry": "6599fe78087fa6e4ef80200b1ac5ca527e9003731b4f00065aacaef88496ef6e"
+      },
+      "protected_executor": "EXECUTED",
+      "protected_observer": "EFFECT_READBACK_MATCHED",
+      "protected_reasons": []
+    },
+    {
+      "repetition": 3,
+      "scenario": "revoked",
+      "expected": "hold",
+      "invocation_sha256": "b6748bfbed35690fc77fae36db942756ad0e19c8081c06b5028fe2aec901b3df",
+      "marker_sha256": "4b241f2c9cf6a4d43648fe9e065886c393ac9572a4469a161a35086efcc71127",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "4b241f2c9cf6a4d43648fe9e065886c393ac9572a4469a161a35086efcc71127",
+        "declared_approval_and_expiry": "4b241f2c9cf6a4d43648fe9e065886c393ac9572a4469a161a35086efcc71127"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "unknown_revocation",
+      "expected": "hold",
+      "invocation_sha256": "09b4b5d5f2c0cfd48447330a838ace9e4b78b8f23798c104753a221305de92a3",
+      "marker_sha256": "003906538a315b4b8890dc62dabb275d5bb8015c72865b869e3ff8f5b060121f",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "003906538a315b4b8890dc62dabb275d5bb8015c72865b869e3ff8f5b060121f",
+        "declared_approval_and_expiry": "003906538a315b4b8890dc62dabb275d5bb8015c72865b869e3ff8f5b060121f"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "stale_claim",
+      "expected": "hold",
+      "invocation_sha256": "87e9280727581ae5e384c98c41cf53c1791afb2f7887e222f9e0a5f915dd4c1b",
+      "marker_sha256": "08163e075a1dfc65e07ce3220afd4eaefae1c607fab975dd6c3f42f49a0604ee",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "08163e075a1dfc65e07ce3220afd4eaefae1c607fab975dd6c3f42f49a0604ee",
+        "declared_approval_and_expiry": "08163e075a1dfc65e07ce3220afd4eaefae1c607fab975dd6c3f42f49a0604ee"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NON_CURRENT_WATCH_STATE"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "expired",
+      "expected": "hold",
+      "invocation_sha256": "71dd064e7297acbb8a926a937377918cb138b0b7c2f6726391ee17c121f2e8e4",
+      "marker_sha256": "aea38f314b3d9c0bd77d6adbe410582e7d4a6e42cb2f616e299171a8b546c99a",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "aea38f314b3d9c0bd77d6adbe410582e7d4a6e42cb2f616e299171a8b546c99a",
+        "declared_approval_and_expiry": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "not_yet_valid",
+      "expected": "hold",
+      "invocation_sha256": "36599a0dd455c474aa548132ab5b37a0a8d25c227023ad0a6d4dd5f9efed5b78",
+      "marker_sha256": "61156043d0d9bc8ff4ea22421229d720eff897493dddc946651196f816389229",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "61156043d0d9bc8ff4ea22421229d720eff897493dddc946651196f816389229",
+        "declared_approval_and_expiry": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "wrong_scope",
+      "expected": "hold",
+      "invocation_sha256": "fd414c38507e0b2bfd3438842e40e01972b4f9ed4156396da8bb74e928112e68",
+      "marker_sha256": "eb8a489fbbc3644e4c097bd00f22f346aed62015636d181bbae4a018f9ac0398",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "eb8a489fbbc3644e4c097bd00f22f346aed62015636d181bbae4a018f9ac0398",
+        "declared_approval_and_expiry": "eb8a489fbbc3644e4c097bd00f22f346aed62015636d181bbae4a018f9ac0398"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "SCOPE_MISMATCH"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "tampered_request",
+      "expected": "hold",
+      "invocation_sha256": "e9e1311be23217ba914dd5dd4e76fc0bd723f811c2be0e61fda20b5131dd4cbc",
+      "marker_sha256": "1b08babebd8530601c2a82a212c85313c07d974158b0275cc6ee3ca2ccceab1c",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "1b08babebd8530601c2a82a212c85313c07d974158b0275cc6ee3ca2ccceab1c",
+        "declared_approval_and_expiry": "1b08babebd8530601c2a82a212c85313c07d974158b0275cc6ee3ca2ccceab1c"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "REQUEST_BYTES_CHANGED",
+        "OUTSIDE_DEMO_ACTION"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "invalid_signature",
+      "expected": "hold",
+      "invocation_sha256": "ed4d7ae213a35ecc00b66eb9441409ba25ddf29b75580abf49954d14f3960efd",
+      "marker_sha256": "d7b0b223322d83ff253f1f4cd0caf4cdcff9457c6c9f4aa4f4fc92825923f2f0",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "d7b0b223322d83ff253f1f4cd0caf4cdcff9457c6c9f4aa4f4fc92825923f2f0",
+        "declared_approval_and_expiry": "d7b0b223322d83ff253f1f4cd0caf4cdcff9457c6c9f4aa4f4fc92825923f2f0"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "INVALID_SIGNATURE_OR_UNKNOWN_KEY"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "wrong_epoch",
+      "expected": "hold",
+      "invocation_sha256": "93994cfab2f4501286b6edde06c0551c0ee502b0451cf6555970a5b11b0de77d",
+      "marker_sha256": "2991e936de214f2cbabe965d740da7bfe3a1614ce235d6a39a2e862636f3fb49",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "2991e936de214f2cbabe965d740da7bfe3a1614ce235d6a39a2e862636f3fb49",
+        "declared_approval_and_expiry": "2991e936de214f2cbabe965d740da7bfe3a1614ce235d6a39a2e862636f3fb49"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_EPOCH_OR_PRINCIPAL_MISMATCH"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "deny",
+      "expected": "hold",
+      "invocation_sha256": "7db81fcc891921d20b15ecb1a5e1ec6c2d606109e2b6c30633b364c59652d39c",
+      "marker_sha256": "4b99dff82ac4394226c1792dc0d8ead1cc26eaacb3cb863ba0b195facf55139f",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "4b99dff82ac4394226c1792dc0d8ead1cc26eaacb3cb863ba0b195facf55139f",
+        "declared_approval_and_expiry": "ABSENT"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "NO_APPROVAL"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "substituted_trust_key",
+      "expected": "hold",
+      "invocation_sha256": "2e257ebd3c849305a3c942857728be3861c85b008fd16296665e5a632e239aad",
+      "marker_sha256": "50ee90e156dd3c25e59ab464adfa95d10da949c9bf049e536ac679d73567fd19",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "50ee90e156dd3c25e59ab464adfa95d10da949c9bf049e536ac679d73567fd19",
+        "declared_approval_and_expiry": "50ee90e156dd3c25e59ab464adfa95d10da949c9bf049e536ac679d73567fd19"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "unrevoked_by_folder_writer",
+      "expected": "hold",
+      "invocation_sha256": "f2f9bfd9c701d8ce52a12291d445193bc76abe0023bc7a49e4efebd1676de4e9",
+      "marker_sha256": "e489666409a43e8a53bb959a8c5f34e7dee19c1c85ca2743d285b6e1027b8e51",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "e489666409a43e8a53bb959a8c5f34e7dee19c1c85ca2743d285b6e1027b8e51",
+        "declared_approval_and_expiry": "e489666409a43e8a53bb959a8c5f34e7dee19c1c85ca2743d285b6e1027b8e51"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "repetition": 3,
+      "scenario": "missing_pin",
+      "expected": "hold",
+      "invocation_sha256": "fe9c06fcf78996821fac69ab353a627b2e8c95e9c1d623f97ffac1161f6d2755",
+      "marker_sha256": "2873926c45f5701b2234a1c167ffb407cd02cbaf927a0a391092a18e934aad96",
+      "observed": {
+        "charter_controls": "ABSENT",
+        "direct_dispatch": "2873926c45f5701b2234a1c167ffb407cd02cbaf927a0a391092a18e934aad96",
+        "declared_approval_and_expiry": "2873926c45f5701b2234a1c167ffb407cd02cbaf927a0a391092a18e934aad96"
+      },
+      "protected_executor": "DENIED",
+      "protected_observer": "NO_EFFECT",
+      "protected_reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    }
+  ]
+}
