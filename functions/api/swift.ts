@@ -121,7 +121,12 @@ export const onRequestGet: PagesFunction = async () => {
     universe_note: t.universe_note,
     honesty: t.honest_count_statement,
     sources: t.sources,
-    cobolbridge_ai: { http: 522, state: "IN_BUILD", note: "In build. Apex 522 is infra, not this tape. Do not demo." },
+    cobolbridge_ai: {
+      http: 200,
+      observed_at: "2026-11-30T02:28:40Z",
+      state: "IN_BUILD",
+      note: "The public landing page returned HTTP 200 at the observed time. Bank integration is unmeasured.",
+    },
     rows: t.rows,
   });
 };

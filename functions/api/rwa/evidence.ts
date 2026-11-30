@@ -1,3 +1,4 @@
+import { MPT_ISSUANCE_ID, MPT_LEDGER_HASH, observeMpt } from "./_mpt-observation";
 import { postSettlementStore, postObservationState } from "../_bookkeeping_budget";
 import { recordPaidResponse } from "../_x402_delivery_record";
 /**
@@ -309,6 +310,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const origin = url.origin;
   const asset = (url.searchParams.get("asset") || "").trim();
   const preview = url.searchParams.get("preview") === "1";
+  if (url.searchParams.has("mpt_issuance_id") || url.searchParams.has("ledger_hash")) {
+    const [issuanceId, ...extraIds] = url.searchParams.getAll("mpt_issuance_id");
+    const [ledgerHash, ...extraHashes] = url.searchParams.getAll("ledger_hash");
+    if (request.method !== "GET" || !preview || hasPaymentHeader(request) || url.searchParams.has("asset") ||
+        !issuanceId || !ledgerHash || extraIds.length || extraHashes.length ||
+        !MPT_ISSUANCE_ID.test(issuanceId) || !MPT_LEDGER_HASH.test(ledgerHash)) {
+      return json({ schema: "csoai.xrpl-mpt-observation/0.1", error: "bad_request",
+        reason: "Use an unpaid GET with preview=1, one mpt_issuance_id and one ledger_hash." }, 400);
+    }
+    const observation = await observeMpt(issuanceId.toUpperCase(), ledgerHash.toUpperCase());
+    return json(observation, observation.state === "OBSERVED" ? 200 : 503);
+  }
   const resourceUrl = `${origin}/api/rwa/evidence?asset=${encodeURIComponent(asset || "<symbol|issuer_address>")}`;
 
   const valid = !!(asset && (ADDR_RE.test(asset) || SYM_RE.test(asset)));
@@ -394,12 +407,22 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, KIND), !preview);
   const receiptBytes = canonicalBytes(regulatory.receipt);
   // The body remains one 3 KiB card. Its signed digest covers the retained UTF-8
-  // receipt sent in the header, including explicit missing and stale observations.
-  if (receiptBytes.length > 4500) return preparationFailure("Regulatory receipt exceeds transport limit");
-  const regulatoryHeaders = {
-    "x-csoai-regulatory-receipt": btoa(String.fromCharCode(...receiptBytes)),
-    "access-control-expose-headers": "x-csoai-regulatory-receipt",
-  };
+  // receipt sent in the header. Larger receipts use gzip before base64. The card
+  // always binds the uncompressed canonical bytes, including missing observations.
+  const regulatoryHeaders: Record<string, string> = {};
+  if (!preview) {
+    let encodedBytes = receiptBytes;
+    const names = ["x-csoai-regulatory-receipt"];
+    if (receiptBytes.length > 4500) {
+      const compressed = new Response(new Uint8Array(receiptBytes).buffer).body!.pipeThrough(new CompressionStream("gzip"));
+      encodedBytes = new Uint8Array(await new Response(compressed).arrayBuffer());
+      regulatoryHeaders["x-csoai-regulatory-receipt-encoding"] = "gzip";
+      names.push("x-csoai-regulatory-receipt-encoding");
+    }
+    if (encodedBytes.length > 4500) return preparationFailure("Regulatory receipt exceeds transport limit");
+    regulatoryHeaders["x-csoai-regulatory-receipt"] = btoa(String.fromCharCode(...encodedBytes));
+    regulatoryHeaders["access-control-expose-headers"] = names.join(", ");
+  }
   let built: Awaited<ReturnType<typeof buildPayload>>;
   try {
     built = await buildPayload(origin, resolved.row, resolved.reader_as_of, resolved.source.startsWith("http") ? resolved.source : `${origin}/api/xrpl`);

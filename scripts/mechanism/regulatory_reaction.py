@@ -212,6 +212,71 @@ def upstream_work(summary, directory, local_requests):
             "review_requests": sorted(queue, key=lambda row: row["provision_id"])}
 
 
+def canadian_impact(summary, directory):
+    if not summary or summary.get("state") not in ("VERIFIED_CURRENT_PUBLISHER_REVISION", "INDEX_BEHIND_PUBLISHER") or directory is None:
+        return {"state": "PUBLISHER_SECTIONS_UNAVAILABLE"}
+    def retained(pin):
+        if not isinstance(pin, str) or not SHA.fullmatch(pin):
+            raise ValueError("Invalid section collection pin")
+        content = (directory / pin).read_bytes()
+        if digest(content) != pin:
+            raise ValueError("Incorrect section collection bytes")
+        return content
+
+    import gzip
+    manifest = json.loads(retained(summary["manifest_sha256"]))
+    if (manifest["frozen_publisher_commit"], manifest["observed_publisher_commit"]) != (summary["frozen_commit"], summary["indexed_commit"]):
+        raise ValueError("Wrong Canadian revision pair")
+    pin = manifest["files"]["differences.jsonl.gz"]["sha256"]
+    changes = Counter()
+    replays = 0
+    examples = {}
+    for line in gzip.decompress(retained(pin)).splitlines():
+        path, key, kind, before, after = json.loads(line)
+        changes[kind] += 1
+        if before is not None and after is not None:
+            if before[2] == after[2]:
+                continue
+            case = simulation(path + "#" + key, before[2], after[2])
+            replays += 1
+            examples.setdefault(kind, {"path": path, "section": key, "simulation": case})
+    expected = {k: v for k,v in manifest["comparison_counts"].items() if k != "UNCHANGED"}
+    if changes != expected or manifest["comparison_counts"] != summary["comparison_counts"]:
+        raise ValueError("Canadian change ledger totals disagree")
+    return {"state": "SOURCE_IMPACT_REVIEW_AVAILABLE", "review_rows": sum(changes.values()),
+            "source_change_classes": dict(changes), "differences_sha256": pin,
+            "differences_url": summary["manifest_url"].removesuffix("manifest.json") + "differences.jsonl.gz",
+            "isolated_cache_invalidations": replays, "simulated_branches": 2 * replays, "examples": examples,
+            "case_dependency_mapping": "UNESTABLISHED", "production_delivery": "UNOBSERVED",
+            "legal_effect": "UNASSESSED", "human_decision_recorded": False, "correction_issued": False}
+
+
+def policy_impact(summary, directory):
+    if not summary or summary.get("state") != "INDEX_REPLAY_VERIFIED" or directory is None:
+        return {"state": "POLICY_INDEX_UNAVAILABLE"}
+    from capture_oecd_policy import unpack, BASELINE_SHA
+    def retained(pin):
+        if not SHA.fullmatch(pin):
+            raise ValueError("Invalid policy input digest")
+        data = (directory / pin).read_bytes()
+        if digest(data) != pin:
+            raise ValueError("Policy input bytes differ")
+        return data
+    manifest = json.loads(retained(summary["manifest_sha256"]))
+    meta = manifest["files"]["differences.json.gz"]
+    changes = unpack(retained(meta["sha256"]), meta["decompressed_sha256"])
+    classes = Counter(row[1] for row in changes)
+    expected = {k:v for k,v in summary["comparison_counts"].items() if k != "UNCHANGED"}
+    if (manifest["current_sha256"] != summary["index_sha256"] or manifest["baseline_sha256"] != BASELINE_SHA
+            or classes != expected or len({row[0] for row in changes}) != len(changes)):
+        raise ValueError("Policy reaction ledger does not replay")
+    return {"state": "POLICY_INDEX_REVIEW_AVAILABLE", "indexed_entries": summary["entries"],
+            "review_rows": len(changes), "source_change_classes": dict(classes),
+            "differences_sha256": meta["sha256"], "differences_url": summary["manifest_url"].removesuffix("manifest.json") + "differences.json.gz",
+            "routing": "CORPUS_WATCH_CATALOGUE_REVIEW", "legal_effect": "UNASSESSED",
+            "production_delivery": "UNOBSERVED", "human_decision_recorded": False, "correction_issued": False}
+
+
 def project(raw, root=ROOT, spine_dir=None):
     report = json.loads(raw)
     sources = {}
@@ -277,6 +342,8 @@ def project(raw, root=ROOT, spine_dir=None):
             "comparison_sha256": digest(raw), "corpus_root": manifest_root,
             "routing_source_sha256": sources, "comparison_counts": dict(counts),
             "global_spine": upstream_work(report.get("global_spine"), spine_dir, reviews),
+            **({"publisher_collection_reviews": {"ca_federal": canadian_impact(report["publisher_collections"].get("ca_federal"), spine_dir)}} if "publisher_collections" in report else {}),
+            **({"policy_catalogue_reviews": {"oecd_ai": policy_impact(report["policy_catalogues"].get("oecd_ai"), spine_dir)}} if "policy_catalogues" in report else {}),
             "source_recovery_required": missing, "review_requests": reviews,
             "applicability": "REVIEW_REQUIRED", "production_delivery": "UNOBSERVED",
             "measurement_state": "UNMEASURED", "signed": False,

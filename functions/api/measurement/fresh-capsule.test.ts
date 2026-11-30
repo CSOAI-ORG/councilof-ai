@@ -145,7 +145,7 @@ describe("the door", () => {
     expect(body.capsule.measurement_state).toBe("CONSISTENT");
     expect(body.capsule.sources).toBeUndefined();
     expect(body.capsule.observed.regulatory_context).toMatchObject({
-      state: "REPORT_UNAVAILABLE", scoped_provisions: 417, current_law_claim_state: "REVIEW_REQUIRED",
+      state: "REPORT_CHECKED", scoped_provisions: 417, current_law_claim_state: "REVIEW_REQUIRED",
     });
     expect(body.capsule.capsule_id).toBeNull();
     expect(body.doctrine).toBe("measurement, not endorsement");
@@ -170,7 +170,7 @@ describe("the door", () => {
     const { capsule, signature } = await res.json() as Any;
     const receipt = capsule.observed.regulatory_context;
     expect(await sha256Hex(canonicalBytes(receipt))).toBe(capsule.sources.regulatory_context_sha256);
-    expect(receipt.state).toBe("REPORT_UNAVAILABLE");
+    expect(receipt.state).toBe("REPORT_CHECKED");
     expect(signature.payload.artifact.capsule_id).toBe(await recomputeCapsuleId(parseLexical(JSON.stringify(capsule))));
     const publicHex = [...publicKey].map(byte => byte.toString(16).padStart(2, "0")).join("");
     expect(await verifyLeaf(signature.payload, signature.sha256, signature.sig_ed25519, publicHex))

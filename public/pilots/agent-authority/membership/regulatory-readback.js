@@ -94,6 +94,37 @@ async function reaction(report, reportBytes) {
   return outcome + ' ' + human + (response.correction_issued === true ? 'A correction was issued.' : 'No correction is recorded.');
 }
 
+function showSource(id, receipt, summary, empty) {
+  get('coverage-' + id).textContent = summary || empty;
+  const link = get(id + '-index');
+  const url = receipt?.manifest_url;
+  link.hidden = !(summary && typeof url === 'string' && /^https:\/\/raw\.githubusercontent\.com\/CSOAI-ORG\/corpus-watch\/[0-9a-f]{40}\/manifest\.json$/.test(url));
+  if (link.hidden) link.removeAttribute('href');
+  else link.href = url;
+}
+
+function renderPublishers(report) {
+  const ca = report.publisher_collections?.ca_federal;
+  const lang = ca?.section_rows_by_language;
+  const docs = ca?.document_counts;
+  let scope = '';
+  if (['VERIFIED_CURRENT_PUBLISHER_REVISION','INDEX_BEHIND_PUBLISHER'].includes(ca?.state) &&
+      [lang?.eng, lang?.fra, docs?.files, docs?.without_section_elements].every(count)) {
+    scope = number(docs.files) + ' publisher files, with ' + number(lang.eng) + ' English and ' + number(lang.fra) + ' French section entries. '
+      + number(docs.without_section_elements) + ' files have document-level coverage only. Publisher revision checked '
+      + stamp(date(ca.publisher_head_checked_at)) + '. ' + (ca.state === 'INDEX_BEHIND_PUBLISHER' ? 'A newer publisher revision awaits indexing.' : 'The index matched the publisher revision at that check.');
+  }
+  showSource('canada', ca, scope, 'A verified Canadian section comparison is unavailable in this capture.');
+  const policy = report.policy_catalogues?.oecd_ai;
+  let policies = '';
+  if (policy?.state === 'INDEX_REPLAY_VERIFIED' && [policy.entries,policy.country_or_territory_codes,policy.organisation_codes].every(count)) {
+    policies = number(policy.entries) + ' policy initiatives across ' + number(policy.country_or_territory_codes)
+      + ' country or territory codes and ' + number(policy.organisation_codes) + ' international organisation codes. Publisher index recorded '
+      + stamp(date(policy.publisher_index_observed_at)) + '. Binding status and applicability require a separate check.';
+  }
+  showSource('policies', policy, policies, 'A verified OECD.AI policy index is unavailable in this capture.');
+}
+
 async function refresh() {
   const status = get('coverage-status');
   const button = get('coverage-refresh');
@@ -117,6 +148,7 @@ async function refresh() {
     const fresh = captures.filter(t => at - t <= 60000).length;
     get('coverage-age').textContent = 'At ' + stamp(at) + ', ' + number(fresh) + ' of ' + number(captures.length) +
       ' comparable rows had a source fetched within 60 seconds.' + (captures.length ? ' Most recent fetch ' + stamp(Math.max(...captures)) + '.' : '');
+    try { renderPublishers(report); } catch { renderPublishers({}); }
     try { renderGlobal(report.global_spine); } catch { renderGlobal(null); }
     const inventory = report.frozen_v3_inventory;
     const totals = inventory?.counts;

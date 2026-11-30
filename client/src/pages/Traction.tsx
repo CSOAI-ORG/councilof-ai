@@ -137,6 +137,15 @@ export default function Traction() {
         <Step n="02" title="Evaluation and research teams" body="Read frozen tests, grading rules, source data and correction history. Use the published scope to decide which results are relevant to your investigation." href="/methodology" />
         <Step n="03" title="Buyers and procurement teams" body="Enquire about an existing evidence bundle, Article 50 marking-check pack or provider-diff feed. Agree the subject, dates, deliverable and invoice terms before ordering." href="/services/" />
       </div>
+      <div className="mt-6 rounded-xl border border-slate-700 p-5">
+        <h3 className="text-lg font-bold">Run a public example and bring one decision</h3>
+        <p className="mt-3 leading-7 text-slate-300">Recompute a published capsule batch or try the evidence comparison. If your team has a release, supplier review or source change to check, tell us what decision you need to make and what would count as a useful result.</p>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+          <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/master/docs/public/independent-verifier-trial.md#recompute-a-capsule-batch-offline" className="inline-flex min-h-11 items-center font-semibold text-emerald-300 underline">Recompute a public capsule batch</a>
+          <a href="/pilots/agent-authority/membership/" className="inline-flex min-h-11 items-center font-semibold text-emerald-300 underline">Try the evidence comparison</a>
+          <Link href="/contact/?arm=pilot&source=traction" className="inline-flex min-h-11 items-center font-semibold text-emerald-300 underline">Discuss one evidence pilot</Link>
+        </div>
+      </div>
       <p className="mt-5 text-sm leading-6 text-slate-300">Council OS brings the board, verification and evidence tools into one <Link href="/dashboard" className="text-emerald-300 underline">workspace</Link>. Fresh measurement runs are available to discuss; online booking is not live.</p>
     </section>
 

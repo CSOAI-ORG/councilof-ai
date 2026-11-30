@@ -109,7 +109,7 @@ describe("/api/rwa/evidence — doors", () => {
     const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL&preview=1"));
     expect(r.status).toBe(200);
     const { card, regulatory_context } = await r.json();
-    expect(regulatory_context).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417,
+    expect(regulatory_context).toMatchObject({ state: "REPORT_CHECKED", scoped_provisions: 417,
       current_law_claim_state: "REVIEW_REQUIRED", global_coverage: "UNESTABLISHED" });
     expect(card.preview).toBe(true);
     expect(card).not.toHaveProperty("sig_ed25519");
@@ -134,6 +134,13 @@ describe("/api/rwa/evidence — doors", () => {
     expect(r.headers.get("x-payment-response")).toBeTruthy();
     expect(r.headers.get("x-csoai-signed")).toBe("false");
     const card = JSON.parse(text);
+    const packed = Uint8Array.from(atob(r.headers.get("x-csoai-regulatory-receipt")!), c => c.charCodeAt(0));
+    const receiptStream = new Response(packed).body!;
+    const gzip = r.headers.get("x-csoai-regulatory-receipt-encoding") === "gzip";
+    const canonicalReceipt = await new Response(gzip ? receiptStream.pipeThrough(new DecompressionStream("gzip")) : receiptStream).arrayBuffer();
+    const receiptHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", canonicalReceipt)), b => b.toString(16).padStart(2, "0")).join("");
+    expect(receiptHash).toBe(card.payload.regulatory_context.sha256);
+    expect(JSON.parse(new TextDecoder().decode(canonicalReceipt)).charter_context).toBeDefined();
     expect(new TextEncoder().encode(text).byteLength).toBeLessThanOrEqual(PAYLOAD_CAP_BYTES);
     expect(text).toBe(new TextDecoder().decode(canonicalBytes(card))); // body IS the canonical bytes
     expect(card.schema).toBe(staged.schema);
@@ -240,5 +247,72 @@ describe("/api/rwa/evidence — a challenge never offers a card nobody can deliv
       expect(r.status, String(down)).toBe(402);
       expect(JSON.stringify(await r.json()), String(down)).toContain("asset=RLUSD");
     }
+  });
+});
+
+describe("/api/rwa/evidence — pinned MPT preview", () => {
+  const issuanceId = "064D94E3607A616746E4BF525F17A63A3D266090F95EA90A";
+  const ledgerHash = "5CA16139B591C1A0A054C1F68549D5187223157E127164247A4BD3E5CD654411";
+  const entryIndex = "48BC004C31C35F6441F1FA39FF804C249B5A6CFE36BD2C4C6AF93B4E88B0417D";
+  const path = `/api/rwa/evidence?preview=1&mpt_issuance_id=${issuanceId}&ledger_hash=${ledgerHash}`;
+
+  function supplyPeers(changes: Array<Record<string, unknown> | null> = [{}, {}, {}]) {
+    const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
+      const edit = changes[fetcher.mock.calls.length - 1];
+      if (!edit) return new Response("{}", { status: 503 });
+      const { method, params } = JSON.parse(String(init?.body));
+      expect(method).toBe("ledger_entry");
+      expect(params).toEqual([{ mpt_issuance: issuanceId, ledger_hash: ledgerHash }]);
+      return Response.json({ result: {
+        status: "success", validated: true, ledger_index: 108662081,
+        ledger_hash: ledgerHash, index: entryIndex,
+        node: { LedgerEntryType: "MPTokenIssuance", index: entryIndex, mpt_issuance_id: issuanceId,
+          Issuer: ADDR, Flags: 68, OutstandingAmount: "9007199254740993", ...edit },
+      } });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    return fetcher;
+  }
+
+  it("reports exact amount and scope from two matching sources and one unavailable source", async () => {
+    const fetcher = supplyPeers([{}, {}, null]);
+    const res = await evidence(ctx(path.toLowerCase()));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      state: "OBSERVED", entry: { asset_scale: 0, outstanding_amount_atomic: "9007199254740993" },
+      off_chain_reconciliation: "NOT_OBSERVED", ownership: "NOT_ESTABLISHED", settlement: "NOT_OBSERVED",
+    });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  for (const edit of [{ OutstandingAmount: "9007199254740992" }, { mpt_issuance_id: "0".repeat(48) },
+    { OutstandingAmount: 9007199254740992 }, { OutstandingAmount: "18446744073709551616" }]) {
+    it(`holds the preview on ${JSON.stringify(edit)} even when two peers agree`, async () => {
+      supplyPeers([{}, {}, edit]);
+      const res = await evidence(ctx(path));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({ state: "SOURCE_DISAGREEMENT", entry: null });
+    });
+  }
+
+  it("returns no entry when fewer than two validated replies are available", async () => {
+    supplyPeers([{}, null, null]);
+    const res = await evidence(ctx(path));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ state: "INSUFFICIENT_SOURCES", entry: null });
+  });
+
+  it("blocks mixed, duplicated, unpaid-mode and paid inputs before a network call", async () => {
+    const fetcher = supplyPeers();
+    const rejects = [
+      ctx(path + "&asset=RLUSD"),
+      ctx(path + "&mpt_issuance_id=" + issuanceId),
+      ctx(path.replace("preview=1", "preview=0")),
+      ctx(path.replace(ledgerHash, "latest")),
+      ctx(path, {}, { "payment-signature": "unused" }),
+      ctx(path, {}, { "x-payment": "unused" }),
+    ];
+    for (const request of rejects) expect((await evidence(request)).status).toBe(400);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });

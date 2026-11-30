@@ -106,7 +106,12 @@ describe("Article50 observations, record signature and timestamp meaning", () =>
           expect(body.unsigned_reason).toMatch(/no signing key/);
           expect(body.card.unmeasured).toContain("sig_ed25519");
         }
-        if (rail === "invoice") expect(transport).not.toHaveBeenCalled();
+        if (rail === "invoice") {
+          const hosts = transport.mock.calls.map(([input]) => new URL(input instanceof Request ? input.url : String(input)).hostname);
+          expect(hosts.length).toBeGreaterThan(0);
+          expect(hosts.every(host => ["publications.europa.eu", "api.github.com", "api.oecd.ai"].includes(host))).toBe(true);
+          expect(hosts).not.toContain("facilitator.example");
+        }
         else expect(response.headers.get("x-payment-response")).toBeTruthy();
       });
     }

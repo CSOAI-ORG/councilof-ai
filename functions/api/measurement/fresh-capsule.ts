@@ -212,7 +212,7 @@ export async function measure(endpoint: string, dimension: Dimension, assets?: A
   }
   const reads = [...docs, init, ...(list ? [list] : [])];
   const regulatory = await frozenComparisonReceipt(
-    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND), checkOfficialAtUse,
+    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND), checkOfficialAtUse && state !== "UNCHECKABLE",
   );
   const capsule: Json = {
     schema: SCHEMA,
