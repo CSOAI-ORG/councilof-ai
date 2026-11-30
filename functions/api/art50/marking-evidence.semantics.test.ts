@@ -109,7 +109,7 @@ describe("Article50 observations, record signature and timestamp meaning", () =>
         if (rail === "invoice") {
           const hosts = transport.mock.calls.map(([input]) => new URL(input instanceof Request ? input.url : String(input)).hostname);
           expect(hosts.length).toBeGreaterThan(0);
-          expect(hosts.every(host => ["publications.europa.eu", "api.github.com", "api.oecd.ai"].includes(host))).toBe(true);
+          expect(hosts.every(host => ["publications.europa.eu", "api.github.com", "api.oecd.ai", "laws.e-gov.go.jp"].includes(host))).toBe(true);
           expect(hosts).not.toContain("facilitator.example");
         }
         else expect(response.headers.get("x-payment-response")).toBeTruthy();
@@ -131,7 +131,7 @@ describe("Article50 observations, record signature and timestamp meaning", () =>
     expect(body.note).not.toMatch(LEGACY_CLAIM);
     const origins = transport.mock.calls.map(([input]) => new URL(input instanceof Request ? input.url : String(input)).origin);
     expect(origins.length).toBeGreaterThan(0);
-    expect(origins.every(origin => ["https://publications.europa.eu", "https://api.github.com", "https://api.oecd.ai"].includes(origin))).toBe(true);
+    expect(origins.every(origin => ["https://publications.europa.eu", "https://api.github.com", "https://api.oecd.ai", "https://laws.e-gov.go.jp"].includes(origin))).toBe(true);
     expect(body.law.regulatory_context.official_at_use.current_source_claim).toBe("HOLD_UNCONFIRMED");
     expect(store.get).not.toHaveBeenCalled();
     expect(store.put).not.toHaveBeenCalled();
