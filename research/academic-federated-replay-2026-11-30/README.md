@@ -63,3 +63,23 @@ https://councilof.ai/academy/ · https://councilof.ai/dashboard/?tab=research ·
 Existing internal roadmap: https://chatgpt.com/space/page_9266009574fc8191b85e7c4fa582ecbd
 
 **Research draft only. No automatic signing, public GSPC-grade promotion, privileged action, institution enrolment, new live backend or release bypass.**
+
+
+## Additional actual point-in-time law experiment (30 November, 06:10 UTC)
+
+The strict receiver remains source/authority-only. A separate experimental compare tool distinguishes original XML-byte drift from scoped provision-text drift; both changed-source cases require **qualified review**.
+
+Run the two official source snapshots:
+
+    python3 official_edition_compare.py \
+      https://www.legislation.gov.uk/ukpga/2025/18/section/1/2025-12-01/data.xml \
+      https://www.legislation.gov.uk/ukpga/2025/18/section/1/2026-11-09/data.xml \
+      --out /tmp/uk-section1-compare.json
+
+The 2025-12-01 XML was 16,301 bytes, raw SHA-256 570487593882b3f8e3f179be9668d1840e565891b6a6fb143f64099d41e61919; the 2026-11-09 XML was 16,243 bytes, raw SHA-256 2e29d317734a8d9dd9fecb6c07d34af62a451d2f4fdb01ae80ede1bf2b0d1593. The experiment extracted exactly one P1group and collapsed whitespace in its text. Both versions produced the *same selected-provision-text digest* 6188132522aca709bbaafb04e0a5481832dae0928bf1f2913f8b7db179c1e1a2. Output BYTE_DIFF_TEXT_EQUAL_REVIEW, exit code **2 by design** so CI cannot silently treat a changed publication as cleared.
+
+This result means the selected extractor saw a matching text body after removing whitespace differences, **not** that all legal annotations, operative dates, other articles or legal materiality were identical. No legal interpretation or regulatory compliance decision was made. The two point-in-time official reads and the exact paired output are in the adjacent JSON files.
+
+All 13 new comparator tests plus the earlier 22 tests passed on **both** connected Macs (35/35 each; first-party cross-device, not an external lab). The original first failure—empty normative text was incorrectly accepted because the heading existed—was detected by an authored negative control, corrected, and both 35-test suites rerun green. This corrected implementation is the committed source on the draft branch.
+
+**Next**: owner review, additional official versions with a qualified law-specific normaliser, one legal expert checking applicability, and a true outside recipient returning a reproducible digest. Reuse Council's existing frozen charter corpus and regulatory-at-measurement method; do not promote this standalone study into the signed GSPC board.
