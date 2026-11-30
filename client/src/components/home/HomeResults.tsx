@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { ArrowUpRight } from "lucide-react";
 import { separationRead } from "./LiveBoardGlance";
@@ -17,7 +16,6 @@ export default function HomeResults({
   error?: string | null;
 }) {
   const live = useGspcBoard();
-  const [embedRequested, setEmbedRequested] = useState(false);
   const data = injected === undefined ? live.data : injected;
   const error = injected === undefined ? live.error : injectedError;
   const separation = separationRead(data);
@@ -104,24 +102,17 @@ export default function HomeResults({
             Why no leader is shown <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>
-        <details
-          className="hp-reading-guide"
-          onToggle={(event) => {
-            if (event.currentTarget.open) setEmbedRequested(true);
-          }}
-        >
-          <summary>Explore the interactive board here</summary>
-          {embedRequested && (
-            <iframe
-              className="hp-gspc-space"
-              src={GSPC_SPACE_EMBED}
-              title="Interactive GSPC Living Board on Hugging Face"
-              loading="lazy"
-              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-              referrerPolicy="no-referrer"
-            />
-          )}
-        </details>
+        <div data-testid="home-interactive-board">
+          <p className="hp-source-label">Interactive GSPC board · the same Hugging Face Space</p>
+          <iframe
+            className="hp-gspc-space"
+            src={GSPC_SPACE_EMBED}
+            title="Interactive GSPC Living Board on Hugging Face"
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            referrerPolicy="no-referrer"
+          />
+        </div>
         <details className="hp-reading-guide">
           <summary>How to read the results</summary>
           <div className="hp-reading-grid">
