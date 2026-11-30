@@ -71,12 +71,17 @@ export function observation(sequence, previous, read = readLiveEvidence, now = (
     },
   });
   const previousState = previous?.state ?? null;
-  const changedSources = previous ? requiredSources.filter(key =>
-    previous.sourceDigests?.[key] !== sourceDigests[key]) : [];
+  const previousDigests = previous?.lastObservedSourceDigests ?? previous?.sourceDigests ?? {};
+  const unobservedSources = requiredSources.filter(key => !Object.hasOwn(sourceDigests, key));
+  const changedSources = requiredSources.filter(key =>
+    Object.hasOwn(sourceDigests, key) && Object.hasOwn(previousDigests, key) &&
+    sourceDigests[key] !== previousDigests[key]);
+  const lastObservedSourceDigests = { ...previousDigests, ...sourceDigests };
   return {
     schema: 'csoai.gspc-live-receiver/0.1',
     observedAt, sequence, state, previousState, transition: previousState !== state,
-    sourceDigests, changedSources, integrity, axes, adapters, ...(reason ? { reason } : {}),
+    sourceDigests, changedSources, unobservedSources, lastObservedSourceDigests,
+    integrity, axes, adapters, ...(reason ? { reason } : {}),
     humanReviewRequired: state !== 'VERIFIED_SNAPSHOT',
     evidenceHash, custody,
   };

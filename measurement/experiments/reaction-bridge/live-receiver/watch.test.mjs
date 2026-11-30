@@ -32,11 +32,36 @@ test('an unavailable fetch becomes an observed review with no release or approva
   const row = observation(7, { state: 'VERIFIED_SNAPSHOT', sourceDigests: { board: 'old' } }, () => { throw Error('example timeout'); }, now);
   assert.equal(row.state, 'SOURCE_UNOBSERVABLE');
   assert.equal(row.transition, true);
-  assert.deepEqual(row.changedSources, ['board']);
+  assert.deepEqual(row.changedSources, []);
+  assert.ok(row.unobservedSources.includes('board'));
+  assert.equal(row.lastObservedSourceDigests.board, 'old');
   assert.equal(row.humanReviewRequired, true);
   assert.equal(row.custody.execute_authorized, false);
   assert.equal(row.custody.fresh_gspc_measurement, false);
   assert.equal(row.custody.effect_independently_accepted, false);
   assert.equal(row.custody.human_identity_qualified, false);
   assert.ok(row.custody.missing_stages.includes('human_approval'));
+});
+
+test('the first readable poll after an outage compares bytes with the last observation', () => {
+  const names = ['board', 'corrections', 'index', 'indexSignature', 'anchors', 'proof', 'did'];
+  function read(board) {
+    return () => ({
+      raw: Object.fromEntries(names.map(name => [name, Buffer.from(name === 'board' ? board : name)])),
+      input: { did: {} }, // Digests describe observed bytes even when integrity is unavailable.
+    });
+  }
+  const first = observation(1, null, read('first'), now);
+  const missing = observation(2, first, () => { throw Error('example timeout'); }, now);
+  const stillMissing = observation(3, missing, () => { throw Error('example timeout'); }, now);
+  const unchanged = observation(4, stillMissing, read('first'), now);
+  const changed = observation(4, stillMissing, read('second'), now);
+
+  assert.deepEqual(first.changedSources, []);
+  assert.deepEqual(missing.changedSources, []);
+  assert.deepEqual(stillMissing.unobservedSources, names);
+  assert.deepEqual(unchanged.changedSources, []);
+  assert.deepEqual(changed.changedSources, ['board']);
+  assert.deepEqual(changed.unobservedSources, []);
+  assert.deepEqual(changed.lastObservedSourceDigests, changed.sourceDigests);
 });
