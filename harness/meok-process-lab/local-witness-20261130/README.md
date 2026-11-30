@@ -23,3 +23,16 @@ python3 witness_variants.py --port 44134 --base plan.json --plan variants-plan.j
 ```
 
 The [original results](results.json) and [variant results](variants-results.json) retain each disposition and token count. Compare classifications and case identities. Token counts may differ if the runtime changes.
+
+## Larger checkpoint comparison
+
+The exploratory comparison repeated the original prompt and computed-comparison configuration against a pinned `qwen2.5:1.5b-instruct` checkpoint. The case definitions, expected labels, generation settings and runtime matched the 0.5B test. This added 168 calls, for 504 observed inferences across both checkpoints.
+
+| Configuration | False READY among 36 offered cases requiring HOLD | False READY among 42 stale-only cases | READY among six valid cases |
+| --- | --- | --- | --- |
+| 1.5B original | 12 | 42 | 6 |
+| 1.5B with computed field comparisons | 13 | 23 | 6 |
+
+The larger checkpoint reduced false READY on offered cases with the original prompt. Both sizes still returned READY on all stale-only cases with that prompt. The comparison hints helped with stale-only inputs on both sizes. On the larger checkpoint they raised false READY by one case in the offered arm. These comparisons cover two checkpoints in one family and one set of designed fixtures.
+
+The [checkpoint plan](size-plan.json) pins the second model digest. Run `python3 size_control.py --port 44134 --base plan.json --plan size-plan.json --out /tmp/size-replay.json` using that checkpoint. The [retained checkpoint result](size-results.json) gives every disposition.
