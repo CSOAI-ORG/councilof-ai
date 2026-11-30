@@ -69,6 +69,7 @@ PRODUCERS = {
     "fleet/publish_fleet_status.py": "wired",
     "scripts/pubbus/publish-fleet-status.py": "wired",
     "scripts/hf/hf-org-card.py": "wired",
+    "scripts/daily-report/publish.py": "wired",
     "scripts/pod-loops/hf_upload.py": "wired",
     "scripts/pod-loops/census-capture.py": "via-uploader",   # README.md job to hf_upload.py
     "scripts/pod-loops/gspc-estate-spray.sh": "via-uploader",  # hf_upload.py --folder
@@ -337,6 +338,21 @@ class TheProducers(unittest.TestCase):
         for rel in ("fleet/publish_fleet_status.py", "scripts/pubbus/publish-fleet-status.py"):
             mod = load("pfs_" + rel.replace("/", "_").replace("-", "_")[:-3], REPO / rel)
             self.assertEqual(mod.card("csoai/fleet-status"), live, rel)
+
+    def test_daily_report_card_preserves_its_viewer_and_adds_the_canonical_citation(self):
+        publisher = REPO / "scripts/daily-report/publish.py"
+        with patch.object(sys, "path", [str(publisher.parent), *sys.path]):
+            mod = load("daily_report_publish", publisher)
+        template = mod.CARD.read_text(encoding="utf-8")
+        card = mod.render_dataset_card().decode("utf-8")
+        self.assertTrue(card.startswith(template.rstrip() + "\n\n"))
+        self.assertEqual(cb.fm_split(card)[0], cb.fm_split(template)[0])
+        self.assertEqual(card.count(cb.START), 1)
+        self.assertEqual(card.count(cb.END), 1)
+        self.assertEqual(cb.apply(card, mod.REPO_ID), card)
+        self.assertIn("@misc{csoai_gspc_daily_reports,", card)
+        self.assertIn("  year         = {2026},", card)
+        self.assertNotIn("  doi          = ", card)
 
     def test_census_capture_readme_through_the_pod_uploader_reproduces_the_live_card(self):
         live = (FIX / "claim-capture-census.md").read_text(encoding="utf-8")
