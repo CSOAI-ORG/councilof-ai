@@ -3,6 +3,8 @@ import base64
 import io
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -669,6 +671,51 @@ def test_pypi_same_root_date_release_that_bundles_this_board_says_so(monkeypatch
     [row] = spray.spray_pypi(tr, tmp_path, dry_run=True, force=False)
     assert row["status"] == "UNCHANGED" and row["as_of_seen"] == "2026-11-19T13:03:53Z"
     assert "already bundles fingerprint 9999999999999999" in row["detail"]
+
+
+@pytest.mark.parametrize("wheel_aliases", [None, b'{}', b'{"axes":{"governance":["gov"]}}'])
+def test_pypi_checks_the_wheel_alias_bytes_before_upload(monkeypatch, tmp_path, wheel_aliases):
+    aliases = "csoai_gspc/axis_aliases.json"
+    correct_aliases = b'{"axes":{"governance":["gov"]}}'
+    src = tmp_path / "pypi" / "csoai-gspc"
+    (src / "csoai_gspc").mkdir(parents=True)
+    (src / aliases).write_bytes(correct_aliases)
+    (src / "csoai_gspc" / "__init__.py").write_text('__version__ = "0.2.20261120"\n')
+    (src / "pyproject.toml").write_text('version = "0.2.20261120"\n')
+    (src / "README.md").write_text("# GSPC reader\n")
+    for name in ("board.json", "root.json", "SNAPSHOT.json"):
+        (tmp_path / name).write_text("{}")
+    monkeypatch.setattr(spray, "HERE", tmp_path)
+    monkeypatch.setenv("PYPI_API_TOKEN", "test-token")
+    tr = {"as_of": "2026-11-22T13:03:53Z", "fingerprint": "a" * 64, "lid": "reader", "read_at": "x"}
+    served = _proj("0.2.20261121", "spray-source-version: 0.2.20261120")
+    surfaced = {"info": {"description": tr["as_of"]}}
+    uploads = []
+
+    def fake_http(url, **kwargs):
+        response = surfaced if url.endswith("/0.2.20261122/json") else served
+        return 200, json.dumps(response).encode(), {}
+
+    def fake_run(args, **kwargs):
+        if args[2] == "build":
+            dist = Path(args[args.index("--outdir") + 1])
+            dist.mkdir()
+            with ZipFile(dist / "reader.whl", "w") as wheel:
+                if wheel_aliases is not None:
+                    wheel.writestr(aliases, wheel_aliases)
+        else:
+            assert args[2] == "twine"
+            uploads.append(args)
+        return SimpleNamespace(stdout="", stderr="")
+
+    monkeypatch.setattr(spray, "http", fake_http)
+    monkeypatch.setattr(spray, "run", fake_run)
+    [row] = spray.spray_pypi(tr, tmp_path, dry_run=False, force=False)
+    if wheel_aliases == correct_aliases:
+        assert row["status"] == "PUBLISHED" and len(uploads) == 1
+    else:
+        assert row["status"] == "FAILED" and "wheel alias check" in row["detail"]
+        assert not uploads
 
 
 def _zenodo_run_due(monkeypatch, tmp_path, newversion_status, newversion_body):
