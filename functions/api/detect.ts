@@ -23,8 +23,11 @@
 
 import { DETECTION_PREDICATE, toDsse, toInTotoStatement } from "./intoto";
 import { headFromGet } from "./_head";
+import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
+import { mapBindingsFor } from "../_lib/provisionBinding";
 
 interface Env {
+  ASSETS?: AssetBinding;
   BOARD_ATTESTATION_KEY_PKCS8_B64?: string;
   ASSESS_SIGNING_KEY_PKCS8_B64?: string;
 }
@@ -211,7 +214,11 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
     }
   }
 
+  const issued_at = new Date().toISOString();
+  const regulatory = await frozenComparisonReceipt(ctx.env.ASSETS, issued_at, mapBindingsFor(null, "csoai.article50-detection/1"), true);
   const payload = {
+    regulatory_context: regulatory.receipt,
+    regulatory_receipt_sha256: regulatory.sha256,
     schema: "csoai.article50-detection/1",
     verdict,
     source_type: sourceType,
@@ -225,7 +232,7 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
       watermark_layer: "not_checked",
     },
     findings,
-    issued_at: new Date().toISOString(),
+    issued_at,
     issuer: "CSOAI Ltd (UK 16939677)",
   };
   const receipt = await signVerdict(ctx.env, payload);
@@ -256,6 +263,7 @@ export const onRequestGet: PagesFunction<Env> = async () =>
     article: "EU AI Act Article 50(2)",
     post_to_verify: "POST { manifest: <C2PA-style signed manifest>, asset_hash?: string }",
     verifies: { metadata_layer: "Ed25519 over canonical claim", watermark_layer: "declared, not checked" },
+    regulatory_context: "Frozen inventory, dated comparison and official EU publisher validator checks for each POST",
     access: "free for all; unrestricted for authorities, media, fact-checkers, researchers, civil society",
     complements: "/api/article50 (issues a passport) — this proves the mark that endpoint otherwise trusts",
   });

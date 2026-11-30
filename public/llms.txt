@@ -197,7 +197,7 @@ Amounts live only inside an HTTP 402 `accepts[]` challenge. Do not invent a pric
   and every operation in /openapi.json carrying x-payment-info. Do not count this list to learn how
   many doors there are — fetch GET https://councilof.ai/.well-known/x402.json and count `resources`.
   - [Art50 marking evidence](https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png) · free preview: https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png&preview=1
-    Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.
+    Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.
   - [Coverage evidence row](https://councilof.ai/api/coverage-evidence?asset=tether) · free preview: https://councilof.ai/api/coverage-evidence?asset=tether&preview=1
     Coverage evidence: one assembled row for one named asset from the dated coverage record, not a live chain read. Returns identity, measurement state with method and measured_at, provenance digests, and this record's honest anchor state: evidence packs UNSIGNED (0 signed) until signing runs. States exactly as recorded: DEEP_MEASURED, UNMEASURED_REASON_DOCUMENTED (reason included) or INDEXED_METADATA_ONLY. Free preview gives identity, state and as_of; verification is free on the public board.
   - [Evidence bundle](https://councilof.ai/api/evidence-bundle?obligation=article-50&bundle=1) · free preview: https://councilof.ai/api/evidence-bundle?obligation=article-50
@@ -384,9 +384,9 @@ Lid (quote live `totals.lid`): 34 axes measured · 14 model comparisons: 0 separ
 ## Distribution — measured per entity, never added, and not adoption
 
 Derived at generation from https://councilof.ai/interop/distribution-latest.json (same bytes on
-disk at public/interop/distribution-latest.json, schema csoai.distribution/0.1, artifact as_of 2026-11-28T16:13:42Z).
+disk at public/interop/distribution-latest.json, schema csoai.distribution/0.1, artifact as_of 2026-11-29T16:16:50Z).
 Re-read it live; do not quote these figures without the state and coverage beside them.
-The census declares itself out of date after 2026-11-30T16:13:42Z (stale_after); past that time, read it live before quoting any figure.
+The census declares itself out of date after 2026-12-01T16:16:50Z (stale_after); past that time, read it live before quoting any figure.
 
 CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account, and the census labels
 every package with its entity. They are two figures and are never added: quote each under its own label.
@@ -394,10 +394,10 @@ CSOAI's figures leave out the Hugging Face datasets our own services read, which
 come from the artifact's package rows and add back up to its `by_entity` CSOAI pair. MEOK AI Labs'
 figures are its `by_entity` values.
 
-- CSOAI packages, without the 10 datasets our own services read, since first release (cumulative): 493,044 gross downloads — state READ, 208 of 208 counters answered. Window: cumulative, all time. as_of 2026-11-28T16:13:42Z.
-- CSOAI packages, without the 10 datasets our own services read, in the last 30 days: 255,959 gross downloads — state READ, 208 of 208 counters answered. Window: last 30 days, each registry over its own 30-day window. as_of 2026-11-28T16:13:42Z.
-- The 10 Hugging Face datasets our own services read are counted on their own and never added to CSOAI's figures, because our reads are inside their counts (/api/momentum keeps them apart too): 510,239 gross downloads since first release — state READ, 10 of 10 counters answered; 276,234 in the last 30 days — state READ, 10 of 10 counters answered. as_of 2026-11-28T16:13:42Z.
-- MEOK AI Labs, a separate entity publishing from the same account, is counted on its own and never added to CSOAI's figures: 2,911,070 gross downloads since first release — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them; 296,308 in the last 30 days — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them. as_of 2026-11-28T16:13:42Z.
+- CSOAI packages, without the 10 datasets our own services read, since first release (cumulative): 497,935 gross downloads — state READ, 208 of 208 counters answered. Window: cumulative, all time. as_of 2026-11-29T16:16:50Z.
+- CSOAI packages, without the 10 datasets our own services read, in the last 30 days: 249,774 gross downloads — state READ, 208 of 208 counters answered. Window: last 30 days, each registry over its own 30-day window. as_of 2026-11-29T16:16:50Z.
+- The 10 Hugging Face datasets our own services read are counted on their own and never added to CSOAI's figures, because our reads are inside their counts (/api/momentum keeps them apart too): 515,442 gross downloads since first release — state READ, 10 of 10 counters answered; 271,569 in the last 30 days — state READ, 10 of 10 counters answered. as_of 2026-11-29T16:16:50Z.
+- MEOK AI Labs, a separate entity publishing from the same account, is counted on its own and never added to CSOAI's figures: 2,918,823 gross downloads since first release — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them; 297,797 in the last 30 days — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them. as_of 2026-11-29T16:16:50Z.
 - Packages labelled joint or unattributed are in neither figure. The artifact's `totals` counts every
   row of the account, joint and unattributed included, so it is neither entity's figure and is not
   printed here.
@@ -408,14 +408,14 @@ figures are its `by_entity` values.
 - The 30-day and cumulative figures are different WINDOWS over the same packages. They are never
   added to each other, and neither is a count of people: mirrors, CI and crawlers are inside both.
 - Counter that did not answer, named rather than absorbed: pypi `meok-.github-profile` (labelled meok) — http 404. Its value is null, never 0.
-- Two third-party counters over the same PyPI packages DISAGREE: on 5 sampled packages pypistats.org read about 4.19x lower than the source published above. That divergence is recorded, not resolved by picking one, and the LARGER of the two is what is published — which is exactly why it is labelled gross. Quote this ratio beside the number.
+- Two third-party counters over the same PyPI packages DISAGREE: on 5 sampled packages pypistats.org read about 4.12x lower than the source published above. That divergence is recorded, not resolved by picking one, and the LARGER of the two is what is published — which is exactly why it is labelled gross. Quote this ratio beside the number.
 - A download is distribution. It is not adoption, not a user, not a customer, and not a measurement.
   Reach says how far the board travels; authority stays GET /api/gspc, the signed cards and free verify.
 
 ## Published interop files (every file under /interop/, with its digest — except the index itself)
 
 Derived at generation from https://councilof.ai/interop/file-index.json (same bytes on disk at
-public/interop/file-index.json, schema csoai.interop-file-index/0.2, artifact as_of 2026-11-28T20:31:26Z). It is a
+public/interop/file-index.json, schema csoai.interop-file-index/0.2, artifact as_of 2026-11-29T20:51:37Z). It is a
 MEASUREMENT of the published tree, not a list of intentions: each row carries the path, the size,
 the SHA-256 of the bytes and how the file is served.
 
@@ -423,12 +423,12 @@ The index does not list itself. A file cannot carry its own digest — hashing t
 gives a digest that depends on the digest — so a row claiming one would be wrong the moment it was
 written. Every OTHER file under /interop/ is listed.
 
-- Files indexed: 16,585. Bytes indexed: 290,515,337.
-- By how they are served: 13,240 hf-mirror; 3,339 pages; 6 retired-bytes.
+- Files indexed: 16,589. Bytes indexed: 290,819,217.
+- By how they are served: 13,240 hf-mirror; 3,343 pages; 6 retired-bytes.
 - hf-mirror: routed by a 302 redirect to the HuggingFace evidence mirror (scripts/deploy-exclusions.json); the sha256 is of the canonical tree bytes, which are the bytes the mirror holds. THE MIRROR IS A SEPARATE HOST AND ITS MEMBERSHIP IS NOT RECORDED HERE, so this row's claim is true UNDER THE CONDITION THAT THE MIRROR STILL HOLDS THE FILE. MEASURED 2026-11-07: all five mirror classes (mill-cards-signed, mill-cards-unsigned, mill-evidence, the file-kind exclusions and the ots/*.invalid records) resolved ANONYMOUSLY with HTTP 200 and an exact digest match. If the mirror ever stops holding a path, the reader gets HUGGINGFACE's 'Entry not found' — a 404 and a 15-byte body from the mirror, NOT from this site — so a mismatch on one of these rows is a statement about the mirror's membership until it is shown otherwise
 - pages: served by the site build
 - retired-bytes: a retired .invalid record. The estate's Function intercepts every .invalid path and serves it from the retired-bytes archive when that archive holds these exact bytes (200, x-evidence-state: retired-or-invalid-historical-bytes), and answers 404 BY DESIGN when it does not. The sha256 is of the canonical tree bytes, which are the bytes the archive copies verbatim. Which case applies is decided by the archive in force, published at /archive/retired-proof-bytes-v1.json
-- By how the served bytes compare with the published bytes: 16,584 as-published; 1 edge-transformed-per-request.
+- By how the served bytes compare with the published bytes: 16,588 as-published; 1 edge-transformed-per-request.
 - as-published: the bytes the site serves for this path are the bytes the estate published here; the sha256 is checkable against a fetch
 - edge-transformed-per-request: the edge rewrites this markup and the rewrite is randomised per request, so the bytes the site serves differ on EVERY fetch; no digest of them can be reproduced, by a reader or by the estate
 - To check one file: fetch its path and hash it. On a row whose served_bytes reads "as-published", a

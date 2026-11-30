@@ -367,7 +367,8 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
   const asOf = isIsoDate(idx.value?.as_of) ? idx.value.as_of : null;
   if (!asOf) return { ok: false, reason: `${indexFile}: as_of unreadable` };
 
-  // The Bitcoin block that stamps the chain head (OpenTimestamps), and the Rekor log entries.
+  // Reported date/block pairs do not bind a timestamp to the current index bytes. Even a
+  // matching day may contain several index revisions; this read does not verify an OTS proof.
   const anchors: Anchor[] = [
     {
       id: "daily_index",
@@ -378,22 +379,24 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
       as_of: asOf,
     },
   ];
-  let height: number | null = null;
+  let reportedAnchor: { date: string; height: number } | null = null;
   const head = names.find((f) => /measurement-index-chain-head-\d{4}-\d{2}-\d{2}\.json$/.test(f));
   if (head) {
     const h = await read(deps, resolve(head));
     if (h.ok) {
-      const hs = (Array.isArray(h.value?.bitcoin_attested_days) ? h.value.bitcoin_attested_days : [])
-        .flatMap((d: any) => (Array.isArray(d?.heights) ? d.heights : []))
-        .filter(isPositive);
-      if (hs.length) {
-        height = Math.max(...hs);
+      const reported: { date: string; height: number }[] = (Array.isArray(h.value?.bitcoin_attested_days) ? h.value.bitcoin_attested_days : [])
+        .filter((d: any) => typeof d?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && isIsoDate(d.date))
+        .flatMap((d: any) => (Array.isArray(d.heights) ? d.heights : []).filter(isPositive).map((height: number) => ({ date: d.date, height })))
+        .sort((a: { date: string; height: number }, b: { date: string; height: number }) => b.date.localeCompare(a.date) || b.height - a.height);
+      if (reported.length) {
+        reportedAnchor = reported[0];
         anchors.push({
           id: "bitcoin_block",
-          label: "Bitcoin block (OpenTimestamps)",
-          value: String(height),
-          url: `https://mempool.space/block/${height}`,
-          detail: `the chain head of ${h.value?.head_date ?? day} is stamped in this block${h.value?.verification?.result ? ` · ${h.value.verification.result}` : ""}`,
+          label: "Publisher-reported Bitcoin anchors (OpenTimestamps)",
+          value: String(reportedAnchor.height),
+          url: `https://mempool.space/block/${reportedAnchor.height}`,
+          links: reported.map(({ date, height }) => ({ text: `index ${date} · block ${height}`, url: `https://mempool.space/block/${height}` })),
+          detail: `Reported for dated indexes in the chain. Bitcoin timestamp binding to the current index bytes (${day}) is not established by this read.`,
           as_of: isIsoDate(h.value?.as_of) ? h.value.as_of : undefined,
         });
       }
@@ -436,8 +439,8 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
         as_of_basis: "source",
         source_url: blob(indexFile),
         source_label: `Hugging Face ${EVIDENCE_INDEX} · measurement-index ${day}`,
-        detail: height ? `index of ${day} · in Bitcoin block ${height}` : `index of ${day}`,
-        detail_url: height ? `https://mempool.space/block/${height}` : "/measurement-capsules/",
+        detail: `index of ${day} · Bitcoin timestamp binding to these index bytes not established${reportedAnchor ? ` · publisher reports index ${reportedAnchor.date} in Bitcoin block ${reportedAnchor.height}` : ""}`,
+        detail_url: "/measurement-capsules/",
       },
     },
   };
@@ -1089,3 +1092,4 @@ export async function buildMomentum(deps: Deps): Promise<Payload> {
     hf_self_read: { rule_url: HF_DOWNLOAD_RULE_URL, datasets: SELF_READ_DATASETS },
   };
 }
+

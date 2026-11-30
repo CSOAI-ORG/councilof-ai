@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import frozen from "../../public/interop/frozen-provision-hashes.json";
+import { canonicalBytes, sha256Hex } from "../_lib/cardSign";
+import { onRequestPost as assess } from "./assess";
+import { onRequestPost as detect } from "./detect";
+
+const official = "https://publications.europa.eu/resource/cellar/fixture";
+const report = JSON.stringify({
+  schema: "csoai.frozen-live-comparison/1", corpus_root: frozen.corpus_root,
+  normaliser_version: frozen.normaliser_version, observed_at: "2026-01-01T00:00:00Z",
+  documents: { "32024R1689": { notice: { source_url: official, etag: '"observed"' } } },
+  by_provision: Object.fromEntries(Object.entries(frozen.anchors).map(([id, frozen_sha256]) =>
+    [id, { frozen_sha256, comparison: "COMPARABLE_CAPTURE_UNAVAILABLE", capture: null }])),
+});
+const routes = [
+  { name: "assess", handler: assess, body: { description: "A supplier submitted a test invoice for text screening." } },
+  { name: "detect", handler: detect, body: { manifest: { claim: {} } } },
+] as const;
+afterEach(() => vi.unstubAllGlobals());
+
+describe("regulatory context on public screening and detection measurements", () => {
+  it.each(routes)("$name checks the official publisher and covers its evidence with the existing signature", async route => {
+    const publisher = vi.fn(async () => new Response(null, { headers: { etag: '"observed"' } }));
+    vi.stubGlobal("fetch", publisher);
+    const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
+    const secret = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", keys.privateKey))));
+    const response = await route.handler({ request: new Request("https://councilof.ai/api/" + route.name, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(route.body),
+    }), env: { ASSESS_SIGNING_KEY_PKCS8_B64: secret, ASSETS: { fetch: async () => new Response(report) } } } as never);
+    const out = await response.json();
+    expect(response.status).toBe(200);
+    expect(publisher).toHaveBeenCalledTimes(1);
+    expect(publisher).toHaveBeenCalledWith(official, expect.objectContaining({ method: "HEAD" }));
+    expect(out.regulatory_context).toMatchObject({ scoped_provisions: 417, counts: { unavailable: 417 },
+      global_coverage: "UNESTABLISHED", current_law_claim_state: "REVIEW_REQUIRED",
+      official_at_use: { expected: 12, matched: 1, unknown: 11, current_source_claim: "HOLD_UNCONFIRMED" } });
+    expect(out.regulatory_receipt_sha256).toBe(await sha256Hex(canonicalBytes(out.regulatory_context)));
+    let signed, signature;
+    if (route.name === "assess") {
+      signed = JSON.parse(out.signed_payload);
+      signature = out.sig;
+      expect(out.legal_determination).toBe(false);
+    } else {
+      signed = JSON.parse(atob(out.receipt_dsse.payload)).predicate;
+      signature = out.receipt.sig;
+      expect(out.verdict).toBe("UNVERIFIABLE");
+    }
+    expect(signed.regulatory_context).toEqual(out.regulatory_context);
+    const bytes = Uint8Array.from(signature.match(/../g), (h: string) => parseInt(h, 16));
+    const verify = (payload: unknown) => crypto.subtle.verify({ name: "Ed25519" }, keys.publicKey, bytes, canonicalBytes(payload));
+    expect(await verify(signed)).toBe(true);
+    expect(await verify({ ...signed, regulatory_context: { ...signed.regulatory_context, global_coverage: "ESTABLISHED" } })).toBe(false);
+  });
+});

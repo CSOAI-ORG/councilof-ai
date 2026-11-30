@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CSOAI_LID } from "../_x402";
 import { onRequestGet as evidence, VERDICT_RE, LSF, decodeHexDomain, decodeCurrency, fitToCap, toPreview, ATTESTS } from "./evidence";
 import { ESTATE_PAY_TO } from "../_x402_config";
+import frozen from "../../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, PAYLOAD_CAP_BYTES } from "../../_lib/cardSign";
 
 const ORIGIN = "https://councilof.ai";
@@ -16,11 +17,14 @@ const staged = JSON.parse(readFileSync(new URL("../../../public/interop/xrpl-swi
 const TOML = `[[ACCOUNTS]]\naddress = "${ADDR}"\n[[TOKENS]]\nissuer = "${ADDR}"\n`;
 const HTML = "<!doctype html><html></html>";
 
-function stub(opts: { toml?: string; rpcDown?: boolean; facilitator?: boolean } = {}) {
+function stub(opts: { toml?: string; rpcDown?: boolean; facilitator?: boolean; issuer?: string; onFacilitator?: () => void } = {}) {
   vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(u instanceof Request ? u.url : u));
     const path = url.pathname;
-    if (url.host === "f.example") return new Response(JSON.stringify(path.endsWith("/verify") ? { isValid: true } : { success: true, transaction: "0xtx", network: "base" }));
+    if (url.host === "f.example") {
+      opts.onFacilitator?.();
+      return new Response(JSON.stringify(path.endsWith("/verify") ? { isValid: true } : { success: true, transaction: "0xtx", network: "base" }));
+    }
     if (url.host === "xrplcluster.com") {
       if (opts.rpcDown) return new Response("{}", { status: 503 });
       const method = JSON.parse(String(init?.body)).method;
@@ -28,7 +32,7 @@ function stub(opts: { toml?: string; rpcDown?: boolean; facilitator?: boolean } 
       return new Response(JSON.stringify({ result: { status: "success", ledger_index: 106707163, obligations: { "4242524C00000000000000000000000000000000": "40156575.17639076" } } }));
     }
     if (url.host.endsWith("ripple.com")) return new Response("{}", { status: 503 });
-    if (path === "/api/xrpl") return new Response(JSON.stringify({ as_of: "2026-09-02T07:13:27Z", assets: [{ symbol: "BBRL", issuer: "Braza Bank", issuer_address: ADDR, holders: 40, supply: 65399060, verified_via: "Bidirectional domain match", unmeasured: [], sig_ed25519: "aa" }] }));
+    if (path === "/api/xrpl") return new Response(JSON.stringify({ as_of: "2026-09-02T07:13:27Z", assets: [{ symbol: "BBRL", issuer: opts.issuer ?? "Braza Bank", issuer_address: ADDR, holders: 40, supply: 65399060, verified_via: "Bidirectional domain match", unmeasured: [], sig_ed25519: "aa" }] }));
     if (path === "/.well-known/xrp-ledger.toml") return new Response(opts.toml ?? TOML, { headers: { "content-type": opts.toml === HTML ? "text/html" : "text/plain" } });
     if (url.host === "api.xrpscan.com") return new Response(JSON.stringify([{ account: ADDR, name: "BBRL", domain: "bbrl.braza.com.br" }]), { headers: { "content-type": "application/json" } });
     return new Response("nope", { status: 404 });
@@ -104,7 +108,9 @@ describe("/api/rwa/evidence — doors", () => {
     stub();
     const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL&preview=1"));
     expect(r.status).toBe(200);
-    const { card } = await r.json();
+    const { card, regulatory_context } = await r.json();
+    expect(regulatory_context).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417,
+      current_law_claim_state: "REVIEW_REQUIRED", global_coverage: "UNESTABLISHED" });
     expect(card.preview).toBe(true);
     expect(card).not.toHaveProperty("sig_ed25519");
     expect(card).not.toHaveProperty("sha256");
@@ -143,13 +149,41 @@ describe("/api/rwa/evidence — doors", () => {
     expect(card.subject).toMatch(/^XRPL BBRL \(Braza Bank\) two-way domain PASS/);
   });
 
+  it("refuses an undeliverable card before submitting a payment", async () => {
+    const facilitator = vi.fn();
+    stub({ issuer: "x".repeat(4000), onFacilitator: facilitator });
+    const hdr = btoa(JSON.stringify({ x402Version: 1, scheme: "exact", network: "base", payload: {} }));
+    const response = await evidence(ctx("/api/rwa/evidence?asset=BBRL",
+      { X402_FACILITATOR_URL: "https://f.example" }, { "x-payment": hdr }));
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ settled: false, error: "uncheckable" });
+    expect(facilitator).not.toHaveBeenCalled();
+  });
+
   it("paid + Pages key: signs under #board-attestation-1 and a stranger verifies with the raw public key", async () => {
     stub({ facilitator: true });
     const kp = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
     const pkcs8 = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey))));
     const hdr = btoa(JSON.stringify({ x402Version: 2, scheme: "exact", network: "eip155:8453", payload: {} }));
-    const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL", { X402_FACILITATOR_URL: "https://f.example", BOARD_SIGN_KEY_PKCS8_B64: pkcs8 }, { "x-payment": hdr }));
+    const report = JSON.stringify({ schema: "csoai.frozen-live-comparison/1", corpus_root: frozen.corpus_root,
+      normaliser_version: frozen.normaliser_version, observed_at: "2026-01-01T00:00:00Z", documents: {},
+      by_provision: Object.fromEntries(Object.entries(frozen.anchors).map(([id, hash]) =>
+        [id, { frozen_sha256: hash, comparison: "COMPARABLE_CAPTURE_UNAVAILABLE", capture: null }])) });
+    const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL", { X402_FACILITATOR_URL: "https://f.example",
+      BOARD_SIGN_KEY_PKCS8_B64: pkcs8, ASSETS: { fetch: async () => new Response(report) } }, { "x-payment": hdr }));
     const card = await r.json();
+    expect(r.status, JSON.stringify(card)).toBe(200);
+    const encoded = r.headers.get("x-csoai-regulatory-receipt")!;
+    const retained = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const receipt = JSON.parse(new TextDecoder().decode(retained));
+    const receiptHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", retained))].map(b => b.toString(16).padStart(2, "0")).join("");
+    expect(card.payload.regulatory_context).toEqual({
+      sha256: receiptHash, checked_at: receipt.checked_at, report_sha256: receipt.report_sha256,
+    });
+    expect(receipt).toMatchObject({ current_law_claim_state: "REVIEW_REQUIRED", state: "REPORT_CHECKED", counts: { unavailable: 417 } });
+    expect(receipt.report_sha256).toBe([...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(report)))].map(b => b.toString(16).padStart(2, "0")).join(""));
+    expect(canonicalBytes(card).byteLength).toBeLessThanOrEqual(PAYLOAD_CAP_BYTES);
+    expect(r.headers.get("access-control-expose-headers")).toContain("x-csoai-regulatory-receipt");
     expect(card.did).toBe("did:web:csoai.org#board-attestation-1");
     expect(card.sig_ed25519).toMatch(/^[0-9a-f]{128}$/);
     const sig = Uint8Array.from(card.sig_ed25519.match(/../g).map((h: string) => parseInt(h, 16)));

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestGet as get, onRequestPost as post, KIND, SURFACE } from "./marking-evidence";
 import { ART50_2_TEXT, ART111_4_TEXT } from "../../_lib/art50Law";
-import { verifyLeaf } from "../../_lib/cardSign";
+import { canonicalBytes, sha256Hex, verifyLeaf } from "../../_lib/cardSign";
 import { ESTATE_PAY_TO } from "../_x402_config";
 import { ART50_SCOPE, ART50_SCOPE_SIGNED } from "../../_lib/art50Scope";
 import { verifyCardV0 } from "../../_lib/cardV0Verify";
@@ -62,6 +62,15 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(b.measurement.statements[0]).toBe("marking detected by method c2pa.manifest-store");
     expect(b.card).toBeUndefined();
     expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
+  });
+
+  it("lets a free preview explicitly request the same official check and records a hold when the report is unavailable", async () => {
+    stubFetch();
+    const read = async (extra: string) => (await get(ctx(`${EP}?preview=1${extra}&url=https://cdn.example/plain.png`))).json();
+    const ordinary = await read("");
+    expect(ordinary.law.regulatory_context.official_at_use).toBeUndefined();
+    const checked = await read("&publisher_check=1");
+    expect(checked).toMatchObject({ mode: "preview", signed: false, law: { regulatory_context: { official_at_use: { current_source_claim: "HOLD_NO_VALIDATED_REPORT" } } } });
   });
 
   it("carries the verbatim Article 50(2) text, its sha256, the EUR-Lex URLs and the dates with their verbatim basis — and no fine ceiling", async () => {
@@ -268,6 +277,13 @@ describe("invoice rail — ?commissioned_by=<org>&invoice=gbp", () => {
     expect(b.signed).toBe(true);
     expect(b.card.did).toBe("did:web:csoai.org#board-attestation-1");
     expect(b.card.unmeasured).not.toContain("sig_ed25519");
+    const regulatory = b.law.regulatory_context;
+    expect(regulatory).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, global_coverage: "UNESTABLISHED" });
+    expect(b.card.payload.regulatory_context).toEqual({
+      sha256: await sha256Hex(canonicalBytes(regulatory)), current_law_claim_state: "REVIEW_REQUIRED",
+    });
+    expect(await sha256Hex(canonicalBytes({ ...regulatory, global_coverage: "ESTABLISHED" })))
+      .not.toBe(b.card.payload.regulatory_context.sha256);
     const v = await verifyLeaf(b.card.payload, b.card.sha256, b.card.sig_ed25519, pubHex);
     expect(v).toEqual({ sha_ok: true, sig_ok: true });
     expect(b.card.payload.fetched_at).toBe(b.card.as_of);

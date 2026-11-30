@@ -1,5 +1,5 @@
 import { postSettlementStore, postObservationState } from "../_bookkeeping_budget";
-import { recordPaidResponse, markPaidUndeliveredResponse } from "../_x402_delivery_record";
+import { recordPaidResponse } from "../_x402_delivery_record";
 /**
  * GET /api/rwa/evidence?asset=<symbol|issuer_address> — per-request signed evidence card of ONE
  * XRPL asset's deterministic on-ledger state. Sold to machines over the existing x402 rail
@@ -36,10 +36,12 @@ import {
 } from "../_x402";
 import { railMode } from "../_x402_config";
 import { signPayload, canonicalBytes, sha256Hex, PAYLOAD_CAP_BYTES } from "../../_lib/cardSign";
+import { frozenComparisonReceipt, type AssetBinding } from "../../_lib/frozenComparisonReceipt";
+import { mapBindingsFor } from "../../_lib/provisionBinding";
 import { RWA_EVIDENCE_DESCRIPTION } from "../_x402_descriptions";
 import { readCardsBundle } from "../_cards_bundle";
 
-type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
+type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
 
 export const SCHEMA = "https://councilof.ai/schema/card-v0.json";
 export const KIND = "csoai.eater.xrpl-issuer/0.1";
@@ -285,6 +287,7 @@ export function fitToCap(payload: Record<string, unknown>, limit: number = PAYLO
   if (size() <= limit) return p;
   // 4. Last resort — never the facts.
   delete p.checked;
+  if (size() > limit && p.directory_domain_toml === null) delete p.directory_domain_toml;
   return p;
 }
 
@@ -350,10 +353,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     queryParamsSchema: { properties: { asset: { type: "string", description: "XRPL issued-asset symbol (see /api/xrpl) or issuer r-address" } }, required: ["asset"] },
     outputExample: { schema: SCHEMA, surface: "public.notice", subject: "XRPL <SYMBOL> (<issuer>) two-way domain <PASS|FAIL|UNCHECKABLE> + on-chain obligation", payload: { kind: KIND, state: "PROBED", account_root: { flags_decoded: {} }, onchain_obligation: {}, inputs_sha256: "<hex>" }, sha256: "<hex>", sig_ed25519: "<hex or null>", unmeasured: [] },
   });
-  const payment = preview ? { ok: false as const, reason: "preview" } : await verifyX402Payment(request, env, resourceUrl, accepts[0], { bazaar });
-
-  if (!preview && !payment.ok) {
-    return paymentRequiredResponseSigned(
+  const negotiate = () => verifyX402Payment(request, env, resourceUrl, accepts[0], { bazaar });
+  const challenge = (reason: string) => paymentRequiredResponseSigned(
       buildPaymentRequiredV2({
         resourceUrl,
         description,
@@ -370,13 +371,13 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
           free_preview: `${resourceUrl}&preview=1`,
           free_reader: `${origin}/api/xrpl`,
           rail: railMode(env),
-          not_paid_reason: payment.reason,
+          not_paid_reason: reason,
           catalog: `${origin}/api/x402`,
         },
       }),
       env,
     );
-  }
+  if (!preview && !hasPaymentHeader(request)) return challenge((await negotiate()).reason);
 
   if (!valid) {
     return json({ schema: "csoai.rwa-evidence/0.1", error: "bad_request", reason: "pass asset=<XRPL symbol from /api/xrpl or an r-address>", free_reader: `${origin}/api/xrpl`, preview: `${origin}/api/rwa/evidence?asset=<symbol>&preview=1` }, 400);
@@ -387,18 +388,24 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     return json({ schema: "csoai.rwa-evidence/0.1", error: "not_found", reason: `asset ${asset} is not in the public reader`, known_symbols: resolved.known, read_from: resolved.source, note: "Buyer-led: only assets the free reader already lists are evidenced. No payment was taken for a 404." }, 404);
   }
 
-  const settled = payment.ok ? payment.settlement || null : null;
-  const paidFailure = (reason: string, error = "uncheckable") => markPaidUndeliveredResponse(json({
-    schema: "csoai.rwa-evidence/0.1", error, state: "PAID_NOT_DELIVERED",
-    reason, settle: settled,
-    note: "Payment settled, but this output was not delivered. Preserve the settlement receipt and reconcile the transaction with CSOAI before any reissue; do not automatically retry or pay again.",
-  }, 500), payment.ok, payment.ok ? payment.paymentResponse : undefined);
+  // Prepare the exact deliverable before the facilitator can settle a payment.
+  const preparationFailure = (reason: string, error = "uncheckable") =>
+    json({ schema: "csoai.rwa-evidence/0.1", error, reason, settled: false }, 500);
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, KIND), !preview);
+  const receiptBytes = canonicalBytes(regulatory.receipt);
+  // The body remains one 3 KiB card. Its signed digest covers the retained UTF-8
+  // receipt sent in the header, including explicit missing and stale observations.
+  if (receiptBytes.length > 4500) return preparationFailure("Regulatory receipt exceeds transport limit");
+  const regulatoryHeaders = {
+    "x-csoai-regulatory-receipt": btoa(String.fromCharCode(...receiptBytes)),
+    "access-control-expose-headers": "x-csoai-regulatory-receipt",
+  };
   let built: Awaited<ReturnType<typeof buildPayload>>;
   try {
     built = await buildPayload(origin, resolved.row, resolved.reader_as_of, resolved.source.startsWith("http") ? resolved.source : `${origin}/api/xrpl`);
   } catch (e) {
     if (preview) throw e;
-    return paidFailure(e instanceof Error ? e.message : String(e));
+    return preparationFailure(e instanceof Error ? e.message : String(e));
   }
   const sym = String(resolved.row.symbol);
   const envelope = (payload: Record<string, unknown>) => ({
@@ -417,21 +424,27 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const worst = { ...envelope(built.payload), payload: {}, sha256: "0".repeat(64), sig_ed25519: "0".repeat(128), did: "did:web:csoai.org#board-attestation-1" };
   worst.unmeasured = [...worst.unmeasured, "sig_ed25519 (no Pages key)"];
   worst.tags = [...worst.tags, "unsigned"];
-  const payload = fitToCap(built.payload, PAYLOAD_CAP_BYTES - canonicalBytes(worst).byteLength);
+  // The retained body pins the receipt and raw report. Capture-age calculations
+  // replay from that timestamp; issuance-time HEAD observations travel in the retained header.
+  const cardInput = preview ? built.payload : { ...built.payload, regulatory_context: {
+    sha256: regulatory.sha256, checked_at: regulatory.receipt.checked_at, report_sha256: regulatory.receipt.report_sha256,
+  } };
+  const payload = fitToCap(cardInput, PAYLOAD_CAP_BYTES - canonicalBytes(worst).byteLength);
   const cardBase = envelope(payload);
 
   if (preview) {
     const sha256 = await sha256Hex(canonicalBytes(payload));
     const card = toPreview({ ...cardBase, sha256, sig_ed25519: null });
-    return json({ schema: "csoai.rwa-evidence/0.1", kind: "preview", card, buy: { resource: resourceUrl, how: "GET the resource → 402 → pay accepts[] (x402) → retry with X-PAYMENT", catalog: `${origin}/api/x402` }, rail: railMode(env) });
+    return json({ schema: "csoai.rwa-evidence/0.1", kind: "preview", card, regulatory_context: regulatory.receipt, regulatory_receipt_sha256: regulatory.sha256, buy: { resource: resourceUrl, how: "GET the resource → 402 → pay accepts[] (x402) → retry with X-PAYMENT", catalog: `${origin}/api/x402` }, rail: railMode(env) });
   }
 
   // Paid path — sign. Verdict words are a doctrine failure, so the card is refused, not softened.
   let leaf;
   try {
-    leaf = await signPayload(payload, env.BOARD_SIGN_KEY_PKCS8_B64);
+    const signature = await signPayload(payload, env.BOARD_SIGN_KEY_PKCS8_B64);
+    leaf = { ...signature, regulatoryHeaders };
   } catch (e) {
-    return paidFailure(e instanceof Error ? e.message : String(e));
+    return preparationFailure(e instanceof Error ? e.message : String(e));
   }
   const unmeasured = [...(payload.unmeasured as string[])];
   if (!leaf.sig_ed25519) unmeasured.push(/absent/.test(leaf.unsigned_reason || "") ? "sig_ed25519 (no Pages key)" : "sig_ed25519 (sign failed)");
@@ -441,12 +454,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const bytes = canonicalBytes(card);
   const text = new TextDecoder().decode(bytes);
   if (VERDICT_RE.test(text)) {
-    return paidFailure(`card carries a verdict word: ${text.match(VERDICT_RE)![0]}`, "refused");
+    return preparationFailure(`card carries a verdict word: ${text.match(VERDICT_RE)![0]}`, "refused");
   }
   if (bytes.byteLength > PAYLOAD_CAP_BYTES) {
-    return paidFailure(`card ${bytes.byteLength}B > ${PAYLOAD_CAP_BYTES}B cap`);
+    return preparationFailure(`card ${bytes.byteLength}B > ${PAYLOAD_CAP_BYTES}B cap`);
   }
 
+  const payment = await negotiate();
+  if (!payment.ok) return challenge(payment.reason);
   if (env.REVENUE_KV) {
     try {
       const n = Number((await postSettlementStore(env.REVENUE_KV,payment).get("count:issuances")) || "0") + 1;
@@ -461,6 +476,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "access-control-allow-origin": "*",
+      ...leaf.regulatoryHeaders,
       "x-csoai-card-sha256": leaf.sha256,
       "x-csoai-signed": leaf.sig_ed25519 ? "true" : "false",
       ...(payment.ok && payment.paymentResponse ? { "x-payment-response": payment.paymentResponse } : {}),
