@@ -109,7 +109,7 @@ describe("/api/rwa/evidence — doors", () => {
     const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL&preview=1"));
     expect(r.status).toBe(200);
     const { card, regulatory_context } = await r.json();
-    expect(regulatory_context).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417,
+    expect(regulatory_context).toMatchObject({ state: "REPORT_CHECKED", scoped_provisions: 417,
       current_law_claim_state: "REVIEW_REQUIRED", global_coverage: "UNESTABLISHED" });
     expect(card.preview).toBe(true);
     expect(card).not.toHaveProperty("sig_ed25519");
@@ -134,6 +134,13 @@ describe("/api/rwa/evidence — doors", () => {
     expect(r.headers.get("x-payment-response")).toBeTruthy();
     expect(r.headers.get("x-csoai-signed")).toBe("false");
     const card = JSON.parse(text);
+    const packed = Uint8Array.from(atob(r.headers.get("x-csoai-regulatory-receipt")!), c => c.charCodeAt(0));
+    const receiptStream = new Response(packed).body!;
+    const gzip = r.headers.get("x-csoai-regulatory-receipt-encoding") === "gzip";
+    const canonicalReceipt = await new Response(gzip ? receiptStream.pipeThrough(new DecompressionStream("gzip")) : receiptStream).arrayBuffer();
+    const receiptHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", canonicalReceipt)), b => b.toString(16).padStart(2, "0")).join("");
+    expect(receiptHash).toBe(card.payload.regulatory_context.sha256);
+    expect(JSON.parse(new TextDecoder().decode(canonicalReceipt)).charter_context).toBeDefined();
     expect(new TextEncoder().encode(text).byteLength).toBeLessThanOrEqual(PAYLOAD_CAP_BYTES);
     expect(text).toBe(new TextDecoder().decode(canonicalBytes(card))); // body IS the canonical bytes
     expect(card.schema).toBe(staged.schema);

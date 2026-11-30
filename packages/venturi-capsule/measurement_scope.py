@@ -29,6 +29,34 @@ def read_report():
     return report
 
 
+def validate_publisher_collections(collections, observed):
+    if not isinstance(collections, dict) or set(collections) != {'ca_federal'}:
+        raise ValueError('Unknown publisher collection')
+    ca = collections['ca_federal']
+    if ca.get('applicability') != 'UNASSESSED':
+        raise ValueError('Unexpected Canadian legal claim')
+    if ca.get('state') == 'UNAVAILABLE':
+        if set(ca) != {'state', 'reason', 'applicability'} or not isinstance(ca['reason'], str):
+            raise ValueError('Invalid unavailable publisher receipt')
+        return
+    if (any(not re.fullmatch('[a-f0-9]{40}', ca[k]) for k in ('official_head', 'indexed_commit', 'frozen_commit'))
+            or not re.fullmatch(r'https://raw\.githubusercontent\.com/CSOAI-ORG/corpus-watch/[a-f0-9]{40}/manifest\.json', ca['manifest_url'])
+            or not rc.HEX.fullmatch(ca['manifest_sha256'])
+            or rc.utc_time(ca['publisher_head_checked_at']) > observed
+            or ca['state'] != ('VERIFIED_CURRENT_PUBLISHER_REVISION' if ca['official_head'] == ca['indexed_commit'] else 'INDEX_BEHIND_PUBLISHER')):
+        raise ValueError('Invalid Canadian publisher reference')
+    classes = ca['comparison_counts']
+    languages = ca['section_rows_by_language']
+    documents = ca['document_counts']
+    current = {'UNCHANGED', 'TEXT_CHANGED', 'XML_OR_LABEL_CHANGED', 'NEW_IN_PUBLISHER_SNAPSHOT'}
+    if (set(languages) != {'eng', 'fra'} or set(documents) != {'files', 'without_section_elements'}
+            or set(classes) - current - {'ABSENT_FROM_PUBLISHER_SNAPSHOT'}
+            or any(type(n) is not int or n < 0 for group in (languages, documents, classes) for n in group.values())
+            or sum(languages.values()) != sum(classes.get(k, 0) for k in current)
+            or documents['without_section_elements'] > documents['files']):
+        raise ValueError('Canadian publisher counts disagree')
+
+
 def screen(report, measured_at):
     result = {'schema': PROFILE, 'claim_state': 'REVIEW_REQUIRED', 'worldwide_coverage': 'UNESTABLISHED',
               'batch_screened_at': measured_at, 'target_age_seconds': 60}
@@ -83,9 +111,12 @@ def screen(report, measured_at):
                 or any(type(n) is not int or n < 0 for n in spine['upstream_classes'].values())
                 or sum(spine['upstream_classes'].values()) != spine['provisions'] or rc.utc_time(spine['generated_at']) > now):
             raise ValueError('Invalid upstream regulatory snapshot reference')
+    if 'publisher_collections' in report:
+        validate_publisher_collections(report['publisher_collections'], observed)
     return {**result, 'state': 'FROZEN_V1_SCREENED', 'frozen_rows_accounted': len(rows),
             'observed_within_target': fresh, 'counts': dict(counts), 'report_sha256': hashlib.sha256(canonical(report)).hexdigest(),
-            'frozen_v3_inventory': report['frozen_v3_inventory'], 'global_spine': report['global_spine']}
+            'frozen_v3_inventory': report['frozen_v3_inventory'], 'global_spine': report['global_spine'],
+            **({'publisher_collections': report['publisher_collections']} if 'publisher_collections' in report else {})}
 
 
 def validate_acquisition(acquisition, snapshot, sealed_at):

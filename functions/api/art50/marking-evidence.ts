@@ -423,17 +423,17 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
-  const checkPublisher = preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice;
+  // No measurable input means no deliverable. Reject it before either the x402 facilitator or
+  // invoice-reference path is entered; payment may never precede deliverability validation.
+  if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
+
+  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice);
   const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
   const law = {
     ...await art50LawBlock(), regulatory_context: regulatory.receipt,
     receipt_verification: "POST the complete pack to /api/verify to check the receipt digest alongside the card signature.",
   };
   const description = ART50_MARKING_EVIDENCE_DESCRIPTION;
-
-  // No measurable input means no deliverable. Reject it before either the x402 facilitator or
-  // invoice-reference path is entered; payment may never precede deliverability validation.
-  if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
 
   // FREE preview — the full measurement, unsigned. Nothing withheld but the signature.
   if (preview) {
