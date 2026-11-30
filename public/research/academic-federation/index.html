@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c392e">
+<meta name="description" content="An open-source Council of AI experiment: reproduce source evidence, test GSPC measurement capsules and learn when a qualified human review is required.">
+<title>GSPC Research Commons | Independent Reproduction · Council of AI</title>
+<style>
+:root{--ink:#163a31;--muted:#51645e;--pale:#f7faf8;--line:#d5e2dc;--paper:#fff;--accent:#136e52;--focus:#b66d15}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--pale);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55}
+a{color:#11694b;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header{background:#0c392e;color:white}nav{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding:1rem 1.2rem}
+nav a{color:#e6f3ed}nav strong{letter-spacing:.04em}nav .links{display:flex;gap:1.3rem;flex-wrap:wrap}
+main{max-width:1120px;margin:auto;padding:0 1.2rem 5rem}.hero{padding:3.6rem 0 2.3rem;max-width:920px}.eyebrow{font-size:.8rem;letter-spacing:.11em;text-transform:uppercase;font-weight:750;color:var(--accent)}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.04em;line-height:1.1;margin:.45rem 0 1rem}h2{font-size:clamp(1.4rem,2.5vw,1.9rem);margin:.3rem 0 1rem}h3{font-size:1.12rem;margin:0 0 .6rem}.intro{font-size:1.2rem;color:#315c4d;max-width:800px}.minor{color:var(--muted);font-size:.92rem}.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.7rem}.btn{display:inline-block;background:var(--accent);border:1px solid var(--accent);color:#fff;text-decoration:none;padding:.74rem 1.05rem;border-radius:.55rem;font-weight:650;cursor:pointer;font:inherit}.btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}button{font-weight:650;font-size:.97rem}.btn:hover{filter:brightness(.92)}
+section{margin:1.6rem 0 2.5rem}.panel{background:#fff;border:1px solid var(--line);border-radius:.85rem;padding:1.35rem;box-shadow:0 2px 8px #0d36230a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:1rem}.grid.columns2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.pill{display:inline-block;color:#315a4e;background:#e9f3ee;border:1px solid #c9ded3;border-radius:99rem;padding:.25rem .55rem;font-size:.76rem;font-weight:700;letter-spacing:.015em}.steps{padding-left:1.4rem}.steps li{margin:.6rem 0}.rule{border-top:1px solid var(--line);margin:1.2rem 0}.callout{border-left:4px solid var(--accent);padding:1rem 1.2rem;background:#eef5f1;border-radius:0 .5rem .5rem 0;color:#244d3e}.warning{border-left-color:#986d28;background:#faf6ec}code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.91em;overflow-wrap:anywhere;background:#f1f5f3;padding:.11rem .25rem;border-radius:.2rem}
+.task{border:1px solid var(--line);padding:1.1rem;background:white;border-radius:.65rem}.task dl{margin:1rem 0}.task dt{color:var(--muted);font-size:.82rem}.task dd{margin:0 0 .65rem;overflow-wrap:anywhere}.task .digest{font-size:.81rem}.task a{font-size:.9rem}
+label{display:block;font-weight:700;margin:.8rem 0 .3rem}input,select{width:100%;max-width:100%;padding:.74rem;border:1px solid #a8beb4;border-radius:.4rem;background:white;color:var(--ink);font:inherit}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem;background:#f4f8f6;border:1px solid var(--line);padding:1rem;border-radius:.45rem;margin-top:.8rem;min-height:4rem}footer{border-top:1px solid var(--line);padding:1.5rem 1.2rem;text-align:center;font-size:.85rem;color:var(--muted)}
+@media(max-width:600px){.hero{padding:2.3rem 0 1rem}.grid.columns2{grid-template-columns:1fr}.panel{padding:1rem}.actions{gap:.6rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="Council navigation">
+  <strong>Council of AI <span aria-hidden="true">·</span> Research Commons</strong>
+  <div class="links"><a href="/academy/">Academy</a><a href="/dashboard/?tab=research">Experiments</a><a href="/gspc-verify">Verifier</a><a href="/">Home</a></div>
+</nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="main-title">
+  <div class="eyebrow">GSPC · Open research · Reproducibility</div>
+  <h1 id="main-title">Independent evidence starts with a reproducible result.</h1>
+  <p class="intro">Try an open, source-pinned measurement-capsule challenge. Learn to detect a changed source, preserve the original evidence and recognise when a real authorised human must review the result.</p>
+  <p class="minor"><span class="pill">Research-only pilot</span> No user account, private data upload, certification or claimed university partnership.</p>
+  <div class="actions">
+    <a class="btn" href="https://github.com/CSOAI-ORG/councilof-ai/issues/5155" rel="noopener noreferrer">Try the outside-replay challenge</a>
+    <a class="btn secondary" href="https://github.com/CSOAI-ORG/councilof-ai/pull/5154" rel="noopener noreferrer">Read the implementation</a>
+  </div>
+</section>
+<section aria-label="What this is and is not" class="callout">
+  <strong>What a result means:</strong> A matching SHA-256 value is an integrity claim about named bytes, not evidence that you actually ran a tool, not an independent attestation, and never proof of legal compliance, a professional credential, financial ownership or permission to execute an action.
+</section>
+<section aria-labelledby="journeys">
+  <h2 id="journeys">Choose your route</h2>
+  <div class="grid">
+    <article class="panel"><h3>Research contributor</h3><p>Run a reproducible public experiment, test a deliberately altered input and return a carefully scoped discrepancy.</p><a href="https://github.com/CSOAI-ORG/councilof-ai/issues/5155">Open the public contribution request</a></article>
+    <article class="panel"><h3>Educator or university lab</h3><p>Use existing read-only exercises and build a supervised module with your own academic and ethics approvals.</p><a href="/academy/">Explore Academy learning</a></article>
+    <article class="panel"><h3>Qualified reviewer</h3><p>Learn how corrections are referred and what authority checks must happen before real human approval.</p><a href="/api/hitl">Review the present H.I.M. boundary</a></article>
+    <article class="panel"><h3>Institution or sponsor</h3><p>Explore bounded evidence checks, paid research support and separate, institution-owned decision authority.</p><a href="/pilots/agent-authority/membership/">Explore institutional evidence services</a></article>
+  </div>
+</section>
+<section aria-labelledby="methods">
+  <h2 id="methods">Public quests and source pins</h2>
+  <p class="minor">The two tasks here refer to observations recorded on 30 November 2026. A changed live source is a finding to review, not an error to conceal.</p>
+  <div id="api-status" class="callout" role="status" aria-live="polite">Checking the public research catalogue…</div>
+  <div id="task-list" class="grid columns2" style="margin-top:1rem"></div>
+  <noscript><p>JavaScript is optional. The runnable tests and exact source pins are available in <a href="https://github.com/CSOAI-ORG/councilof-ai/pull/5154">the public research draft</a>.</p></noscript>
+</section>
+<section class="grid columns2" aria-label="Execution and result checking">
+  <div class="panel">
+    <h2>Reproduce on your own machine</h2>
+    <ol class="steps">
+      <li>Read the research scope and <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/research/academy-federated-replay-20261130/research/academic-federated-replay-2026-11-30/DRAFT-PARTICIPANT-TERMS.md">draft participation terms</a>.</li>
+      <li>Download the runnable files from the <a href="https://github.com/CSOAI-ORG/councilof-ai/pull/5154">draft repository branch</a> and run the Python unit tests.</li>
+      <li>Run the same two source-pinned tasks, preserve the environment and any first difference.</li>
+      <li>Report your reproducible result through <a href="https://github.com/CSOAI-ORG/councilof-ai/issues/5155">the public review issue</a> if you choose to participate. Do not submit personal or sensitive data.</li>
+    </ol>
+    <p class="minor">The archived 33 capsules, the 33 proposed Council roles and the 34 current GSPC axes are different constructs. Completing a task does not appoint a Council voter.</p>
+  </div>
+  <form id="digest-form" class="panel" autocomplete="off">
+    <h2>Check a reported source hash</h2>
+    <p class="minor">This stateless tool compares a hash you provide to the historical task pin. It does not fetch the source, store a submission, prove independent work or send a human-review request.</p>
+    <label for="quest">Choose source</label>
+    <select id="quest" required disabled><option>Catalogue loading…</option></select>
+    <label for="sha">Your observed SHA-256 (64 lowercase hex characters)</label>
+    <input id="sha" inputmode="text" minlength="64" maxlength="64" pattern="[a-f0-9]{64}" placeholder="Paste the exact SHA-256 you calculated" aria-describedby="hash-help" required>
+    <p class="minor" id="hash-help">Do not paste access tokens, private records, passwords or personally identifying information.</p>
+    <button class="btn" id="check-btn" type="submit" disabled>Check historical pin</button>
+    <output id="result" aria-live="polite">No claim submitted. An actual independent receiver must still check the evidence.</output>
+  </form>
+</section>
+<section aria-labelledby="cross-system">
+  <h2 id="cross-system">What connects to the Council stack?</h2>
+  <div class="grid">
+    <div class="panel"><h3>GSPC and Harness X</h3><p>Pin the applicable measurement method, evidence limitations and relevant axes. A task result is not a universal score.</p><a href="/api/gspc">See the measured board</a></div>
+    <div class="panel"><h3>Claim Maintenance and regulation</h3><p>Preserve point-in-time source versions. Changes require qualified comparison and review instead of automatic compliance assertions.</p><a href="/api/regulation">Read the cited deadline feed</a><p class="minor" id="law-status">The regulatory feed is bounded; current verification date not yet read.</p></div>
+    <div class="panel"><h3>MEOK and human oversight</h3><p>Route genuinely consequential cases only to authenticated, scoped human principals. Training badges and shared tokens do not grant approval.</p><a href="/api/hitl">View human-oversight scope</a></div>
+    <div class="panel"><h3>Research Commons and Experiment Studio</h3><p>Turn independent corrections, failed controls and real outside replays into reproducible methods and new learning tasks.</p><a href="/api/research-commons">Read source-discovery metadata</a></div>
+  </div>
+</section>
+<section class="callout warning">
+  <strong>Important deployment boundary:</strong> This page is a public research exercise only after normal Council release review. The linked participation terms remain a draft. No student enrolment, named expert assignment, institutional partnership, legal judgement, signed capsule or customer payment is recorded here.
+</section>
+</main>
+<footer>© Council of AI · Source integrity, reproducibility and accountable human decisions. <a href="/api/corrections">Corrections ledger</a> · <a href="/privacy/">Privacy</a></footer>
+<script>
+(function(){
+  "use strict";
+  var tasks = [];
+  var status = document.getElementById("api-status");
+  var list = document.getElementById("task-list");
+  var selector = document.getElementById("quest");
+  var check = document.getElementById("check-btn");
+  var form = document.getElementById("digest-form");
+  var output = document.getElementById("result");
+  function create(tag, cls, value){
+    var n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(value!==undefined)n.textContent=String(value);
+    return n;
+  }
+  function renderTask(item) {
+    var card=create("article","task");
+    var header=create("h3","",item.id);
+    var pill=create("span","pill",item.gspc_axis+" · "+item.regulatory_mode);
+    var heading=create("div","", "Historical source: ");
+    var link=create("a","",item.source.url);
+    link.href=item.source.url;link.rel="noopener noreferrer";
+    var digest=create("code","digest",item.source.sha256);
+    var date=create("p","minor","Observed: "+item.source.captured_at);
+    var states=create("p","minor","Previous research outcome: "+item.receiver_result);
+    var taskLink=create("a","", "Inspect exact task JSON");
+    taskLink.href=item.task_json;taskLink.rel="noopener noreferrer";
+    var gap=create("div","rule");
+    card.append(header,pill,heading,link,gap,digest,date,states,taskLink);
+    list.append(card);
+  }
+  fetch("/api/academic-federation",{headers:{"accept":"application/json"},credentials:"omit",cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("Catalogue not deployed or available");return r.json()})
+    .then(function(data){
+      if(data.state!=="PUBLIC_RESEARCH_ONLY" || !Array.isArray(data.tasks) || data.tasks.length!==2)throw new Error("Source catalogue not qualified");
+      tasks=data.tasks;
+      list.textContent="";
+      selector.textContent="";
+      tasks.forEach(function(t){
+        renderTask(t);
+        var op=document.createElement("option");op.value=t.id;op.textContent=t.id+" — "+t.gspc_axis;selector.append(op);
+      });
+      selector.disabled=false;check.disabled=false;
+      status.textContent="Catalogue available — two pinned, public source-replay exercises. No one is enrolled or authenticated.";
+    })
+    .catch(function(err){status.textContent="Research catalogue unavailable: "+String(err.message||err)+". Use the public GitHub exercise instead."});
+  form.addEventListener("submit",function(evt){
+    evt.preventDefault();
+    var task=tasks.find(function(t){return t.id===selector.value});
+    var value=document.getElementById("sha").value.trim();
+    if(!task || !/^[a-f0-9]{64}$/.test(value)){output.textContent="Enter exactly 64 lowercase hex characters and a recognised task.";return;}
+    check.disabled=true;output.textContent="Comparing your reported hash with the frozen reference…";
+    fetch("/api/academic-federation",{
+      method:"POST",credentials:"omit",cache:"no-store",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({
+        schema:"csoai.academic-digest-submission/0.1",
+        task_id:task.id,task_sha256:task.task_sha256,
+        observed_sha256:value,provenance_kind:"SELF_REPORTED",
+        claims_execution_approval:false,claims_certification:false
+      })
+    }).then(function(r){return r.json()}).then(function(x){
+      output.textContent="Result: "+String(x.state)+".\n"+String(x.next || "")+
+      "\nNo independent attestation or Council action has occurred.";
+    }).catch(function(){output.textContent="Check unavailable. Reproduce independently and retain the exact source bytes.";})
+      .finally(function(){check.disabled=false;});
+  });
+  fetch("/api/regulation",{headers:{"accept":"application/json"},credentials:"omit"})
+    .then(function(r){if(!r.ok)throw Error("unavailable");return r.json()})
+    .then(function(x){
+      document.getElementById("law-status").textContent="Council regulation feed reports verification as of "+String(x.verified_as_of || "unknown")+
+        ". This is not an all-global live legal determination; current applicability requires qualified review.";
+    }).catch(function(){
+      document.getElementById("law-status").textContent="Regulatory feed unavailable; no current legal determination can be made here.";
+    });
+})();
+</script>
+</body>
+</html>
