@@ -474,6 +474,88 @@ class EconomicContextControls(unittest.TestCase):
 
 
 class EconomicReceiptControls(unittest.TestCase):
+    def test_core_batch_diagnostic_first_failure_is_not_three_provider_failures(self):
+        from adapters import economic_components as ec, economic_receipt as er
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/"core"
+            calls=[]
+            def fail(url,request):
+                calls.append(url)
+                raise RuntimeError("private-provider-detail")
+            with self.assertRaises(RuntimeError):
+                ec.capture(folder,fetch=fail)
+            d=er.build(folder,None)
+            self.assertEqual(len(calls),1)
+            self.assertEqual(d["probed_sources"],0)
+            self.assertEqual(d["uncheckable_sources"],7)
+            self.assertEqual(d["review_candidates"],[])
+            self.assertEqual(d["core_batch_diagnostic"],{
+                "state":"COLLECTOR_REPORTED_INCOMPLETE",
+                "completed_sources":0,"stage":"FETCH",
+                "failed_source_id":"anthropic",
+                "not_reached_source_ids":list(ec.INDICATORS)})
+            self.assertNotIn("private-provider-detail",json.dumps(d))
+            self.assertFalse(d["writes_board"])
+
+    def test_core_batch_diagnostic_second_source_invalid_preserves_atomic_hold(self):
+        from adapters import economic_components as ec, economic_receipt as er
+        fixture={"jsonrpc":"2.0","id":3,"result":{"structuredContent":{"result":{"period":"2026-05-01","regions":[
+            {"region_code":c,"anthropic_usage_index":1.5,"augmentation_pct":51,"automation_pct":49}
+            for c in ec.COUNTRIES]}}}}
+        calls=[]
+        def get(url,request):
+            calls.append(url)
+            return json.dumps(fixture).encode() if request else b"{}"
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/"core"
+            with self.assertRaises(ValueError):
+                ec.capture(folder,fetch=get)
+            d=er.build(folder,None)
+            self.assertEqual(len(calls),2)
+            self.assertFalse((folder/"manifest.json").exists())
+            self.assertEqual(d["core_batch_diagnostic"],{
+                "state":"COLLECTOR_REPORTED_INCOMPLETE",
+                "completed_sources":1,"stage":"VALIDATE",
+                "failed_source_id":"IT.NET.USER.ZS",
+                "not_reached_source_ids":["SL.UEM.TOTL.ZS"]})
+            self.assertTrue(all(x["candidate_count"] is None for x in d["sources"][:3]))
+            self.assertEqual(d["review_candidates"],[])
+
+    def test_core_batch_diagnostic_untrusted_or_legacy_marker(self):
+        from adapters import economic_receipt as er
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            marker=folder/"capture-failed.json"
+            for value in [
+                {"state":"UNCHECKABLE","completed_sources":1},
+                {"state":"UNCHECKABLE","completed_sources":True,"stage":"FETCH"},
+                {"state":"UNCHECKABLE","completed_sources":3,"stage":"FETCH"},
+                {"state":"UNCHECKABLE","completed_sources":0,"stage":"MANIFEST"},
+                {"state":"UNCHECKABLE","completed_sources":0,"stage":"private-provider-detail"},
+                {"state":"UNCHECKABLE","completed_sources":0,"stage":"FETCH","detail":"private-provider-detail"},
+            ]:
+                with self.subTest(value=value):
+                    marker.write_text(json.dumps(value))
+                    d=er.build(folder,None)
+                    self.assertEqual(d["core_batch_diagnostic"],{"state":"NOT_ESTABLISHED"})
+                    self.assertNotIn("private-provider-detail",json.dumps(d))
+                    self.assertEqual(d["review_candidates"],[])
+            marker.write_text('{"state":"UNCHECKABLE","completed_sources":0,"stage":"FETCH"}')
+            (folder/"manifest.json").write_text("{}")
+            self.assertEqual(er.build(folder,None)["core_batch_diagnostic"],{"state":"REPLAY_UNCHECKABLE"})
+
+    def test_core_batch_diagnostic_manifest_failure_has_no_failed_provider(self):
+        from adapters import economic_components as ec, economic_receipt as er
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            (folder/"capture-failed.json").write_text(json.dumps({
+                "state":"UNCHECKABLE","completed_sources":len(er.CORE_IDS),"stage":"MANIFEST"}))
+            self.assertEqual(er.build(folder,None)["core_batch_diagnostic"],{
+                "state":"COLLECTOR_REPORTED_INCOMPLETE",
+                "completed_sources":3,"stage":"MANIFEST",
+                "failed_source_id":None,"not_reached_source_ids":[]})
+            self.assertEqual(er.build(folder,None)["review_candidates"],[])
+
     def test_missing_batches_are_unknown_not_zero(self):
         from adapters import economic_receipt as er
         d=er.build(None,None)
