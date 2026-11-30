@@ -183,16 +183,22 @@ def capture(folder, fetch=fetch_capture, clock=lambda: datetime.now(timezone.utc
     folder = Path(folder)
     folder.mkdir(mode=0o700, parents=False, exist_ok=False)
     records = []
+    stage = "FETCH"
     try:
         for key, name, url, request in source_requests():
+            stage = "FETCH"
             raw = fetch(url, request)
+            stage = "VALIDATE"
             if not isinstance(raw, bytes) or not raw or len(raw) > MAX_CAPTURE_BYTES:
                 raise ValueError("invalid source byte count")
+            stage = "RETAIN"
             (folder / name).write_bytes(raw)
+            stage = "VALIDATE"
             if key == "anthropic":
                 parse_anthropic(raw)
             else:
                 parse_worldbank(raw, key)
+            stage = "RETAIN"
             record = {"kind": "anthropic" if key == "anthropic" else "worldbank",
                 "file": name, "url": url, "sha256": ce.sha256_hex(raw),
                 "observed_at": clock(), "license": "UNCHECKABLE"}
@@ -201,13 +207,14 @@ def capture(folder, fetch=fetch_capture, clock=lambda: datetime.now(timezone.utc
             else:
                 record["indicator"] = key
             records.append(record)
+        stage = "MANIFEST"
         manifest = {"sources": records}
         (folder / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     except Exception:
         # Raw responses already obtained are kept only in this private local
         # directory; no qualification manifest or fabricated zero is emitted.
         (folder / "capture-failed.json").write_text(json.dumps({
-            "state": "UNCHECKABLE", "completed_sources": len(records)}), encoding="utf-8")
+            "state": "UNCHECKABLE", "completed_sources": len(records), "stage": stage}), encoding="utf-8")
         raise
     return manifest
 

@@ -86,9 +86,46 @@ def summary(source, env, rows):
             "candidate_count":len(rows),"null_count":sum(x["value"] is None for x in rows)}
 
 
+def core_batch_diagnostic(folder):
+    """A bounded collector-declared diagnostic, not individual source evidence."""
+    folder = Path(folder)
+    unknown = {"state":"NOT_ESTABLISHED"}
+    try:
+        if (folder/"manifest.json").exists():
+            return {"state":"REPLAY_UNCHECKABLE"}
+        # The only admitted fields are fixed stage labels and a bounded count.
+        # Do not copy exception strings, URLs, raw bytes or extra marker fields.
+        with (folder/"capture-failed.json").open("rb") as f:
+            raw = f.read(4097)
+        if len(raw) > 4096:
+            return unknown
+        marker = ec.decode(raw)
+        if not isinstance(marker,dict) or set(marker)!={"state","completed_sources","stage"}:
+            return unknown
+        if marker["state"]!="UNCHECKABLE":
+            return unknown
+        count = marker["completed_sources"]
+        stage = marker["stage"]
+        if type(count) is not int or not 0 <= count <= len(CORE_IDS):
+            return unknown
+        if stage == "MANIFEST" and count == len(CORE_IDS):
+            failed = None
+            not_reached = []
+        elif stage in ("FETCH","VALIDATE","RETAIN") and count < len(CORE_IDS):
+            failed = CORE_IDS[count]
+            not_reached = CORE_IDS[count+1:]
+        else:
+            return unknown
+        return {"state":"COLLECTOR_REPORTED_INCOMPLETE","completed_sources":count,
+                "stage":stage,"failed_source_id":failed,"not_reached_source_ids":not_reached}
+    except Exception:
+        return unknown
+
+
 def build(core_dir, context_dir):
     rows={s:held(s) for s in ALL_IDS}
     candidates={s:[] for s in ALL_IDS}
+    diagnostic=None
     if core_dir is not None:
         try:
             core=ec.qualify(core_dir)
@@ -101,6 +138,7 @@ def build(core_dir, context_dir):
                 rows[source]=summary(source,env,components)
                 candidates[source]=review_candidates(source,env,components)
         except Exception:
+            diagnostic=core_batch_diagnostic(core_dir)
             for source in CORE_IDS:
                 rows[source]=held(source)
                 candidates[source]=[]
@@ -145,6 +183,8 @@ def build(core_dir, context_dir):
             "candidate_state":"UNMEASURED",
             "review_candidates":pending,"review_candidates_count":len(pending),
             "review_queue_submitted":False}
+    if diagnostic is not None:
+        result["core_batch_diagnostic"]=diagnostic
     return result
 
 
