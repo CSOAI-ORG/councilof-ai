@@ -148,11 +148,7 @@ const excludeOwnLeader = (a: AxisScore): PublicAxis => {
   } = a;
   return {
     ...rest,
-    // leader key OMITTED, never set to undefined: canonical() (site_attestation signer) emits
-    // an own undefined property as the literal `"leader":undefined`, while JSON.stringify drops
-    // the key — a payload signed that way can never verify from its served bytes
-    // (RECON-2026-0920-01). Omitting keeps served bytes identical and the preimage
-    // reconstructable.
+    // Keep the excluded leader absent from the public representation (RECON-2026-0920-01).
     // No separation determination stands on the public board once the tested leader is
     // removed. UNTESTED (not SEPARATED/TIE) keeps this axis out of the separated/tie/mean
     // tallies below, which is the honest count of what the public board can still assert.
@@ -1106,9 +1102,11 @@ export const onRequestGet: PagesFunction = async (context) => {
     try {
       const canonical = (o: unknown): string => {
         if (o === null || typeof o !== "object") return JSON.stringify(o);
-        if (Array.isArray(o)) return "[" + o.map(canonical).join(",") + "]";
+        if (Array.isArray(o)) return "[" + o.map((v) => v === undefined ? "null" : canonical(v)).join(",") + "]";
         const r = o as Record<string, unknown>;
-        return "{" + Object.keys(r).sort().map((k) => JSON.stringify(k) + ":" + canonical(r[k])).join(",") + "}";
+        // The public JSON omits undefined object values, including measured_in_lane on a filtered board.
+        const keys = Object.keys(r).filter((k) => r[k] !== undefined).sort();
+        return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonical(r[k])).join(",") + "}";
       };
       const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
       const der = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
