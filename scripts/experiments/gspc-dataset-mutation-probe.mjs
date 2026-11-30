@@ -7,6 +7,7 @@
  * No model training, inference, external dataset, actual human or remote call.
  */
 import { createHash } from "node:crypto";
+import { cardRegulatoryScreen } from "../mechanism/card-regulatory-screen.mjs";
 import { writeFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,9 +141,10 @@ if(process.argv[1]&&resolve(process.argv[1])===SELF){
   try{
     check(flags.out,"required --out");
     const report=runSyntheticMutationStudy();
+    report.regulatory_at_measurement = cardRegulatoryScreen(true);
     writeFileSync(resolve(flags.out),JSON.stringify(report,null,2)+"\n");
     console.log(JSON.stringify({schema:report.schema,document_count:report.document_count,
-      outcomes:report.cases.map(x=>({n:x.changed_documents,digest:x.external_baseline_digest_comparison,
+      outcomes:report.cases.map(x=>({n:x.changed_documents,digest:x.versioned_reference_digest_comparison,
         sampled:x.altered_documents_within_sample})),out:flags.out}));
   }catch(e){console.error(e.message??String(e));process.exitCode=2;}
 }

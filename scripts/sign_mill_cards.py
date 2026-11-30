@@ -50,6 +50,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "harness" / "gspc-top100"))
+sys.path.insert(0, str(HERE.parent / "packages/venturi-capsule"))
+import card_regulatory_screen  # noqa: E402
 from lib.estate_sign import canonical_bytes, load_key, sign_bytes  # noqa: E402
 from sign_financial_runs import BoardSignHTTPError, DID, sign_label_violation, sign_via_oidc_attested  # noqa: E402
 from verify_card import canonical_js_body_bytes  # noqa: E402
@@ -94,6 +96,31 @@ def local_content_address(body: dict) -> str | None:
     if pre != canonical_bytes(body):
         return None
     return hashlib.sha256(pre).hexdigest()
+
+
+def issued_source_bodies() -> set[str]:
+    """Index existing mill-signed outputs by the body the issuer received.
+
+    Recheck the two content addresses so an unbound source pointer cannot hide
+    a new input. A new regulatory snapshot alone must never reissue a prior run.
+    """
+    issued = set()
+    for path in DST.glob("signed-*.json"):
+        try:
+            card = json.loads(path.read_bytes())
+            body = card["body"]
+            issuance = body.get("regulatory_at_issuance")
+            if not isinstance(issuance, dict) or not card.get("signature"):
+                continue
+            if card.get("id") != local_content_address(body) or path != card_path(body["axis"], card["id"]):
+                continue
+            original = {key: value for key, value in body.items() if key != "regulatory_at_issuance"}
+            source = local_content_address(original)
+            if source is not None and issuance.get("source_body_sha256") == source:
+                issued.add(source)
+        except (KeyError, TypeError, ValueError, OSError):
+            continue
+    return issued
 
 
 def already_signed(axis: str, digest: str) -> Path | None:
@@ -327,12 +354,14 @@ def sign_via_oidc_with_retry(body: dict, signer=sign_via_oidc_attested,
     raise AssertionError("unreachable retry state")
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, acquire_regulations: bool = False) -> int:
     global DST, LEDGER
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source-dir", type=Path, help="sign only this isolated unsigned-card directory")
     parser.add_argument("--dest-dir", type=Path,
                         help="write signed cards (and SUPERSEDED.jsonl) here instead of public/interop/mill-cards-signed")
+    parser.add_argument("--measurement-snapshot", type=Path,
+                        help="previous release comparison JSON for a staged measurement predating the current snapshot")
     parser.add_argument("--evidence-dir", type=Path, help="directory holding admitted evidence and receipts")
     parser.add_argument("--require-hub-admission", action="store_true",
                         help="refuse non-RunPod cards without a current verified evidence receipt")
@@ -390,11 +419,16 @@ def main(argv: list[str] | None = None) -> int:
     failures = 0
     signed = 0
     superseding = 0
+    issued = issued_source_bodies()
     for fp in files:
         wrap = json.loads(fp.read_text(encoding="utf-8"))
         body = wrap.get("body")
         if not isinstance(body, dict):
             print(f"UNSIGNED {fp.name} — no body", file=sys.stderr)
+            failures += 1
+            continue
+        if "regulatory_at_issuance" in body:
+            print(f"UNSIGNED {fp.name} — issuer-owned field in input", file=sys.stderr)
             failures += 1
             continue
         is_runpod = isinstance(body.get("compute_evidence"), dict)
@@ -434,6 +468,42 @@ def main(argv: list[str] | None = None) -> int:
                 print("SKIP already-signed", hit.name, pre_digest[:16])
                 signed += 1
                 continue
+        if pre_digest is None:
+            print(f"UNSIGNED {fp.name} — no unambiguous source commitment", file=sys.stderr)
+            failures += 1
+            continue
+        if pre_digest in issued:
+            print("SKIP already-issued source", pre_digest[:16])
+            signed += 1
+            continue
+        try:
+            if "regulatory_at_measurement" in body:
+                staged_receipt = body["regulatory_at_measurement"]
+                archive = args.measurement_snapshot
+                if archive is None and args.evidence_dir is not None and isinstance(staged_receipt, dict):
+                    digest = staged_receipt.get("report_sha256")
+                    if digest:
+                        candidate = args.evidence_dir / card_regulatory_screen.archive_name(digest)
+                        if candidate.is_symlink():
+                            raise ValueError("Unsafe regulatory snapshot path")
+                        if candidate.is_file():
+                            archive = candidate
+                card_regulatory_screen.verify_staged(staged_receipt, archive)
+            receipt = (card_regulatory_screen.new_observation(DST) if acquire_regulations
+                       else card_regulatory_screen.at_check())
+        except (KeyError, TypeError, ValueError, OSError) as error:
+            print(f"UNSIGNED {fp.name} — regulatory screening failed ({type(error).__name__})", file=sys.stderr)
+            failures += 1
+            continue
+        if receipt["state"] != "FROZEN_V1_SCREENED":
+            print(f"UNSIGNED {fp.name} — missing verified screening snapshot", file=sys.stderr)
+            failures += 1
+            continue
+        body["regulatory_at_issuance"] = {**receipt, "source_body_sha256": pre_digest}
+        if len(canonical_bytes(body)) > MAX_PAYLOAD_BYTES:
+            print(f"UNSIGNED {fp.name} — screened card exceeds the 3 KB envelope", file=sys.stderr)
+            failures += 1
+            continue
         # OIDC: the trusted signer parses the payload in JavaScript and returns the
         # digest of the exact bytes it signed. Numeric JSON values do not retain
         # Python's int/float distinction across that boundary, so its attested
@@ -487,6 +557,7 @@ def main(argv: list[str] | None = None) -> int:
             "not_a_certificate": True,
         }
         dest.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+        issued.add(pre_digest)
         print("SIGNED", dest.name, digest[:16], "n", n)
         signed += 1
         if replaces:
@@ -523,4 +594,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(acquire_regulations=True))

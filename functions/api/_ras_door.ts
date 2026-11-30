@@ -163,7 +163,7 @@ export async function rasDoor(spec: RasDoorSpec): Promise<Response> {
     );
   }
 
-  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, spec.schema));
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, spec.schema), true);
   c.regulatory_context = regulatory.receipt;
   const signedPayload = { ...c.payload, regulatory_context: { sha256: regulatory.sha256, current_law_claim_state: "REVIEW_REQUIRED" } };
 
