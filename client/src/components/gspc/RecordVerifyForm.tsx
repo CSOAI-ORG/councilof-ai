@@ -283,7 +283,7 @@ export default function RecordVerifyForm({ variant = "dark", seed, seedNonce, on
       // The verification itself stays client-side and untouched: this POST carries no body and
       // is never awaited, and an INVALID or UNCHECKABLE outcome sends nothing.
       try {
-        void fetch("/api/verify-count", { method: "POST", keepalive: true }).catch(() => {});
+        void fetch("/api/verify-count", { method: "POST", keepalive: true, referrerPolicy: "no-referrer", credentials: "omit" }).catch(() => {});
       } catch { /* counting never gates */ }
     }
     onVerdict?.(bound.result);

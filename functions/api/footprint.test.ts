@@ -455,7 +455,7 @@ describe("/api/footprint — the same-origin rows", () => {
     expect(p.signed_cards).toMatchObject({ state: "READ", value: 335 });
     expect(p.github_stars).toMatchObject({ state: "READ", value: 4 });
     expect(p.qualified_distribution.state).toBe("UNMEASURED");
-    expect(p.observed_execution.state).toBe("UNMEASURED");
+    expect(p.observed_execution).toEqual(observedExecution(NOW, verifyExecutionsArtifact));
     expect(p.repeat_payers).toMatchObject({ state: "READ", value: 1, last_30d: 0 });
     expect(p.institutional_use.state).toBe("UNMEASURED");
   });
@@ -590,9 +590,8 @@ describe("observed_execution — aggregate-only verify executions from the commi
       expect(row).toMatchObject({ state: "UNMEASURED", value: null });
       expect(String(row.reason)).toContain("not zero");
     }
-    // the committed pointer names no bucket yet, so the served stage is UNMEASURED too
-    expect(verifyExecutionsArtifact.days?.length ?? 0).toBe(0);
-    expect(observedExecution(NOW).state).toBe("UNMEASURED");
+    // A committed artifact can change; empty fixtures above test the empty state.
+    expect(observedExecution(NOW)).toEqual(observedExecution(NOW, verifyExecutionsArtifact));
   });
 
   it("with real buckets, the stage is the artifact's own sum, as_of and window rule", () => {

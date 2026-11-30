@@ -49,6 +49,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: verify collector contract offline
+        run: python3 -m unittest discover -s scripts -p test_verify_count_collector.py
       - name: read the verify-exec daily buckets from the WORKER_STATE_KV namespace
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -58,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import datetime, json, os, pathlib, sys, urllib.parse, urllib.request
+          import datetime, json, os, pathlib, re, urllib.parse, urllib.request
 
           token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
           account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
@@ -68,70 +70,101 @@ jobs:
           as_of = now.strftime("%Y-%m-%dT%H:%M:%SZ")
           date = now.strftime("%Y-%m-%d")
 
-          def api(url):
+          def request_bytes(url, limit):
               req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
               try:
                   with urllib.request.urlopen(req, timeout=30) as r:
-                      body = json.load(r)
-              except Exception as e:  # an unreadable counter must fail loudly, never land as "no buckets"
-                  raise SystemExit(f"HALT: Cloudflare API read failed ({e.__class__.__name__}); landing nothing rather than a false 'no buckets'")
-              if not body.get("success"):
-                  raise SystemExit(f"HALT: Cloudflare API error: {body.get('errors')}")
-              return body.get("result")
+                      raw = r.read(limit + 1)
+                  if len(raw) > limit:
+                      raise ValueError("response limit")
+                  return raw
+              except Exception as e:
+                  raise SystemExit(f"HALT: Cloudflare API read failed ({e.__class__.__name__}); landing nothing")
+
+          def envelope(url):
+              try:
+                  body = json.loads(request_bytes(url, 4 * 1024 * 1024))
+              except (ValueError, UnicodeError):
+                  raise SystemExit("HALT: malformed Cloudflare JSON envelope")
+              if not isinstance(body, dict) or body.get("success") is not True or not isinstance(body.get("result"), list):
+                  raise SystemExit("HALT: unsuccessful or invalid Cloudflare list response")
+              return body
+
+          def bucket_value(url):
+              raw = request_bytes(url, 32)
+              # KV values are raw bytes, not Cloudflare JSON envelopes. The writer uses
+              # String(next), so accept its canonical safe-integer decimal representation.
+              if not re.fullmatch(rb"(0|[1-9][0-9]{0,15})", raw):
+                  raise SystemExit("HALT: noncanonical bucket value")
+              n = int(raw)
+              if n > 2**53 - 1:
+                  raise SystemExit("HALT: unsafe bucket integer")
+              return n
 
           days = []
-          if token and account:
-              # The namespace id is not committed in this repo: discover it by title.
-              namespace = None
-              page = 1
-              while namespace is None:
-                  found = api(f"https://api.cloudflare.com/client/v4/accounts/{account}/storage/kv/namespaces?per_page=100&page={page}") or []
-                  for ns in found:
-                      title = (ns.get("title") or "").lower()
-                      if "worker_state_kv" in title or "worker-state-kv" in title:
-                          namespace = ns
-                          break
-                  if not found or len(found) < 100:
-                      break
-                  page += 1
-              if namespace is None:
-                  print("WARNING: no WORKER_STATE_KV namespace found by title — nothing has ever been counted. "
-                        "Create the namespace, bind it in wrangler.jsonc, and this run stays 'no buckets'.")
-              else:
-                  print(f"namespace: {namespace.get('title')} ({namespace.get('id')})")
-                  prefix = "verify-exec:"
-                  cursor = ""
-                  keys = []
-                  while True:
-                      q = {"prefix": prefix, "per_page": "1000"}
-                      if cursor:
-                          q["cursor"] = cursor
-                      res = api(f"https://api.cloudflare.com/client/v4/accounts/{account}/storage/kv/namespaces/{namespace['id']}/keys?" + urllib.parse.urlencode(q)) or {}
-                      keys.extend(res.get("keys") or [])
-                      cursor = (res.get("result_info") or {}).get("cursor") or ""
-                      if not cursor:
-                          break
-                  cutoff = (now - datetime.timedelta(days=retention)).strftime("%Y-%m-%d")
-                  for entry in keys:
-                      name = entry.get("name") or ""
-                      bucket_date = name[len(prefix):]
-                      if len(bucket_date) != 10 or bucket_date.count("-") != 2:
-                          raise SystemExit(f"HALT: unexpected key in the counter namespace: {name!r}")
-                      if bucket_date < cutoff:
-                          print(f"dropped (older than {retention} d): {bucket_date}")
-                          continue
-                      value = api(f"https://api.cloudflare.com/client/v4/accounts/{account}/storage/kv/namespaces/{namespace['id']}/values/{urllib.parse.quote(name, safe='')}")
-                      try:
-                          executions = int(str(value).strip())
-                          if executions < 0:
-                              raise ValueError
-                      except ValueError:
-                          raise SystemExit(f"HALT: bucket {name} does not hold a non-negative integer: {str(value)[:80]!r}")
-                      days.append({"date": bucket_date, "executions": executions})
-                  days.sort(key=lambda d: d["date"])
+          if not token or not account:
+              raise SystemExit("HALT: missing Cloudflare configuration; nothing read or written")
+          namespace = None
+          base = f"https://api.cloudflare.com/client/v4/accounts/{account}/storage/kv/namespaces"
+          for page in range(1, 101):
+              found = envelope(f"{base}?per_page=100&page={page}")["result"]
+              if any(not isinstance(ns, dict) for ns in found):
+                  raise SystemExit("HALT: invalid namespace row")
+              matches = [ns for ns in found if str(ns.get("title", "")).lower() in ("worker_state_kv", "worker-state-kv")]
+              if len(matches) > 1 or (matches and namespace is not None):
+                  raise SystemExit("HALT: ambiguous WORKER_STATE_KV namespace")
+              if matches:
+                  namespace = matches[0]
+              if len(found) < 100:
+                  break
           else:
-              print("WARNING: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets are not set on this run — nothing read, status 'no buckets'.")
-
+              raise SystemExit("HALT: namespace pagination limit")
+          if namespace is None or not isinstance(namespace.get("id"), str) or not re.fullmatch(r"[a-fA-F0-9]{32}", namespace["id"]):
+              raise SystemExit("HALT: WORKER_STATE_KV namespace not uniquely established")
+          namespace_url = base + "/" + namespace["id"]
+          prefix = "verify-exec:"
+          cursor = ""
+          seen_cursors = set()
+          seen_keys = set()
+          keys = []
+          for page in range(100):
+              q = {"prefix": prefix, "limit": "1000"}
+              if cursor:
+                  q["cursor"] = cursor
+              res = envelope(namespace_url + "/keys?" + urllib.parse.urlencode(q))
+              for entry in res["result"]:
+                  name = entry.get("name") if isinstance(entry, dict) else None
+                  if not isinstance(name, str) or not name.startswith(prefix) or name in seen_keys:
+                      raise SystemExit("HALT: invalid or duplicate counter key")
+                  seen_keys.add(name)
+                  keys.append(name)
+              info = res.get("result_info")
+              if info is not None and not isinstance(info, dict):
+                  raise SystemExit("HALT: malformed cursor envelope")
+              cursor = (info or {}).get("cursor")
+              if cursor in ("", None):
+                  break
+              if not isinstance(cursor, str) or cursor in seen_cursors:
+                  raise SystemExit("HALT: invalid or repeated pagination cursor")
+              seen_cursors.add(cursor)
+          else:
+              raise SystemExit("HALT: key pagination limit")
+          cutoff = (now - datetime.timedelta(days=retention)).date()
+          for name in keys:
+              bucket_date = name[len(prefix):]
+              try:
+                  day = datetime.date.fromisoformat(bucket_date)
+                  if day.isoformat() != bucket_date or day > now.date():
+                      raise ValueError
+              except ValueError:
+                  raise SystemExit("HALT: invalid bucket date")
+              if day < cutoff:
+                  continue
+              executions = bucket_value(namespace_url + "/values/" + urllib.parse.quote(name, safe=""))
+              days.append({"date": bucket_date, "executions": executions})
+          days.sort(key=lambda d: d["date"])
+          if sum(d["executions"] for d in days) > 2**53 - 1:
+              raise SystemExit("HALT: unsafe retained sum")
           status = "measured" if days else "no buckets"
           note = (
               "Aggregate-only execution counts for the free, zero-auth card verifier. Each completed "
