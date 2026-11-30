@@ -74,7 +74,9 @@ jobs:
           python3 -c "import cryptography" 2>/dev/null || python3 -m pip install --quiet --user "cryptography>=42" 2>/dev/null || python3 -m pip install --quiet --user --break-system-packages "cryptography>=42"
           python3 tools/verify/test_verify_tools.py
       - name: Validator over the whole signed index, with tamper controls
-        run: python3 tools/verify/card_v01_validate.py --index https://councilof.ai/signed/card_index.json --tamper-control | tail -2
+        run: |
+          set -o pipefail
+          python3 tools/verify/card_v01_validate.py --index https://councilof.ai/signed/card_index.json --tamper-control | tail -2
       - id: pick
         name: Pick a signed-index card, a card-root card, and a tampered copy
         env:
@@ -119,7 +121,11 @@ jobs:
           echo "signed-index: $S_SIG / $S_INC / tamper $S_TAMP"
           echo "card-root:    $M_SIG / $M_INC / ots $M_OTS"
           echo "tampered:     $T_SIG / exit $T_EXIT"
-          test "$S_SIG" = VALID && test "$S_TAMP" = DETECTED
+          test "$S_SIG" = VALID
+          test "$S_TAMP" = DETECTED
           case "$S_INC" in INCLUDED|NOT_IN_SUPPLIED_ROOTS) ;; *) echo "unexpected inclusion state $S_INC"; exit 1;; esac
-          test "$M_SIG" = VALID && test "$M_INC" = INCLUDED && test "$M_OTS" = PRESENT
-          test "$T_SIG" = INVALID && test "$T_EXIT" = 1
+          test "$M_SIG" = VALID
+          test "$M_INC" = INCLUDED
+          test "$M_OTS" = PRESENT
+          test "$T_SIG" = INVALID
+          test "$T_EXIT" = 1
