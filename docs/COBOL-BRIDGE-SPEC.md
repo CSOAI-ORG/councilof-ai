@@ -1,7 +1,5 @@
 # COBOL Bridge — SPEC pointer
 
-Canonical SPEC (read-only sidecar, never writes core, no Starter pricing on measurement surfaces, domain 522 sits, do not attach):
+[Canonical sidecar specification](https://github.com/CSOAI-ORG/cobol-bridge-mcp/blob/main/SPEC.md)
 
-https://github.com/CSOAI-ORG/cobol-bridge-mcp/blob/main/SPEC.md
-
-`cobolbridge.ai` is **in build**. Apex HTTP 522 (Cloudflare origin timeout; custom domain not on Pages `cobolbridge-site`). Pages origin `cobolbridge-site.pages.dev` is 200 — marketing landing, not a mill. This pointer does not attach the domain. Not a GSPC cell. Living board remains `GET https://councilof.ai/api/gspc`.
+[The public landing page](https://cobolbridge.ai/) returned HTTP 200 on 2026-11-30. Pricing is excluded from measurement surfaces. The read-only sidecar remains in development. Payment and bank integrations are unmeasured. The separate Swift public-source census is served by GET /api/swift.
