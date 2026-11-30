@@ -28,7 +28,7 @@ export async function oecdPolicyReceipt(value: unknown, atUse: boolean, checkedA
     applicability:"UNASSESSED", full_publisher_index_reread_at_issuance:false };
   if (!atUse) return { ...receipt, state:"RETAINED_INDEX_COMPARISON" };
   try {
-    const res = await fetch(publisher,{headers:{accept:"application/json"}, redirect:"error",signal:AbortSignal.timeout(4000)});
+    const res = await fetch(publisher,{headers:{accept:"application/json"}, redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(4000)});
     if (!res.ok) throw Error();
     const body: unknown = await res.json();
     if (!object(body) || body.currentPage !== 1 || body.perPage !== 1 || !count(body.total)) throw Error();

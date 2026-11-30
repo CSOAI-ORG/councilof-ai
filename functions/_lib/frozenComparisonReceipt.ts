@@ -164,7 +164,7 @@ async function comparisonSource(assets: AssetBinding | undefined) {
     let response: Response | undefined;
     try {
       response = await assets.fetch(new Request("https://councilof.ai" + REPORT_PATH,
-        { redirect: "error", signal: AbortSignal.timeout(3000) }));
+        { redirect: "manual", signal: AbortSignal.timeout(3000) }));
     } catch {
       // Pages may expose the release asset over HTTP while its worker binding is unavailable.
     }

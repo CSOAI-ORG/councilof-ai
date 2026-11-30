@@ -30,7 +30,7 @@ export async function canadaSectionReceipt(value: unknown, atUse: boolean, check
   if (!atUse) return { ...capture, state: "RETAINED_CAPTURE" };
   try {
     const res = await fetch(HEAD_URL, { headers: { accept: "application/vnd.github+json", "user-agent": "CouncilOfAI-Regulatory-Measurement/1" },
-      redirect: "error", signal: AbortSignal.timeout(4000) });
+      redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(4000) });
     if (!res.ok || +(res.headers.get("content-length") || 0) > 16384) throw Error();
     const data: unknown = await res.json();
     if (!item(data) || data.ref !== "refs/heads/main" || !item(data.object) || data.object.type !== "commit" || !commit(data.object.sha)) throw Error();

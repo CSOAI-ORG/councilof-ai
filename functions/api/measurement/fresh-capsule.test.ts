@@ -146,6 +146,7 @@ describe("the door", () => {
     expect(body.capsule.sources).toBeUndefined();
     expect(body.capsule.observed.regulatory_context).toMatchObject({
       state: "REPORT_CHECKED", scoped_provisions: 417, current_law_claim_state: "REVIEW_REQUIRED",
+      official_at_use: { expected: 12, current_source_claim: "HOLD_UNCONFIRMED" },
     });
     expect(body.capsule.capsule_id).toBeNull();
     expect(body.doctrine).toBe("measurement, not endorsement");
