@@ -6,6 +6,7 @@ import { Router } from "wouter";
 import ExternalUseEvidence from "../components/ExternalUseEvidence";
 import { EXTERNAL_USE_EXAMPLES, EXTERNAL_USE_REVIEWED } from "../data/external-use";
 import INSTITUTIONS_REGISTER from "../../../public/interop/institutions-register.json";
+import { enquiryPreset, PILOT_MESSAGE } from "../lib/pilotEnquiry";
 import Traction, { workerReadback } from "./Traction";
 
 const source = readFileSync(new URL("./Traction.tsx", import.meta.url), "utf8");
@@ -25,6 +26,21 @@ describe("traction public-truth contract", () => {
     expect(html).toContain("A catalogue entry is not human authority");
     expect(html).toContain("A valid publisher signature does not independently reproduce the measurement");
     expect(html).toContain("No score, membership or download count establishes certification, funding or customer adoption");
+  });
+
+  it("connects public evidence to a runnable example and a scoped pilot draft", () => {
+    const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/traction", children: createElement(Traction) }));
+    expect(html).toContain("independent-verifier-trial.md#recompute-a-capsule-batch-offline");
+    expect(html).toContain('href="/pilots/agent-authority/membership/"');
+    expect(html).toContain('href="/contact/?arm=pilot&amp;source=traction"');
+
+    const draft = enquiryPreset("?arm=pilot&source=traction");
+    expect(draft?.message).toContain("Decision and target date:");
+    expect(draft?.message).toContain("Evidence source you can authorise for review:");
+    expect(draft?.message).toContain("What would count as an acceptable result?");
+    expect(draft?.message).toContain("Entry page: Council of AI public evidence.");
+    expect(enquiryPreset("?arm=pilot")?.message).toBe(PILOT_MESSAGE);
+    expect(enquiryPreset("?arm=pilot&source=spoofed")?.message).toBe(PILOT_MESSAGE);
   });
 
   it("derives operating and commercial counters from public JSON", () => {
