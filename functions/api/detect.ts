@@ -26,10 +26,13 @@ import { headFromGet } from "./_head";
 import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
 import { mapBindingsFor } from "../_lib/provisionBinding";
 
+import issuerDid from "../../public/.well-known/did.json";
+import { BOARD_ATTESTATION_DID } from "../_lib/cardSign";
+
 interface Env {
   ASSETS?: AssetBinding;
   BOARD_ATTESTATION_KEY_PKCS8_B64?: string;
-  ASSESS_SIGNING_KEY_PKCS8_B64?: string;
+  BOARD_SIGN_KEY_PKCS8_B64?: string;
 }
 
 const AI_SOURCE_TOKENS = [
@@ -162,21 +165,33 @@ async function verifyManifest(manifest: Record<string, unknown>): Promise<{
   return { findings, isAiMarked, sourceType, signer, metadataVerified, integrityHeld };
 }
 
-async function signVerdict(env: Env, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const b64 = env.BOARD_ATTESTATION_KEY_PKCS8_B64 || env.ASSESS_SIGNING_KEY_PKCS8_B64;
-  if (!b64) {
-    return { unsigned: true, note: "no board key bound to this deployment — verdict returned UNSIGNED (honest gap, not a faked receipt)" };
+async function resolveBoardKey(env: Env) {
+  const published = issuerDid.verificationMethod.find(method => method.id === BOARD_ATTESTATION_DID);
+  const expectedX = published?.publicKeyJwk?.x;
+  if (!expectedX) return null;
+  for (const encoded of [env.BOARD_SIGN_KEY_PKCS8_B64, env.BOARD_ATTESTATION_KEY_PKCS8_B64]) {
+    if (!encoded) continue;
+    try {
+      const der = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+      const key = await crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, true, ["sign"]);
+      const jwk = await crypto.subtle.exportKey("jwk", key);
+      if (jwk.x === expectedX) return { key, der, publicX: expectedX };
+    } catch {
+      // A legacy binding can supply the same published public key.
+    }
   }
+  return null;
+}
+
+async function signVerdict(board: Awaited<ReturnType<typeof resolveBoardKey>>, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!board) return { unsigned: true, note: "No signing key matched the published board verification method." };
   try {
-    const der = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const key = await crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, true, ["sign"]);
-    const sig = hex(await crypto.subtle.sign("Ed25519", key, new TextEncoder().encode(canon(payload))));
-    const jwk = (await crypto.subtle.exportKey("jwk", key)) as JsonWebKey;
+    const sig = hex(await crypto.subtle.sign("Ed25519", board.key, new TextEncoder().encode(canon(payload))));
     return {
       alg: "Ed25519",
-      signer: "did:web:csoai.org#board-attestation-1",
+      signer: BOARD_ATTESTATION_DID,
       sig,
-      public_key_x: jwk.x,
+      public_key_x: board.publicX,
       sig_input: "canonical JSON (recursively sorted keys, no whitespace) of the verdict payload",
       verify: "fetch /.well-known/did.json → #board-attestation-1 → recompute canonical JSON and verify Ed25519",
     };
@@ -235,20 +250,19 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
     issued_at,
     issuer: "CSOAI Ltd (UK 16939677)",
   };
-  const receipt = await signVerdict(ctx.env, payload);
+  const boardKey = await resolveBoardKey(ctx.env);
+  const receipt = await signVerdict(boardKey, payload);
 
   // Also emit the standard in-toto/DSSE receipt (ecosystem-verifiable) when a key
   // is bound — same envelope auditors/`cosign`-style tools read.
   let receiptDsse: Record<string, unknown> | null = null;
-  const keyB64 = ctx.env.BOARD_ATTESTATION_KEY_PKCS8_B64 || ctx.env.ASSESS_SIGNING_KEY_PKCS8_B64;
-  if (keyB64) {
+  if (boardKey) {
     try {
-      const der = Uint8Array.from(atob(keyB64), (c) => c.charCodeAt(0));
       const stmt = await toInTotoStatement(payload, {
         subjectName: "ai-content-detection",
         predicateType: DETECTION_PREDICATE,
       });
-      receiptDsse = await toDsse(stmt, der, "did:web:csoai.org#board-attestation-1");
+      receiptDsse = await toDsse(stmt, boardKey.der, BOARD_ATTESTATION_DID);
     } catch {
       receiptDsse = null;
     }

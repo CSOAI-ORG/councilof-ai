@@ -44,8 +44,9 @@ class SourceRefreshTest(TestCase):
         sample = v.make_capsule('example', 'subject', 'claim', {}, {}, {}, {}, 'UNMEASURED', [], '2026-11-01T01:00:00Z')
         source = scope.read_report()
         receipt = {'mode':'REFRESH_IN_PROGRESS', 'requested_at':source['observed_at'], 'completed_at':source['observed_at']}
-        with TemporaryDirectory() as folder:
-            batch = v.write_batch(folder, 'example', 'example', [sample], {}, capture_for_run=lambda: (source, receipt))
+        with TemporaryDirectory() as folder, mock.patch.object(refresh, 'for_new_batch', return_value=(source, receipt)) as acquire:
+            batch = v.write_batch(folder, 'example', 'example', [sample], {})
+            acquire.assert_called_once_with()
             row = json.loads(gzip.decompress((Path(folder) / 'capsules.jsonl.gz').read_bytes()))
             self.assertEqual(row['sources']['measurement_sources']['regulatory_snapshot_sha256'], batch['regulatory_screen']['report_sha256'])
             self.assertNotEqual(row['capsule_id'],sample['capsule_id'])

@@ -16,4 +16,4 @@ The canonical event also binds the raw replay with observed.raw_receipt_sha256. 
 Fresh runs generate new timestamps and fixture identities, so historical byte hashes need not match. Compare scoped outcomes and negative controls. Source: https://github.com/CSOAI-ORG/councilof-ai/tree/ad3d28621addbb7ce58f8764871a7a96a9961c68
 Original CI run: https://github.com/CSOAI-ORG/councilof-ai/actions/runs/44854144079
 
-This is part of still-draft PR 4575. Its presence in GitHub does not mean a live deployment. Check public HTTP and actual bytes after approved release.
+The original evidence bundle was merged in [PR #4575](https://github.com/CSOAI-ORG/councilof-ai/pull/4575). Use the published SHA-256 manifest to verify the exact files served by this pilot.

@@ -24,7 +24,7 @@ class RegulatoryContextTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             result = v.write_batch(folder, "fixture", kind, [capsule], {},
                                    provision_map=({"mappings": rows}, manifest),
-                                   regulatory_captures={provision: capture})
+                                   regulatory_captures={provision: capture}, capture_for_run=None)
             context = result["regulatory_context"]
             self.assertEqual(context["mapped_capsules"], 1)
             self.assertEqual(context["by_provision"][provision]["comparison"], "MATCHED_FROZEN_DIGEST_AT_CAPTURE")
@@ -44,7 +44,7 @@ class RegulatoryContextTests(unittest.TestCase):
         capsule = v.make_capsule("local", "fixture", "test", {}, {}, {}, {},
                                  "VERIFIED", [], "2026-11-29T00:00:00Z")
         with TemporaryDirectory() as folder:
-            result = v.write_batch(folder, "unmapped", "local", [capsule], {})
+            result = v.write_batch(folder, "unmapped", "local", [capsule], {}, capture_for_run=None)
             self.assertEqual(result["regulatory_context"]["unmapped_capsules"], 1)
             self.assertEqual(result["regulatory_context"]["unmapped_state"], "PROVISION_MAPPING_UNESTABLISHED")
             for key in ('regulatory_context', 'charter_context', 'regulatory_snapshot', 'regulatory_screen'):

@@ -438,10 +438,17 @@ def verify_sidecar(record_path, signed_path):
             "signed_at": s["signature"].get("signed_at")}
 
 
-def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_captures=None, capture_for_run=None):
+def acquire_batch_sources():
+    from batch_source_refresh import for_new_batch
+    return for_new_batch()
+
+
+def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_captures=None, capture_for_run=acquire_batch_sources):
     """capsules.jsonl.gz (deterministic gzip, sorted by capsule_id) + record.json. Holds only (id, bytes) pairs.
     Every capsule the committed capsule-provision map maps (by adapter, or by kind for a route mapping) is bound
     here, so a new batch of a mapped producer carries provision ids; an unmapped adapter's capsules are unchanged.
+    New batches acquire regulatory and constitutional source pins by default. Pass capture_for_run=None
+    only to reproduce historical serialization without changing an existing capsule identity.
     provision_map: (map, manifest) to use instead of the repo's committed files (tests)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -539,14 +546,12 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
 
 def build(a):
     import adapters
-    from batch_source_refresh import for_new_batch
     mod = adapters.get(a.adapter or "mill_cross_runtime")
     stats = {}
     try:
         caps = mod.capsules(a.src, stats, aux=getattr(a, "aux", None))
         rec = write_batch(a.out, mod.NAME, mod.KIND, caps, lambda: mod.meta(a.src, stats),
-                          regulatory_captures=regulatory.load_captures(a.regulatory_captures) if getattr(a, "regulatory_captures", None) else None,
-                          capture_for_run=for_new_batch)
+                          regulatory_captures=regulatory.load_captures(a.regulatory_captures) if getattr(a, "regulatory_captures", None) else None)
     except adapters.PendingSource as e:
         print(json.dumps({"adapter": a.adapter, "state": "PENDING_SOURCE", "why": str(e)}))
         sys.exit(3)

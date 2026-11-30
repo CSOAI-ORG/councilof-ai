@@ -77,8 +77,9 @@ describe("capsule timestamps retain the dated scope of the reported anchors", ()
   });
 });
 
-it("does not serve the old schema-only edge representation on the canonical URL", async () => {
-  const oldKey = `https://councilof.ai/api/momentum?schema=${encodeURIComponent(SCHEMA)}`;
+it.each(["", "&representation=capsule-anchor-scope-2026-11-29"])(
+  "does not serve an older edge representation on the canonical URL (%s)", async (oldRepresentation) => {
+  const oldKey = `https://councilof.ai/api/momentum?schema=${encodeURIComponent(SCHEMA)}${oldRepresentation}`;
   const oldText = `index of ${DAY} · in Bitcoin block 970162`;
   const cached = new Map<string, Response>([[oldKey, json({ schema: SCHEMA, figures: [{ id: "capsules", detail: oldText }] })]]);
   const matched: string[] = [];
@@ -102,7 +103,7 @@ it("does not serve the old schema-only edge representation on the canonical URL"
     expect(payload.figures.find((f: { id: string }) => f.id === "capsules").detail).toContain("binding to these index bytes not established");
     expect(JSON.stringify(payload)).not.toContain(oldText);
     expect(matched[0]).not.toBe(oldKey);
-    expect(new URL(matched[0]).searchParams.get("representation")).toBe("capsule-anchor-scope-2026-11-29");
+    expect(new URL(matched[0]).searchParams.get("representation")).toBe("registry-cumulative-footer-2026-11-30");
     const calls = upstream.mock.calls.length;
     const reused = await onRequestGet(ctx as any);
     expect(reused.headers.get("x-momentum-cache")).toBe("HIT");

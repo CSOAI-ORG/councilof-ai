@@ -58,7 +58,8 @@ async function readPeer(peer: string, issuanceId: string, ledgerHash: string, fe
   try {
     const response = await fetcher(peer, {
       method: "POST",
-      redirect: "error",
+      // Workers supports manual redirects. readBody rejects 3xx without following them.
+      redirect: "manual",
       signal: AbortSignal.timeout(4500),
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ method: "ledger_entry", params: [{ ledger_hash: ledgerHash, mpt_issuance: issuanceId }] }),
