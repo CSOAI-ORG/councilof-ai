@@ -35,6 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness" / "gspc-top100"))
+sys.path.insert(0, str(ROOT / "packages/venturi-capsule"))
+import card_regulatory_screen
 from verify_card import canonical_body_bytes  # noqa: E402
 from verify_hub_mill_evidence import EvidenceError, admit, validate_signed_admission, write_immutable  # noqa: E402
 
@@ -334,6 +336,21 @@ def land(staged: Path, inbox: Path, signed_dir: Path, run_id: str,
         if ev_why:
             skipped.append({"file": f.name, "reason": ev_why})
             continue
+        receipt = b.get("regulatory_at_measurement")
+        if receipt is not None:
+            try:
+                digest = receipt.get("report_sha256") if isinstance(receipt, dict) else None
+                archive = f.parent / card_regulatory_screen.archive_name(digest) if digest else None
+                if archive is not None and archive.is_symlink():
+                    raise ValueError("Unsafe regulatory snapshot path")
+                archive = archive if archive is not None and archive.is_file() else None
+                card_regulatory_screen.verify_staged(receipt, archive)
+                if archive is not None:
+                    evidence_dir.mkdir(parents=True, exist_ok=True)
+                    write_immutable(evidence_dir / archive.name, archive.read_bytes())
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                skipped.append({"file": f.name, "reason": f"regulatory evidence admission failed: {error}"})
+                continue
         inbox.mkdir(parents=True, exist_ok=True)
         dest = inbox / f"unsigned-{str(b['axis'])[:8]}-{str(w['id'])[:12]}.json"
         if dest.is_file():

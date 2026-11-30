@@ -64,6 +64,15 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
   });
 
+  it("checks the publisher on ordinary and explicitly requested free previews and records unconfirmed reads", async () => {
+    stubFetch();
+    const read = async (extra: string) => (await get(ctx(`${EP}?preview=1${extra}&url=https://cdn.example/plain.png`))).json();
+    const ordinary = await read("");
+    expect(ordinary.law.regulatory_context.official_at_use.current_source_claim).toBe("HOLD_UNCONFIRMED");
+    const checked = await read("&publisher_check=1");
+    expect(checked).toMatchObject({ mode: "preview", signed: false, law: { regulatory_context: { official_at_use: { current_source_claim: "HOLD_UNCONFIRMED" } } } });
+  });
+
   it("carries the verbatim Article 50(2) text, its sha256, the EUR-Lex URLs and the dates with their verbatim basis — and no fine ceiling", async () => {
     stubFetch();
     const b = await (await get(ctx(`${EP}?preview=1&url=https://cdn.example/plain.png`))).json();
@@ -269,7 +278,7 @@ describe("invoice rail — ?commissioned_by=<org>&invoice=gbp", () => {
     expect(b.card.did).toBe("did:web:csoai.org#board-attestation-1");
     expect(b.card.unmeasured).not.toContain("sig_ed25519");
     const regulatory = b.law.regulatory_context;
-    expect(regulatory).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, global_coverage: "UNESTABLISHED" });
+    expect(regulatory).toMatchObject({ state: "REPORT_CHECKED", scoped_provisions: 417, global_coverage: "UNESTABLISHED" });
     expect(b.card.payload.regulatory_context).toEqual({
       sha256: await sha256Hex(canonicalBytes(regulatory)), current_law_claim_state: "REVIEW_REQUIRED",
     });

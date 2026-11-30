@@ -438,10 +438,17 @@ def verify_sidecar(record_path, signed_path):
             "signed_at": s["signature"].get("signed_at")}
 
 
-def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_captures=None):
+def acquire_batch_sources():
+    from batch_source_refresh import for_new_batch
+    return for_new_batch()
+
+
+def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_captures=None, capture_for_run=acquire_batch_sources):
     """capsules.jsonl.gz (deterministic gzip, sorted by capsule_id) + record.json. Holds only (id, bytes) pairs.
     Every capsule the committed capsule-provision map maps (by adapter, or by kind for a route mapping) is bound
     here, so a new batch of a mapped producer carries provision ids; an unmapped adapter's capsules are unchanged.
+    New batches acquire regulatory and constitutional source pins by default. Pass capture_for_run=None
+    only to reproduce historical serialization without changing an existing capsule identity.
     provision_map: (map, manifest) to use instead of the repo's committed files (tests)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -449,6 +456,7 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
     bindings = provision_files.bindings_for(adapter, kind, pmap, manifest)
     items, states, schemas = [], {}, set()
     regulatory_refs, regulatory_bound = {}, 0
+    snapshot, acquisition, pins = None, None, None
     for c in caps:
         if c["kind"] != kind:
             raise ValueError(f"adapter {adapter} emitted kind {c['kind']} != {kind}")
@@ -462,6 +470,16 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
                 raise ValueError(f"PROVISIONS_REFUSED {c['capsule_id']}: {bad[:3]}")
         elif "provisions" in c:
             raise ValueError(f"PROVISIONS_REFUSED {c['capsule_id']}: a 0.2 capsule carries no provisions field")
+        if capture_for_run is not None:
+            if not items:
+                snapshot, acquisition = capture_for_run()
+                report_hash = sha(measurement_scope.canonical(snapshot)) if snapshot is not None else None
+                pins = {'regulatory_snapshot_sha256': report_hash,
+                        'charter_profile_sha256': charter_context.charter_context()['profile_sha256']}
+            if capsule_id(c) != c['capsule_id'] or 'measurement_sources' in c['sources']:
+                raise ValueError('Invalid or already screened input capsule')
+            c = {**c, 'sources': {**c['sources'], 'measurement_sources': pins}}
+            c['capsule_id'] = capsule_id(c)
         regulatory_bound += regulatory.count_bindings(regulatory_refs, c)
         schemas.add(c["schema"])
         b = canon(c)
@@ -472,7 +490,8 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
         states[c["measurement_state"]] = states.get(c["measurement_state"], 0) + 1
     if not items:
         sys.exit(f"NO_INPUT: adapter {adapter} produced no capsules")
-    snapshot = measurement_scope.read_report()
+    if capture_for_run is None:
+        snapshot = measurement_scope.read_report()
     if regulatory_captures is None and snapshot is not None:
         regulatory_captures = {key: row['capture'] for key, row in snapshot['by_provision'].items()}
     context = regulatory.context_for(regulatory_refs, len(items) - regulatory_bound, regulatory_bound,
@@ -505,6 +524,9 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_c
     rec.update(meta() if callable(meta) else meta)  # callable: adapters fill their stats while being consumed
     rec['charter_context'] = charter_context.charter_context()
     rec['regulatory_snapshot'] = snapshot
+    if acquisition is not None:
+        rec['source_acquisition'] = acquisition
+        rec['capsule_source_pins'] = pins
     rec['regulatory_screen'] = measurement_scope.screen(snapshot, built)
     rec["regulatory_context"] = context
     if bindings and SCHEMA_V03 in schemas:  # the map bound this batch's capsules
@@ -751,11 +773,19 @@ def verify_batch(out, check_signature=True, did_document=None, include_receipt_f
     bound, unpinned, manifest = 0, [], None
     regulatory_refs = {}
     preserved_states, preserved_limits = [], {}
+    pins = rec.get('capsule_source_pins')
+    if pins is not None:
+        snapshot = rec.get('regulatory_snapshot')
+        if pins != {'regulatory_snapshot_sha256': sha(measurement_scope.canonical(snapshot)) if snapshot is not None else None,
+                    'charter_profile_sha256': rec['charter_context']['profile_sha256']}:
+            raise ValueError('Capsule source pins do not match the batch evidence')
     for l in iter_capsule_lines(out, rec):
         h.update(l); n_raw += len(l)
         if not l.strip():
             continue
         c = json.loads(l)
+        if c.get('sources', {}).get('measurement_sources') != pins:
+            raise ValueError('Individual capsule source pins disagree with its batch')
         if include_receipt_fields:
             preserved_states.append(c["measurement_state"])
             for limitation in c["limitations"]:

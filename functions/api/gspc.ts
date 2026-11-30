@@ -2,6 +2,9 @@
 // Restored from signed board / pre-PR#425 blob b4b3ab1788ec044156da0d4962189fe5f4dd975f.
 // Scores are verbatim — nothing invented. Split into private modules for deploy only.
 
+import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
+import { observed_at as regulatoryCaptureAt } from "../../public/mechanism/frozen-live-comparison.json";
+import { mapBindingsFor } from "../_lib/provisionBinding";
 import type { AxisScore } from "./_gspc_types";
 import { axisCountLine } from "./_boardCounts";
 import { METHODOLOGY_LIVE_URL, zenodoDoiStatus } from "../_lib/zenodoStatus";
@@ -556,7 +559,8 @@ export const onRequestGet: PagesFunction = async (context) => {
   // max-age=300 was always the declared intent; this makes it true.
   const cache = (caches as unknown as { default: Cache }).default;
   const cacheKey = new Request(url.toString(), { method: "GET" });
-  const cached = await cache.match(cacheKey);
+  const liveScreen = url.searchParams.get("regulatory_check") === "live";
+  const cached = liveScreen ? undefined : await cache.match(cacheKey);
   if (cached) return cached;
 
   // The PUBLIC view: our own models removed from every leader slot. Everything downstream
@@ -1064,9 +1068,26 @@ export const onRequestGet: PagesFunction = async (context) => {
   // CSOAI-owned model identifiers. When the edge signer is available the signature covers these
   // exact redacted bytes.
   const ownModelIdentifiers = collectOwnModelIdentifiers([AXES, MEASURED_ON, MEASURED_IN_LANE, body]);
+  // Board and citation reads replay the bundled dated capture. An explicit new screen
+  // probes publishers at issuance while preserving the original time of every axis.
+  const bindings = mapBindingsFor(null, "csoai.gspc-board/1");
+  const assets = (context.env as { ASSETS?: AssetBinding })?.ASSETS;
+  const regulatory = await frozenComparisonReceipt(liveScreen ? assets : undefined,
+    liveScreen ? new Date().toISOString() : regulatoryCaptureAt, bindings, liveScreen);
+  const screenUrl = new URL("/api/gspc", url.origin);
+  if (axis) screenUrl.searchParams.set("axis", axis);
+  screenUrl.searchParams.set("regulatory_check", "live");
   let publicBody: Record<string, unknown> | null = null;
   const makePublicBody = (): Record<string, unknown> => {
     const projected = redactOwnModelIdentifiers(body, ownModelIdentifiers) as Record<string, unknown>;
+    projected.regulatory_context = regulatory.receipt;
+    projected.regulatory_receipt_sha256 = regulatory.sha256;
+    projected.regulatory_screen = {
+      scope: "BOARD_PUBLICATION",
+      mode: liveScreen ? "PUBLISHER_CHECK_AT_ISSUANCE" : "DATED_RELEASE_CAPTURE",
+      live_url: screenUrl.toString(),
+      original_axis_measurements_rerun: false,
+    };
     projected.public_model_identifier_policy =
       "CSOAI-owned model names use deterministic numbered aliases in this response; source measurement cards and signed records are unchanged.";
     return projected;
@@ -1203,12 +1224,12 @@ export const onRequestGet: PagesFunction = async (context) => {
   const response = new Response(JSON.stringify(publicBody, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, max-age=300",
+      "cache-control": liveScreen ? "no-store" : "public, max-age=300",
       "access-control-allow-origin": "*",
     },
   });
   // Populate the edge cache without making the caller wait for it.
-  context.waitUntil(cache.put(cacheKey, response.clone()));
+  if (!liveScreen) context.waitUntil(cache.put(cacheKey, response.clone()));
   return response;
 };
 

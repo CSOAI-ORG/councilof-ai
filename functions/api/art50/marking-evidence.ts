@@ -17,6 +17,7 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  *   POST <raw bytes>                           buyer-supplied bytes (any non-JSON content-type)
  *   POST {"url"|"bytes_b64"|"manifest_b64"}    JSON form; manifest_b64 = manifest-only mode
  *
+ *   &preview=1&publisher_check=1               FREE: explicitly check the official publisher validators at use
  *   &preview=1                                 FREE: the same measurement, unsigned, no card sha
  *   (no flag)                                  x402 rail: 402 challenge (price lives only there)
  *                                              → paid: card-v0 leaf; inspect signature state
@@ -422,22 +423,24 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
-  const regulatory = await frozenComparisonReceipt(env.ASSETS, fetched_at, PROVISIONS);
+  // No measurable input means no deliverable. Reject it before either the x402 facilitator or
+  // invoice-reference path is entered; payment may never precede deliverability validation.
+  if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
+
+  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview || hasPaymentHeader(request) || invoice);
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
   const law = {
     ...await art50LawBlock(), regulatory_context: regulatory.receipt,
     receipt_verification: "POST the complete pack to /api/verify to check the receipt digest alongside the card signature.",
   };
   const description = ART50_MARKING_EVIDENCE_DESCRIPTION;
 
-  // No measurable input means no deliverable. Reject it before either the x402 facilitator or
-  // invoice-reference path is entered; payment may never precede deliverability validation.
-  if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
-
   // FREE preview — the full measurement, unsigned. Nothing withheld but the signature.
   if (preview) {
     return json({
       schema: KIND,
       mode: "preview",
+      publisher_check: "Add publisher_check=1 to this preview to request fresh checks of the named EU publisher representations.",
       signed: false,
       fetched_at,
       scope: ART50_SCOPE,

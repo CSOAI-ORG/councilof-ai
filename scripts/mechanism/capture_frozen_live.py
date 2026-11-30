@@ -14,6 +14,9 @@ import xml.etree.ElementTree as ET
 
 from legacy_quoted_spans import audit_nested_spans
 from frozen_parser import compare, extract
+from capture_japan_articles import capture as capture_japan_articles
+from capture_oecd_policy import capture as capture_oecd_policy
+from capture_canada_sections import capture as capture_canada_sections
 from capture_global_spine import capture as capture_global_spine
 from normaliser_v1 import NORMALISER_VERSION, corpus_root, provision_hash
 
@@ -61,6 +64,10 @@ def fetch(url, rdf=False, retain=None):
         if response.status != 200 or not 0 < len(raw) <= size or response.headers.get_content_type() not in allowed:
             raise ValueError('Unexpected representation, size or status')
         meta = {'source_url': response.geturl(), 'source_sha256': digest(raw), 'fetched_at': now()}
+        for header, field in [('ETag','etag'), ('Last-Modified','last_modified')]:
+            value = response.headers.get(header)
+            if value and len(value) <= 512:
+                meta[field] = value
     if retain:
         (retain / meta['source_sha256']).write_bytes(raw)
     return raw, meta
@@ -153,7 +160,7 @@ def observe(celex, anchors, retain):
             value, bounded, recipe = chosen
             row.pop('reason')
             row.update(bounded_extract=bounded, extraction_recipe=recipe)
-            row['capture'] = {**meta['selected'], 'source_version': selected, 'normaliser_version': NORMALISER_VERSION, 'normalised_sha256': value}
+            row['capture'] = {**{k: meta['selected'][k] for k in ('source_sha256','source_url','fetched_at')}, 'source_version': selected, 'normaliser_version': NORMALISER_VERSION, 'normalised_sha256': value}
             row['comparison'] = MATCH if row['frozen_sha256'] == value else DIFF
     except (OSError, ValueError, KeyError, ET.ParseError) as error:
         meta.update(state='SOURCE_OR_EXTRACTION_UNAVAILABLE', error=type(error).__name__)
@@ -174,7 +181,10 @@ def main():
     groups = collections.defaultdict(dict)
     for key, anchor in anchors.items():
         groups[key.split(':')[0]][key] = anchor
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        japan = pool.submit(capture_japan_articles, args.retain)
+        policies = pool.submit(capture_oecd_policy, args.retain)
+        canada = pool.submit(capture_canada_sections, args.retain)
         work = [pool.submit(observe, instrument, values, args.retain) for instrument, values in sorted(groups.items())]
         results = [future.result() for future in work]
     rows = {key: row for _, _, instrument in results for key, row in instrument.items()}
@@ -184,6 +194,8 @@ def main():
               'scope': 'Frozen v1 English extraction spans only. The selected linked edition can lag amendments; applicability, complete article text and worldwide coverage require separate evidence.'}
     if len(rows) != manifest['provisions'] or corpus_root({k: r['frozen_sha256'] for k, r in rows.items()}) != manifest['corpus_root']:
         raise ValueError('Output does not reproduce the exact frozen manifest')
+    report['policy_catalogues'] = {'oecd_ai': policies.result()}
+    report['publisher_collections'] = {'ca_federal': canada.result(), 'jp_egov': japan.result()}
     report['global_spine'] = capture_global_spine(args.retain)
     inventory_raw = (ROOT / 'public/interop/corpus-v3/manifest.json').read_bytes()
     inventory = json.loads(inventory_raw)

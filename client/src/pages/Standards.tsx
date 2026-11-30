@@ -127,6 +127,7 @@ export default function Standards() {
             Tell us the system, claim or decision you need to examine. We can agree the relevant
             sources, method, deliverable and limits within the existing measurement service.
           </p>
+          <p className="mt-4"><a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5124" className="font-semibold text-emerald-800 underline">Try the synthetic collateral evidence replay</a></p>
           <Button className="mt-5" asChild><Link href="/contact/">Request a scoped measurement</Link></Button>
         </section>
       </div>

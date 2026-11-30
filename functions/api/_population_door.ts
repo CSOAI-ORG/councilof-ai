@@ -131,7 +131,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const manifest = await makeDeliveryManifest(entry, reading, origin);
     return json(manifest, 200, { "x-csoai-rows-sha256": manifest.evidence.rows_sha256, "access-control-allow-headers": `content-type, ${EXPECTED_ROWS_HEADER}` });
   }
-  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, LEAF_KIND));
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, LEAF_KIND), paid || preview);
   const head = { ...toPreview(reading), regulatory_context: regulatory.receipt };
   // The 402's description is the CANONICAL text (functions/api/x402-descriptions.json pop_<id>) — the
   // bytes the manifest, llms.txt and the Bazaar extension's catalogue entry all carry (2026-09-28).

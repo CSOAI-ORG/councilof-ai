@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, sha256Hex } from "./cardSign";
 import { bindingFor } from "./provisionBinding";
@@ -89,8 +89,52 @@ describe("a measurement's comparison receipt", () => {
     expect(altered.global_spine?.state).toBe("UPSTREAM_UNAVAILABLE_OR_INVALID");
     expect(altered.frozen_v3_inventory?.state).toBe("INVENTORY_UNAVAILABLE_OR_INVALID");
   });
-  it("keeps the full expected denominator on upstream failure", async () => {
-    const data = await frozenComparisonReceipt(undefined, checked, binding);
-    expect(data.receipt).toMatchObject({ state: "REPORT_UNAVAILABLE", scoped_provisions: 417, report_sha256: null, counts: null });
+  it("uses official validation on requested issuance, and preserves measured data when official access fails", async () => {
+    const s = fixture(), raw = JSON.stringify(s);
+    const assets = { fetch: async () => new Response(raw) };
+    const get = vi.fn(async () => new Response(null, { headers: { etag: '"changed"' } }));
+    vi.stubGlobal("fetch", get);
+    try {
+      const preview = await frozenComparisonReceipt(assets, checked, binding);
+      expect(preview.receipt).not.toHaveProperty("official_at_use");
+      expect(get).not.toHaveBeenCalled();
+      const metadata = { ...s.documents["32024R1689"].selected, etag: '"before"' };
+      const report = { ...s, documents: { ...s.documents, "32024R1689": { ...s.documents["32024R1689"], selected: metadata } } };
+      const upstream = { fetch: async () => new Response(JSON.stringify(report)) };
+      const issued = await frozenComparisonReceipt(upstream, checked, binding, true);
+      expect(issued.receipt).toMatchObject({ state: "REPORT_CHECKED", current_law_claim_state: "REVIEW_REQUIRED",
+        official_at_use: { expected: 12, matched: 0, changed: 1, unknown: 11, current_source_claim: "HOLD_RECAPTURE" } });
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(issued.sha256).toBe(await sha256Hex(canonicalBytes(issued.receipt)));
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("binds the same dated January lineage as the portable capsule", async () => {
+    const r = await evaluate(fixture());
+    const bytes = readFileSync("packages/venturi-capsule/charter_profiles/2026-11-29.json");
+    expect(r.charter_context).toMatchObject({
+      profile_sha256: createHash("sha256").update(bytes).digest("hex"),
+      foundational_article: 1, foundational_principle: "The Maternal Covenant",
+      scope: "SOURCE_LINEAGE_ONLY",
+    });
+  });
+
+  it("recovers exact released bytes offline when the asset binding is absent or fails", async () => {
+    const raw = readFileSync("public/mechanism/frozen-live-comparison.json");
+    const checkedAfterRelease = new Date(Date.parse(JSON.parse(raw.toString()).observed_at) + 120_000).toISOString();
+    const network = vi.fn(async () => { throw new Error("unexpected network call"); });
+    vi.stubGlobal("fetch", network);
+    try {
+      for (const assets of [undefined, { fetch: async () => new Response(null, { status: 404 }) },
+        { fetch: async () => { throw new Error("binding unavailable"); } }]) {
+        const { receipt } = await frozenComparisonReceipt(assets, checkedAfterRelease, binding);
+        expect(receipt).toMatchObject({ state: "REPORT_CHECKED", report_transport: "BUNDLED_RELEASE_SNAPSHOT",
+          report_sha256: createHash("sha256").update(raw).digest("hex"), counts: { fresh_at_use: 0 },
+          scoped_provisions: 417, current_law_claim_state: "REVIEW_REQUIRED" });
+      }
+      const invalid = await frozenComparisonReceipt({ fetch: async () => new Response("{}") }, checked, binding);
+      expect(invalid.receipt.state).toBe("REPORT_INVALID");
+      expect(network).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
   });
 });

@@ -7,6 +7,8 @@ import re
 import sys
 import tempfile
 from collections import Counter, defaultdict
+from datetime import datetime
+from urllib.parse import urlsplit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,6 +84,59 @@ def simulation(provision, before, after):
             "assurance_fault_twin": outcomes}
 
 
+def catalogue_work(report, summary, read_pin):
+    pin = report["files_sha256"].get("discovery_candidates.jsonl")
+    if pin is None or summary.get("catalogue_capture_state") == "UNAVAILABLE":
+        return {"state": "CATALOGUE_CANDIDATES_UNAVAILABLE", "captured_candidates": None, "requests": []}
+    rows = [json.loads(line) for line in read_pin(pin).splitlines()]
+    upstream_state = report["catalogue_delivery"]["state"]
+    expected_state = "REVIEW_QUEUE_AVAILABLE" if rows else "NO_RETAINED_CANDIDATES"
+    if len(rows) != report["counts"]["discovery_candidates"] or upstream_state != expected_state:
+        raise ValueError("Catalogue candidate accounting failed")
+
+    requests = {}
+    for row in rows:
+        key, source, native = row["request_id"], row["source"], row["identifier"]
+        old, new, event = row["previous_digest"], row["digest"], row["event"]
+        presence = {"ENTRY_REVISED": (True, True), "ENTRY_ADDED_TO_INDEX": (False, True),
+                    "ABSENT_FROM_PUBLISHER_INDEX": (True, False), "ENTERED_OBSERVED_WINDOW": (False, True)}
+        if (not re.fullmatch("[a-z][a-z0-9-]{0,63}", source)
+                or not isinstance(native, str) or not 0 < len(native) <= 4096 or any(ord(c) < 32 for c in native)
+                or event not in presence or presence[event] != (old is not None, new is not None)
+                or row.get("observation_basis") not in ("PUBLISHER_INDEX_OBSERVATION", "PUBLISHER_VERSION_REPLAY")
+                or row.get("publication_kind") not in ("INSTITUTIONAL_DIRECTORY", "PUBLISHER_INDEX_METADATA", "LEGAL_RESEARCH_GUIDE")
+                or any(not isinstance(v, str) or not SHA.fullmatch(v)
+                                      for v in (old, new) if v is not None)
+                or row["route"] != "VERIFY_PUBLICATION_STATUS_AND_ASSESS_SCOPE"
+                or row["legal_applicability"] != "UNASSESSED"):
+            raise ValueError("Catalogue candidate cannot establish a review event")
+        identity = json.dumps([source, native, event, old, new, row["url"]], ensure_ascii=False, separators=(",", ":")).encode()
+        if key != digest(identity) or key in requests:
+            raise ValueError("Invalid or duplicate catalogue request identity")
+        if (any(not SHA.fullmatch(row[field]) for field in ("source_response_sha256", "source_index_sha256", "receipt_sha256"))
+                or any(type(row[field]) is not int or row[field] <= 0 for field in ("run_id", "run_attempt"))):
+            raise ValueError("Missing catalogue capture provenance")
+        url = urlsplit(row["url"])
+        observed = datetime.fromisoformat(row["observed_at"].replace("Z", "+00:00"))
+        if (url.scheme != "https" or not url.hostname or url.username or url.password
+                or observed.tzinfo is None or observed.utcoffset() is None):
+            raise ValueError("Invalid catalogue observation URL or time")
+        requests[key] = {k: row[k] for k in ("request_id", "source", "identifier", "url", "event", "previous_digest",
+                            "digest", "observed_at", "source_response_sha256", "source_index_sha256", "run_id",
+                            "run_attempt", "receipt_sha256", "route", "publication_kind", "observation_basis", "legal_applicability")}
+        if row["publication_kind"] == "LEGAL_RESEARCH_GUIDE":
+            requests[key]["scope"] = "RESEARCH_LOCATOR_ONLY"
+        if "publisher_listed_url" in row:
+            listed = urlsplit(row["publisher_listed_url"])
+            if listed.scheme not in ("http", "https") or not listed.hostname or listed.username or listed.password:
+                raise ValueError("Invalid publisher-listed directory URL")
+            requests[key]["publisher_listed_url"] = row["publisher_listed_url"]
+        requests[key].update(state="AWAITING_HUMAN_REVIEW", enactment_verified=False,
+                             correction_issued=False, measurement_state="UNMEASURED")
+    return {"state": upstream_state, "sha256": pin, "captured_candidates": len(rows),
+            "requests": [requests[k] for k in sorted(requests)]}
+
+
 def upstream_work(summary, directory, local_requests):
     state = (summary or {}).get("state", "NO_UPSTREAM_SNAPSHOT")
     if state != "UPSTREAM_OBSERVATION_VERIFIED" or directory is None:
@@ -151,9 +206,75 @@ def upstream_work(summary, directory, local_requests):
     return {"state": "VERIFIED_REVIEW_BRANCH_INPUT", "commit": summary["commit"],
             "rows_sha256": summary["rows_sha256"], "report_sha256": summary["report_sha256"],
             "provisions_examined": len(rows), "upstream_classes": dict(classes),
+            "official_catalogue": catalogue_work(report, summary, read_pin),
             "stale_drafts_state": stale_state, "stale_drafts_sha256": stale_pin,
             "stale_drafts_reviewable": sum(map(len, drafts.values())) if stale_state == "ROWS_VERIFIED" else None,
             "review_requests": sorted(queue, key=lambda row: row["provision_id"])}
+
+
+def canadian_impact(summary, directory):
+    if not summary or summary.get("state") not in ("VERIFIED_CURRENT_PUBLISHER_REVISION", "INDEX_BEHIND_PUBLISHER") or directory is None:
+        return {"state": "PUBLISHER_SECTIONS_UNAVAILABLE"}
+    def retained(pin):
+        if not isinstance(pin, str) or not SHA.fullmatch(pin):
+            raise ValueError("Invalid section collection pin")
+        content = (directory / pin).read_bytes()
+        if digest(content) != pin:
+            raise ValueError("Incorrect section collection bytes")
+        return content
+
+    import gzip
+    manifest = json.loads(retained(summary["manifest_sha256"]))
+    if (manifest["frozen_publisher_commit"], manifest["observed_publisher_commit"]) != (summary["frozen_commit"], summary["indexed_commit"]):
+        raise ValueError("Wrong Canadian revision pair")
+    pin = manifest["files"]["differences.jsonl.gz"]["sha256"]
+    changes = Counter()
+    replays = 0
+    examples = {}
+    for line in gzip.decompress(retained(pin)).splitlines():
+        path, key, kind, before, after = json.loads(line)
+        changes[kind] += 1
+        if before is not None and after is not None:
+            if before[2] == after[2]:
+                continue
+            case = simulation(path + "#" + key, before[2], after[2])
+            replays += 1
+            examples.setdefault(kind, {"path": path, "section": key, "simulation": case})
+    expected = {k: v for k,v in manifest["comparison_counts"].items() if k != "UNCHANGED"}
+    if changes != expected or manifest["comparison_counts"] != summary["comparison_counts"]:
+        raise ValueError("Canadian change ledger totals disagree")
+    return {"state": "SOURCE_IMPACT_REVIEW_AVAILABLE", "review_rows": sum(changes.values()),
+            "source_change_classes": dict(changes), "differences_sha256": pin,
+            "differences_url": summary["manifest_url"].removesuffix("manifest.json") + "differences.jsonl.gz",
+            "isolated_cache_invalidations": replays, "simulated_branches": 2 * replays, "examples": examples,
+            "case_dependency_mapping": "UNESTABLISHED", "production_delivery": "UNOBSERVED",
+            "legal_effect": "UNASSESSED", "human_decision_recorded": False, "correction_issued": False}
+
+
+def policy_impact(summary, directory):
+    if not summary or summary.get("state") != "INDEX_REPLAY_VERIFIED" or directory is None:
+        return {"state": "POLICY_INDEX_UNAVAILABLE"}
+    from capture_oecd_policy import unpack, BASELINE_SHA
+    def retained(pin):
+        if not SHA.fullmatch(pin):
+            raise ValueError("Invalid policy input digest")
+        data = (directory / pin).read_bytes()
+        if digest(data) != pin:
+            raise ValueError("Policy input bytes differ")
+        return data
+    manifest = json.loads(retained(summary["manifest_sha256"]))
+    meta = manifest["files"]["differences.json.gz"]
+    changes = unpack(retained(meta["sha256"]), meta["decompressed_sha256"])
+    classes = Counter(row[1] for row in changes)
+    expected = {k:v for k,v in summary["comparison_counts"].items() if k != "UNCHANGED"}
+    if (manifest["current_sha256"] != summary["index_sha256"] or manifest["baseline_sha256"] != BASELINE_SHA
+            or classes != expected or len({row[0] for row in changes}) != len(changes)):
+        raise ValueError("Policy reaction ledger does not replay")
+    return {"state": "POLICY_INDEX_REVIEW_AVAILABLE", "indexed_entries": summary["entries"],
+            "review_rows": len(changes), "source_change_classes": dict(classes),
+            "differences_sha256": meta["sha256"], "differences_url": summary["manifest_url"].removesuffix("manifest.json") + "differences.json.gz",
+            "routing": "CORPUS_WATCH_CATALOGUE_REVIEW", "legal_effect": "UNASSESSED",
+            "production_delivery": "UNOBSERVED", "human_decision_recorded": False, "correction_issued": False}
 
 
 def project(raw, root=ROOT, spine_dir=None):
@@ -221,6 +342,13 @@ def project(raw, root=ROOT, spine_dir=None):
             "comparison_sha256": digest(raw), "corpus_root": manifest_root,
             "routing_source_sha256": sources, "comparison_counts": dict(counts),
             "global_spine": upstream_work(report.get("global_spine"), spine_dir, reviews),
+            **({"publisher_collection_reviews": {"ca_federal": canadian_impact(report["publisher_collections"].get("ca_federal"), spine_dir)}} if "publisher_collections" in report else {}),
+            **({"japan_article_review": {"state": report["publisher_collections"]["jp_egov"]["state"],
+                "publication": report["publisher_collections"]["jp_egov"].get("manifest_url"),
+                "index_sha256": report["publisher_collections"]["jp_egov"].get("article_index_sha256"),
+                "action": "REVIEW_NAMED_CLAIM_AND_EDITION", "applicability": "UNASSESSED"}}
+               if "jp_egov" in report.get("publisher_collections", {}) else {}),
+            **({"policy_catalogue_reviews": {"oecd_ai": policy_impact(report["policy_catalogues"].get("oecd_ai"), spine_dir)}} if "policy_catalogues" in report else {}),
             "source_recovery_required": missing, "review_requests": reviews,
             "applicability": "REVIEW_REQUIRED", "production_delivery": "UNOBSERVED",
             "measurement_state": "UNMEASURED", "signed": False,

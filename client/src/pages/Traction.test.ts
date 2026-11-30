@@ -6,6 +6,7 @@ import { Router } from "wouter";
 import ExternalUseEvidence from "../components/ExternalUseEvidence";
 import { EXTERNAL_USE_EXAMPLES, EXTERNAL_USE_REVIEWED } from "../data/external-use";
 import INSTITUTIONS_REGISTER from "../../../public/interop/institutions-register.json";
+import { enquiryPreset, PILOT_MESSAGE } from "../lib/pilotEnquiry";
 import Traction, { workerReadback } from "./Traction";
 
 const source = readFileSync(new URL("./Traction.tsx", import.meta.url), "utf8");
@@ -25,6 +26,21 @@ describe("traction public-truth contract", () => {
     expect(html).toContain("A catalogue entry is not human authority");
     expect(html).toContain("A valid publisher signature does not independently reproduce the measurement");
     expect(html).toContain("No score, membership or download count establishes certification, funding or customer adoption");
+  });
+
+  it("connects public evidence to a runnable example and a scoped pilot draft", () => {
+    const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/traction", children: createElement(Traction) }));
+    expect(html).toContain("independent-verifier-trial.md#recompute-a-capsule-batch-offline");
+    expect(html).toContain('href="/pilots/agent-authority/membership/"');
+    expect(html).toContain('href="/contact/?arm=pilot&amp;source=traction"');
+
+    const draft = enquiryPreset("?arm=pilot&source=traction");
+    expect(draft?.message).toContain("Decision and target date:");
+    expect(draft?.message).toContain("Evidence source you can authorise for review:");
+    expect(draft?.message).toContain("What would count as an acceptable result?");
+    expect(draft?.message).toContain("Entry page: Council of AI public evidence.");
+    expect(enquiryPreset("?arm=pilot")?.message).toBe(PILOT_MESSAGE);
+    expect(enquiryPreset("?arm=pilot&source=spoofed")?.message).toBe(PILOT_MESSAGE);
   });
 
   it("derives operating and commercial counters from public JSON", () => {
@@ -61,7 +77,8 @@ describe("traction public-truth contract", () => {
   });
 
   it("dates outside evidence and keeps execution, contribution and citation within scope", () => {
-    expect(EXTERNAL_USE_REVIEWED).toBe("2026-11-27");
+    expect(EXTERNAL_USE_REVIEWED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(EXTERNAL_USE_REVIEWED >= "2026-11-30").toBe(true);
     const capsule = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "independent-a2a-capsule-reconstruction");
     expect(capsule).toMatchObject({
       revision: "5a20a98a9553fe3a007f500ddf204ff1567d6efe",
@@ -83,6 +100,13 @@ describe("traction public-truth contract", () => {
     expect(independentReproduction.boundary).toMatch(/upstream PR #60 remains open/);
     const citation = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "framing-space-citation")!;
     expect(citation.boundary).toMatch(/individual Internet-Draft, not an adopted IETF standard or RFC/);
+    const perItem = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "evaleval-per-item-maintainer-validation")!;
+    expect(perItem.detail).toContain("4,509");
+    expect(perItem.boundary).toContain("does not establish a new model evaluation");
+    const converted = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "evaleval-signed-card-conversion")!;
+    expect(converted.detail).toContain("24 of 24");
+    const figures = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "figure-statements-scitt-citation")!;
+    expect(figures.boundary).toContain("not an adopted IETF standard or RFC");
     for (const example of EXTERNAL_USE_EXAMPLES) {
       expect(example.sources.length).toBeGreaterThan(0);
       for (const reference of example.sources) expect(reference.href).toMatch(/^https:\/\//);
@@ -109,9 +133,12 @@ describe("traction public-truth contract", () => {
   it("keeps status and scope visible in both compact and full evidence views", () => {
     for (const compact of [true, false]) {
       const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/traction", children: createElement(ExternalUseEvidence, { compact }) }));
-      expect(html.match(/<article /g)).toHaveLength(5);
-      expect(html).toMatch(/datetime="2026-11-27"/i);
-      expect(html).toContain("27 November 2026");
+      expect(html.match(/<article /g)).toHaveLength(EXTERNAL_USE_EXAMPLES.length);
+      expect(html.toLowerCase()).toContain(`datetime="${EXTERNAL_USE_REVIEWED}"`);
+      expect(html).toContain(new Date(`${EXTERNAL_USE_REVIEWED}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+      expect(html).toContain("EvalEval accepted replayable GSPC per-item records");
+      expect(html).toContain("Measurement capsules cited in the Figure Statements draft");
+      expect(html).toContain("EvalEval contributor converted 24 signed measurement cards");
       expect(html).toContain("Specification-based reconstruction of one A2A capsule batch");
       expect(html).toContain("Merged into the W3C AIKR Community Group repository: 8 November 2026");
       expect(html).toMatch(/SAFE template author reviewed Council(?:&#x27;|&#39;|')s checker/);

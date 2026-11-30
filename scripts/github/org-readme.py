@@ -391,11 +391,11 @@ def derive() -> dict:
 
 # --------------------------------------------------------------------------- render helpers
 
-def board_image_row(f: dict) -> str:
+def board_image_row(f: dict, *, alt_text: str | None = None) -> str:
     ok = [b for b in f["badges"] if b["ok"]]
     if not ok:
         return f"_board image {UNCHECKABLE} at derive time — none of {', '.join(b['url'] for b in f['badges'])} answered 200 image/svg+xml._"
-    return "\n".join(f"[![{b['title'] or f['lid']}]({b['url']})](https://councilof.ai/api/gspc)" for b in ok)
+    return "\n".join(f"[![{alt_text or b['title'] or f['lid']}]({b['url']})](https://councilof.ai/api/gspc)" for b in ok)
 
 
 def badge_row(f: dict) -> str:
@@ -480,7 +480,7 @@ def integrity_table(f: dict) -> str:
     r, ci, w, c = f["root"], f["card_index"], f["witness"], f["corrections"]
     key = f["did"]["keys"].get("card-attestation-1", UNCHECKABLE)
     rows = [
-        "| layer | live now | where |",
+        "| layer | observed at snapshot capture | primary source |",
         "|---|---|---|",
         f"| 1 · Ed25519-signed measurement cards | **{n_or_unc(ci['n_cards'])}** cards (`n_cards == n_cells`: {ci['n_cards'] == ci['n_cells'] if ci['n_cards'] is not None else UNCHECKABLE}), one key `{short(ci['pubkey'], 8)}` = `did:web:csoai.org#card-attestation-1` | [`/signed/card_index.json`](https://councilof.ai/signed/card_index.json) · [how to verify](https://councilof.ai/signed/HOW-TO-VERIFY.md) |",
         f"| 2 · Signed Merkle public root | `{r['kind']}` · root `{short(r['merkle_root'], 12)}` · **{n_or_unc(r['card_count'])}** leaves (`card_count == len(card_sha256)`: {r['count_matches_list'] if r['count_matches_list'] is not None else UNCHECKABLE}) · as_of `{r['as_of']}` · signed: {r['signed']} | [`/root.json`](https://councilof.ai/root.json) · [how to verify the root](https://councilof.ai/signed/HOW-TO-VERIFY-ROOT.md) |",
@@ -496,7 +496,7 @@ def integrity_table(f: dict) -> str:
     note = ("\nFour populations appear above on purpose and are never reconciled here: the **signed-card index** "
             f"({n_or_unc(ci['n_cards'])} via `/signed/card_index.json`), the **living `/api/cards` registry** "
             f"({n_or_unc(f['card_store']['count'])}), the **public-root leaf count** ({n_or_unc(r['card_count'])} via `/root.json`), "
-            f"and the **Hub cells** (live GET `/api/hub-cards` → `.counts`; currently "
+            f"and the **Hub cells** (`/api/hub-cards` → `.counts` at capture: "
             f"{n_or_unc(f['hub']['cells'])}/{n_or_unc(f['hub']['measured'])}/{n_or_unc(f['hub']['unmeasured'])}). "
             f"Quote each with its URL. Ceremony: card verify ≠ root inclusion — signed-index/root identifier overlap = {overlap_text}; "
             f"never sell “{n_or_unc(ci['n_cards'])} in the root.”")
@@ -507,13 +507,13 @@ def revenue_line(f: dict) -> str:
     o = f["one_number"]
     if not o["present"]:
         return f"**Non-self payers:** {UNCHECKABLE} — `/api/revenue` did not answer at derive time."
-    return (f"**Non-self payers (publisher metric):** `{o['id']}` = **{n_or_unc(o['all_time'])}** all-time · {n_or_unc(o['last_30d'])} in 30 d · "
+    return (f"**Non-self payers (publisher snapshot):** `{o['id']}` = **{n_or_unc(o['all_time'])}** all-time · {n_or_unc(o['last_30d'])} in 30 d · "
             f"{n_or_unc(o['settlements'])} settlements · publisher status {o['status']} — read from [`/api/revenue`](https://councilof.ai/api/revenue). "
             "Payment principals do not establish independent customers, delivery, buyer acceptance or repeat use.")
 
 
 def surfaces_table(f: dict) -> str:
-    rows = ["| surface | what lands there | read back at derive time | carries the live root `as_of`? |", "|---|---|---|---|"]
+    rows = ["| surface | what lands there | read back at derive time | matched the root `as_of` at capture? |", "|---|---|---|---|"]
     for s in f["surfaces"]:
         cur = {True: "**yes**", False: "no — behind", None: "n/a"}[s["current"]]
         rows.append(f"| **{s['surface']}** [`{s['id']}`]({s['url']}) | {s['lands']} | {s['read_back']} | {cur} |")
@@ -668,7 +668,7 @@ def profile_md(f: dict, product_index: Path | None) -> str:
 
 def account_profile_md() -> str:
     """Stable public introduction; mutable counts stay at their authoritative URLs."""
-    return "# Nicholas Templeman · Council of AI\n\nFounder of **[Council of AI](https://councilof.ai/about/) — Council for the Safety of Artificial Intelligence**, an AI measurement body operated by **CSOAI Ltd** (England and Wales, company 16939677).\n\nWe measure how AI systems behave on published tests and make the results available for others to inspect. Our work includes frozen test banks, deterministic grading where the method permits it, signed measurement records, free verification and public corrections.\n\n## Inspect the work\n\n| What you need | Start here |\n| --- | --- |\n| Current results, coverage and limitations | [Measurement board](https://councilof.ai/board/) |\n| Test methods and grading rules | [Methodology](https://councilof.ai/methodology/) |\n| Check a supported signed record | [Free verifier](https://councilof.ai/gspc-verify/) |\n| Published corrections | [Corrections ledger](https://councilof.ai/corrections/) |\n| Read evidence from your software | [Connection guide](https://councilof.ai/connect/) |\n| Discuss a defined evidence requirement | [Services](https://councilof.ai/services/) · [Contact](https://councilof.ai/contact/) |\n\n[![Current measurement board; open the board for dates and limitations](https://councilof.ai/api/badge)](https://councilof.ai/api/gspc)\n\nCounts and measurement dates belong to the [live board data](https://councilof.ai/api/gspc). Coverage is distinct from model ranking: a tie remains a tie, an untested comparison remains untested, and a fact run does not rank models. Signed and unsigned records state their status separately.\n\n## Our role\n\nCouncil of AI measures and publishes evidence. It does not certify or accredit AI systems, issue legal-compliance determinations, or sell ranking positions. Verification is free. Paid evidence work has a defined scope and does not purchase a favourable result. Our own models are disclosed separately from public rankings.\n\n**MEOK is a CSOAI product.** Its [public workspace](https://meok.ai/) reads Council's public evidence and lets users retain a transcript. Product capabilities and availability must be checked on the current MEOK site; they are not endorsements or measurement results.\n\n## Source and contributions\n\nThe [Council source repository](https://github.com/CSOAI-ORG/councilof-ai) contains the site, public APIs and measurement tooling. The [board mirror](https://github.com/CSOAI-ORG/gspc-board) provides dated snapshots. The [Hugging Face profile](https://huggingface.co/csoai) links published datasets and tools.\n\nFor reproducible defects or measurement challenges, include the record identifier, method version and steps to reproduce. Use the [security reporting route](https://councilof.ai/security/) for sensitive findings.\n\nCSOAI Ltd · Founded by Nicholas Templeman · [councilof.ai](https://councilof.ai/) · [nicholas@csoai.org](mailto:nicholas@csoai.org)\n"
+    return "# Nicholas Templeman · Council of AI\n\nFounder of **[Council of AI](https://councilof.ai/about/) — Council for the Safety of Artificial Intelligence**, an AI measurement body operated by **CSOAI Ltd** (England and Wales, company 16939677).\n\nWe measure how AI systems behave on published tests and make the results available for others to inspect. Our work includes frozen test banks, deterministic grading where the method permits it, signed measurement records, free verification and public corrections.\n\n## Inspect the work\n\n| What you need | Start here |\n| --- | --- |\n| Current results, coverage and limitations | [Measurement board](https://councilof.ai/board/) |\n| Test methods and grading rules | [Methodology](https://councilof.ai/methodology/) |\n| Check a supported signed record | [Free verifier](https://councilof.ai/gspc-verify/) |\n| Recompute a public capsule batch | [Offline replay](https://github.com/CSOAI-ORG/councilof-ai/blob/master/docs/public/independent-verifier-trial.md#recompute-a-capsule-batch-offline) |\n| Published corrections | [Corrections ledger](https://councilof.ai/corrections/) |\n| Read evidence from your software | [Connection guide](https://councilof.ai/connect/) |\n| Discuss a defined evidence requirement | [Services](https://councilof.ai/services/) · [Contact](https://councilof.ai/contact/) |\n\n[![Current measurement board; open the board for dates and limitations](https://councilof.ai/api/badge)](https://councilof.ai/api/gspc)\n\nCounts and measurement dates belong to the [live board data](https://councilof.ai/api/gspc). Coverage is distinct from model ranking: a tie remains a tie, an untested comparison remains untested, and a fact run does not rank models. Signed and unsigned records state their status separately.\n\n## Our role\n\nCouncil of AI measures and publishes evidence. It does not certify or accredit AI systems, issue legal-compliance determinations, or sell ranking positions. Verification is free. Paid evidence work has a defined scope and does not purchase a favourable result. Our own models are disclosed separately from public rankings.\n\n**MEOK is a CSOAI product.** Its [public workspace](https://meok.ai/) reads Council's public evidence and lets users retain a transcript. Product capabilities and availability must be checked on the current MEOK site; they are not endorsements or measurement results.\n\n## Source and contributions\n\nThe [Council source repository](https://github.com/CSOAI-ORG/councilof-ai) contains the site, public APIs and measurement tooling. The [board mirror](https://github.com/CSOAI-ORG/gspc-board) provides dated snapshots. The [Hugging Face profile](https://huggingface.co/csoai) links published datasets and tools.\n\nFor reproducible defects or measurement challenges, include the record identifier, method version and steps to reproduce. Use the [security reporting route](https://councilof.ai/security/) for sensitive findings.\n\nCSOAI Ltd · Founded by Nicholas Templeman · [councilof.ai](https://councilof.ai/) · [nicholas@csoai.org](mailto:nicholas@csoai.org)\n"
 
 
 REPOSITORY_PROFILES = {
@@ -738,22 +738,23 @@ def councilof_top(f: dict, product_index: Path | None) -> str:
         "TIE means the evidence does not justify a hierarchy; UNTESTED means no separation test is published yet; "
         "deterministic-fact axes have no model leader by design.",
         "",
+        "Use the [board data](https://councilof.ai/api/gspc), [signed public root](https://councilof.ai/root.json) and "
+        "[publisher payment metrics](https://councilof.ai/api/revenue) for current values. "
+        "The tables below record observations at capture time. Each record retains its own evidence date.",
+        "",
+        derived_line(f),
+        "",
         f"> **{f['lid']}**",
         "",
-        board_image_row(f),
+        board_image_row(f, alt_text="GSPC board badge — open the board data for current results"),
         "",
         badge_row(f),
         "",
         "Independent AI-governance measurement. This repository is the live site, API and signing pipeline behind "
-        # B-13 (raised 2026-10-07): this sentence hard-coded "22-axis" while totals said 23.
-        # It is now derived from the same live totals as the tagline directly above, so the
-        # page cannot disagree with itself again. Nothing here is typed.
-        f"[councilof.ai](https://councilof.ai): the {f['axes_total']}-axis GSPC board, Ed25519-signed measurement cards, the signed Merkle public root and its transparency-log witness, "
+        "[councilof.ai](https://councilof.ai): the GSPC board, Ed25519-signed measurement cards, the signed Merkle public root and its transparency-log witness, "
         "the corrections ledger, the A2A agent card, the x402 manifest, and the PyPI / npm readers. **Measurement, not certification.**",
         "",
-        derived_line(f),
-        "",
-        "## The board today",
+        "## Board snapshot",
         "",
         f"`GET https://councilof.ai/api/gspc` — schema `{f['schema']}` · `totals.public_count` = **{f['public_count']}**",
         "",
