@@ -192,7 +192,7 @@ export default function Traction() {
       </p>
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {INSTITUTIONS_REGISTER.rows.map((row) => (
-          <article key={row.actor} className="min-w-0 rounded-2xl border border-slate-200 bg-slate-900 p-5">
+          <article key={row.actor} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">{KIND_LABELS[row.kind] ?? row.kind}</p>
             <h3 className="mt-3 text-lg font-bold leading-snug">{row.actor}</h3>
             <p className="mt-2 text-xs leading-5 text-slate-600">
