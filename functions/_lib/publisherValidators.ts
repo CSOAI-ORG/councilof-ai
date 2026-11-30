@@ -21,7 +21,7 @@ async function checkOne(meta: unknown, kind: Kind, signal: AbortSignal, fetcher:
     if (url.origin !== HOST || !url.pathname.startsWith("/resource/cellar/") || url.search || url.hash || url.username || url.password)
       return result("BASELINE_SOURCE_INVALID");
     const accept = kind === "notice" ? "application/rdf+xml" : "application/xhtml+xml, text/html;q=0.9";
-    const response = await fetcher(url.href, { method: "HEAD", headers: { accept, "cache-control": "no-cache" }, redirect: "error", cache: "no-store", signal });
+    const response = await fetcher(url.href, { method: "HEAD", headers: { accept, "cache-control": "no-cache" }, redirect: "manual", cache: "no-store", signal });
     if (response.status !== 200 || response.redirected) return result("PUBLISHER_UNAVAILABLE");
     const etag = response.headers.get("etag");
     if (!etag || !STRONG_ETAG.test(etag)) return result("PUBLISHER_VALIDATOR_MISSING_OR_WEAK");

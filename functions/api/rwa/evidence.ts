@@ -404,7 +404,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // Prepare the exact deliverable before the facilitator can settle a payment.
   const preparationFailure = (reason: string, error = "uncheckable") =>
     json({ schema: "csoai.rwa-evidence/0.1", error, reason, settled: false }, 500);
-  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, KIND), !preview);
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, KIND), true);
   const receiptBytes = canonicalBytes(regulatory.receipt);
   // The body remains one 3 KiB card. Its signed digest covers the retained UTF-8
   // receipt sent in the header. Larger receipts use gzip before base64. The card
