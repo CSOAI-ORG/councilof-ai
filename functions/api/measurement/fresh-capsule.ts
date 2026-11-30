@@ -166,7 +166,7 @@ function declares(doc: unknown): Record<Dimension, unknown> {
   };
 }
 
-export async function measure(endpoint: string, dimension: Dimension, assets?: AssetBinding) {
+export async function measure(endpoint: string, dimension: Dimension, assets?: AssetBinding, checkOfficialAtUse = false) {
   const origin = new URL(endpoint).origin;
   const observedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const docs = await Promise.all([`${origin}/.well-known/mcp/server-card.json`, `${origin}/.well-known/mcp.json`].map((u) => boundedRead(u, { headers: { accept: "application/json" } })));
@@ -212,7 +212,7 @@ export async function measure(endpoint: string, dimension: Dimension, assets?: A
   }
   const reads = [...docs, init, ...(list ? [list] : [])];
   const regulatory = await frozenComparisonReceipt(
-    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND),
+    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND), checkOfficialAtUse,
   );
   const capsule: Json = {
     schema: SCHEMA,
@@ -269,7 +269,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   }
   if (why) return bad();
 
-  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS);
+  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS, !preview && hasPaymentHeader(request));
   const state = capsule.measurement_state as string;
   if (preview) {
     const { sources: _s, ...shown } = capsule;

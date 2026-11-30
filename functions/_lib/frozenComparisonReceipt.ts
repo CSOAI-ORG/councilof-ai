@@ -1,5 +1,6 @@
 import { corpus_root as frozenV3Root, counts as frozenV3Counts, built_at as frozenV3BuiltAt } from "../../public/interop/corpus-v3/manifest.json";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
+import { checkPublisherValidators } from "./publisherValidators";
 import { canonicalBytes, sha256Hex } from "./cardSign";
 import type { ProvisionBinding } from "./provisionBinding";
 
@@ -145,7 +146,7 @@ async function readReport(response: Response) {
 /** Evaluate the complete pinned EU manifest before issuance. Source observations can be missing,
  * stale or different. None of these states establishes worldwide coverage or legal applicability. */
 export async function frozenComparisonReceipt(
-  assets: AssetBinding | undefined, checkedAt: string, bindings: ProvisionBinding[],
+  assets: AssetBinding | undefined, checkedAt: string, bindings: ProvisionBinding[], checkOfficialAtUse = false,
 ) {
   const base = {
     schema: "csoai.measurement-regulatory-receipt/1", checked_at: checkedAt, corpus_root: frozen.corpus_root,
@@ -165,9 +166,13 @@ export async function frozenComparisonReceipt(
     const bytes = await readReport(response);
     reportHash = await sha256Hex(bytes);
     const report = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-    outcome = { state: "REPORT_CHECKED", ...inspectReport(report, utcTime(checkedAt), bindings) };
+    const comparison = inspectReport(report, utcTime(checkedAt), bindings);
+    const ids = [...new Set(Object.keys(ANCHORS).map(id => id.split(":")[0]))].sort();
+    const official_at_use = checkOfficialAtUse ? await checkPublisherValidators(report.documents, ids) : undefined;
+    outcome = { state: "REPORT_CHECKED", ...comparison, ...(official_at_use ? { official_at_use } : {}) };
   } catch {
-    outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null, frozen_v3_inventory: null, global_spine: null };
+    outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null, frozen_v3_inventory: null, global_spine: null,
+      ...(checkOfficialAtUse ? { official_at_use: { current_source_claim: "HOLD_NO_VALIDATED_REPORT" } } : {}) };
   }
   const receipt = { ...base, ...outcome, report_sha256: reportHash };
   return { receipt, sha256: await sha256Hex(canonicalBytes(receipt)) };

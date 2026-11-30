@@ -391,7 +391,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // Prepare the exact deliverable before the facilitator can settle a payment.
   const preparationFailure = (reason: string, error = "uncheckable") =>
     json({ schema: "csoai.rwa-evidence/0.1", error, reason, settled: false }, 500);
-  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, KIND));
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), mapBindingsFor(null, KIND), !preview);
   const receiptBytes = canonicalBytes(regulatory.receipt);
   // The body remains one 3 KiB card. Its signed digest covers the retained UTF-8
   // receipt sent in the header, including explicit missing and stale observations.
@@ -424,8 +424,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const worst = { ...envelope(built.payload), payload: {}, sha256: "0".repeat(64), sig_ed25519: "0".repeat(128), did: "did:web:csoai.org#board-attestation-1" };
   worst.unmeasured = [...worst.unmeasured, "sig_ed25519 (no Pages key)"];
   worst.tags = [...worst.tags, "unsigned"];
-  // Recovery can retain only the card bytes. With the original report and this
-  // timestamp a recipient can recompute the receipt, including freshness.
+  // The retained body pins the receipt and raw report. Capture-age calculations
+  // replay from that timestamp; issuance-time HEAD observations travel in the retained header.
   const cardInput = preview ? built.payload : { ...built.payload, regulatory_context: {
     sha256: regulatory.sha256, checked_at: regulatory.receipt.checked_at, report_sha256: regulatory.receipt.report_sha256,
   } };
