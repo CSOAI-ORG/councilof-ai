@@ -143,6 +143,8 @@ export default function Traction() {
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
           <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/master/docs/public/independent-verifier-trial.md#recompute-a-capsule-batch-offline" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Recompute a public capsule batch</a>
           <a href="/pilots/agent-authority/membership/" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Try the evidence comparison</a>
+          <a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5121" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Replay a protected case</a>
+          <a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5124" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Replay a collateral decision</a>
           <Link href="/contact/?arm=pilot&source=traction" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Discuss one evidence pilot</Link>
         </div>
       </div>
