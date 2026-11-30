@@ -87,3 +87,12 @@ test("real repository fixtures: canonical 34 with historical 33 held",()=>{
  assert.ok(r.parity.roster.every(row=>row.may_apply===false));
  assert.equal(r.impact,null);
 });
+
+test("recovered source gets an explicit qualification reason",()=>{
+ const base={source_id:"source",subject_id:"case",availability:"UNAVAILABLE",sha256:null,revision:"r",observed_at:"2026-11-30T00:00:00Z",axes:["continuity"]};
+ const now={...base,availability:"OBSERVED",sha256:digest("f"),observed_at:"2026-11-30T01:00:00Z"};
+ const r=compareSourceObservations(snap([base]),snap([now]),["continuity"]);
+ assert.equal(r.review_required,1);
+ assert.ok(r.review_queue[0].reasons.includes("SOURCE_RECOVERED_NEEDS_QUALIFICATION"));
+ assert.equal(r.review_queue[0].human_decision,"HOLD");
+});
