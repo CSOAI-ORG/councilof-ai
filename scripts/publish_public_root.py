@@ -1024,18 +1024,19 @@ def main() -> int:
     if args.validate_committed:
         return EXIT_OK
 
-    # Check the proposed public XRPSCAN mirrors before collecting other inputs.
-    # A privacy hold preserves the previous watch observations and signed root.
-    xrpl_impersonation_out = xrpl_impersonation.collect(ROOT)
-    if xrpl_impersonation_out["sidecar"]["status"] == xrpl_impersonation.PRIVACY_HOLD:
-        print("HALT: XRPSCAN mirror publication held by privacy preflight", file=sys.stderr)
-        return EXIT_BAD
-
     xrpl_out = xrpl.collect()
     notices_out = swift_notices.collect()
     benji_out = benji.collect()
     fin7_out = fin7_coverage.collect()
     genai_mil_out = genai_mil_notices.collect()
+
+    # The readers above do not publish. Check the proposed XRPSCAN mirrors
+    # before collecting outputs from adapters that write public artefacts.
+    xrpl_impersonation_out = xrpl_impersonation.collect(ROOT)
+    if xrpl_impersonation_out["sidecar"]["status"] == xrpl_impersonation.PRIVACY_HOLD:
+        print("HALT: XRPSCAN mirror publication held by privacy preflight", file=sys.stderr)
+        return EXIT_BAD
+
     staged_out = staged_leaves.collect(ROOT)
     provider_diff_out = provider_diff.collect(ROOT)
     stablecoin_universe_out = stablecoin_universe.collect(ROOT)
