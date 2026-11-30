@@ -1,3 +1,4 @@
+import { MPT_ISSUANCE_ID, MPT_LEDGER_HASH, observeMpt } from "./_mpt-observation";
 import { postSettlementStore, postObservationState } from "../_bookkeeping_budget";
 import { recordPaidResponse } from "../_x402_delivery_record";
 /**
@@ -309,6 +310,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const origin = url.origin;
   const asset = (url.searchParams.get("asset") || "").trim();
   const preview = url.searchParams.get("preview") === "1";
+  if (url.searchParams.has("mpt_issuance_id") || url.searchParams.has("ledger_hash")) {
+    const [issuanceId, ...extraIds] = url.searchParams.getAll("mpt_issuance_id");
+    const [ledgerHash, ...extraHashes] = url.searchParams.getAll("ledger_hash");
+    if (request.method !== "GET" || !preview || hasPaymentHeader(request) || url.searchParams.has("asset") ||
+        !issuanceId || !ledgerHash || extraIds.length || extraHashes.length ||
+        !MPT_ISSUANCE_ID.test(issuanceId) || !MPT_LEDGER_HASH.test(ledgerHash)) {
+      return json({ schema: "csoai.xrpl-mpt-observation/0.1", error: "bad_request",
+        reason: "Use an unpaid GET with preview=1, one mpt_issuance_id and one ledger_hash." }, 400);
+    }
+    const observation = await observeMpt(issuanceId.toUpperCase(), ledgerHash.toUpperCase());
+    return json(observation, observation.state === "OBSERVED" ? 200 : 503);
+  }
   const resourceUrl = `${origin}/api/rwa/evidence?asset=${encodeURIComponent(asset || "<symbol|issuer_address>")}`;
 
   const valid = !!(asset && (ADDR_RE.test(asset) || SYM_RE.test(asset)));
