@@ -10,7 +10,7 @@
  * fixtures. This is NOT the canonical csoai.evidence-event ledger, a watcher,
  * a measurement producer, an authorised action, a signature, or certification.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -184,7 +184,7 @@ export function buildReport(root = ROOT, before = null, after = null) {
     next_gate: "Repair and requalify 33-axis historical fluid coverage against 34-axis current registry, then connect rights-cleared source/Claim Maintenance receipts through owner review."
   };
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   const flag = name => { const at = args.indexOf(name); return at === -1 ? null : args[at+1]; };
   try {
