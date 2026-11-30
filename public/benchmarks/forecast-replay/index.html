@@ -17,8 +17,9 @@ python3 forecast_to_jsonl.py forecast-replay.json returned --verify</pre>
 <pre>python3 test_forecast_import.py forecast-replay.json exported</pre>
 </div><div><h3>Compare a digital twin with a transfer</h3><p>The public Eclipse Ditto example describes a Thing and its policy. The Hyperledger FireFly example describes a transfer, including an exact atomic amount and event identifier. Neither example identifies the other. Supply a separately reviewed reference to compare the two files.</p>
 <p>Download the <a href="receive/twin_transfer.py" download>twin and transfer checker</a>, <a href="receive/replay_examples.py" download>public-example replay</a> and <a href="receive/example-reference.json" download>synthetic reference</a> to one directory. The replay uses curl to fetch two pinned documents. The actual checker operates offline.</p>
-<pre>python3 replay_examples.py
-python3 twin_transfer.py twin.json transfer.json reviewed-reference.json</pre>
+<pre>python3 replay_examples.py --write-inputs example-inputs
+python3 twin_transfer.py example-inputs/twin.json example-inputs/transfer.json example-reference.json</pre>
+<p>The first command writes the exact fetched examples to a new <code>example-inputs</code> directory and refuses an existing directory. The second command checks those saved bytes offline against the downloaded synthetic reference. Supply your independently reviewed reference when checking your own files.</p>
 <p>In the example, 11 controls held and one explicitly synthetic reference matched. A change of one atomic unit, a different recipient, and a byte-only change all held. An operator still needs independent evidence for the physical asset, authority over it, network finality and the rights represented by a token. <a href="receive/example-result.json">Inspect the recorded outcomes</a>.</p>
 </div><div><h3>What has transferred across systems?</h3><dl>
 <dt>NVIDIA NeMo Evaluator and METR</dt><dd>A Council-run replay of 24,008 public runs retained 4,712 when repeat identities were omitted. Preserving within-model repeat identity recovered 24,008 of 24,008 projected records. The trial exercised the pinned reader function. <a href="https://github.com/NVIDIA-NeMo/Evaluator/blob/e3bc321f2f42ff2cc0778f907eb192fb3943c2fc/src/nemo_evaluator/engine/comparison.py">Reader</a> · <a href="https://github.com/METR/eval-analysis-public/tree/52cb829c7a2efb2d659285c4b1768d191d97f8d2/reports/time-horizon-1-1">Dataset</a> · <a href="receive/metr_nemo_identity.py" download>Replay script</a> · <a href="receive/metr_coverage.py" download>Required source helper</a></dd>
@@ -88,3 +89,4 @@ el('run').onclick=async()=>{
 };
 save.onclick=()=>{if(!receipt)return;const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forecast-replay.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 </script></html>
+
