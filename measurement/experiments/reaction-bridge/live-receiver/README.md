@@ -12,6 +12,8 @@ node --test measurement/experiments/reaction-bridge/*.test.mjs measurement/exper
 
 Pass a sample count from 1 to 120 and seconds between polls from 15 to 3600. A live poll reads seven fixed public HTTPS URLs. Each line carries the observation time, raw source SHA-256 hashes, changed-source names, integrity checks, quotation holds and adapter freshness. The daily-index policy accepts the current or previous UTC date. The detached timestamp check covers the file commitment. Calendar or Bitcoin attestation is publisher-reported in these data.
 
+`changedSources` compares observed bytes with the most recent bytes available for each source in the run. Sources without bytes for the current poll appear in `unobservedSources`. `lastObservedSourceDigests` holds the comparison baseline across missed polls. It carries no freshness or integrity verdict for the current poll.
+
 | State | Meaning |
 | --- | --- |
 | VERIFIED_SNAPSHOT | Required byte and signature checks pass, the index is within the daily window, displayed holds resolve to their corrections, and reported adapter freshness passes. |
