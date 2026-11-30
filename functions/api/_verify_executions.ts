@@ -65,25 +65,37 @@ export function deriveVerifyExecutions(
   const status = typeof artifact.status === "string" ? artifact.status : null;
   const stale = isNum(artifact.stale_after_hours) ? artifact.stale_after_hours : null;
   const retention = isNum(artifact.retention_days) ? artifact.retention_days : null;
-  const asOf = typeof artifact.as_of === "string" && DATE_RE.test(artifact.as_of.slice(0, 10)) && artifact.as_of.length >= 10
-    ? artifact.as_of
-    : null;
-  if (!Array.isArray(artifact.days) || artifact.days.length === 0) {
-    return { ...empty, as_of: asOf, stale_after_hours: stale, retention_days: retention, status };
-  }
+  const rawAsOf = artifact.as_of;
+  const ms = typeof rawAsOf === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(rawAsOf)
+      ? Date.parse(rawAsOf) : NaN;
+  const asOf = Number.isFinite(ms) && typeof rawAsOf === "string" &&
+    new Date(ms).toISOString() === (rawAsOf.includes(".") ? rawAsOf : rawAsOf.replace(/Z$/, ".000Z"))
+      ? rawAsOf : null;
+  const held = { ...empty, as_of: asOf, stale_after_hours: stale, retention_days: retention, status };
+  if (artifact.schema !== "csoai.verify-executions/0.1" || status !== "measured" ||
+      asOf === null || stale === null || stale < 1 || retention === null || retention < 1 ||
+      !Array.isArray(artifact.days) || artifact.days.length === 0) return held;
   const days: VerifyExecutionsDay[] = [];
+  const seen = new Set<string>();
+  const dayMs = 86_400_000;
+  const asOfDay = Date.parse(asOf.slice(0, 10) + "T00:00:00Z");
+  const cutoff = asOfDay - retention * dayMs;
+  if (!Number.isSafeInteger(cutoff)) return held;
+  let total = 0;
   for (const entry of artifact.days) {
-    if (!entry || typeof entry !== "object") return { ...empty, as_of: asOf, stale_after_hours: stale, retention_days: retention, status };
+    if (!entry || typeof entry !== "object") return held;
     const row = entry as unknown as Record<string, unknown>;
     const d = row.date;
     const n = row.executions;
-    if (typeof d !== "string" || !DATE_RE.test(d) || !isNum(n)) {
-      return { ...empty, as_of: asOf, stale_after_hours: stale, retention_days: retention, status };
-    }
+    if (typeof d !== "string" || !DATE_RE.test(d) || !isNum(n) || seen.has(d)) return held;
+    const day = Date.parse(d + "T00:00:00Z");
+    if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== d ||
+        day > asOfDay || day < cutoff || !Number.isSafeInteger(total + n)) return held;
+    seen.add(d);
+    total += n;
     days.push({ date: d, executions: n });
   }
-  let total = 0;
-  for (const day of days) total += day.executions;
   return {
     measured: true,
     total,

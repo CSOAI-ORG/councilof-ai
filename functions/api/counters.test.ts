@@ -31,6 +31,7 @@ describe("verify_page_executions — aggregate-only, derived from the committed 
     expect(bucketless.total).toBeNull();
     const zeroDayIsStillNotMeasuredAsAFabricatedTotal = deriveVerifyExecutions({
       ...artifact,
+      status: "measured",
       days: [{ date: "2026-11-18", executions: 0 }],
     });
     // a real bucket whose value is 0 is a measured 0 — the artifact carries it, so it publishes
@@ -58,6 +59,29 @@ describe("verify_page_executions — aggregate-only, derived from the committed 
     ]) {
       expect(deriveVerifyExecutions(bad)).toMatchObject({ measured: false, total: null });
     }
+  });
+
+  it("refuses inconsistent schema, date, status, retention, duplicate buckets and unsafe totals", () => {
+    const good = {
+      schema: "csoai.verify-executions/0.1", as_of: "2026-11-19T07:31:00Z",
+      status: "measured", stale_after_hours: 48, retention_days: 120,
+      days: [{ date: "2026-11-18", executions: 7 }],
+    };
+    expect(deriveVerifyExecutions(good)).toMatchObject({ measured: true, total: 7 });
+    for (const bad of [
+      { ...good, as_of: undefined },
+      { ...good, as_of: "2026-11-99T00:00:00Z" },
+      { ...good, schema: "other" },
+      { ...good, status: "no buckets" },
+      { ...good, retention_days: 0 },
+      { ...good, stale_after_hours: undefined },
+      { ...good, days: [good.days[0], good.days[0]] },
+      { ...good, days: [{ date: "2026-02-30", executions: 7 }] },
+      { ...good, days: [{ date: "2026-11-20", executions: 7 }] },
+      { ...good, days: [{ date: "2026-01-01", executions: 7 }] },
+      { ...good, days: [{ date: "2026-11-18", executions: Number.MAX_SAFE_INTEGER },
+        { date: "2026-11-19", executions: 1 }] },
+    ]) expect(deriveVerifyExecutions(bad)).toMatchObject({ measured: false, total: null });
   });
 
   it("the served row always agrees with the committed artifact's own bytes", async () => {
