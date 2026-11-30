@@ -17,11 +17,18 @@ describe("official publisher revalidation at issuance", () => {
       expect(req.url).toBe(resource);
       expect(req.method).toBe("HEAD");
       expect(req.headers.get("cache-control")).toBe("no-cache");
-      expect(req.redirect).toBe("error");
+      expect(req.redirect).toBe("manual");
       expect(req.cache).toBe("no-store");
     }
     expect(seen).toMatchObject({ expected: 2, matched: 2, changed: 0, unknown: 0, current_source_claim: "NAMED_VALIDATORS_MATCH" });
     expect(Date.parse(seen.by_instrument.EU.notice!.at)).toBeGreaterThan(0);
+  });
+  it("holds a redirect even if the response advertises the original strong validator", async () => {
+    const seen = await checkPublisherValidators({ EU: doc }, ["EU"], async (_url, init) => {
+      expect(init?.redirect).toBe("manual");
+      return new Response(null, { status: 302, headers: { location: "https://example.test/", etag: baseline.etag } });
+    });
+    expect(seen).toMatchObject({ expected: 2, matched: 0, unknown: 2, current_source_claim: "HOLD_UNCONFIRMED" });
   });
   it("holds source claims when a representation validator changed; gaps and weak baseline evidence never count as matches", async () => {
     const invalidHost = { ...baseline, source_url: "https://example.test/resource/cellar/doc" };

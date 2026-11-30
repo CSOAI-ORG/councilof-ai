@@ -33,8 +33,9 @@ describe("regulatory context on public screening and detection measurements", ()
     }), env: { ASSESS_SIGNING_KEY_PKCS8_B64: secret, ASSETS: { fetch: async () => new Response(report) } } } as never);
     const out = await response.json();
     expect(response.status).toBe(200);
-    expect(publisher).toHaveBeenCalledTimes(2);
-    expect(publisher).toHaveBeenCalledWith(policyUrl, expect.objectContaining({ redirect: "error" }));
+    expect(publisher).toHaveBeenCalledTimes(3);
+    expect(publisher).toHaveBeenCalledWith("https://laws.e-gov.go.jp/bulkdownload/", expect.objectContaining({redirect:"manual"}));
+    expect(publisher).toHaveBeenCalledWith(policyUrl, expect.objectContaining({ redirect: "manual" }));
     expect(out.regulatory_context.policy_catalogues.oecd_ai).toMatchObject({
       state:"OFFICIAL_COUNT_MATCH_AT_ISSUANCE", entries:policy.entries, full_publisher_index_reread_at_issuance:false
     });

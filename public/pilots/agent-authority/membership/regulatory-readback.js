@@ -103,7 +103,12 @@ function showSource(id, receipt, summary, empty) {
   else link.href = url;
 }
 
-function renderPublishers(report) {
+function renderPublishers(report, japan) {
+  let summary = "";
+  if (["OFFICIAL_ARCHIVE_SHA256_MATCH","ARCHIVE_CHANGED_REINDEX_REQUIRED"].includes(japan?.state) && [japan.laws,japan.editions,japan.article_edition_rows,japan.future_flag_editions].every(count)) {
+    summary = number(japan.article_edition_rows) + " article records across " + number(japan.editions) + " XML editions of " + number(japan.laws) + " Japanese laws. The publisher marks " + number(japan.future_flag_editions) + " editions as prospective. Archive checked " + stamp(date(japan.checked_at)) + ". " + (japan.state === "OFFICIAL_ARCHIVE_SHA256_MATCH" ? "The full archive matched its recorded digest." : "The changed archive awaits indexing.");
+  }
+  showSource("japan",japan,summary,"A verified Japanese article comparison is unavailable in this capture.");
   const ca = report.publisher_collections?.ca_federal;
   const lang = ca?.section_rows_by_language;
   const docs = ca?.document_counts;
@@ -148,7 +153,8 @@ async function refresh() {
     const fresh = captures.filter(t => at - t <= 60000).length;
     get('coverage-age').textContent = 'At ' + stamp(at) + ', ' + number(fresh) + ' of ' + number(captures.length) +
       ' comparable rows had a source fetched within 60 seconds.' + (captures.length ? ' Most recent fetch ' + stamp(Math.max(...captures)) + '.' : '');
-    try { renderPublishers(report); } catch { renderPublishers({}); }
+    const japan = report.publisher_collections?.jp_egov ?? await file("/mechanism/japan-egov-article-observation.json").then(parse).catch(() => null);
+    try { renderPublishers(report, japan); } catch { renderPublishers({}, null); }
     try { renderGlobal(report.global_spine); } catch { renderGlobal(null); }
     const inventory = report.frozen_v3_inventory;
     const totals = inventory?.counts;

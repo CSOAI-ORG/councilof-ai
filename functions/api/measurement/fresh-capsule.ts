@@ -269,7 +269,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   }
   if (why) return bad();
 
-  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS, !preview && hasPaymentHeader(request));
+  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS, true);
   const state = capsule.measurement_state as string;
   if (preview) {
     const { sources: _s, ...shown } = capsule;

@@ -181,7 +181,12 @@ describe("/api/rwa/evidence — doors", () => {
     const card = await r.json();
     expect(r.status, JSON.stringify(card)).toBe(200);
     const encoded = r.headers.get("x-csoai-regulatory-receipt")!;
-    const retained = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const transport = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const encoding = r.headers.get("x-csoai-regulatory-receipt-encoding");
+    expect([null,"gzip"]).toContain(encoding);
+    const retained = encoding === "gzip"
+      ? new Uint8Array(await new Response(new Response(transport).body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())
+      : transport;
     const receipt = JSON.parse(new TextDecoder().decode(retained));
     const receiptHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", retained))].map(b => b.toString(16).padStart(2, "0")).join("");
     expect(card.payload.regulatory_context).toEqual({

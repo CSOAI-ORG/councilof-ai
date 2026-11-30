@@ -427,7 +427,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   // invoice-reference path is entered; payment may never precede deliverability validation.
   if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
 
-  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice);
+  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview || hasPaymentHeader(request) || invoice);
   const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
   const law = {
     ...await art50LawBlock(), regulatory_context: regulatory.receipt,

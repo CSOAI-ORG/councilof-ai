@@ -64,11 +64,11 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
   });
 
-  it("lets a free preview explicitly request the same official check and records a hold when the publisher cannot confirm the retained snapshot", async () => {
+  it("checks the publisher on ordinary and explicitly requested free previews and records unconfirmed reads", async () => {
     stubFetch();
     const read = async (extra: string) => (await get(ctx(`${EP}?preview=1${extra}&url=https://cdn.example/plain.png`))).json();
     const ordinary = await read("");
-    expect(ordinary.law.regulatory_context.official_at_use).toBeUndefined();
+    expect(ordinary.law.regulatory_context.official_at_use.current_source_claim).toBe("HOLD_UNCONFIRMED");
     const checked = await read("&publisher_check=1");
     expect(checked).toMatchObject({ mode: "preview", signed: false, law: { regulatory_context: { official_at_use: { current_source_claim: "HOLD_UNCONFIRMED" } } } });
   });

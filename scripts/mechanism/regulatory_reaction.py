@@ -343,6 +343,11 @@ def project(raw, root=ROOT, spine_dir=None):
             "routing_source_sha256": sources, "comparison_counts": dict(counts),
             "global_spine": upstream_work(report.get("global_spine"), spine_dir, reviews),
             **({"publisher_collection_reviews": {"ca_federal": canadian_impact(report["publisher_collections"].get("ca_federal"), spine_dir)}} if "publisher_collections" in report else {}),
+            **({"japan_article_review": {"state": report["publisher_collections"]["jp_egov"]["state"],
+                "publication": report["publisher_collections"]["jp_egov"].get("manifest_url"),
+                "index_sha256": report["publisher_collections"]["jp_egov"].get("article_index_sha256"),
+                "action": "REVIEW_NAMED_CLAIM_AND_EDITION", "applicability": "UNASSESSED"}}
+               if "jp_egov" in report.get("publisher_collections", {}) else {}),
             **({"policy_catalogue_reviews": {"oecd_ai": policy_impact(report["policy_catalogues"].get("oecd_ai"), spine_dir)}} if "policy_catalogues" in report else {}),
             "source_recovery_required": missing, "review_requests": reviews,
             "applicability": "REVIEW_REQUIRED", "production_delivery": "UNOBSERVED",
