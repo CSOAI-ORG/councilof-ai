@@ -1,0 +1,86 @@
+[
+  {
+    "authority_state": "NONE: source observation grants no entitlement, approval, custody or execution",
+    "capsule_id": "3966b606245470e1306a085206d913d6a4bbd734144f2078082e65c261376740",
+    "claim": {
+      "dimension": "public-source-bound-observation",
+      "not_a_compliance_determination": true,
+      "statement": "Aviva Investors announced a sterling liquidity fund tokenised share class on XRPL with an existing off-chain fund structure."
+    },
+    "correction_pointer": null,
+    "declared": {
+      "issuer": "Aviva Investors",
+      "reported_asset": "GBP liquidity fund tokenised share class",
+      "reported_chain": "XRPL",
+      "representation": "issuer-described digital twin"
+    },
+    "differential": {
+      "state": "SOURCE_DESCRIPTION_OBSERVED; INSTITUTIONAL_RECONCILIATION_UNMEASURED"
+    },
+    "effect_reference": null,
+    "kind": "measurement.public_issuer_statement",
+    "limitations": [
+      "No XRPL issuer address, live ownership, transfer-agent record, cash transfer, repo contract or collateral eligibility was checked.",
+      "Issuer statement is a description, not independently verified ledger/register matching.",
+      "This record is not a CSOAI commercial integration with Aviva or Ripple."
+    ],
+    "measurement_state": "SOURCE_OBSERVED_WITH_LIMITATIONS",
+    "observed": {
+      "cash_leg_or_payment": "NOT_OBSERVED",
+      "claimed_digital_twin_phrase_present": true,
+      "controlling_offchain_register": "NOT_OBSERVED",
+      "issuer_article_retrieved": true,
+      "issuer_deployment_id": "UNKNOWN",
+      "onchain_token_issuer_account": "NOT_OBSERVED",
+      "xrpl_phrase_present": true
+    },
+    "observed_at": "2026-11-30T04:23:21.930142+00:00",
+    "schema": "csoai.measurement-capsule/0.2",
+    "sources": {
+      "source_document_date": "2026-10-26",
+      "source_sha256": "7cd5186326d9c63f6f4ceba172b94dfe4c1a1946081b6ca9529c6387c7753f2f",
+      "source_url": "https://www.avivainvestors.com/en-gb/about/company-news/2026/10/aviva-investors-launches-tokenised-share-class-for-sterling-liquidity-fund/"
+    },
+    "subject_id": "aviva-investors:sterling-gbp-liquidity-fund:tokenised-share-class:2026-10-26"
+  },
+  {
+    "authority_state": "NONE: source observation grants no entitlement, approval, custody or execution",
+    "capsule_id": "f0b6acfb34325192b743fb7782e68f2ecfb17104f4e6b5ac698d4962660726b4",
+    "claim": {
+      "dimension": "public-source-bound-observation",
+      "not_a_compliance_determination": true,
+      "statement": "The historical public Council reader did not locate an authoritative BUIDL issuer deployment list."
+    },
+    "correction_pointer": null,
+    "declared": {
+      "as_of": "2026-09-25T11:18:54Z",
+      "issuer": "BlackRock",
+      "observed_asset": "BUIDL",
+      "publisher": "Council of AI"
+    },
+    "differential": {
+      "state": "UNRECONCILED_WITH_TRANSFER_AGENT"
+    },
+    "effect_reference": null,
+    "kind": "measurement.public_cross_ledger_reader",
+    "limitations": [
+      "Source is Council's historical independent reader, not a new BlackRock issuer statement.",
+      "No legal entitlement, fund AUM or asset issuance proof follows from this observation."
+    ],
+    "measurement_state": "SOURCE_OBSERVED_WITH_LIMITATIONS",
+    "observed": {
+      "controlling_register": "Securitize (transfer agent) register",
+      "issuer_list_evidence_state": "ISSUER_LIST_UNAVAILABLE",
+      "ledger_reads": 0,
+      "reconciliation_state": "UNRECONCILED_WITH_TRANSFER_AGENT"
+    },
+    "observed_at": "2026-11-30T04:23:21.930142+00:00",
+    "schema": "csoai.measurement-capsule/0.2",
+    "sources": {
+      "source_document_date": "2026-09-25T11:18:54Z",
+      "source_sha256": "cf280c0b6c99359e86767c0f646a287835b33ee6c34bc2a46164c2c23034db56",
+      "source_url": "https://councilof.ai/interop/cross-ledger-buidl-2026-09-25.json"
+    },
+    "subject_id": "blackrock:buidl:third-party-historical-observation:2026-09-25"
+  }
+]
