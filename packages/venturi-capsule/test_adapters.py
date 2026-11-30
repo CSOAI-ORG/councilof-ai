@@ -345,7 +345,7 @@ class EveryAdapter(unittest.TestCase):
         import tempfile, pathlib, gzip as gz
         with tempfile.TemporaryDirectory() as d:
             caps = ALL_FIXTURES["cross_ledger"]()
-            v.write_batch(d, "cross_ledger", cross_ledger.KIND, caps, {})
+            v.write_batch(d, "cross_ledger", cross_ledger.KIND, caps, {}, capture_for_run=None)
             res, rec, ids = v.verify_batch(d, check_signature=False)
             self.assertEqual(res["capsules"], 3)
             lines = gz.decompress((pathlib.Path(d) / "capsules.jsonl.gz").read_bytes()).replace(b'"100"', b'"999"')
