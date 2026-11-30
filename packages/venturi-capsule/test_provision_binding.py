@@ -37,7 +37,7 @@ class ProvisionBinding(unittest.TestCase):
         for adapter, kind in (("a2a_card", "measurement.a2a_card_signature"), ("claim_watch", "measurement.claim_watch")):
             caps = [cap(kind, i) for i in range(3)]
             with tempfile.TemporaryDirectory() as d:
-                rec = v.write_batch(d, adapter, kind, iter(caps), {})
+                rec = v.write_batch(d, adapter, kind, iter(caps), {}, capture_for_run=None)
                 _, got = read_batch(d)
             self.assertEqual(rec["capsule_schema"], pb.SCHEMA_02)
             self.assertNotIn("provision_binding", rec)
@@ -51,7 +51,7 @@ class ProvisionBinding(unittest.TestCase):
         m = self.route_mapping()
         caps = [cap(m["kind"], i) for i in range(4)]
         with tempfile.TemporaryDirectory() as d:
-            rec = v.write_batch(d, "route_fixture", m["kind"], iter(caps), {})
+            rec = v.write_batch(d, "route_fixture", m["kind"], iter(caps), {}, capture_for_run=None)
             res, _, ids = v.verify_batch(d, check_signature=False)
             _, got = read_batch(d)
         self.assertEqual(rec["capsule_schema"], pb.SCHEMA_03)
