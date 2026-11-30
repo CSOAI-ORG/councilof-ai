@@ -1,6 +1,7 @@
 """Matched receiver controls for one paired Forecast Replay trial (stdlib only)."""
 import argparse
 import ast
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ import shutil
 import tempfile
 from typing import Any
 
-from forecast_to_jsonl import verify_export
+from forecast_to_jsonl import convert, verify_export
 
 READER_SHA = "59a4ce1518872300996584bde7c16845e7b50a5e852acf0aa6063433b516f2a5"
 
@@ -57,12 +58,55 @@ def trial_files(case, folder):
     path.write_text("\n".join(lines) + "\n")
 
 
+
+def check_boolean_receipt_fields():
+    cases = [{
+        "id": "synthetic-zero",
+        "source": "urn:synthetic:zero",
+        "outcome": 0,
+        "reference": 0,
+        "candidate": 1,
+    }]
+    input_text = json.dumps({"question": "Synthetic transport control?", "cases": cases})
+    result = {
+        "metric": "paired-brier-v1",
+        "total": 1,
+        "paired": 1,
+        "reference": 0,
+        "candidate": 1,
+        "rows": [{
+            "id": "synthetic-zero",
+            "missing": [],
+            "reference_loss": 0,
+            "candidate_loss": 1,
+        }],
+    }
+    receipt = {
+        "input_text": input_text,
+        "input_sha256": hashlib.sha256(input_text.encode()).hexdigest(),
+        "result": result,
+    }
+    convert(receipt)
+    for field in ("total", "paired", "reference", "candidate", "reference_loss", "candidate_loss"):
+        changed = deepcopy(receipt)
+        target = changed["result"]
+        if field.endswith("_loss"):
+            target = target["rows"][0]
+        target[field] = bool(target[field])
+        try:
+            convert(changed)
+        except ValueError:
+            continue
+        raise ValueError("Unexpected boolean receipt field: " + field)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("trusted_receipt", type=Path)
     cli.add_argument("original_export", type=Path)
     cli.add_argument("--upstream-reader", type=Path, help="Optional pinned comparison.py from NeMo (see README)")
     args = cli.parse_args()
+    check_boolean_receipt_fields()
     native = pinned_reader(args.upstream_reader) if args.upstream_reader else None
     source = args.trusted_receipt.read_bytes()
     receipt = json.loads(source)

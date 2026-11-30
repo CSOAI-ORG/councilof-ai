@@ -15,7 +15,12 @@ def convert(receipt):
     if not isinstance(source["question"], str) or not source["question"].strip() or not isinstance(cases, list) or not cases:
         raise ValueError("Supply a question and at least one case")
     result = receipt["result"]
-    if result["metric"] != "paired-brier-v1" or len(cases) != result["total"] or len(cases) != len(result["rows"]):
+    if (
+        result["metric"] != "paired-brier-v1"
+        or type(result["total"]) is not int
+        or len(cases) != result["total"]
+        or len(cases) != len(result["rows"])
+    ):
         raise ValueError("Unsupported metric or row count")
     rows = {"reference": [], "candidate": []}
     excluded = []
@@ -44,15 +49,21 @@ def convert(receipt):
         for arm in rows:
             p = case[arm]
             loss = (p-case["outcome"])**2
-            if not math.isclose(loss,row[arm+"_loss"],abs_tol=1e-12,rel_tol=0):
+            reported_loss = row[arm + "_loss"]
+            if type(reported_loss) not in (int, float) or not math.isclose(
+                loss, reported_loss, abs_tol=1e-12, rel_tol=0
+            ):
                 raise ValueError("Reported loss does not reproduce")
             rows[arm].append({"problem_idx":idx,"reward":1-loss})
     for arm, records in rows.items():
-        if len(records) != result["paired"]:
+        if type(result["paired"]) is not int or len(records) != result["paired"]:
             raise ValueError("Pair count mismatch")
         if records:
             mean = sum(1-r["reward"] for r in records)/len(records)
-            if not math.isclose(mean,result[arm],abs_tol=1e-12,rel_tol=0):
+            reported_mean = result[arm]
+            if type(reported_mean) not in (int, float) or not math.isclose(
+                mean, reported_mean, abs_tol=1e-12, rel_tol=0
+            ):
                 raise ValueError("Mean loss mismatch")
         elif result[arm] is not None:
             raise ValueError("Unexpected aggregate for empty cohort")
