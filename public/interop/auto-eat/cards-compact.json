@@ -11,25 +11,25 @@
   },
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
-   "n_probed": 10,
-   "live": 10,
+   "n_probed": 9,
+   "live": 9,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Alrrrrrr/gsm8krl-llama3.2-1B-lora (200)",
-    "yycda/p19_decoy_carriage (200)",
-    "tungduong261204/sn80-c19-float_bar (200)",
-    "mradermacher/fdem-9b-GGUF (200)",
-    "rabitrabi/q-Taxi-v3 (200)",
-    "tungduong261204/sn80-c19-rod_stand (200)"
+    "jimmylearnML/DiffusorRT-iPhone-Qwen3.5-4B-Q4-Photo (200)",
+    "jimmylearnML/DiffusorRT-iPhone-Qwen3.5-4B-Vision-ANE (200)",
+    "asterbraid/jqweave-1.5b-real (200)",
+    "TTGAI/Step-5-Preview-EXL3-184GB (200)",
+    "zik0/qwen3.5-9b-cve-uncensored-GGUF (200)",
+    "NooYume/breadcrumbs (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-11-30T08:23:39Z",
+  "as_of": "2026-11-30T22:33:18Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,20 +82,20 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 2,
+   "n_probed": 3,
    "live": 1,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 1,
-   "live_fraction_of_probed": 0.5,
+   "uncheckable": 2,
+   "live_fraction_of_probed": 0.3333,
    "live_examples": [
-    "8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:1231755 (tokenURI resolvable)"
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:10988 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-11-29T17:50:46Z",
+  "as_of": "2026-11-30T22:33:18Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -114,21 +114,25 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 2,
-   "live": 2,
+   "n_probed": 7,
+   "live": 7,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rDdqhByPucqMWSJ9QwAcVJE3whhz7WRAUf (exists)",
-    "rPQy9Ube89YXxocshuoVG21mLWR1ZT8tjk (exists)"
+    "rM5HBjRUa5vEVYTJNEGDjfNGdUaPujKtqE (exists)",
+    "rMcY59dh1QoVmEH6QkDcfhdwdaX57WRWQR (exists)",
+    "r3cAfN3p55X5jKtvXMeF4zaJgLrBFacpib (exists)",
+    "rnTpAuDUi49cf4d9S96dQCaKoqHA637u21 (exists)",
+    "rMkaw2y2UUvgY15e95GbejVWFbungYDmt9 (exists)",
+    "rMkTn9dHUtUjR6NahV6pvDsTcTSLJ9kzc8 (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-11-30T08:23:39Z",
+  "as_of": "2026-11-30T22:33:18Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -155,17 +159,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Cesarinn/drink-the-ocean-script-gui-x64 (200)",
-    "alphonsi/towers-of-fortune-script-hub-x64 (200)",
-    "MAYURRAINA/hate-speech-detector (200)",
-    "Flcshy/sweep-the-moon-roblox-script-x64 (200)",
-    "abhichau420/1-arise-a-shadow-roblox-script-x64 (200)",
-    "MaNiiaKzZ/emergency-hamburg-script-x64 (200)"
+    "Mohamed-Gamal7027/rased-arabic-sentiment (200)",
+    "readygoo009/my-ai-video-studio (200)",
+    "golergka/anta-benchmark (200)",
+    "gamerz334/First_agent_template (200)",
+    "c2lamo/c2 (200)",
+    "binzhango/neurips-2026-fastkvzip-reproduction (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-11-30T08:23:39Z",
+  "as_of": "2026-11-30T22:33:18Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
