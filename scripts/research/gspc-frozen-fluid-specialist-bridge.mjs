@@ -130,6 +130,7 @@ export function compareSourceObservations(before, after, allowedAxes) {
     if (!prev) reasons.push("NEW_SOURCE_UNVERIFIED");
     if (!next) reasons.push("SOURCE_NOT_REOBSERVED");
     if (next?.availability === "UNAVAILABLE") reasons.push("SOURCE_UNAVAILABLE");
+    if (prev?.availability === "UNAVAILABLE" && next?.availability === "OBSERVED") reasons.push("SOURCE_RECOVERED_NEEDS_QUALIFICATION");
     if (prev && next && prev.subject_id !== next.subject_id) reasons.push("SUBJECT_IDENTITY_CHANGED");
     if (prev?.availability === "OBSERVED" && next?.availability === "OBSERVED" && prev.sha256 !== next.sha256) reasons.push("BYTES_CHANGED_CANDIDATE");
     if (prev && next && JSON.stringify([...prev.axes].sort()) !== JSON.stringify([...next.axes].sort())) reasons.push("AXIS_SCOPE_CHANGED");
