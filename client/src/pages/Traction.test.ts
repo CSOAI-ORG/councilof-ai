@@ -61,7 +61,14 @@ describe("traction public-truth contract", () => {
   });
 
   it("dates outside evidence and keeps execution, contribution and citation within scope", () => {
-    expect(EXTERNAL_USE_REVIEWED).toBe("2026-11-16");
+    expect(EXTERNAL_USE_REVIEWED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(EXTERNAL_USE_REVIEWED >= "2026-11-30").toBe(true);
+    const capsule = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "independent-a2a-capsule-reconstruction");
+    expect(capsule).toMatchObject({
+      revision: "5a20a98a9553fe3a007f500ddf204ff1567d6efe",
+      detail: expect.stringContaining("all 33 identifiers"),
+      boundary: expect.stringContaining("not independent third-party validation"),
+    });
     const rerun = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "r7-rerun")!;
     expect(rerun.sources[0].href).toBe("https://github.com/probityai/agent-evidence-vectors/actions/runs/41583335594");
     expect(rerun.boundary).toMatch(/does not establish production deployment, customer acceptance/);
@@ -77,6 +84,13 @@ describe("traction public-truth contract", () => {
     expect(independentReproduction.boundary).toMatch(/upstream PR #60 remains open/);
     const citation = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "framing-space-citation")!;
     expect(citation.boundary).toMatch(/individual Internet-Draft, not an adopted IETF standard or RFC/);
+    const perItem = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "evaleval-per-item-maintainer-validation")!;
+    expect(perItem.detail).toContain("4,509");
+    expect(perItem.boundary).toContain("does not establish a new model evaluation");
+    const converted = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "evaleval-signed-card-conversion")!;
+    expect(converted.detail).toContain("24 of 24");
+    const figures = EXTERNAL_USE_EXAMPLES.find((example) => example.id === "figure-statements-scitt-citation")!;
+    expect(figures.boundary).toContain("not an adopted IETF standard or RFC");
     for (const example of EXTERNAL_USE_EXAMPLES) {
       expect(example.sources.length).toBeGreaterThan(0);
       for (const reference of example.sources) expect(reference.href).toMatch(/^https:\/\//);
@@ -103,9 +117,13 @@ describe("traction public-truth contract", () => {
   it("keeps status and scope visible in both compact and full evidence views", () => {
     for (const compact of [true, false]) {
       const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/traction", children: createElement(ExternalUseEvidence, { compact }) }));
-      expect(html.match(/<article /g)).toHaveLength(4);
-      expect(html).toMatch(/datetime="2026-11-16"/i);
-      expect(html).toContain("16 November 2026");
+      expect(html.match(/<article /g)).toHaveLength(EXTERNAL_USE_EXAMPLES.length);
+      expect(html.toLowerCase()).toContain(`datetime="${EXTERNAL_USE_REVIEWED}"`);
+      expect(html).toContain(new Date(`${EXTERNAL_USE_REVIEWED}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+      expect(html).toContain("EvalEval accepted replayable GSPC per-item records");
+      expect(html).toContain("Measurement capsules cited in the Figure Statements draft");
+      expect(html).toContain("EvalEval contributor converted 24 signed measurement cards");
+      expect(html).toContain("Specification-based reconstruction of one A2A capsule batch");
       expect(html).toContain("Merged into the W3C AIKR Community Group repository: 8 November 2026");
       expect(html).toMatch(/SAFE template author reviewed Council(?:&#x27;|&#39;|')s checker/);
       expect(html).toContain("upstream PR #60 remains open");

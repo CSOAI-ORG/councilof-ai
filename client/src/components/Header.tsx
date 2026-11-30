@@ -139,8 +139,15 @@ export function Header({ inApp = false }: { inApp?: boolean } = {}) {
                         ? 'text-emerald-700 bg-emerald-50'
                         : 'text-muted-foreground hover:text-emerald-700 hover:bg-muted'
                     }`}
-                    onClick={() => setActiveDropdown(activeDropdown === item.name ? null : item.name)}
-                    onFocus={() => handleMouseEnter(item.name)}
+                    onClick={(event) => {
+                      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+                      // Hover already opens the menu before a pointer click arrives.
+                      // Keyboard activation still toggles; focus alone must not reopen Escape.
+                      const keyboardActivation = event.detail === 0;
+                      setActiveDropdown((current) =>
+                        keyboardActivation && current === item.name ? null : item.name,
+                      );
+                    }}
                   >
                     {item.name}
                     <ChevronDown

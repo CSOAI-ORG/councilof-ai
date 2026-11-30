@@ -29,6 +29,7 @@ export default function ContentReviewNotice() {
   const name = slug ? blogPostBySlug(slug)?.headline : undefined;
   const head = resolveHead(location, name ? { name } : {});
   const what = name ?? withdrawnName(location);
+  const isLegacyCharterArticle = /^\/charter\/article\/(?:[1-9]|[1-4][0-9]|5[0-2])\/?$/.test(location);
   const isBlogIndex = location === "/blog" || location === "/blog/";
   const isLearningRoute = /^\/(?:courses(?:\/|$)|my-courses(?:\/|$)|free-course(?:\/|$)|training(?:-hub)?(?:\/|$)|dashboard\/progress(?:\/|$))/.test(location);
   const publishedPosts = isBlogIndex
@@ -67,6 +68,15 @@ export default function ContentReviewNotice() {
           determination, a certification, or proof that a Council runtime operated.
           The underlying files remain preserved for correction and review.
         </p>
+        {isLegacyCharterArticle && (
+          <p className="mt-5 leading-7 text-slate-300">
+            This link used the withdrawn website’s article numbering.{" "}
+            <a className="text-emerald-200 underline" href="/operational-charter/#charter-editions">
+              Choose the January Partnership Charter or the September operational charter
+            </a>{" "}
+            to cite an article by its edition and title.
+          </p>
+        )}
         {isLearningRoute && (
           <section className="mt-7 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.04] p-5" data-testid="current-academy-learning">
             <h2 className="text-xl font-bold text-emerald-100">Continue with the current Academy</h2>

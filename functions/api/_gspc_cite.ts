@@ -30,6 +30,8 @@ export interface CiteInput {
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+const record = (v: unknown): Record<string, unknown> | null =>
+  v !== null && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : null;
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes).buffer);
@@ -60,13 +62,45 @@ export function buildCite(input: CiteInput): Record<string, unknown> {
   const doiStatus = str(d.doi_status);
   const signatureId = sig && signer ? `${signer} sig:${sig.slice(0, 16)}` : null;
 
+  // The copied citation must retain the quotation boundary in the exact cited bytes.
+  // A published measurement and a matching digest do not clear a held figure for quotation.
+  const policy = record(d.daily_report_quotation);
+  const policyAsOf = str(policy?.policy_as_of);
+  const rawHolds = record(policy?.held_axes);
+  const policyAvailable = policyAsOf !== null && rawHolds !== null &&
+    Object.entries(rawHolds).every(([id, correction]) => id.trim() !== "" && str(correction) !== null);
+  const heldAxes = Object.fromEntries(
+    Object.entries(rawHolds ?? {}).filter(([id, correction]) => id.trim() !== "" && str(correction) !== null),
+  ) as Record<string, string>;
+  const heldEntries = Object.entries(heldAxes);
+  const quotationState = !policyAvailable ? "UNCHECKABLE" : heldEntries.length ? "HELD" : "NO_HOLD_LISTED";
+  const quotationNote = quotationState === "HELD"
+    ? "The daily report withholds figures for the listed axes. Read their corrections and limitations before quoting."
+    : quotationState === "NO_HOLD_LISTED"
+      ? "No daily-report hold is listed in these bytes. This does not establish scientific or quotation clearance."
+      : "These bytes do not provide a complete daily-report quotation policy. Quotation clearance is not established.";
+  const axisLimits = (Array.isArray(d.axes) ? d.axes : []).flatMap((value) => {
+    const row = record(value);
+    const axis = str(row?.axis);
+    const limit = str(row?.limit);
+    return axis && limit ? [{ axis, limit }] : [];
+  });
+  const correctionsUrl = new URL("/corrections/", input.url).toString();
+  const separationCount = str(totals.separation_public_count);
+
   const lines = [
     `Council of AI (CSOAI Ltd). GSPC board${input.axis ? `, axis "${input.axis}"` : ""} [dataset].`,
     `URL: ${input.url}`,
     `sha256: ${input.sha256} (${input.bytes.byteLength} bytes)`,
     `public_count: ${publicCount ?? "absent from the payload"}`,
+    `separation_public_count: ${separationCount ?? "absent from the payload"}`,
     `measured_on: ${asOf ?? "absent from the payload"}`,
     `site_attestation: ${signatureId ?? "absent — this payload carries no site signature"}`,
+    `daily_report_quotation: ${quotationState} — ${quotationNote}`,
+    `quotation_policy_as_of: ${policyAsOf ?? "absent from the payload"}`,
+    ...(heldEntries.length ? [`held_axes: ${heldEntries.map(([axis, correction]) => `${axis} (${correction})`).join("; ")}`] : []),
+    ...axisLimits.map(({ axis, limit }) => `axis_limit [${axis}]: ${limit}`),
+    `Corrections: ${correctionsUrl}`,
     "Measurement, not certification.",
   ];
 
@@ -79,7 +113,15 @@ export function buildCite(input: CiteInput): Record<string, unknown> {
     content_type: "application/json; charset=utf-8",
     axis: input.axis,
     public_count: publicCount,
-    separation_public_count: str(totals.separation_public_count),
+    separation_public_count: separationCount,
+    quotation_context: {
+      state: quotationState,
+      policy_as_of: policyAsOf,
+      held_axes: heldAxes,
+      axis_limits: axisLimits,
+      corrections_url: correctionsUrl,
+      note: quotationNote,
+    },
     measured_on: asOf,
     site_attestation: sig
       ? { state: "SIGNED", signer, alg: str(att.alg), sig, signature_id: signatureId }

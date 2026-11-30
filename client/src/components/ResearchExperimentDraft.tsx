@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createResearchDraft, validateResearchProjection } from "@/lib/research-experiment-draft.mjs";
+import PairedForecastDraft from "./PairedForecastDraft";
 
 const field = "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-emerald-700";
 const initial = { role: "researcher", question: "", baseline: "", candidate: "", metric: "recall", direction: "at_least", threshold: "0.95", sampleSize: "30" };
@@ -55,14 +56,25 @@ export default function ResearchExperimentDraft() {
       setMessage("Local draft download requested. No experiment or submission was executed.");
     } catch { setMessage("Draft not created. Check the required fields, source freshness, threshold and planned sample size."); }
   }
+  function readFreshForecastSource() {
+    const fresh = validateResearchProjection(projection);
+    const candidate = fresh.candidates.find((entry) => entry.repository === repository);
+    if (!candidate) throw Error("Select an observed source revision before creating a new benchmark.");
+    return {
+      repository: candidate.repository,
+      revision: candidate.revision,
+      snapshot_sha256: fresh.sourceSha256,
+      observed_at: fresh.observedAt,
+    };
+  }
   return (
     <section aria-labelledby="research-experiment-heading" className="mt-6 rounded-2xl border border-emerald-800/20 bg-white p-5 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Research to action · private draft</p>
       <h3 id="research-experiment-heading" className="mt-1 text-lg font-semibold text-slate-950">Plan your own AI experiment</h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate-700">Choose a research source, define a comparison and download a local draft. Nothing is submitted, run, signed or admitted to GSPC. Do not enter personal data, confidential material or credentials.</p>
+      <p className="mt-2 text-sm leading-relaxed text-slate-700">Choose a research source, define a comparison and download a local draft. Generic drafts are plans; the paired forecast below also offers a local calculation. Nothing is submitted, signed or admitted to GSPC. Do not enter personal data, confidential material or credentials.</p>
       {state === "loading" && <p role="status" className="mt-4 text-sm text-slate-600">Checking research source…</p>}
       {state !== "loading" && !source && <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950" role="status">
-        Research source unavailable, stale or invalid. No draft can be generated from an uncheckable source.
+        Research source unavailable, stale or invalid. New drafts need an observed source revision. Saved forecast revisions can still be reopened below.
         <button type="button" className="ml-2 min-h-11 font-semibold underline" onClick={() => setAttempt((n) => n + 1)}>Retry source read</button>
       </div>}
       {source && <>
@@ -97,6 +109,12 @@ export default function ResearchExperimentDraft() {
           <p role="status" className="text-sm text-slate-700">{message}</p>
         </form>}
       </>}
+      <PairedForecastDraft sourcePin={source && selected ? {
+        repository: selected.repository,
+        revision: selected.revision,
+        snapshot_sha256: source.sourceSha256,
+        observed_at: source.observedAt,
+      } : null} readFreshSourcePin={readFreshForecastSource} />
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
         <a href="/him" className="font-semibold text-emerald-900 underline underline-offset-4">Discuss scope with H.I.M.</a>
         <a href="/methodology" className="font-semibold text-emerald-900 underline underline-offset-4">Read the measurement methodology</a>

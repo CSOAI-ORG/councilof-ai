@@ -54,6 +54,9 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import provision_binding as provision_files
+import regulatory_context as regulatory
+import measurement_scope
+import charter_context
 
 SCHEMA = "csoai.measurement-capsule/0.2"
 SCHEMA_V03 = "csoai.measurement-capsule/0.3"  # 0.2 + the optional provisions binding (only when present)
@@ -435,7 +438,7 @@ def verify_sidecar(record_path, signed_path):
             "signed_at": s["signature"].get("signed_at")}
 
 
-def write_batch(out, adapter, kind, caps, meta, provision_map=None):
+def write_batch(out, adapter, kind, caps, meta, provision_map=None, regulatory_captures=None, capture_for_run=None):
     """capsules.jsonl.gz (deterministic gzip, sorted by capsule_id) + record.json. Holds only (id, bytes) pairs.
     Every capsule the committed capsule-provision map maps (by adapter, or by kind for a route mapping) is bound
     here, so a new batch of a mapped producer carries provision ids; an unmapped adapter's capsules are unchanged.
@@ -445,6 +448,8 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None):
     pmap, manifest = provision_map if provision_map is not None else provision_files.load()
     bindings = provision_files.bindings_for(adapter, kind, pmap, manifest)
     items, states, schemas = [], {}, set()
+    regulatory_refs, regulatory_bound = {}, 0
+    snapshot, acquisition, pins = None, None, None
     for c in caps:
         if c["kind"] != kind:
             raise ValueError(f"adapter {adapter} emitted kind {c['kind']} != {kind}")
@@ -458,6 +463,17 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None):
                 raise ValueError(f"PROVISIONS_REFUSED {c['capsule_id']}: {bad[:3]}")
         elif "provisions" in c:
             raise ValueError(f"PROVISIONS_REFUSED {c['capsule_id']}: a 0.2 capsule carries no provisions field")
+        if capture_for_run is not None:
+            if not items:
+                snapshot, acquisition = capture_for_run()
+                report_hash = sha(measurement_scope.canonical(snapshot)) if snapshot is not None else None
+                pins = {'regulatory_snapshot_sha256': report_hash,
+                        'charter_profile_sha256': charter_context.charter_context()['profile_sha256']}
+            if capsule_id(c) != c['capsule_id'] or 'measurement_sources' in c['sources']:
+                raise ValueError('Invalid or already screened input capsule')
+            c = {**c, 'sources': {**c['sources'], 'measurement_sources': pins}}
+            c['capsule_id'] = capsule_id(c)
+        regulatory_bound += regulatory.count_bindings(regulatory_refs, c)
         schemas.add(c["schema"])
         b = canon(c)
         why = jcs_divergence(c, b)
@@ -467,6 +483,12 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None):
         states[c["measurement_state"]] = states.get(c["measurement_state"], 0) + 1
     if not items:
         sys.exit(f"NO_INPUT: adapter {adapter} produced no capsules")
+    if capture_for_run is None:
+        snapshot = measurement_scope.read_report()
+    if regulatory_captures is None and snapshot is not None:
+        regulatory_captures = {key: row['capture'] for key, row in snapshot['by_provision'].items()}
+    context = regulatory.context_for(regulatory_refs, len(items) - regulatory_bound, regulatory_bound,
+                                     regulatory_captures or {}, (manifest or {}).get("normaliser_version"))
     items.sort()
     ids = [i for i, _ in items]
     if len(set(ids)) != len(ids):
@@ -480,7 +502,7 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None):
     os.replace(tmp, out / "capsules.jsonl.gz")
     del items
     built = utcnow()
-    # capsule_schema stays the single string it always was for a batch of 0.2 capsules (byte-identical records);
+    # capsule_schema stays a single string for a batch of 0.2 capsules;
     # a batch holding 0.3 capsules names its schema, or the sorted list when it holds both
     cs = sorted(schemas)
     rec = {"schema": RECORD_SCHEMA, "as_of": built, "capsule_schema": cs[0] if len(cs) == 1 else cs, "adapter": adapter, "kind": kind,
@@ -493,6 +515,13 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None):
                              "format": "gzip (mtime 0, no filename, level 9) of canonical JSON lines sorted by capsule_id"},
            "authority_state": AUTHORITY_STATE}
     rec.update(meta() if callable(meta) else meta)  # callable: adapters fill their stats while being consumed
+    rec['charter_context'] = charter_context.charter_context()
+    rec['regulatory_snapshot'] = snapshot
+    if acquisition is not None:
+        rec['source_acquisition'] = acquisition
+        rec['capsule_source_pins'] = pins
+    rec['regulatory_screen'] = measurement_scope.screen(snapshot, built)
+    rec["regulatory_context"] = context
     if bindings and SCHEMA_V03 in schemas:  # the map bound this batch's capsules
         rec["provision_binding"] = {
             "map": provision_files.MAP_PATH, "manifest": provision_files.MANIFEST_PATH,
@@ -510,11 +539,14 @@ def write_batch(out, adapter, kind, caps, meta, provision_map=None):
 
 def build(a):
     import adapters
+    from batch_source_refresh import for_new_batch
     mod = adapters.get(a.adapter or "mill_cross_runtime")
     stats = {}
     try:
         caps = mod.capsules(a.src, stats, aux=getattr(a, "aux", None))
-        rec = write_batch(a.out, mod.NAME, mod.KIND, caps, lambda: mod.meta(a.src, stats))
+        rec = write_batch(a.out, mod.NAME, mod.KIND, caps, lambda: mod.meta(a.src, stats),
+                          regulatory_captures=regulatory.load_captures(a.regulatory_captures) if getattr(a, "regulatory_captures", None) else None,
+                          capture_for_run=for_new_batch)
     except adapters.PendingSource as e:
         print(json.dumps({"adapter": a.adapter, "state": "PENDING_SOURCE", "why": str(e)}))
         sys.exit(3)
@@ -523,7 +555,10 @@ def build(a):
 
 
 def did_key():
-    did = json.load(urllib.request.urlopen(urllib.request.Request("https://csoai.org/.well-known/did.json", headers=UA), timeout=20))
+    return board_key_from_did(json.load(urllib.request.urlopen(urllib.request.Request("https://csoai.org/.well-known/did.json", headers=UA), timeout=20)))
+
+
+def board_key_from_did(did):
     from cryptography.hazmat.primitives.asymmetric import ed25519
     x = [m for m in did["verificationMethod"] if m["id"].endswith("#board-attestation-1")][0]["publicKeyJwk"]["x"]
     return ed25519.Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(x + "=="))
@@ -649,6 +684,7 @@ def sign(a):
                        not_a_grade="The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the record's own instruments measured.")
         pins = [("record sha altered", sha(raw)), ("as_of altered" if as_of else "schema altered", as_of or rec.get("schema"))]
     else:
+        measurement_scope.validate_record(rec, required=True)
         path = artifact_path_for(a.out)
         payload = dict(common, artifact={"path": path, "sha256": sha(raw), "schema": rec["schema"], "as_of": rec["as_of"]},
                        merkle_root=rec["merkle_root"], n_capsules=rec["n_capsules"], states=rec["states"],
@@ -719,7 +755,7 @@ def iter_capsule_lines(out, rec):
                 yield l
 
 
-def verify_batch(out, check_signature=True):
+def verify_batch(out, check_signature=True, did_document=None, include_receipt_fields=False):
     out = pathlib.Path(out)
     raw = (out / "record.json").read_bytes(); rec = json.loads(raw)
     if rec["schema"] == RECORD_SCHEMA_V01:
@@ -730,11 +766,25 @@ def verify_batch(out, check_signature=True):
         raise AssertionError(f"unknown batch schema {rec['schema']}")
     ids, bad, auth_bad, jcs_bad, h, n_raw = [], [], [], [], hashlib.sha256(), 0
     bound, unpinned, manifest = 0, [], None
+    regulatory_refs = {}
+    preserved_states, preserved_limits = [], {}
+    pins = rec.get('capsule_source_pins')
+    if pins is not None:
+        snapshot = rec.get('regulatory_snapshot')
+        if pins != {'regulatory_snapshot_sha256': sha(measurement_scope.canonical(snapshot)) if snapshot is not None else None,
+                    'charter_profile_sha256': rec['charter_context']['profile_sha256']}:
+            raise ValueError('Capsule source pins do not match the batch evidence')
     for l in iter_capsule_lines(out, rec):
         h.update(l); n_raw += len(l)
         if not l.strip():
             continue
         c = json.loads(l)
+        if c.get('sources', {}).get('measurement_sources') != pins:
+            raise ValueError('Individual capsule source pins disagree with its batch')
+        if include_receipt_fields:
+            preserved_states.append(c["measurement_state"])
+            for limitation in c["limitations"]:
+                preserved_limits[limitation] = None
         if jcs and jcs_divergence(c, l.rstrip(b"\n")):
             jcs_bad.append(c["capsule_id"])
         if capsule_id(c) != c["capsule_id"]:
@@ -747,6 +797,8 @@ def verify_batch(out, check_signature=True):
             auth_bad.append(c["capsule_id"])
         if "provisions" in c:
             bound += 1
+            if "regulatory_context" in rec:
+                regulatory.count_bindings(regulatory_refs, c)
             if manifest is None:
                 _, manifest = provision_files.load()
             if manifest is not None:
@@ -766,6 +818,18 @@ def verify_batch(out, check_signature=True):
     res = {"schema": rec["schema"], "capsules": len(ids), "ids": "all recompute",
            "merkle_root": f"recomputes ({'v0.1 rule' if root_fn is merkle_root_v01 else 'v0.2 RFC 6962 rule'})",
            "record_sha256": sha(raw), "no_authority_fields": True}
+    if include_receipt_fields:
+        res["preserved_states"] = preserved_states
+        res["preserved_limits"] = list(preserved_limits)
+    res["regulatory_screen"] = measurement_scope.validate_record(rec)
+    if "regulatory_context" in rec:
+        # An unmapped standalone producer has no frozen manifest or normaliser.
+        normaliser = (manifest["normaliser_version"] if bound and manifest is not None
+                      else rec["regulatory_context"].get("frozen_normaliser_version"))
+        regulatory.verify_context(rec["regulatory_context"], regulatory_refs, len(ids) - bound, bound, normaliser)
+        res["regulatory_context"] = "COVERAGE_AND_COMPARISONS_VERIFIED"
+    else:
+        res["regulatory_context"] = "LEGACY_CONTEXT_ABSENT"
     if jcs:
         res["jcs_byte_equal"] = f"{len(ids)}/{len(ids)}"
     if bound:
@@ -776,7 +840,10 @@ def verify_batch(out, check_signature=True):
         s = json.loads(sf.read_text())
         assert s["payload"]["artifact"]["sha256"] == sha(raw), "signed payload does not pin this record"
         assert s["payload"]["merkle_root"] == rec["merkle_root"], "signed payload merkle root differs"
-        did_key_cached().verify(bytes.fromhex(s["signature"]["sig_ed25519"]), canon(s["payload"]))
+        if did_document is not None and did_document.get("id") != "did:web:csoai.org":
+            raise ValueError("Unexpected board DID")
+        key = did_key_cached() if did_document is None else board_key_from_did(did_document)
+        key.verify(bytes.fromhex(s["signature"]["sig_ed25519"]), canon(s["payload"]))
         res["signature"] = "VERIFIES under did:web:csoai.org#board-attestation-1"
     elif check_signature:
         res["signature"] = "UNSIGNED"
@@ -985,6 +1052,7 @@ if __name__ == "__main__":
             q.add_argument("--out", required=True)
             q.add_argument("--src", required=True)
             q.add_argument("--adapter", default=None, help="adapter name (see adapters/); omitted = mill_cross_runtime")
+            q.add_argument("--regulatory-captures", help="Optional observations of official provision text, supplied by the producer")
             q.add_argument("--aux", default=None, help="adapter-specific auxiliary input")
         else:
             g = q.add_mutually_exclusive_group(required=True)

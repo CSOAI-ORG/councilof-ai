@@ -23,8 +23,11 @@
  *              cannot sign is an operations failure someone must see.
  */
 import { headFromGet } from "./_head";
+import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
+import { mapBindingsFor } from "../_lib/provisionBinding";
 
 interface Env {
+  ASSETS?: AssetBinding;
   ASSESS_SIGNING_KEY_PKCS8_B64?: string;
 }
 
@@ -108,12 +111,13 @@ export const onRequestGet: PagesFunction<Env> = async () => {
         unclaimed_controls: "string[] — controls the caller did not claim; not established deficiencies",
         unrecognised_claimed_controls: "string[] — identifiers the caller sent in claimed_controls that are not on the fixed list; they change no count (at most 20, each cut to 64 characters)",
         accepted_control_identifiers: "string[] — the identifiers claimed_controls accepts",
+        regulatory_context: "Frozen inventory, dated comparison and official EU publisher validator checks for this run",
         sig: "Ed25519 hex signature (or empty if UNSIGNED)",
         alg: "Ed25519 | UNSIGNED",
       },
       verify_key: "/api/assess/key",
       note:
-        "This is a limited keyword screen. It does not fetch evidence or decide applicability, " +
+        "This is a limited keyword screen. It does not fetch caller-supplied evidence or decide applicability, " +
         "exceptions, legal tier, lawfulness, conformity, certification, or compliance. A signature " +
         "only preserves the returned bytes. UNMEASURED is the honest empty state.",
       related: ["/api/mcp", "/api/gspc", "/gspc-verify"],
@@ -202,9 +206,13 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   if (unrecognised.length)
     explanation += ` ${unrecognised.length} identifier(s) sent in claimed_controls are not on the fixed list and were not counted; see unrecognised_claimed_controls and accepted_control_identifiers.`;
 
+  const screened_at = new Date().toISOString();
+  const regulatory = await frozenComparisonReceipt(ctx.env.ASSETS, screened_at, mapBindingsFor(null, "eu_ai_act_keyword_screen_v3"), true);
   const payload = {
+    regulatory_context: regulatory.receipt,
+    regulatory_receipt_sha256: regulatory.sha256,
     result_id: crypto.randomUUID(),
-    screened_at: new Date().toISOString(),
+    screened_at,
     input_digest: hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))),
     screening_state: screeningState,
     explanation,
@@ -225,8 +233,9 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
     legal_determination: false,
     facts_checked: false,
     urls_fetched: false,
+    urls_fetched_scope: "Caller-supplied URLs; official publisher checks are reported in regulatory_context.",
     rationale:
-      "Deterministic keyword screening against frozen phrase sets. The unclaimed list is the fixed Art 9–15/50 list minus caller-asserted controls. No model is in the path. Endpoint fields are recorded as text; this function fetches no URL and runs no GSPC benchmark.",
+      "Deterministic keyword screening against frozen phrase sets. The unclaimed list is the fixed Art 9–15/50 list minus caller-asserted controls. No model is in the path. Endpoint fields are recorded as text; caller URLs are never fetched and no GSPC benchmark is run.",
     basis,
     engine: "csoai-assess/3.0 pages-function",
     measurement_kind: "eu_ai_act_keyword_screen_v3",
