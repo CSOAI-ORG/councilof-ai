@@ -27,3 +27,24 @@ it("binds the dated public board and an uncached publisher screen without re-dat
   expect(fresh.axes.map((a: {measurement_time: unknown}) => a.measurement_time)).toEqual(
     published.axes.map((a: {measurement_time: unknown}) => a.measurement_time));
 });
+
+it("every published axis signature verifies over the JSON served to a member", async () => {
+  vi.stubGlobal("caches", { default: { match: async () => undefined, put: async () => undefined } });
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+  const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]) as CryptoKeyPair;
+  const privateDer = Buffer.from(await crypto.subtle.exportKey("pkcs8", keys.privateKey)).toString("base64");
+  const read = async (suffix: string) => (await onRequestGet({
+    request: new Request("https://councilof.ai/api/gspc" + suffix),
+    env: { BOARD_SIGN_KEY_PKCS8_B64: privateDer }, waitUntil: () => undefined,
+  } as unknown as Parameters<typeof onRequestGet>[0])).json();
+  const { canonicalBytes } = await import("../_lib/cardSign");
+  const all = await read("");
+  const cases = all.axes.map((r: {axis: string}) => "?axis=" + encodeURIComponent(r.axis));
+  cases.push("?axis=governance&regulatory_check=live");
+  for (const query of cases) {
+    const { site_attestation, ...body } = await read(query);
+    const signature = Uint8Array.from(Buffer.from(site_attestation.sig, "hex"));
+    const authentic = await crypto.subtle.verify("Ed25519", keys.publicKey, signature, canonicalBytes(body));
+    expect(authentic, query).toBe(true);
+  }
+});
