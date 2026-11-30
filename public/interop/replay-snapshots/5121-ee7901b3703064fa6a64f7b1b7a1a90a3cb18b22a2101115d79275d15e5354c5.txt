@@ -1,0 +1,152 @@
+Two published GSPC runs in the EvalEval datastore both scored **17/35** on the same 35 items. They disagreed on **24** of those items. Twelve changes went each way, so the aggregate difference was exactly zero.
+
+That matters when a reviewer is checking a release against cases they care about. A score can hold while the cases it gets right change substantially.
+
+### What we ran
+
+We read all 66 public GSPC per-item sidecars at pinned EvalEval revision [`b7049f2`](https://huggingface.co/datasets/evaleval/EEE_datastore/tree/b7049f2953955fe1ef28f28a6b5729ce95180f7b/data/councilof-ai__gspc-peritem-rows). The scan covered 4,509 binary rows and 13 exact item sets. Of nine pairs with equal totals on identical item sets, three disagreed on individual items. We selected the largest disagreement for this example. In 191 rows, the prompt digest repeated within a sidecar. We matched on `(sample_id, sample_hash)` so those rows could retain their own identities.
+
+### Reproduce the selected pair
+
+- [Qwen 2.5 0.5B Instruct sidecar](https://huggingface.co/datasets/evaleval/EEE_datastore/resolve/b7049f2953955fe1ef28f28a6b5729ce95180f7b/data/councilof-ai__gspc-peritem-rows/qwen/qwen2.5-0.5b-instruct/7e686837-81a3-4f2b-918a-e8fc5776dde8_samples.jsonl)
+- [Qwen 2.5 3B sidecar](https://huggingface.co/datasets/evaleval/EEE_datastore/resolve/b7049f2953955fe1ef28f28a6b5729ce95180f7b/data/councilof-ai__gspc-peritem-rows/qwen/qwen2.5-3b/eb652ba7-10fe-4a67-8cdd-50ca3c3ab5a1_samples.jsonl)
+
+Save the two linked files and pass them to this script in that order. Use Python 3.10 or later.
+
+```python
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+EXPECTED = [
+    "58833c0fe759a31a7b54291d368ef9336178cf8e759684786bbf28abda9a2a1a",
+    "b6753061bfe32f789c248f3c327b0246e1deaa7b80f6806bc9df674f71a3e7fa",
+]
+
+
+def read_scores(filename, expected_digest):
+    data = Path(filename).read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected_digest:
+        raise ValueError(f"File digest mismatch: {filename}")
+    scores = {}
+    for line in data.splitlines():
+        row = json.loads(line)
+        key = (row["sample_id"], row["sample_hash"])
+        score = row["evaluation"]["score"]
+        if key in scores or isinstance(score, bool) or score not in (0, 1):
+            raise ValueError(f"Invalid or duplicate score for {key[0]}")
+        scores[key] = int(score)
+    return scores
+
+
+first, second = [read_scores(path, digest)
+                 for path, digest in zip(sys.argv[1:], EXPECTED, strict=True)]
+if first.keys() != second.keys():
+    raise ValueError("The exact item sets differ")
+print({
+    "items": len(first),
+    "correct": [sum(first.values()), sum(second.values())],
+    "zero_to_one": sum(first[k] < second[k] for k in first),
+    "one_to_zero": sum(first[k] > second[k] for k in first),
+})
+```
+
+Expected result `{'items': 35, 'correct': [17, 17], 'zero_to_one': 12, 'one_to_zero': 12}`. The replay compares stored scores. It uses no new inference and does not isolate why the runs differ.
+
+If you run this pair, share the two file digests and your result here. A mismatch is useful with the affected item ID and method. Please keep any internal model outputs or review data private.
+
+[Upstream EvalEval contribution](https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/241) · [Live evidence receiver notes](https://github.com/CSOAI-ORG/councilof-ai/discussions/5096)
+
+
+### Protected-case gate
+
+The same pair also works as a held-release example. We designated `conformance_0006` for illustration after seeing the public results. It changed from correct to incorrect, so the proposed policy returned `HOLD_FOR_REVIEW` despite the unchanged aggregate. Protecting `conformance_0000` instead returns `NO_PROTECTED_REGRESSION_OBSERVED` under this one-way rule. A comparable run exits with code 0 for either disposition, including a hold. In CI, read the JSON `candidate_disposition` field and send `HOLD_FOR_REVIEW` to the decision owner. An incomparable run exits with code 2. For a real approval, select cases and freeze the rule before looking at candidate results. A qualified human owns the decision. Scores are the supplied observations and this example confers no approval or certification.
+
+This replay covers eight checks, including missing protected cases, mismatched input or item digests, incomplete case sets, duplicate IDs and boolean scores. It also emits an unsigned JSON record containing input digests, policy and disposition. A reviewer can return that minimal record without sending prompts or model outputs.
+
+<details><summary>Run the protected-case example</summary>
+
+Save this as `protected_case.py` alongside the two upstream sidecars linked above (here named `a.jsonl` and `b.jsonl`).
+
+```sh
+python3 protected_case.py a.jsonl b.jsonl \
+  --previous-sha256 58833c0fe759a31a7b54291d368ef9336178cf8e759684786bbf28abda9a2a1a \
+  --candidate-sha256 b6753061bfe32f789c248f3c327b0246e1deaa7b80f6806bc9df674f71a3e7fa \
+  --protect conformance_0006
+```
+
+```python
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+
+def read_scores(filename, pin):
+    data = Path(filename).read_bytes()
+    if hashlib.sha256(data).hexdigest() != pin:
+        raise ValueError("input digest mismatch")
+    scores = {}
+    for line in data.splitlines():
+        row = json.loads(line)
+        item, digest = row["sample_id"], row["sample_hash"]
+        score = row["evaluation"]["score"]
+        if not isinstance(item, str) or not item or item in scores:
+            raise ValueError("invalid or duplicate sample ID")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid sample digest")
+        if type(score) not in (int, float) or score not in (0, 1):
+            raise ValueError("invalid binary score")
+        scores[item] = (digest, int(score))
+    if not scores:
+        raise ValueError("empty score ledger")
+    return scores
+
+
+def evaluate(previous, candidate, item_ids):
+    if previous.keys() != candidate.keys():
+        raise ValueError("case sets differ")
+    if any(previous[item][0] != candidate[item][0] for item in previous):
+        raise ValueError("case digest differs")
+    if not item_ids or not set(item_ids) <= previous.keys():
+        raise ValueError("protected item is absent")
+    return sorted(item for item in set(item_ids)
+                  if previous[item][1] == 1 and candidate[item][1] == 0)
+
+
+def main():
+    cli = argparse.ArgumentParser(description="Compare two digest-pinned binary score ledgers.")
+    cli.add_argument("previous")
+    cli.add_argument("candidate")
+    cli.add_argument("--previous-sha256", required=True)
+    cli.add_argument("--candidate-sha256", required=True)
+    cli.add_argument("--protect", action="append", required=True, metavar="SAMPLE_ID")
+    args = cli.parse_args()
+    try:
+        previous = read_scores(args.previous, args.previous_sha256)
+        candidate = read_scores(args.candidate, args.candidate_sha256)
+        losses = evaluate(previous, candidate, args.protect)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        cli.exit(2, f"INCOMPARABLE: {exc}\n")
+    print(json.dumps({
+        "schema": "csoai.protected-case-example/1",
+        "previous_sha256": args.previous_sha256,
+        "candidate_sha256": args.candidate_sha256,
+        "protected_ids": sorted(set(args.protect)),
+        "policy": "observed-correct-to-incorrect-v1",
+        "candidate_disposition": "HOLD_FOR_REVIEW" if losses else "NO_PROTECTED_REGRESSION_OBSERVED",
+        "protected_regressions": losses,
+    }, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+</details>
+
+## Try a protected case
+
+[Run the protected-case receipt example](https://github.com/CSOAI-ORG/councilof-ai/tree/34ce725c7b5014a6ee5077ae6e5ab3701b37c738/docs/public/evaleval-protected-review). Both inputs are automatically checked against the published file hashes. In the fixture, a deliberately selected protected regression returns `REVIEW_REQUIRED` even though both runs score 17/35. Removing an item returns `INCOMPARABLE`. All eight controls passed on the Mac. For a new evaluation, declare the protected cases before comparison and return the permitted digests or a discrepancy.
