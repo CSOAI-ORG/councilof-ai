@@ -118,7 +118,7 @@ describe("Article50 observations, record signature and timestamp meaning", () =>
   }
 
   it("preview remains unsigned, carries no card and bypasses signing, settlement and delivery storage", async () => {
-    const transport = vi.fn(async () => { throw new Error("unexpected external request"); });
+    const transport = vi.fn(async (_input: RequestInfo | URL) => { throw new Error("publisher unavailable"); });
     vi.stubGlobal("fetch", transport);
     const store = { get: vi.fn(), put: vi.fn() };
     const response = await post(request("?preview=1", { BOARD_SIGN_KEY_PKCS8_B64: "intentionally-invalid-unused-key", REVENUE_KV: store }));
@@ -129,7 +129,10 @@ describe("Article50 observations, record signature and timestamp meaning", () =>
     expect(body.measurement.checked.length).toBeGreaterThan(0);
     expect(body.note).toMatch(/unsigned observations/i);
     expect(body.note).not.toMatch(LEGACY_CLAIM);
-    expect(transport).not.toHaveBeenCalled();
+    const origins = transport.mock.calls.map(([input]) => new URL(input instanceof Request ? input.url : String(input)).origin);
+    expect(origins.length).toBeGreaterThan(0);
+    expect(origins.every(origin => ["https://publications.europa.eu", "https://api.github.com", "https://api.oecd.ai"].includes(origin))).toBe(true);
+    expect(body.law.regulatory_context.official_at_use.current_source_claim).toBe("HOLD_UNCONFIRMED");
     expect(store.get).not.toHaveBeenCalled();
     expect(store.put).not.toHaveBeenCalled();
   });
