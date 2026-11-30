@@ -2,6 +2,7 @@ import { corpus_root as frozenV3Root, counts as frozenV3Counts, built_at as froz
 import releaseSnapshot from "../../public/mechanism/frozen-live-comparison.json";
 import charter from "../../packages/venturi-capsule/charter_profiles/2026-11-29.json";
 import frozen from "../../public/interop/frozen-provision-hashes.json";
+import { canadaSectionReceipt } from "./canadaSectionReceipt";
 import { checkPublisherValidators } from "./publisherValidators";
 import { canonicalBytes, sha256Hex } from "./cardSign";
 import type { ProvisionBinding } from "./provisionBinding";
@@ -195,8 +196,11 @@ export async function frozenComparisonReceipt(
     const report = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     const comparison = inspectReport(report, utcTime(checkedAt), bindings);
     const ids = [...new Set(Object.keys(ANCHORS).map(id => id.split(":")[0]))].sort();
-    const official_at_use = checkOfficialAtUse ? await checkPublisherValidators(report.documents, ids) : undefined;
-    outcome = { state: "REPORT_CHECKED", report_transport: transport, ...comparison, ...(official_at_use ? { official_at_use } : {}) };
+    const [official_at_use, canada] = await Promise.all([
+      checkOfficialAtUse ? checkPublisherValidators(report.documents, ids) : undefined,
+      canadaSectionReceipt(report.publisher_collections?.ca_federal, checkOfficialAtUse, utcTime(checkedAt)),
+    ]);
+    outcome = { state: "REPORT_CHECKED", report_transport: transport, ...comparison, publisher_collections: { ca_federal: canada }, ...(official_at_use ? { official_at_use } : {}) };
   } catch {
     outcome = { state: reportHash ? "REPORT_INVALID" : "REPORT_UNAVAILABLE", observed_at: null, counts: null, mapped: null, frozen_v3_inventory: null, global_spine: null,
       ...(checkOfficialAtUse ? { official_at_use: { current_source_claim: "HOLD_NO_VALIDATED_REPORT" } } : {}) };
