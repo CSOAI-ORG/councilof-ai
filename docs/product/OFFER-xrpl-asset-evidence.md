@@ -17,3 +17,13 @@ already-signed evidence — never a manufactured grade. Verification is free for
 ## Ask
 Request the free preview now; the paid artefact follows at the 402 with the price in the
 door. Owner approves the send; I do not mass-send.
+
+## Pinned Multi-Purpose Token observations
+
+The unsigned preview accepts an exact XRPL MPT issuance ID and validated ledger hash:
+
+```
+/api/rwa/evidence?preview=1&mpt_issuance_id=<48-hex-issuance-id>&ledger_hash=<64-hex-ledger-hash>
+```
+
+The response reports the ledger entry, issuer account, flags, asset scale and outstanding amount in atomic units. Two distinct peer responses must agree. A conflicting response or insufficient validated observations holds the result. The preview records observed ledger state. Legal share-class identity, ownership, settlement and off-chain reconciliation each require separate evidence. The preview accepts no payment and issues no signature.
