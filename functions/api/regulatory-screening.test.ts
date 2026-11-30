@@ -5,6 +5,10 @@ import { canonicalBytes, sha256Hex } from "../_lib/cardSign";
 import { onRequestPost as assess } from "./assess";
 import { onRequestPost as detect } from "./detect";
 
+import published from "../../public/.well-known/did.json";
+vi.mock("../../public/.well-known/did.json", () => ({
+  default: { verificationMethod: [{ id: "did:web:csoai.org#board-attestation-1", publicKeyJwk: { x: "" } }] },
+}));
 const official = "https://publications.europa.eu/resource/cellar/fixture";
 const report = JSON.stringify({
   schema: "csoai.frozen-live-comparison/1", corpus_root: frozen.corpus_root,
@@ -27,10 +31,11 @@ describe("regulatory context on public screening and detection measurements", ()
       : new Response(null, { headers: { etag: '"observed"' } }));
     vi.stubGlobal("fetch", publisher);
     const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
+    published.verificationMethod[0].publicKeyJwk.x = (await crypto.subtle.exportKey("jwk", keys.publicKey)).x!;
     const secret = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", keys.privateKey))));
     const response = await route.handler({ request: new Request("https://councilof.ai/api/" + route.name, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(route.body),
-    }), env: { ASSESS_SIGNING_KEY_PKCS8_B64: secret, ASSETS: { fetch: async () => new Response(report) } } } as never);
+    }), env: { BOARD_SIGN_KEY_PKCS8_B64: secret, ASSESS_SIGNING_KEY_PKCS8_B64: secret, ASSETS: { fetch: async () => new Response(report) } } } as never);
     const out = await response.json();
     expect(response.status).toBe(200);
     expect(publisher).toHaveBeenCalledTimes(3);
