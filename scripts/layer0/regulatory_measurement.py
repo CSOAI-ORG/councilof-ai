@@ -28,6 +28,7 @@ def main():
         result['regulatory_screen'] = record.get('regulatory_screen', {'state': verification['regulatory_screen']})
         result['capsule_observed_at'] = capsule.get('observed_at')
         result['charter_context'] = record.get('charter_context')
+        result['source_acquisition'] = record.get('source_acquisition')
         if context:
             for provision in capsule.get("provisions", []):
                 key = provision["provision_id"]

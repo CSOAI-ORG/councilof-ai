@@ -88,6 +88,23 @@ def screen(report, measured_at):
             'frozen_v3_inventory': report['frozen_v3_inventory'], 'global_spine': report['global_spine']}
 
 
+def validate_acquisition(acquisition, snapshot, sealed_at):
+    if acquisition is not None:
+        started, ended = rc.utc_time(acquisition['requested_at']), rc.utc_time(acquisition['completed_at'])
+        state = acquisition['mode']
+        if state not in ('OFFICIAL_ACQUISITION_COMPLETED', 'RECENT_CAPTURE_REUSED', 'REFRESH_IN_PROGRESS', 'OFFICIAL_ACQUISITION_UNAVAILABLE') or not started <= ended:
+            raise ValueError('Invalid source acquisition interval')
+        if ended.replace(microsecond=0) > rc.utc_time(sealed_at):
+            raise ValueError('Source acquisition postdates the sealed record')
+        if state in ('OFFICIAL_ACQUISITION_COMPLETED', 'RECENT_CAPTURE_REUSED'):
+            observed = rc.utc_time(snapshot['observed_at'])
+            elapsed = (ended - observed).total_seconds()
+            if elapsed < 0 or (state == 'RECENT_CAPTURE_REUSED' and (started - observed).total_seconds() > 60):
+                raise ValueError('Claimed source refresh disagrees with observation time')
+            if state == 'OFFICIAL_ACQUISITION_COMPLETED' and observed < started.replace(microsecond=0):
+                raise ValueError('Retained report predates claimed live acquisition')
+
+
 def validate_record(rec, required=False):
     import charter_context
     fields = {'charter_context', 'regulatory_screen', 'regulatory_snapshot'}
@@ -96,6 +113,7 @@ def validate_record(rec, required=False):
     if not fields <= rec.keys() or 'regulatory_context' not in rec:
         raise ValueError('Missing required measurement charter or regulatory profile')
     charter_context.verify_charter_context(rec['charter_context'])
+    validate_acquisition(rec.get('source_acquisition'), rec['regulatory_snapshot'], rec['as_of'])
     expected = screen(rec['regulatory_snapshot'], rec['as_of'])
     if canonical(expected) != canonical(rec['regulatory_screen']):
         raise ValueError('Measurement regulatory screen differs from embedded evidence')

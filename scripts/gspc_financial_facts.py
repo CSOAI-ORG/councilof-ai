@@ -255,6 +255,8 @@ def find_dated_deployment_count(body: str) -> dict[str, Any] | None:
     return None
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "packages", "venturi-capsule"))
+import card_regulatory_screen
 INTEROP = os.path.join(REPO, "dist", "client", "interop")
 PUBLIC_INTEROP = os.path.join(REPO, "public", "interop")
 AS_OF_TS = os.path.join(REPO, "dist", "client", "functions", "api", "_gspc_fin_as_of.ts")
@@ -596,9 +598,13 @@ def axis_envelope(axis: str, n: int, status: str, as_of: str, measured: list[Any
         "measured": measured,
         **extra,
     }
-    canon = json.dumps({k: v for k, v in body.items() if k != "content_id"}, sort_keys=True, separators=(",", ":")).encode()
-    body["content_id"] = sha256_bytes(canon)
+    body["content_id"] = run_content_id(body)
     return body
+
+
+def run_content_id(body: dict[str, Any]) -> str:
+    preimage = {k: v for k, v in body.items() if k != "content_id"}
+    return sha256_bytes(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode())
 
 
 def write_json(path: str, obj: dict[str, Any]) -> None:
@@ -852,8 +858,13 @@ def run(write: bool = True, only: set[str] | None = None) -> dict[str, Any]:
         ),
     }
 
+    regulatory = card_regulatory_screen.new_observation() if write else card_regulatory_screen.at_check()
+    for run_record in runs.values():
+        run_record["regulatory_at_measurement"] = regulatory
+        run_record["content_id"] = run_content_id(run_record)
     snapshot = {
         "schema": "csoai.financial-facts-as-of/0.1",
+        "regulatory_at_measurement": regulatory,
         "as_of": as_of,
         "reader_state": reader_state,
         "reader_as_of": reader_as_of,

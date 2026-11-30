@@ -53,15 +53,18 @@ def capture(retain=None):
             (retain / result['report_sha256']).write_bytes(report_bytes)
             (retain / result['rows_sha256']).write_bytes(rows_bytes)
             report = json.loads(report_bytes)
-            expected = report['files_sha256'].get('stale_drafts.jsonl')
-            if expected is not None:
+            for filename, flag in (('stale_drafts.jsonl', 'stale_draft_state'),
+                                   ('discovery_candidates.jsonl', 'catalogue_capture_state')):
+                expected = report['files_sha256'].get(filename)
+                if expected is None:
+                    continue
                 try:
-                    stale = read(root + 'stale_drafts.jsonl', 64_000_000, allow_empty=True)
-                    if hashlib.sha256(stale).hexdigest() != expected:
-                        raise ValueError('Stale draft digest disagreement')
-                    (retain / expected).write_bytes(stale)
+                    raw = read(root + filename, 64_000_000, allow_empty=True)
+                    if hashlib.sha256(raw).hexdigest() != expected:
+                        raise ValueError('Optional spine input digest disagrees')
+                    (retain / expected).write_bytes(raw)
                 except (OSError, ValueError):
-                    result['stale_draft_state'] = 'UNAVAILABLE'
+                    result[flag] = 'UNAVAILABLE'
         return result
     except (OSError, KeyError, ValueError) as e:
         return {'state': 'UPSTREAM_UNAVAILABLE', 'error': type(e).__name__, 'worldwide_completeness': 'UNKNOWN'}
