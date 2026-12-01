@@ -1,4 +1,3 @@
-import { PUBLISHED_CARD_EXAMPLE_HREF } from "@/lib/publishedExamplePick";
 /**
  * GspcWorkspaceHome — the first screen of Council OS, the GSPC workspace (owner, 30 Sep 2026:
  * "GSPC is the product; Council OS is its workspace UI; one clean product").
@@ -36,6 +35,7 @@ import {
 import { useModelsCount } from "./useModelsCount";
 import { checkWords, chipOf, countsLine, dayLabel, readClaimChecks, registryWords, STATUS_WORDS } from "./claimChecks";
 import { FREE_TOOL_NAMES, FREE_TOOLS } from "@/lib/mcpTools";
+import { PUBLISHED_CARD_EXAMPLE_HREF } from "@/lib/publishedExamplePick";
 import GetResults from "./GetResults";
 import CorpusCount from "./CorpusCount";
 import { correctionHeadline, correctionHref } from "@/lib/correctionHeadline";

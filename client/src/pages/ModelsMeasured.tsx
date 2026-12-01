@@ -142,17 +142,10 @@ export default function ModelsMeasured() {
   return (
     <div className="surface-base section-y" data-testid="models-measured">
       <div className="section-shell">
-        <p className="t-kicker text-emerald-800 dark:text-emerald-300">Models measured</p>
-        <h1 className="t-band mt-3 max-w-3xl text-foreground">Every AI model we have measured on a frozen bank</h1>
-        <p className="t-lede measure mt-5 text-muted-foreground">
-          Use the published results to shortlist a model for your workload. Compare the exact model, the
-          test bank and the evidence record. Council’s own prompt overlays are disclosed alongside their stock base models.
+        <h1 className="t-band max-w-3xl text-foreground">Find measured AI models</h1>
+        <p className="t-lede measure mt-3 text-muted-foreground">
+          Search for a model and open its published measurements in Council OS.
         </p>
-        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-          <a href="https://huggingface.co/csoai/models" className="underline underline-offset-4">Browse Council model repositories on Hugging Face</a>
-          <a href="/board/" className="underline underline-offset-4">Compare GSPC measurements</a>
-          <a href="/contact?arm=run" className="underline underline-offset-4">Discuss measuring a model</a>
-        </div>
 
         {read.kind === "loading" ? <div className="mt-8 min-h-[24rem]" aria-busy="true" aria-label="Loading the list" /> : null}
         {read.kind === "failed" ? (
@@ -164,13 +157,6 @@ export default function ModelsMeasured() {
 
         {read.kind === "ready" && groups && visible ? (
           <>
-            <p className="t-lede measure mt-5 text-muted-foreground">
-              <strong className="font-black text-foreground" data-testid="models-measured-headline">
-                {nf.format(groups.third.length)}
-              </strong>{" "}
-              third-party models carry at least one signed, quotable measurement (n of 30 or more) on a frozen, published
-              question bank. Our own {nf.format(groups.own.length)} models are listed below them and never counted in.
-            </p>
             <section className="mt-6 max-w-3xl" aria-label="Search the catalogue">
               <label htmlFor="model-search" className="text-sm font-bold text-foreground">Search measured models</label>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -181,18 +167,32 @@ export default function ModelsMeasured() {
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Model name or recorded identifier"
+                    placeholder="e.g. DeepSeek-R1"
                     className="min-h-11 w-full rounded-xl border border-border bg-card py-2 pl-10 pr-3 text-base text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
                   />
                 </div>
                 {query && <button type="button" onClick={() => setQuery("")} className="min-h-11 rounded-lg px-3 text-sm font-bold underline">Clear search</button>}
               </div>
               <p role="status" className="mt-2 text-sm text-muted-foreground">
-                {!filter && "Open a model to look it up in Council OS."}
+                {!filter && "Search by model name or recorded identifier."}
                 {filter && matches > 0 && nf.format(matches) + (matches === 1 ? " matching model" : " matching models")}
                 {filter && matches === 0 && "No matching models in this catalogue. Try a shorter name."}
               </p>
             </section>
+
+            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              <strong className="font-black text-foreground" data-testid="models-measured-headline">
+                {nf.format(groups.third.length)}
+              </strong>{" "}
+              third-party models carry at least one signed, quotable measurement (n of 30 or more) on a frozen, published
+              question bank. Our own {nf.format(groups.own.length)} models are listed below them and never counted in.
+            </p>
+
+            <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-semibold">
+              <a href="/board/" className="inline-flex min-h-11 items-center underline underline-offset-4">Compare GSPC measurements</a>
+              <a href="https://huggingface.co/csoai/models" className="inline-flex min-h-11 items-center underline underline-offset-4">Council models on Hugging Face</a>
+              <a href="/contact?arm=run" className="inline-flex min-h-11 items-center underline underline-offset-4">Discuss measuring a model</a>
+            </div>
 
             <details className="mt-4 max-w-3xl rounded-xl border border-border px-4 py-3">
               <summary className="cursor-pointer text-sm font-semibold text-foreground">How coverage and counts are defined</summary>
