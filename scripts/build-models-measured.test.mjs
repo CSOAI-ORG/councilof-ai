@@ -63,3 +63,22 @@ test("first_signed_card names a card in the signed index for that model, and nev
   }
   assert.ok(linked > 0, "at least one model links to its first signed card");
 });
+
+test("mill-only rows link to a qualified example for the same model without exposing withheld names", () => {
+  let examples = 0;
+  for (const row of derive().models) {
+    if (!row.name_published || row.first_signed_card || !row.sources.includes("mill-cards-signed")) {
+      assert.equal(row.example_mill_card_path, undefined);
+      continue;
+    }
+    const path = row.example_mill_card_path;
+    assert.match(path, /^\/interop\/mill-cards-signed\/signed-[a-z0-9._-]+\.json$/i);
+    const card = JSON.parse(readFileSync(join(ROOT, "public", path), "utf8"));
+    assert.equal(normalise(card.body.model), row.id);
+    assert.equal(card.body.status, "MEASURED");
+    assert.equal(card.quotable, true);
+    assert.ok((card.body.n ?? card.n) >= 30);
+    examples += 1;
+  }
+  assert.ok(examples > 0, "the active mill-only corpus must have examples");
+});

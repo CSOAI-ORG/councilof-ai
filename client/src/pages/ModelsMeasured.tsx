@@ -117,7 +117,7 @@ export default function ModelsMeasured() {
     };
   }, []);
 
-  // A link from Get results ("See its N results") names a row by #model-<id>. The rows render
+  // A catalogue link from Get results names a row by #model-<id>. The rows render
   // after the fetch, so the browser's own jump has already happened; repeat it once they exist.
   useEffect(() => {
     if (read.kind !== "ready" || !window.location.hash) return;
