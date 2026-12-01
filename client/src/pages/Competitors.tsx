@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useEffect } from "react";
 import { BATTLECARDS, MARKET, type Battlecard } from "../data/competitors";
 import SovereignSpot from "../components/SovereignSpot";
@@ -44,6 +45,8 @@ export default function Competitors() {
   useEffect(() => { document.title = "AI-governance battlecards — CSOAI vs Vanta, Credo AI, OneTrust (cited)"; }, []);
   return (
     <div className="min-h-screen bg-[#03110b] text-emerald-50">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       <section className="relative overflow-hidden border-b border-emerald-500/15">
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(900px 420px at 50% -10%, rgba(16,185,129,.16), transparent 60%)" }} />
         <div className="relative mx-auto max-w-6xl px-6 pt-14 pb-9 text-center">

@@ -1,6 +1,6 @@
 # Council of AI (CSOAI Ltd)
 
-> Council of AI is an independent body that measures AI models, agents and the systems they call, and publishes the evidence (method: https://councilof.ai/methodology/). It is the public name of CSOAI Ltd (UK Companies House 16939677, https://find-and-update.company-information.service.gov.uk/company/16939677), and its machine identity is did:web:csoai.org.
+> Council of AI is an independent UK company that measures AI models, agents and the systems they call, and publishes the evidence (method: https://councilof.ai/methodology/). It is the public name of CSOAI Ltd (UK Companies House 16939677, https://find-and-update.company-information.service.gov.uk/company/16939677), and its machine identity is did:web:csoai.org.
 > The results are on a live board, free to read: GET https://councilof.ai/api/gspc. Read every board count there, live. Anyone can re-check our signed records for free, with no account, at https://councilof.ai/gspc-verify/ (public keys: https://csoai.org/.well-known/did.json).
 > Our corrections are published in a signed ledger (https://councilof.ai/api/corrections).
 > Distribution: we publish a dated census of downloads of CSOAI's own packages (https://councilof.ai/interop/distribution-latest.json). A download is distribution, not adoption, and MEOK AI Labs' packages are never added to ours.
@@ -13,7 +13,7 @@ Full-content companion for bulk indexing: https://councilof.ai/llms-full.txt
 ## Claim boundary (quote this paragraph; it is the whole of what we assert)
 
 Council of AI is the public name of CSOAI Ltd, a company registered in England and Wales, Companies
-House 16939677, whose machine identity is did:web:csoai.org. We are an independent measurement body.
+House 16939677, whose machine identity is did:web:csoai.org. We are an independent UK company.
 We MEASURE; we do not certify, accredit, or issue conformity assessments, and there is no mark,
 badge or grade to buy — verification is free and a grade is never sold. We measure what we probe: a
 result covers the thing we ran a probe against, at the time stated on its row, and nothing wider. We
@@ -388,8 +388,10 @@ disk at public/interop/distribution-latest.json, schema csoai.distribution/0.1, 
 Re-read it live; do not quote these figures without the state and coverage beside them.
 The census declares itself out of date after 2026-12-02T20:09:39Z (stale_after); past that time, read it live before quoting any figure.
 
-CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account, and the census labels
-every package with its entity. They are two figures and are never added: quote each under its own label.
+MEOK (meok.ai) is another trading name of CSOAI Ltd, the same company that operates Council of AI.
+Models CSOAI Ltd builds itself, including MEOK models, are measured with the same method and listed
+separately from third-party models on https://councilof.ai/models-measured/. The census labels every
+package CSOAI or MEOK AI Labs. They are two figures and are never added: quote each under its own label.
 CSOAI's figures leave out the Hugging Face datasets our own services read, which are summed apart; both
 come from the artifact's package rows and add back up to its `by_entity` CSOAI pair. MEOK AI Labs'
 figures are its `by_entity` values.
@@ -397,7 +399,7 @@ figures are its `by_entity` values.
 - CSOAI packages, without the 10 datasets our own services read, since first release (cumulative): 502,577 gross downloads — state READ, 208 of 208 counters answered. Window: cumulative, all time. as_of 2026-11-30T20:09:39Z.
 - CSOAI packages, without the 10 datasets our own services read, in the last 30 days: 251,241 gross downloads — state READ, 208 of 208 counters answered. Window: last 30 days, each registry over its own 30-day window. as_of 2026-11-30T20:09:39Z.
 - The 10 Hugging Face datasets our own services read are counted on their own and never added to CSOAI's figures, because our reads are inside their counts (/api/momentum keeps them apart too): 521,556 gross downloads since first release — state READ, 10 of 10 counters answered; 270,957 in the last 30 days — state READ, 10 of 10 counters answered. as_of 2026-11-30T20:09:39Z.
-- MEOK AI Labs, a separate entity publishing from the same account, is counted on its own and never added to CSOAI's figures: 2,927,699 gross downloads since first release — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them; 301,416 in the last 30 days — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them. as_of 2026-11-30T20:09:39Z.
+- MEOK AI Labs packages (MEOK is another trading name of CSOAI Ltd) are counted on their own and never added to CSOAI's figures: 2,927,699 gross downloads since first release — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them; 301,416 in the last 30 days — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND over those, never a total over all of them. as_of 2026-11-30T20:09:39Z.
 - Packages labelled joint or unattributed are in neither figure. The artifact's `totals` counts every
   row of the account, joint and unattributed included, so it is neither entity's figure and is not
   printed here.
