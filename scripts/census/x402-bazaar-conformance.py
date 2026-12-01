@@ -56,16 +56,33 @@ def get(url, timeout=30):
 
 PAGE_RETRIES = 3        # attempts per page before the walk is recorded as failed
 PAGE_SLEEP_S = 0.4
-SERVED_VS_REPORTED_TOL = 0.01   # the index's count may run ahead of the list it serves by at most 1%
+SERVED_VS_REPORTED_TOL_PCT = 1  # the reported total may run ahead by at most 1%
 ENUMERATION_RULE = (
     "Each index is walked page by page, the offset advancing by the page size (never by the number of items a page "
     "returned: CDP treats offset as page-aligned and re-serves the aligned page for an unaligned offset), until the index "
     "serves an EMPTY page, which is requested twice. complete = the walk stopped on an empty page that was empty both "
-    "times, every page answered (up to 3 attempts each) at the offset requested, and the number of listings served is at "
+    "times, every page has an explicit items array and valid offset/total, including the second empty response; every page answered (up to 3 attempts each) at the offset requested, and the number of listings served is at "
     "least 99% of the largest total the index reported during the walk. The reported total is recorded beside the count "
     "served and is not the stop rule: on 2026-09-28 CDP reported 17,722 while serving 17,721 (01:09Z), 18,996 while "
     "serving 19,004 (14:0xZ) and 19,085 while serving 19,004 (14:08Z; its count ran ahead of an unchanged served list), "
     "so a count-equality rule marks a fully read index partial, or a short read complete by chance.")
+
+
+def read_index_page(url, limit):
+    status, _, body = get(url)
+    if status != 200:
+        raise ValueError("discovery page did not answer HTTP 200")
+    d = json.loads(body)
+    if not isinstance(d, dict):
+        raise ValueError("page is not a JSON object")
+    page, pg = d.get("items"), d.get("pagination")
+    if not isinstance(page, list) or len(page) > limit or any(not isinstance(it, dict) for it in page):
+        raise ValueError("missing or malformed discovery items")
+    if not isinstance(pg, dict) or type(pg.get("offset")) is not int or pg["offset"] < 0:
+        raise ValueError("missing or malformed pagination offset")
+    if type(pg.get("total")) is not int or pg["total"] < 0:
+        raise ValueError("missing or malformed pagination total")
+    return page, pg
 
 
 def enumerate_index(name, base, limit, log, sleep=PAGE_SLEEP_S, retries=PAGE_RETRIES, max_pages=0):
@@ -85,10 +102,7 @@ def enumerate_index(name, base, limit, log, sleep=PAGE_SLEEP_S, retries=PAGE_RET
         d, err = None, None
         for attempt in range(retries):
             try:
-                _, _, body = get(url)
-                d = json.loads(body)
-                if not isinstance(d, dict):
-                    raise ValueError("page is not a JSON object")
+                d = read_index_page(url, limit)
                 break
             except Exception as e:
                 d, err = None, e
@@ -99,11 +113,9 @@ def enumerate_index(name, base, limit, log, sleep=PAGE_SLEEP_S, retries=PAGE_RET
             stop, failed_page = "PAGE_FAILED", {"offset": offset, "error": type(err).__name__}
             log(f"{name}: page offset={offset} failed {type(err).__name__} after {retries} attempts; stopping with {len(items)}")
             break
-        page = d.get("items") or []
-        pg = d.get("pagination") or {}
-        if isinstance(pg.get("total"), int):
-            totals.append(pg["total"])
-        served_at = pg.get("offset", offset)
+        page, pg = d
+        totals.append(pg["total"])
+        served_at = pg["offset"]
         pages += 1
         if served_at != offset:
             stop, failed_page = "OFFSET_NOT_HONOURED", {"offset": offset, "served_offset": served_at}
@@ -112,16 +124,20 @@ def enumerate_index(name, base, limit, log, sleep=PAGE_SLEEP_S, retries=PAGE_RET
         if not page:
             # confirm the end of list: an empty page that is empty twice
             try:
-                _, _, body2 = get(url)
-                again = json.loads(body2).get("items") or []
+                again, confirmation = read_index_page(url, limit)
             except Exception as e:
                 again, err = None, e
             if again is None:
                 stop, failed_page = "PAGE_FAILED", {"offset": offset, "error": type(err).__name__, "at": "end-of-list confirmation"}
-            elif again:
-                stop, failed_page = "END_NOT_CONFIRMED", {"offset": offset, "second_read_items": len(again)}
             else:
-                stop, empty_at = "EMPTY_PAGE", offset
+                # The second response is part of the walk, including its reported total.
+                totals.append(confirmation["total"])
+                if confirmation["offset"] != offset:
+                    stop, failed_page = "OFFSET_NOT_HONOURED", {"offset": offset, "served_offset": confirmation["offset"], "at": "end-of-list confirmation"}
+                elif again:
+                    stop, failed_page = "END_NOT_CONFIRMED", {"offset": offset, "second_read_items": len(again)}
+                else:
+                    stop, empty_at = "EMPTY_PAGE", offset
             break
         items.extend(page)
         offset += limit
@@ -135,7 +151,7 @@ def enumerate_index(name, base, limit, log, sleep=PAGE_SLEEP_S, retries=PAGE_RET
             break
         time.sleep(sleep)
     reported = totals[-1] if totals else None
-    floor = int(max(totals) * (1 - SERVED_VS_REPORTED_TOL)) if totals else None
+    floor = ((100 - SERVED_VS_REPORTED_TOL_PCT) * max(totals) + 99) // 100 if totals else None
     complete = stop == "EMPTY_PAGE" and bool(totals) and len(items) >= floor
     distinct = len({str(it.get("resource") or "").strip() for it in items if isinstance(it, dict)})
     meta = {"resources": len(items), "reported_total": reported, "complete": complete,
@@ -143,7 +159,7 @@ def enumerate_index(name, base, limit, log, sleep=PAGE_SLEEP_S, retries=PAGE_RET
                      "reported_total_first": totals[0] if totals else None,
                      "reported_total_max": max(totals) if totals else None, "reported_total_last": reported,
                      "served_minus_reported": (len(items) - reported) if reported is not None else None,
-                     "served_floor": floor, "served_floor_rule": f"served >= (1 - {SERVED_VS_REPORTED_TOL}) x reported_total_max",
+                     "served_floor": floor, "served_floor_rule": f"served >= (1 - {SERVED_VS_REPORTED_TOL_PCT / 100}) x reported_total_max",
                      "distinct_resource_urls": distinct, "page_retries": n_retries, "failed_page": failed_page}}
     if max_pages:
         meta["walk"]["page_budget"] = max_pages

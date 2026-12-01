@@ -171,7 +171,7 @@ class EnumerationTests(unittest.TestCase):
         # the index grew while being walked; the empty page must lie at or past the LARGEST total reported
         items, meta, _ = walk(FakeIndex(urls(1000), lambda n: 900 + 20 * n))
         self.assertFalse(meta['complete'])
-        self.assertEqual(meta['walk']['reported_total_max'], 900 + 20 * 11)
+        self.assertEqual(meta['walk']['reported_total_max'], 900 + 20 * 12)
 
     def test_empty_index_without_total_is_not_complete(self):
         class NoTotal(FakeIndex):
@@ -191,6 +191,67 @@ class EnumerationTests(unittest.TestCase):
         items, meta, _ = walk(Endless([], 100))
         self.assertFalse(meta['complete'])
         self.assertEqual(meta['walk']['stop'], 'PAGE_GUARD')
+
+
+class StrictPageEvidence(unittest.TestCase):
+    def test_invalid_empty_page_shapes_never_finish_a_census(self):
+        bad_pages = [
+            {"pagination": {"offset": 100, "total": 100}},
+            {"items": None, "pagination": {"offset": 100, "total": 100}},
+            {"items": {}, "pagination": {"offset": 100, "total": 100}},
+            {"items": [], "pagination": {"total": 100}},
+            {"items": [], "pagination": {"offset": 100, "total": True}},
+            {"items": [], "pagination": {"offset": 100, "total": -1}},
+        ]
+        for body in bad_pages:
+            with self.subTest(body=body):
+                class Broken(FakeIndex):
+                    def get(self, url, timeout=30):
+                        if "offset=100" in url:
+                            return 200, {}, json.dumps(body).encode()
+                        return super().get(url, timeout)
+                _, meta, _ = walk(Broken(urls(100), 100))
+                self.assertFalse(meta["complete"])
+                self.assertNotEqual(meta["walk"]["stop"], "EMPTY_PAGE")
+
+    def test_malformed_item_is_not_counted_as_a_resource(self):
+        class Broken(FakeIndex):
+            def get(self, url, timeout=30):
+                if "offset=0" in url:
+                    return 200, {}, json.dumps({"items": ["not a listing"],
+                        "pagination": {"offset": 0, "total": 1}}).encode()
+                return super().get(url, timeout)
+        items, meta, _ = walk(Broken([], 1))
+        self.assertEqual(items, [])
+        self.assertFalse(meta["complete"])
+
+    def test_confirmation_must_honour_same_offset_and_explicit_shape(self):
+        for second in (
+            {"items": [], "pagination": {"offset": 0, "total": 100}},
+            {"pagination": {"offset": 100, "total": 100}},
+            {"items": [], "pagination": {"offset": 100, "total": 200}},
+        ):
+            with self.subTest(second=second):
+                class Flaky(FakeIndex):
+                    def get(self, url, timeout=30):
+                        if "offset=100" in url and self.calls.count(100) == 1:
+                            self.calls.append(100)
+                            return 200, {}, json.dumps(second).encode()
+                        return super().get(url, timeout)
+                _, meta, _ = walk(Flaky(urls(100), 100))
+                self.assertFalse(meta["complete"])
+
+    def test_zero_served_cannot_satisfy_positive_reported_total(self):
+        _, meta, _ = walk(FakeIndex([], 1))
+        self.assertFalse(meta["complete"])
+
+    def test_boolean_offset_not_integer_zero(self):
+        class Broken(FakeIndex):
+            def get(self, url, timeout=30):
+                return 200, {}, json.dumps({"items": [], "pagination": {
+                    "offset": False, "total": 0}}).encode()
+        _, meta, _ = walk(Broken([], 0))
+        self.assertFalse(meta["complete"])
 
 
 class OldRuleControl(unittest.TestCase):
