@@ -65,8 +65,8 @@ export default function Brand() {
           <p>
             We measure. We never certify. There is no "CSOAI certification", no
             "CSOAI-Authorised" status, and no "CASA Certification" — npm packages
-            and pages using those names (for example under the <code className="rounded bg-muted px-1">@csgaglobal</code> npm
-            scope) are not operated by us and contradict our published doctrine.
+            and pages using those names, under any npm scope, are not operated by us
+            and contradict our published doctrine.
             We sell signed measurement artifacts whose bytes anyone can verify
             for free; a certification is the one thing this body could never sell.
           </p>
