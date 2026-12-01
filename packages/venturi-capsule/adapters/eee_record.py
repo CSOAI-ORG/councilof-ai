@@ -29,7 +29,10 @@ REPO = "evaleval/EEE_datastore"
 TOL = 1e-6
 LIMITS_FROZEN = [
     "recomputation checks one arithmetic relation only: published aggregate score = mean of the published per-item scores "
-    "for the same evaluation_result_id; it does not re-run the model, re-grade any item or test the benchmark's validity",
+    "for the same evaluation_result_id (on a 0-100 scale when the metric declares one), within half a unit of the "
+    "published value's last decimal place; it does not re-run the model, re-grade any item or test the benchmark's validity",
+    "a MISMATCH can come from an aggregation rule this check does not model (weighting, per-category means, best-of-n, "
+    "repeated samples per item); it says the two published numbers disagree under this rule, not that either is wrong",
     "a record without a per-item sidecar, or with a metric that is not a mean of per-item scores, is UNCHECKABLE, not a pass",
     "pinned at one Hugging Face commit; the record may have changed since (see the fluid capsules)",
     "the submitter's metadata is read as published and not verified",
@@ -66,32 +69,55 @@ def sidecar_path(path):
     return path[:-len(".json")] + "_samples.jsonl"
 
 
+def _tol(pub):
+    """Half a unit in the last published decimal place (a published 0.57 allows 0.565..0.575), floored at TOL."""
+    r = repr(float(pub))
+    if "e" in r or "." not in r:
+        return TOL
+    places = len(r.split(".")[1].rstrip("0"))
+    return max(TOL, 0.5 * 10 ** -places) if places <= 6 else TOL
+
+
 def recompute(record, sidecar_lines):
-    """-> (state, per_result list). Pure. A result is recomputable only when its metric is a proportion/continuous score
-    in [min,max] and every sidecar line for that evaluation_result_id carries a numeric evaluation.score."""
+    """-> (state, per_result list). Pure.
+
+    A result is compared only when (1) it has a numeric published score, (2) the sidecar has numeric per-item scores for
+    the same evaluation_result_id, (3) the published sample count, where stated (score_details.uncertainty.num_samples),
+    equals the number of per-item rows, and (4) the metric is a continuous or binary score. The per-item mean is put on
+    the published scale when the metric declares max_score 100 and every per-item score lies in [0, 1]. Agreement is
+    within half a unit of the published value's last decimal place. Anything else is UNCHECKABLE, never a pass."""
     by_id = collections.defaultdict(list)
     for r in sidecar_lines:
-        s = (r.get("evaluation") or {}).get("score")
-        by_id[r.get("evaluation_result_id")].append(s)
+        by_id[r.get("evaluation_result_id")].append((r.get("evaluation") or {}).get("score"))
     out = []
     for er in record.get("evaluation_results") or []:
         rid = er.get("evaluation_result_id")
-        pub = (er.get("score_details") or {}).get("score")
+        sd = er.get("score_details") or {}
+        pub = sd.get("score")
         mc = er.get("metric_config") or {}
         scores = by_id.get(rid) or []
-        if not isinstance(pub, (int, float)) or not scores:
-            out.append({"result_id_sha256": v.sha(str(rid).encode()), "state": "UNCHECKABLE",
-                        "reason": "no published score" if not isinstance(pub, (int, float)) else "no per-item rows for this result id"})
-            continue
-        if mc.get("score_type") not in (None, "continuous", "binary") or any(not isinstance(s, (int, float)) for s in scores):
-            out.append({"result_id_sha256": v.sha(str(rid).encode()), "state": "UNCHECKABLE",
-                        "reason": "metric is not a mean of numeric per-item scores"})
-            continue
+        rid_h = v.sha(str(rid).encode())
+        def unc(reason):
+            out.append({"result_id_sha256": rid_h, "state": "UNCHECKABLE", "reason": reason})
+        if not isinstance(pub, (int, float)) or isinstance(pub, bool):
+            unc("no numeric published score"); continue
+        if not scores:
+            unc("no per-item rows for this result id"); continue
+        if mc.get("score_type") not in (None, "continuous", "binary") or any(not isinstance(x, (int, float)) or isinstance(x, bool) for x in scores):
+            unc("metric is not a mean of numeric per-item scores"); continue
+        n_pub = (sd.get("uncertainty") or {}).get("num_samples")
+        if isinstance(n_pub, int) and n_pub != len(scores):
+            unc(f"published sample count {n_pub} differs from {len(scores)} per-item rows"); continue
         mean = sum(scores) / len(scores)
-        ok = math.isclose(mean, pub, rel_tol=0, abs_tol=TOL)
-        out.append({"result_id_sha256": v.sha(str(rid).encode()), "state": "MATCH" if ok else "MISMATCH",
-                    "published": repr(float(pub)), "recomputed": "%.12f" % mean, "n_items": len(scores),
-                    "abs_diff": "%.3e" % abs(mean - pub)})
+        scale = 1
+        if mc.get("max_score") in (100, 100.0) and all(0 <= x <= 1 for x in scores) and pub > 1:
+            scale = 100
+        val = mean * scale
+        tol = _tol(pub) * (1 if scale == 1 else 1)
+        ok = math.isclose(val, pub, rel_tol=0, abs_tol=tol)
+        out.append({"result_id_sha256": rid_h, "state": "MATCH" if ok else "MISMATCH",
+                    "published": repr(float(pub)), "recomputed": "%.12f" % val, "scale": scale, "n_items": len(scores),
+                    "abs_diff": "%.3e" % abs(val - pub), "tolerance": "%.1e" % tol})
     states = {o["state"] for o in out}
     if not out or states == {"UNCHECKABLE"}:
         return "UNCHECKABLE", out
