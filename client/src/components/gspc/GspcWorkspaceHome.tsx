@@ -1,3 +1,4 @@
+import { PUBLISHED_CARD_EXAMPLE_HREF } from "@/lib/publishedExamplePick";
 /**
  * GspcWorkspaceHome — the first screen of Council OS, the GSPC workspace (owner, 30 Sep 2026:
  * "GSPC is the product; Council OS is its workspace UI; one clean product").
@@ -631,6 +632,11 @@ export default function GspcWorkspaceHome({
 
       <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
         <GetResults onAsk={onAsk ? askLookup : undefined} />
+        <nav aria-label="Continue with evidence" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+          <Link href="/models-measured/" className="inline-flex min-h-11 items-center underline underline-offset-4">Browse measured models</Link>
+          <Link href={PUBLISHED_CARD_EXAMPLE_HREF} className="inline-flex min-h-11 items-center underline underline-offset-4">Verify a published example</Link>
+          <Link href="/connect/#platforms" className="inline-flex min-h-11 items-center underline underline-offset-4">Connect an AI tool</Link>
+        </nav>
 
         <RunNowStrip />
         <p className="mt-3 text-sm text-muted-foreground">
