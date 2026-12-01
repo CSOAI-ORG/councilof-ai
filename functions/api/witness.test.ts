@@ -14,7 +14,9 @@ import { sha256Hex } from "../_lib/cardSign";
 const ORIGIN = "https://councilof.ai";
 const SHA = "a".repeat(64);
 const CARD = "c".repeat(64);
-const MERKLE = "m".repeat(64);
+const MERKLE = "e".repeat(64);
+const LIVE_ROOT = { as_of: "2026-09-02T08:07:00Z", merkle_root: MERKLE, card_sha256: [CARD] };
+const LIVE_ROOT_BYTES = JSON.stringify(LIVE_ROOT);
 const ctx = (path: string, env: Record<string, unknown> = {}, headers: Record<string, string> = {}, init: RequestInit = {}) =>
   ({ request: new Request(ORIGIN + path, { headers, ...init }), env, params: {} }) as never;
 const receipt = btoa(JSON.stringify({ x402Version: 1, scheme: "exact", network: "base", payload: {} }));
@@ -55,7 +57,7 @@ type Stub = {
   robots?: string | number; // text, or an HTTP status
   target?: { status?: number; body?: string; headers?: Record<string, string>; redirected?: boolean; url?: string; bodyHead?: string };
   tsa?: "ok" | number | "down";
-  root?: Record<string, unknown>;
+  root?: Record<string, unknown> | string | number;
   sidecar?: Record<string, unknown>;
 };
 const calls: string[] = [];
@@ -81,8 +83,20 @@ function stub(o: Stub = {}) {
       // a plain object so `redirected` / `url` (read-only on Response) can be shaped
       return { status: t.status ?? 200, headers, redirected: !!t.redirected, url: t.url || url.toString(), arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength) } as unknown as Response;
     }
-    if (url.host === "councilof.ai" && url.pathname === "/root.json") return new Response(JSON.stringify(o.root ?? { as_of: "2026-09-02T08:07:00Z", merkle_root: MERKLE, card_sha256: [CARD] }));
-    if (url.host === "councilof.ai" && url.pathname === "/interop/root-witness-latest.json") return new Response(JSON.stringify(o.sidecar ?? { artifact: { merkle_root: MERKLE }, witnesses: { rekor: { status: "WITNESSED", logIndex: 2684053226, url: "https://rekor.sigstore.dev/api/v1/log/entries?logIndex=2684053226" }, ots: { status: "STAMPED_PENDING_BITCOIN", url: "https://councilof.ai/interop/root-x.json.ots" } } }));
+    if (url.host === "councilof.ai" && url.pathname === "/root.json") {
+      if (typeof o.root === "number") return new Response(null, { status: o.root });
+      return new Response(typeof o.root === "string" ? o.root : JSON.stringify(o.root ?? LIVE_ROOT));
+    }
+    if (url.host === "councilof.ai" && url.pathname === "/interop/root-witness-latest.json") {
+      const sha256 = await sha256Hex(new TextEncoder().encode(LIVE_ROOT_BYTES));
+      return Response.json(o.sidecar ?? {
+        artifact: { merkle_root: MERKLE, as_of: LIVE_ROOT.as_of, sha256 },
+        witnesses: {
+          rekor: { status: "WITNESSED", logIndex: 2684053226 },
+          ots: { status: "STAMPED_PENDING_BITCOIN", subject_sha256: sha256 },
+        },
+      });
+    }
     return new Response("nope", { status: 404 });
   });
 }
@@ -355,6 +369,7 @@ describe("/api/witness/status — free", () => {
     expect(b.card).toMatchObject({ sha256: CARD, url: `${ORIGIN}/cards/cccccccccccccccc.json`, inclusion_free: `${ORIGIN}/api/proof?sha=${CARD}` });
     expect(b.anchors.rekor).toMatchObject({ logIndex: 2684053226 });
     expect(b.anchors.ots.status).toBe("STAMPED_PENDING_BITCOIN");
+    expect(b.anchors.root_sha256).toBe(await sha256Hex(new TextEncoder().encode(LIVE_ROOT_BYTES)));
     expect(b.presumption).toMatch(/no legal presumption/);
     expect(VERDICT_RE.test(JSON.stringify(b))).toBe(false);
   });
@@ -367,5 +382,31 @@ describe("/api/witness/status — free", () => {
     const rec = { ...witnessedEntry, witnessed: { ...witnessedEntry.witnessed, anchors: { rekor: { logIndex: 42 } } } };
     const b2 = await (await status(ctx(`/api/witness/status?sha256=${SHA}`, { WITNESS_KV: fakeKv({ [kvKey(SHA)]: rec }) }))).json();
     expect(b2.anchors).toMatchObject({ source: "recorded at first inclusion", rekor: { logIndex: 42 } });
+  });
+
+  it.each([
+    ["same JSON with different bytes", `\n${LIVE_ROOT_BYTES}`, true],
+    ["leaf absent from the exact root", { ...LIVE_ROOT, card_sha256: [] }, false],
+    ["malformed leaves", { ...LIVE_ROOT, card_sha256: CARD }, null],
+    ["unreadable root", 503, null],
+  ])("keeps current anchors pending for %s", async (_name, root, inLiveRoot) => {
+    const bytes = typeof root === "object" && root !== null ? JSON.stringify(root) : LIVE_ROOT_BYTES;
+    const sha256 = await sha256Hex(new TextEncoder().encode(bytes));
+    stub({ root, sidecar: { artifact: { merkle_root: MERKLE, as_of: LIVE_ROOT.as_of, sha256 }, witnesses: { rekor: { logIndex: 1 } } } });
+    const response = await status(ctx(`/api/witness/status?sha256=${SHA}`, { WITNESS_KV: fakeKv({ [kvKey(SHA)]: witnessedEntry }) }));
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result.root.card_in_live_root).toBe(inLiveRoot);
+    expect(result.anchors).toMatchObject({ status: "PENDING" });
+    expect(result.anchors).not.toHaveProperty("rekor");
+  });
+
+  it("does not attach an OTS proof for different root bytes", async () => {
+    const sha256 = await sha256Hex(new TextEncoder().encode(LIVE_ROOT_BYTES));
+    stub({ sidecar: { artifact: { merkle_root: MERKLE, as_of: LIVE_ROOT.as_of, sha256 }, witnesses: {
+      rekor: { logIndex: 1 }, ots: { subject_sha256: "b".repeat(64), status: "CONFIRMED_BITCOIN" },
+    } } });
+    const result = await (await status(ctx(`/api/witness/status?sha256=${SHA}`, { WITNESS_KV: fakeKv({ [kvKey(SHA)]: witnessedEntry }) }))).json();
+    expect(result.anchors).toMatchObject({ root_sha256: sha256, rekor: { logIndex: 1 }, ots: null });
   });
 });

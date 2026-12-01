@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { PUBLISHED_CARD_EXAMPLE_HREF } from "@/lib/publishedExamplePick";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 /** A stable first screen. Service discovery belongs in the page, not a rotating headline. */
@@ -58,23 +59,9 @@ export default function HomeHero() {
             <span>Check the evidence yourself.</span>
           </h1>
           <p className="hp-hero-lede" data-testid="hero-what-we-do">
-            Council of AI tests AI models and agents, and the systems they call,
-            against frozen test banks with fixed grading rules (
-            <Link href="/methodology/">the method</Link>,{" "}
-            <a href="/api/gspc">GET /api/gspc</a>). We publish the results
-            and their limits on a live board, sign our measurement records and
-            keep a public ledger of our own corrections.
+            Look up measurements for AI models, agents and the systems they call.
+            See the tests, their limits and any published corrections.
           </p>
-          <ul className="hp-hero-proof" aria-label="The proof for each claim" data-testid="hero-proof">
-            {HERO_PROOF.map((p) => (
-              <li key={p.id} data-proof={p.id}>
-                {p.claim}{" "}
-                <a href={p.href} rel={p.href.startsWith("https://") ? "noopener noreferrer" : undefined}>
-                  {p.label}
-                </a>
-              </li>
-            ))}
-          </ul>
           <div className="hp-actions">
             <a
               href="#board"
@@ -85,7 +72,7 @@ export default function HomeHero() {
               Explore the results <ArrowDown size={17} aria-hidden="true" />
             </a>
             <Link
-              href="/gspc-verify"
+              href="/gspc-verify/"
               className="hp-button hp-button-light"
               data-testid="hero-cta-check"
               data-cta="secondary"
@@ -99,28 +86,47 @@ export default function HomeHero() {
             buys a place on the board or a better result (
             <Link href="/how-we-work/">how we are funded</Link>).
           </p>
-          <a
-            href="#developers"
-            className="hp-hero-developers"
-            data-testid="hero-cta-agents"
-          >
-            Building with AI? Connect the free tools{" "}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-          <Link
-            href="/investors/"
-            className="hp-hero-developers"
-            data-testid="hero-cta-investors"
-          >
-            Investor or partner? Read the company brief{" "}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          <nav className="hp-hero-start" aria-label="More ways to start">
+            <Link href="/models-measured/" className="hp-hero-developers">
+              Find a measured model <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/connect/#platforms" className="hp-hero-developers" data-testid="hero-cta-agents">
+              Connect your AI tools <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/dashboard?tab=tools&tool=board_totals" className="hp-hero-developers">
+              Try a live tool <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href={PUBLISHED_CARD_EXAMPLE_HREF} className="hp-hero-developers">
+              Verify a published example <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </nav>
+          <details className="hp-hero-sources">
+            <summary>Sources for our claims</summary>
+            <p className="hp-hero-lede">
+              We test AI models and agents against frozen test banks with fixed grading rules and
+              keep a public ledger of our own corrections.
+            </p>
+            <ul className="hp-hero-proof" aria-label="The proof for each claim" data-testid="hero-proof">
+              {HERO_PROOF.map((p) => (
+                <li key={p.id} data-proof={p.id}>
+                  {p.claim}{" "}
+                  <a href={p.href} rel={p.href.startsWith("https://") ? "noopener noreferrer" : undefined}>
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="hp-hero-start">
+              <Link href="/methodology/" className="hp-hero-developers">How we measure</Link>
+              <Link href="/investors/" className="hp-hero-developers" data-testid="hero-cta-investors">Company brief</Link>
+            </div>
+          </details>
         </div>
         <figure className="hp-hero-art">
           <img
             src={HOME_HERO.image}
             srcSet={HOME_HERO.srcSet}
-            sizes="(min-width: 1024px) 48vw, 100vw"
+            sizes="(max-width: 800px) calc(100vw - 44px), (min-width: 1440px) 560px, (min-width: 1152px) 504px, calc(50vw - 48px)"
             alt={HOME_HERO.alt}
             width={1376}
             height={768}
@@ -133,36 +139,36 @@ export default function HomeHero() {
           </figcaption>
         </figure>
       </div>
-      <div
+      <nav
         className="section-shell hp-hero-index"
         aria-label="Explore this page"
         data-journey-index
       >
         <a href="#board">
-          <span>01</span> GSPC Living Board
+          GSPC Living Board
         </a>
         <a href="#watchdog">
-          <span>02</span> Public Watchdog
+          Public Watchdog
         </a>
         <a href="#products">
-          <span>03</span> Council OS and evidence tools
+          Council OS and evidence tools
         </a>
         <a href="#learning">
-          <span>04</span> Academy, games and human review
+          Academy, games and human review
         </a>
         <a href="#how-it-works">
-          <span>05</span> How to check it
+          How to check it
         </a>
         <a href="#developers">
-          <span>06</span> For developers
+          For developers
         </a>
         <a href="/dashboard/?tab=home">
-          <span>07</span> Open Council OS
+          Open Council OS
         </a>
         <a href="/tools/#extension">
-          <span>08</span> Browser extension and plugins
+          Browser extension and plugins
         </a>
-      </div>
+      </nav>
     </section>
   );
 }

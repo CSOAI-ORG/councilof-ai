@@ -60,6 +60,28 @@ def test_confirmed_change_does_not_complete_unconfirmed_sibling_claim():
     assert m.due_now([row], last, "2026-10-08") == [row]
 
 
+def test_latest_reports_review_candidates_and_retry_work_together():
+    m = _mod()
+    check = {"registry_id": "r", "check": "day-7", "due": "2026-10-01"}
+    later_check = {**check, "check": "day-30", "due": "2026-10-24"}
+    row = {**check, "outcome": "CHANGED_CONFIRMED", "row_sha256": "0" * 64,
+           "claims_changed": [{"claim_id": "A"}, {"claim_id": "B"}],
+           "claims_fetch_failed": ["C", "D"], "claims_unconfirmed": ["E"],
+           "correction_status": "CANDIDATE cand-a"}
+
+    view = m.build_latest([check, later_check], [row], "2026-10-08", "2026-10-08T00:00:00Z")
+
+    assert view["checks"][0]["outcome"] == "FETCH_FAILED"
+    assert view["checks"][0]["row_sha256"] == row["row_sha256"]
+    assert view["checks"][0]["claim_work"] == {
+        "confirmed_source_changes": 2,
+        "failed_reads_to_retry": 2,
+        "unconfirmed_reads_to_retry": 1,
+        "review_candidate_ids": ["cand-a"],
+    }
+    assert view["checks"][1]["claim_work"] is None
+
+
 def test_retry_preserves_candidate_and_new_transition_does_not_reuse_it():
     m = _mod()
     change = {"claim_id": "A", "recorded_hash": "old", "current_hash": "new"}

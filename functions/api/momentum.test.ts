@@ -36,6 +36,19 @@ function upstream(): Record<string, Route> {
   const day = "2026-09-26";
   const dir = `measurement-index/${day}`;
   return {
+    [`${ORIGIN}/interop/distribution-latest.json`]: () => json({
+      schema: "csoai.distribution/0.1", as_of: "2026-09-27T03:14:21Z",
+      by_entity: { downloads_all_time: {
+        csoai: { state: "READ", value: 7030, covered: 1, attempted: 1, as_of: "2026-09-27T03:14:21Z" },
+        meok: { state: "PARTIAL", value: 2490000, covered: 1, attempted: 2, as_of: "2026-09-27T03:14:21Z" },
+      } },
+      packages: [
+        { entity: "csoai", downloads_all_time: 7030 },
+        { entity: "meok", downloads_all_time: 2490000 },
+        { entity: "meok", downloads_all_time: null },
+        { entity: "joint", downloads_all_time: 999999 },
+      ],
+    }),
     [`${ORIGIN}/api/gspc`]: () => json({ totals: { axes: 23, measured_axes: 23, unmeasured_axes: 0 } }),
     [`${ORIGIN}/api/state`]: () =>
       json({
@@ -181,6 +194,8 @@ describe("/api/momentum — every figure is live, sourced and dated", () => {
       "board",
       "signed_cards",
       "models_measured",
+      "registry_csoai_all_time",
+      "registry_meok_all_time",
       "corrections",
       "capsules",
       "pypi_csoai_all_time",

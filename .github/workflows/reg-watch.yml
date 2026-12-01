@@ -115,16 +115,95 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Regulatory corpus watch selftest (offline)
+        run: node --test scripts/reg-watch-coverage.node-test.mjs scripts/reg-watch-impact.node-test.mjs
       - name: Run the detector
         id: watch
-        continue-on-error: true
-        run: node scripts/reg-watch.mjs
+        run: |
+          status=0
+          node scripts/reg-watch.mjs || status=$?
+          if [ "$status" -eq 2 ] && grep -qx 'confirmed_changes=true' "$GITHUB_OUTPUT"; then
+            exit 0
+          fi
+          exit "$status"
+      - name: Route confirmed Cellar changes to provision review
+        if: steps.watch.outputs.confirmed_changes == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/regulatory-impact"
+          {
+            git diff --name-only -z -- reg-watch-events/
+            git ls-files --others --exclude-standard -z -- reg-watch-events/
+          } | while IFS= read -r -d '' event; do
+            if jq -e '.scope == "CELLAR_RELATIONS"' "$event" > /dev/null; then
+              node scripts/reg-watch-impact.mjs "$event" > "$RUNNER_TEMP/regulatory-impact/${event##*/}"
+            fi
+          done
+      - name: Retain regulatory impact candidates for review
+        if: steps.watch.outputs.confirmed_changes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: provision-impact-review
+          path: ${{ runner.temp }}/regulatory-impact
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Capture frozen sources and replay affected dependencies
+        run: |
+          set -euo pipefail
+          bytes="$RUNNER_TEMP/frozen-official-bytes"
+          python3 scripts/mechanism/capture_frozen_live.py --out public/mechanism/frozen-live-comparison.json --retain "$bytes"
+          python3 scripts/mechanism/regulatory_reaction.py --comparison public/mechanism/frozen-live-comparison.json --spine-dir "$bytes" --out public/mechanism/regulatory-reaction.json
+      - name: Retain source evidence for independent replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: frozen-regulatory-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/frozen-official-bytes
+            public/mechanism/frozen-live-comparison.json
+            public/mechanism/regulatory-reaction.json
+          if-no-files-found: error
+          retention-days: 30
       - name: GSPC research source detector selftest (offline)
         run: node --test scripts/research/watch-sources.test.mjs
       - name: Run the GSPC research source detector
         id: research-watch
         continue-on-error: true
         run: node scripts/research/watch-sources.mjs
+      # Reuse this daily run. No additional schedule, signing or board mutation.
+      - name: Economic source qualification (read-only, metadata summary only)
+        id: economic-qualification
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          PYTHONPATH: scripts
+        run: |
+          set -euo pipefail
+          capture_root=$(mktemp -d)
+          trap 'rm -rf -- "$capture_root"' EXIT
+          receipt="$RUNNER_TEMP/economic-receipt-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          failed=0
+          if ! python3 -m adapters.economic_components "$capture_root/core" --capture --out "$capture_root/qualified.json" > "$capture_root/core.log" 2>&1; then
+            failed=1
+          fi
+          if ! python3 -m adapters.economic_context "$capture_root/context" > "$capture_root/context.log" 2>&1; then
+            failed=1
+          fi
+          python3 -m adapters.economic_receipt --core "$capture_root/core" --context "$capture_root/context" --out "$receipt" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' 'receipt_ready=true' >> "$GITHUB_OUTPUT"
+          if [ "$(jq -r '.uncheckable_sources' "$receipt")" != 0 ]; then failed=1; fi
+          if [ "$failed" != 0 ]; then
+            printf '%s\n' 'Economic sources: one or more UNCHECKABLE; successful sources remain distinct. Candidates remain UNMEASURED.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          printf '%s\n' 'Economic sources: PROBED; candidates remain UNMEASURED. No board update.' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain economic qualification metadata receipt only
+        if: always() && steps.economic-qualification.outputs.receipt_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: economic-source-qualification-receipt
+          path: ${{ runner.temp }}/economic-receipt-${{ github.run_id }}-${{ github.run_attempt }}.json
+          retention-days: 30
+          if-no-files-found: error
       - name: Watchdog source status selftest (offline)
         run: node --test scripts/watchdog/source-status.test.mjs
       - name: Run metadata-only incident-source checks
@@ -141,6 +220,7 @@ jobs:
           git config user.email "nicholas@csoai.org"
           # State snapshots are mandatory. Optional event directories may not
           # exist on a no-event day; never hide a staging error for the snapshots.
+          git add -- public/mechanism/frozen-live-comparison.json public/mechanism/regulatory-reaction.json
           git add -- reg-watch-state.json research-watch-state.json watchdog-source-status.json watchdog-daily-index.json
           for entry in reg-watch-events research-review-requests; do
             if [ -d "$entry" ] || [ -n "$(git ls-files -- "$entry")" ]; then
@@ -195,12 +275,12 @@ jobs:
               || gh issue create --title "$title" --body "$body"
           done
       - name: Raise the alarm on a provision change
-        if: steps.watch.outcome == 'failure'
+        if: steps.watch.outputs.confirmed_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITLE="Provision change detected — $(date -u +%F)"
-          BODY="reg-watch detected a change in a watched legal instrument. Event files are in reg-watch-events/. Detection only — map to affected provisions and (once passes exist) flip dependent state records to EXPIRED-REGULATION-CHANGED. Not a legal interpretation."
+          BODY="reg-watch confirmed a change in a watched source. Event files are retained under reg-watch-events/ on the source-state review branch. Examine the official document and affected provisions before changing any downstream claim."
           gh issue create --title "$TITLE" --body "$BODY" --label "reg-watch" 2>/dev/null || gh issue create --title "$TITLE" --body "$BODY"
       - name: Raise a human-review alert on a GSPC source change
         if: steps.research-watch.outcome == 'failure'

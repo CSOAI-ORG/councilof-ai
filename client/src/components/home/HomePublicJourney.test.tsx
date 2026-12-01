@@ -79,7 +79,9 @@ describe("public evidence and learning journeys", () => {
   it("integrates into the actual root page without dropping existing evidence or report bands", () => {
     const source = readFileSync(resolve(__dirname, "../../pages/HomeVerify.tsx"), "utf8");
     for (const name of ["HomeHero", "HomeWatchdog", "HomeResults", "HomeMine", "HomeProducts", "HomeLearningJourney", "HomeEvidence", "HomeDevelopers", "HomeJourneyQuestions", "HomeUpdates"]) expect(source).toContain(`<${name} />`);
-    expect(source.indexOf("<HomeWatchdog />")).toBeLessThan(source.indexOf("<HomeResults />"));
+    expect(source.indexOf("<HomeHero />")).toBeLessThan(source.indexOf("<HomeResults />"));
+    expect(source.indexOf("<HomeResults />")).toBeLessThan(source.indexOf("<HomeWatchdog />"));
+    expect(source).not.toContain("HomeDistribution");
     expect(source).toContain("gspcDatasetLd(false)");
     expect(source).not.toContain("contact@council");
   });

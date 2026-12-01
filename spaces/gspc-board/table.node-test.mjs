@@ -576,3 +576,44 @@ test("navigates panels and deep links without reopening a hidden axis on refresh
   h.window.dispatchEvent(new Event("hashchange"));
   assert.equal(h.el("ontology").hidden, false);
 });
+
+function jailHealthState(h) {
+  const row = /<tr><td>Jail[^<]*<\/td><td>[^<]*<\/td><td>([^<]*)<\/td><\/tr>/.exec(h.el("health-table").innerHTML);
+  assert.ok(row, "jail state must remain visible in Methods and corrections");
+  return row[1];
+}
+
+test("the jail health row follows the published separation on every refresh", async () => {
+  const h = harness();
+  await flush();
+  assert.match(h.el("health-table").innerHTML, /TIE/);
+  for (const separation of ["UNTESTED", "SEPARATED"]) {
+    const next = board(2);
+    next.axes.find(({ axis }) => axis === "jail").separation = separation;
+    h.replies.set(API, next);
+    h.tick();
+    await flush();
+    assert.equal(jailHealthState(h), "MEASURED · separation " + separation);
+  }
+});
+
+test("the jail health row reports an absent axis instead of retaining an old finding", async () => {
+  const h = harness();
+  await flush();
+  h.replies.set(API, board(2, ["safety"]));
+  h.tick();
+  await flush();
+  assert.equal(jailHealthState(h), "NOT_PUBLISHED");
+});
+
+test("the jail health row keeps unreported status and separation explicit", async () => {
+  const initial = fixtures();
+  const source = board();
+  const jail = source.axes.find(({ axis }) => axis === "jail");
+  delete jail.status;
+  delete jail.separation;
+  initial.set(API, source);
+  const h = harness({ initial });
+  await flush();
+  assert.equal(jailHealthState(h), "UNKNOWN · separation UNREPORTED");
+});

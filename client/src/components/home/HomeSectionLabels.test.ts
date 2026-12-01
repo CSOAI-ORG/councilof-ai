@@ -6,9 +6,11 @@ const read = (f: string) => readFileSync(resolve(__dirname, f), "utf8");
 const sections = ["HomeResults.tsx", "HomeProducts.tsx", "HomeEvidence.tsx", "HomeDevelopers.tsx", "HomePublicJourney.tsx"];
 
 describe("home section labels and the living board", () => {
-  it("leaves numbering to the hero index, so a label cannot disagree with it", () => {
+  it("uses section names without decorative numbering", () => {
     for (const f of sections) expect(read(f), f).not.toMatch(/className="hp-eyebrow">\d{2} \//);
-    expect(read("HomeHero.tsx")).toMatch(/<span>06<\/span> For developers/);
+    const hero = read("HomeHero.tsx");
+    expect(hero).not.toMatch(/<span>\d{2}<\/span>/);
+    expect(hero).toMatch(/href="#developers">\s*For developers/);
   });
 
   it("keeps the report band from rendering a second board", () => {

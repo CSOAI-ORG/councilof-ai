@@ -38,6 +38,8 @@ export const PYPI_FOOTPRINT = `${HF}/datasets/csoai/distribution-footprint/resol
 export const PYPI_FOOTPRINT_PAGE = `${HF}/datasets/csoai/distribution-footprint`;
 /** A daily record older than this is stale and is omitted rather than shown as today's figure. */
 export const PYPI_MAX_AGE_HOURS = 48;
+export const DISTRIBUTION_CENSUS = "/interop/distribution-latest.json";
+export const DISTRIBUTION_MAX_AGE_HOURS = 48;
 /** The board-snapshot CONCEPT record (10.5281/zenodo.22293340), not one version of it. Zenodo's records API answers a
  *  concept id with a 302 to the newest version, so the title, date and DOI shown follow the latest snapshot.
  *  Pinning version 22811459 (2026-09-15) kept a "22 axes measured" snapshot on the strip after the 2026-09-22
@@ -367,7 +369,8 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
   const asOf = isIsoDate(idx.value?.as_of) ? idx.value.as_of : null;
   if (!asOf) return { ok: false, reason: `${indexFile}: as_of unreadable` };
 
-  // The Bitcoin block that stamps the chain head (OpenTimestamps), and the Rekor log entries.
+  // Reported date/block pairs do not bind a timestamp to the current index bytes. Even a
+  // matching day may contain several index revisions; this read does not verify an OTS proof.
   const anchors: Anchor[] = [
     {
       id: "daily_index",
@@ -378,22 +381,24 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
       as_of: asOf,
     },
   ];
-  let height: number | null = null;
+  let reportedAnchor: { date: string; height: number } | null = null;
   const head = names.find((f) => /measurement-index-chain-head-\d{4}-\d{2}-\d{2}\.json$/.test(f));
   if (head) {
     const h = await read(deps, resolve(head));
     if (h.ok) {
-      const hs = (Array.isArray(h.value?.bitcoin_attested_days) ? h.value.bitcoin_attested_days : [])
-        .flatMap((d: any) => (Array.isArray(d?.heights) ? d.heights : []))
-        .filter(isPositive);
-      if (hs.length) {
-        height = Math.max(...hs);
+      const reported: { date: string; height: number }[] = (Array.isArray(h.value?.bitcoin_attested_days) ? h.value.bitcoin_attested_days : [])
+        .filter((d: any) => typeof d?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && isIsoDate(d.date))
+        .flatMap((d: any) => (Array.isArray(d.heights) ? d.heights : []).filter(isPositive).map((height: number) => ({ date: d.date, height })))
+        .sort((a: { date: string; height: number }, b: { date: string; height: number }) => b.date.localeCompare(a.date) || b.height - a.height);
+      if (reported.length) {
+        reportedAnchor = reported[0];
         anchors.push({
           id: "bitcoin_block",
-          label: "Bitcoin block (OpenTimestamps)",
-          value: String(height),
-          url: `https://mempool.space/block/${height}`,
-          detail: `the chain head of ${h.value?.head_date ?? day} is stamped in this block${h.value?.verification?.result ? ` · ${h.value.verification.result}` : ""}`,
+          label: "Publisher-reported Bitcoin anchors (OpenTimestamps)",
+          value: String(reportedAnchor.height),
+          url: `https://mempool.space/block/${reportedAnchor.height}`,
+          links: reported.map(({ date, height }) => ({ text: `index ${date} · block ${height}`, url: `https://mempool.space/block/${height}` })),
+          detail: `Reported for dated indexes in the chain. Bitcoin timestamp binding to the current index bytes (${day}) is not established by this read.`,
           as_of: isIsoDate(h.value?.as_of) ? h.value.as_of : undefined,
         });
       }
@@ -436,8 +441,8 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
         as_of_basis: "source",
         source_url: blob(indexFile),
         source_label: `Hugging Face ${EVIDENCE_INDEX} · measurement-index ${day}`,
-        detail: height ? `index of ${day} · in Bitcoin block ${height}` : `index of ${day}`,
-        detail_url: height ? `https://mempool.space/block/${height}` : "/measurement-capsules/",
+        detail: `index of ${day} · Bitcoin timestamp binding to these index bytes not established${reportedAnchor ? ` · publisher reports index ${reportedAnchor.date} in Bitcoin block ${reportedAnchor.height}` : ""}`,
+        detail_url: "/measurement-capsules/",
       },
     },
   };
@@ -912,6 +917,47 @@ export async function listings(deps: Deps, specs: ListingSpec[] = LISTINGS): Pro
   return { ok, omitted };
 }
 
+/** Cumulative registry events, kept under their own publishing labels and checked against the census rows. */
+export async function registryDownloadFigures(deps: Deps): Promise<Got<{ figs: Figure[]; omitted: Omitted[] }>> {
+  const got = await read(deps, own(deps, DISTRIBUTION_CENSUS));
+  if (!got.ok) return got;
+  const census = got.value;
+  const asOf = census?.as_of;
+  if (census?.schema !== "csoai.distribution/0.1" || !isIsoDate(asOf) || !Array.isArray(census.packages))
+    return { ok: false, reason: "distribution census schema, date or package rows unreadable" };
+  const age = deps.now().getTime() - Date.parse(asOf);
+  if (age < 0 || age > DISTRIBUTION_MAX_AGE_HOURS * 3_600_000)
+    return { ok: false, reason: "distribution census is future-dated or older than 48 hours" };
+  const figs: Figure[] = [];
+  const omitted: Omitted[] = [];
+  for (const [entity, label] of [["csoai", "CSOAI"], ["meok", "MEOK"]]) {
+    const id = `registry_${entity}_all_time`;
+    const row = census.by_entity?.downloads_all_time?.[entity];
+    const packages = census.packages.filter((p: any) => p?.entity === entity);
+    const counted = packages.filter((p: any) => isCount(p.downloads_all_time));
+    const sum = counted.reduce((n: number, p: any) => n + p.downloads_all_time, 0);
+    const complete = row?.state === "READ" && row?.covered === row?.attempted;
+    const partial = row?.state === "PARTIAL" && row?.covered < row?.attempted;
+    if (!row || (!complete && !partial) || row.as_of !== asOf || !isPositive(row.value)
+        || row.covered !== counted.length || row.attempted !== packages.length || row.value !== sum) {
+      omitted.push({ id, reason: `${label} cumulative count does not reconcile with its own dated package rows` });
+      continue;
+    }
+    const compact = floorCompact(row.value);
+    figs.push({
+      id, group: "reach", label: `${label}-labelled registry download events, cumulative`,
+      value: row.value, display: partial ? `≥ ${compact.display.replace(/\+$/, "")}` : compact.display,
+      display_sr: `${partial ? "at least " : ""}${nf.format(row.value)}`,
+      unit: "gross registry download events", as_of: asOf, as_of_basis: "source",
+      source_url: own(deps, DISTRIBUTION_CENSUS),
+      source_label: `Published census · ${row.covered} of ${row.attempted} ${label}-labelled counters answered`,
+      detail: "Includes automated traffic and service reads. Counter methods differ. Publishing labels stay separate; these are not people or customers.",
+      detail_url: "/reach/", lower_bound: partial,
+    });
+  }
+  return { ok: true, value: { figs, omitted } };
+}
+
 // ---------------------------------------------------------------------------------------- build
 
 /**
@@ -974,7 +1020,7 @@ export const RULES = [
 
 export async function buildMomentum(deps: Deps): Promise<Payload> {
   const omitted: Omitted[] = [];
-  const [board, cards, corr, caps, hf, pypi, tools, doors, paper, snap, lst, rec, models] = await Promise.all([
+  const [board, cards, corr, caps, hf, pypi, tools, doors, paper, snap, lst, rec, models, registryDownloads] = await Promise.all([
     boardFigure(deps),
     signedCardsFigure(deps),
     correctionsFigure(deps),
@@ -988,6 +1034,7 @@ export async function buildMomentum(deps: Deps): Promise<Payload> {
     listings(deps),
     recentFromSources(deps),
     modelsMeasuredFigure(deps),
+    registryDownloadFigures(deps),
   ]);
   const census = hf.ok ? await censusRowsFigure(deps, hf.value.censusIds) : ({ ok: false, reason: "HF dataset list unavailable" } as Got<Figure>);
 
@@ -996,6 +1043,13 @@ export async function buildMomentum(deps: Deps): Promise<Payload> {
   take("board", board);
   take("signed_cards", cards);
   take("models_measured", models);
+  if (registryDownloads.ok) {
+    figures.push(...registryDownloads.value.figs);
+    omitted.push(...registryDownloads.value.omitted);
+  } else {
+    for (const entity of ["csoai", "meok"])
+      omitted.push({ id: `registry_${entity}_all_time`, reason: registryDownloads.reason });
+  }
   if (corr.ok) figures.push(corr.value.fig);
   else omitted.push({ id: "corrections", reason: corr.reason });
   if (caps.ok) figures.push(caps.value.fig);
@@ -1089,3 +1143,4 @@ export async function buildMomentum(deps: Deps): Promise<Payload> {
     hf_self_read: { rule_url: HF_DOWNLOAD_RULE_URL, datasets: SELF_READ_DATASETS },
   };
 }
+

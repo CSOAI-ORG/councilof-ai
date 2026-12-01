@@ -77,7 +77,7 @@ async function readChallenge(url: string, signal: AbortSignal): Promise<{ x402Ve
 }
 
 const Code = ({ children }: { children: string }) => (
-  <pre tabIndex={0} role="region" aria-label="Scrollable code example" className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-slate-950 p-4 text-xs leading-6 text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+  <pre tabIndex={0} role="region" aria-label="Scrollable code example" className="mt-3 overflow-x-auto rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs leading-6 text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
     <code>{children}</code>
   </pre>
 );
@@ -127,30 +127,30 @@ export default function Quickstart() {
         <script type="application/ld+json">{JSON.stringify(PAGE_LD)}</script>
       </Helmet>
 
-      <header className="border-b border-emerald-950 bg-slate-950 px-5 py-14 text-slate-100">
+      <header className="border-b border-emerald-200 bg-white px-5 py-14 text-slate-950">
         <div className="mx-auto max-w-7xl">
-          <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
-            <Link href="/" className="underline decoration-slate-600 underline-offset-4 hover:text-emerald-300">Council of AI</Link>
+          <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
+            <Link href="/" className="underline decoration-emerald-600 underline-offset-4 hover:text-emerald-800">Council of AI</Link>
             <span aria-hidden="true" className="px-2">/</span>
-            <Link href="/services" className="underline decoration-slate-600 underline-offset-4 hover:text-emerald-300">Services</Link>
+            <Link href="/services" className="underline decoration-emerald-600 underline-offset-4 hover:text-emerald-800">Services</Link>
             <span aria-hidden="true" className="px-2">/</span>
             <span>Quickstart</span>
           </nav>
-          <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">For agents and the people who run them</p>
+          <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.2em] text-emerald-800">For agents and the people who run them</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight sm:text-5xl">
             Explore measurements, see what changed, verify evidence, then connect a supported feed.
           </h1>
-          <div className="max-w-3xl"><DocMeta updated="2026-09-29" slug="quickstart" /></div>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">
+          <div className="max-w-3xl"><DocMeta updated="2026-11-30" slug="quickstart" /></div>
+          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-700 sm:text-lg">
             Start with the public evidence. The board, change feed and verification path are open reads.
             The supported door and tool lists below come from the live manifest. Commissioning is optional
             and comes after those reads; any amount lives only in the door's 402 challenge.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
-            <a className="rounded-lg bg-emerald-400 px-4 py-2.5 text-slate-950 hover:bg-emerald-300" href="/dashboard?tab=board">Explore measurements</a>
-            <a className="rounded-lg border border-slate-700 px-4 py-2.5 text-slate-200 hover:border-emerald-400 hover:text-emerald-300" href="/press">See what changed</a>
-            <a className="rounded-lg border border-slate-700 px-4 py-2.5 text-slate-200 hover:border-emerald-400 hover:text-emerald-300" href={verifyUrl}>Verify evidence</a>
-            <a className="rounded-lg border border-slate-700 px-4 py-2.5 text-slate-200 hover:border-emerald-400 hover:text-emerald-300" href="#supported-feeds">Access supported feeds</a>
+            <a className="rounded-lg bg-emerald-800 px-4 py-2.5 text-white hover:bg-emerald-900" href="/dashboard?tab=board">Explore measurements</a>
+            <a className="rounded-lg border border-emerald-700 px-4 py-2.5 text-emerald-900 hover:bg-emerald-50" href="/press">See what changed</a>
+            <a className="rounded-lg border border-emerald-700 px-4 py-2.5 text-emerald-900 hover:bg-emerald-50" href={verifyUrl}>Verify evidence</a>
+            <a className="rounded-lg border border-emerald-700 px-4 py-2.5 text-emerald-900 hover:bg-emerald-50" href="#supported-feeds">Access supported feeds</a>
           </div>
         </div>
       </header>
@@ -186,6 +186,15 @@ curl -s https://councilof.ai/interop/root-witness-pointer.json | jq '.witnesses'
           In a browser: <Link href={verifyUrl} className="underline decoration-emerald-600 underline-offset-4">{verifyUrl}</Link> recomputes the signature
           client-side. In MCP: the verify tools the manifest names.
         </p>
+        <aside id="correction-replay" className="mt-5 rounded-lg border border-emerald-200 bg-white p-5" aria-labelledby="correction-replay-heading">
+          <h3 id="correction-replay-heading" className="text-lg font-bold">Reproduce a documented correction</h3>
+          <p className="mt-2 leading-7 text-slate-700">Keep the original record and the later recheck together. The published research note provides the pinned inputs, commands and expected outcomes. This replays historical evidence; it does not run a new model evaluation.</p>
+          <ul className="mt-3 space-y-2 text-emerald-800 underline underline-offset-4">
+            <li><a href="/research/capsule-receiver-replay-2026-11-30/README.md">Read the correction replay instructions</a></li>
+            <li><a href="/research/capsule-receiver-replay-2026-11-30/manifest.json">Inspect the pinned artifact manifest</a></li>
+            <li><a href="/research/capsule-receiver-replay-2026-11-30/a2a-lineage/README.md">Follow the capsule lineage replay</a></li>
+          </ul>
+        </aside>
       </section>
 
       <section id="supported-feeds" aria-labelledby="s4" className="mx-auto max-w-4xl scroll-mt-24 px-5 py-10">
@@ -432,3 +441,4 @@ node gspc-verify.mjs --did-document did.json m.json
     </section>
   );
 }
+

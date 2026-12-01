@@ -203,6 +203,21 @@ export default function Wrappers() {
         </div>
       </section>
 
+      <section aria-labelledby="collateral-replay-heading" className="mx-auto max-w-7xl px-5 pb-10">
+        <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+          <h2 id="collateral-replay-heading" className="text-2xl font-black">Replay a collateral evidence change</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Use fictional records to see which decision needs another look after a custody observation changes.
+            Return the input revision and first discrepancy if you run the example.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
+            <a className="rounded-lg border border-slate-300 px-4 py-2.5 text-emerald-800 hover:border-emerald-600" href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5124">Open the replay and instructions</a>
+            <a className="rounded-lg border border-slate-300 px-4 py-2.5 text-emerald-800 hover:border-emerald-600" href="/interop/replay-citations-2026-11-30.json">Get the citation manifest</a>
+            <Link className="rounded-lg bg-emerald-800 px-4 py-2.5 text-white hover:bg-emerald-900" href={ENQUIRY}>Discuss a scoped evidence review</Link>
+          </div>
+        </div>
+      </section>
+
       <section id="pairs" aria-labelledby="pairs-heading" className="mx-auto max-w-7xl px-5 pb-16">
         <h2 id="pairs-heading" className="text-2xl font-black">Pairs</h2>
         {ledger === undefined && <p className="mt-4 text-sm text-slate-600">Reading the ledger…</p>}

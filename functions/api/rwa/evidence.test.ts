@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CSOAI_LID } from "../_x402";
 import { onRequestGet as evidence, VERDICT_RE, LSF, decodeHexDomain, decodeCurrency, fitToCap, toPreview, ATTESTS } from "./evidence";
 import { ESTATE_PAY_TO } from "../_x402_config";
+import frozen from "../../../public/interop/frozen-provision-hashes.json";
 import { canonicalBytes, PAYLOAD_CAP_BYTES } from "../../_lib/cardSign";
 
 const ORIGIN = "https://councilof.ai";
@@ -16,11 +17,14 @@ const staged = JSON.parse(readFileSync(new URL("../../../public/interop/xrpl-swi
 const TOML = `[[ACCOUNTS]]\naddress = "${ADDR}"\n[[TOKENS]]\nissuer = "${ADDR}"\n`;
 const HTML = "<!doctype html><html></html>";
 
-function stub(opts: { toml?: string; rpcDown?: boolean; facilitator?: boolean } = {}) {
+function stub(opts: { toml?: string; rpcDown?: boolean; facilitator?: boolean; issuer?: string; onFacilitator?: () => void } = {}) {
   vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(u instanceof Request ? u.url : u));
     const path = url.pathname;
-    if (url.host === "f.example") return new Response(JSON.stringify(path.endsWith("/verify") ? { isValid: true } : { success: true, transaction: "0xtx", network: "base" }));
+    if (url.host === "f.example") {
+      opts.onFacilitator?.();
+      return new Response(JSON.stringify(path.endsWith("/verify") ? { isValid: true } : { success: true, transaction: "0xtx", network: "base" }));
+    }
     if (url.host === "xrplcluster.com") {
       if (opts.rpcDown) return new Response("{}", { status: 503 });
       const method = JSON.parse(String(init?.body)).method;
@@ -28,7 +32,7 @@ function stub(opts: { toml?: string; rpcDown?: boolean; facilitator?: boolean } 
       return new Response(JSON.stringify({ result: { status: "success", ledger_index: 106707163, obligations: { "4242524C00000000000000000000000000000000": "40156575.17639076" } } }));
     }
     if (url.host.endsWith("ripple.com")) return new Response("{}", { status: 503 });
-    if (path === "/api/xrpl") return new Response(JSON.stringify({ as_of: "2026-09-02T07:13:27Z", assets: [{ symbol: "BBRL", issuer: "Braza Bank", issuer_address: ADDR, holders: 40, supply: 65399060, verified_via: "Bidirectional domain match", unmeasured: [], sig_ed25519: "aa" }] }));
+    if (path === "/api/xrpl") return new Response(JSON.stringify({ as_of: "2026-09-02T07:13:27Z", assets: [{ symbol: "BBRL", issuer: opts.issuer ?? "Braza Bank", issuer_address: ADDR, holders: 40, supply: 65399060, verified_via: "Bidirectional domain match", unmeasured: [], sig_ed25519: "aa" }] }));
     if (path === "/.well-known/xrp-ledger.toml") return new Response(opts.toml ?? TOML, { headers: { "content-type": opts.toml === HTML ? "text/html" : "text/plain" } });
     if (url.host === "api.xrpscan.com") return new Response(JSON.stringify([{ account: ADDR, name: "BBRL", domain: "bbrl.braza.com.br" }]), { headers: { "content-type": "application/json" } });
     return new Response("nope", { status: 404 });
@@ -104,7 +108,9 @@ describe("/api/rwa/evidence — doors", () => {
     stub();
     const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL&preview=1"));
     expect(r.status).toBe(200);
-    const { card } = await r.json();
+    const { card, regulatory_context } = await r.json();
+    expect(regulatory_context).toMatchObject({ state: "REPORT_CHECKED", scoped_provisions: 417,
+      current_law_claim_state: "REVIEW_REQUIRED", global_coverage: "UNESTABLISHED" });
     expect(card.preview).toBe(true);
     expect(card).not.toHaveProperty("sig_ed25519");
     expect(card).not.toHaveProperty("sha256");
@@ -128,6 +134,13 @@ describe("/api/rwa/evidence — doors", () => {
     expect(r.headers.get("x-payment-response")).toBeTruthy();
     expect(r.headers.get("x-csoai-signed")).toBe("false");
     const card = JSON.parse(text);
+    const packed = Uint8Array.from(atob(r.headers.get("x-csoai-regulatory-receipt")!), c => c.charCodeAt(0));
+    const receiptStream = new Response(packed).body!;
+    const gzip = r.headers.get("x-csoai-regulatory-receipt-encoding") === "gzip";
+    const canonicalReceipt = await new Response(gzip ? receiptStream.pipeThrough(new DecompressionStream("gzip")) : receiptStream).arrayBuffer();
+    const receiptHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", canonicalReceipt)), b => b.toString(16).padStart(2, "0")).join("");
+    expect(receiptHash).toBe(card.payload.regulatory_context.sha256);
+    expect(JSON.parse(new TextDecoder().decode(canonicalReceipt)).charter_context).toBeDefined();
     expect(new TextEncoder().encode(text).byteLength).toBeLessThanOrEqual(PAYLOAD_CAP_BYTES);
     expect(text).toBe(new TextDecoder().decode(canonicalBytes(card))); // body IS the canonical bytes
     expect(card.schema).toBe(staged.schema);
@@ -143,13 +156,46 @@ describe("/api/rwa/evidence — doors", () => {
     expect(card.subject).toMatch(/^XRPL BBRL \(Braza Bank\) two-way domain PASS/);
   });
 
+  it("refuses an undeliverable card before submitting a payment", async () => {
+    const facilitator = vi.fn();
+    stub({ issuer: "x".repeat(4000), onFacilitator: facilitator });
+    const hdr = btoa(JSON.stringify({ x402Version: 1, scheme: "exact", network: "base", payload: {} }));
+    const response = await evidence(ctx("/api/rwa/evidence?asset=BBRL",
+      { X402_FACILITATOR_URL: "https://f.example" }, { "x-payment": hdr }));
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ settled: false, error: "uncheckable" });
+    expect(facilitator).not.toHaveBeenCalled();
+  });
+
   it("paid + Pages key: signs under #board-attestation-1 and a stranger verifies with the raw public key", async () => {
     stub({ facilitator: true });
     const kp = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
     const pkcs8 = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey))));
     const hdr = btoa(JSON.stringify({ x402Version: 2, scheme: "exact", network: "eip155:8453", payload: {} }));
-    const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL", { X402_FACILITATOR_URL: "https://f.example", BOARD_SIGN_KEY_PKCS8_B64: pkcs8 }, { "x-payment": hdr }));
+    const report = JSON.stringify({ schema: "csoai.frozen-live-comparison/1", corpus_root: frozen.corpus_root,
+      normaliser_version: frozen.normaliser_version, observed_at: "2026-01-01T00:00:00Z", documents: {},
+      by_provision: Object.fromEntries(Object.entries(frozen.anchors).map(([id, hash]) =>
+        [id, { frozen_sha256: hash, comparison: "COMPARABLE_CAPTURE_UNAVAILABLE", capture: null }])) });
+    const r = await evidence(ctx("/api/rwa/evidence?asset=BBRL", { X402_FACILITATOR_URL: "https://f.example",
+      BOARD_SIGN_KEY_PKCS8_B64: pkcs8, ASSETS: { fetch: async () => new Response(report) } }, { "x-payment": hdr }));
     const card = await r.json();
+    expect(r.status, JSON.stringify(card)).toBe(200);
+    const encoded = r.headers.get("x-csoai-regulatory-receipt")!;
+    const transport = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const encoding = r.headers.get("x-csoai-regulatory-receipt-encoding");
+    expect([null,"gzip"]).toContain(encoding);
+    const retained = encoding === "gzip"
+      ? new Uint8Array(await new Response(new Response(transport).body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())
+      : transport;
+    const receipt = JSON.parse(new TextDecoder().decode(retained));
+    const receiptHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", retained))].map(b => b.toString(16).padStart(2, "0")).join("");
+    expect(card.payload.regulatory_context).toEqual({
+      sha256: receiptHash, checked_at: receipt.checked_at, report_sha256: receipt.report_sha256,
+    });
+    expect(receipt).toMatchObject({ current_law_claim_state: "REVIEW_REQUIRED", state: "REPORT_CHECKED", counts: { unavailable: 417 } });
+    expect(receipt.report_sha256).toBe([...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(report)))].map(b => b.toString(16).padStart(2, "0")).join(""));
+    expect(canonicalBytes(card).byteLength).toBeLessThanOrEqual(PAYLOAD_CAP_BYTES);
+    expect(r.headers.get("access-control-expose-headers")).toContain("x-csoai-regulatory-receipt");
     expect(card.did).toBe("did:web:csoai.org#board-attestation-1");
     expect(card.sig_ed25519).toMatch(/^[0-9a-f]{128}$/);
     const sig = Uint8Array.from(card.sig_ed25519.match(/../g).map((h: string) => parseInt(h, 16)));
@@ -206,5 +252,82 @@ describe("/api/rwa/evidence — a challenge never offers a card nobody can deliv
       expect(r.status, String(down)).toBe(402);
       expect(JSON.stringify(await r.json()), String(down)).toContain("asset=RLUSD");
     }
+  });
+});
+
+describe("/api/rwa/evidence — pinned MPT preview", () => {
+  const issuanceId = "064D94E3607A616746E4BF525F17A63A3D266090F95EA90A";
+  const ledgerHash = "5CA16139B591C1A0A054C1F68549D5187223157E127164247A4BD3E5CD654411";
+  const entryIndex = "48BC004C31C35F6441F1FA39FF804C249B5A6CFE36BD2C4C6AF93B4E88B0417D";
+  const path = `/api/rwa/evidence?preview=1&mpt_issuance_id=${issuanceId}&ledger_hash=${ledgerHash}`;
+
+  function supplyPeers(changes: Array<Record<string, unknown> | Response | null> = [{}, {}, {}]) {
+    const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
+      const edit = changes[fetcher.mock.calls.length - 1];
+      expect(init?.redirect).toBe("manual");
+      if (edit instanceof Response) return edit;
+      if (!edit) return new Response("{}", { status: 503 });
+      const { method, params } = JSON.parse(String(init?.body));
+      expect(method).toBe("ledger_entry");
+      expect(params).toEqual([{ mpt_issuance: issuanceId, ledger_hash: ledgerHash }]);
+      return Response.json({ result: {
+        status: "success", validated: true, ledger_index: 108662081,
+        ledger_hash: ledgerHash, index: entryIndex,
+        node: { LedgerEntryType: "MPTokenIssuance", index: entryIndex, mpt_issuance_id: issuanceId,
+          Issuer: ADDR, Flags: 68, OutstandingAmount: "9007199254740993", ...edit },
+      } });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    return fetcher;
+  }
+
+  it("reports exact amount and scope from two matching sources and one unavailable source", async () => {
+    const fetcher = supplyPeers([{}, {}, null]);
+    const res = await evidence(ctx(path.toLowerCase()));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      state: "OBSERVED", entry: { asset_scale: 0, outstanding_amount_atomic: "9007199254740993" },
+      off_chain_reconciliation: "NOT_OBSERVED", ownership: "NOT_ESTABLISHED", settlement: "NOT_OBSERVED",
+    });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  for (const edit of [{ OutstandingAmount: "9007199254740992" }, { mpt_issuance_id: "0".repeat(48) },
+    { OutstandingAmount: 9007199254740992 }, { OutstandingAmount: "18446744073709551616" }]) {
+    it(`holds the preview on ${JSON.stringify(edit)} even when two peers agree`, async () => {
+      supplyPeers([{}, {}, edit]);
+      const res = await evidence(ctx(path));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({ state: "SOURCE_DISAGREEMENT", entry: null });
+    });
+  }
+
+  it("does not follow redirects from a pinned peer", async () => {
+    const fetcher = supplyPeers([{}, Response.redirect("https://example.test/redirect"), null]);
+    const res = await evidence(ctx(path));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ state: "INSUFFICIENT_SOURCES", entry: null });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("returns no entry when fewer than two validated replies are available", async () => {
+    supplyPeers([{}, null, null]);
+    const res = await evidence(ctx(path));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ state: "INSUFFICIENT_SOURCES", entry: null });
+  });
+
+  it("blocks mixed, duplicated, unpaid-mode and paid inputs before a network call", async () => {
+    const fetcher = supplyPeers();
+    const rejects = [
+      ctx(path + "&asset=RLUSD"),
+      ctx(path + "&mpt_issuance_id=" + issuanceId),
+      ctx(path.replace("preview=1", "preview=0")),
+      ctx(path.replace(ledgerHash, "latest")),
+      ctx(path, {}, { "payment-signature": "unused" }),
+      ctx(path, {}, { "x-payment": "unused" }),
+    ];
+    for (const request of rejects) expect((await evidence(request)).status).toBe(400);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });

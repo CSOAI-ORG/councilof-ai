@@ -1,0 +1,90 @@
+Would a previously valid approval record still be usable after the custody observation it relied on is replaced? This small example gives an evidence consumer a way to check.
+
+It uses three separate records for a fictional fund and fictional repo: a decision request, an independently keyed review and the latest custody observation. A current supported pair reaches `READY_FOR_HUMAN_DECISION`. A valid old pair becomes `SUPERSEDED` when a new observation replaces its input. A supported review carrying an unknown custody state remains `OBSERVATION_INSUFFICIENT`.
+
+The M4 replay passed nine cases, including a missing review, a review signed with the decision key, changed signed bytes, a review from the wrong revision, another transaction, historical evidence and a reviewer hold.
+
+The [SCITT Dual-Receipt Internet-Draft](https://datatracker.ietf.org/doc/html/draft-jones-scitt-dual-receipt-02) explores binding a decision to a separate evaluation. The [ESMA call for evidence](https://www.esma.europa.eu/press-news/consultations/call-evidence-ccp-collateral-tokenisation) discusses the use of tokenised collateral in central clearing. This example uses those questions to illustrate a local application check. It uses temporary local keys and JSON, without SCITT registration or conformance testing. It makes no determination about an asset, custody provider, collateral eligibility or whether a transaction should proceed.
+
+<details><summary>Run the nine local cases</summary>
+
+Save the following as `collateral-decision-evidence.mjs` and run `node collateral-decision-evidence.mjs`. It requires Node.js and its built-in crypto library, with no dependencies or network calls.
+
+```js
+import assert from 'node:assert/strict';
+import { createHash, generateKeyPairSync, sign, verify } from 'node:crypto';
+
+const bytes = (value) => Buffer.from(JSON.stringify(value), 'utf8');
+const digest = (value) => createHash('sha256').update(bytes(value)).digest('hex');
+const keys = {
+  decision: generateKeyPairSync('ed25519'),
+  review: generateKeyPairSync('ed25519'),
+};
+const at = '2026-11-30T03:00:00Z';
+const policy = 'synthetic-collateral-use/1';
+const expected = { instrument: 'TEST-FUND-GBP-A', transaction: 'TEST-REPO-1' };
+const initial = { ...expected, revision: 1, custody: 'observed', lastObservedAt: at };
+const current = { ...initial, revision: 2, lastObservedAt: '2026-11-30T03:01:00Z' };
+const signed = (payload, privateKey) => ({
+  payload,
+  signature: sign(null, bytes(payload), privateKey).toString('base64'),
+});
+const decision = (data) => signed({
+  record: 'decision', ...expected, evidence: digest(data), policy, request: 'evaluate',
+}, keys.decision.privateKey);
+const review = (d, status, key = keys.review.privateKey) => signed({
+  record: 'review', decision: digest(d.payload), evidence: d.payload.evidence,
+  policy, status,
+}, key);
+function classify(d, r, nowEvidence) {
+  const valid = (value, key) => verify(null, bytes(value.payload), key.publicKey,
+    Buffer.from(value.signature, 'base64'));
+  if (!d || !r) return 'MISSING_EVIDENCE';
+  if (!valid(d, keys.decision) || !valid(r, keys.review)) return 'SIGNER_INVALID';
+  if (d.payload.instrument !== expected.instrument || d.payload.transaction !== expected.transaction
+      || d.payload.record !== 'decision' || r.payload.record !== 'review'
+      || d.payload.policy !== policy || r.payload.policy !== policy
+      || r.payload.decision !== digest(d.payload) || r.payload.evidence !== d.payload.evidence) {
+    return 'BINDING_MISMATCH';
+  }
+  if (digest(nowEvidence) !== d.payload.evidence) return 'SUPERSEDED';
+  if (nowEvidence.custody !== 'observed') return 'OBSERVATION_INSUFFICIENT';
+  if (r.payload.status !== 'support') return 'REVIEW_REQUIRED';
+  return 'READY_FOR_HUMAN_DECISION';
+}
+const old = decision(initial);
+const d = decision(current);
+const supported = review(d, 'support');
+const incomplete = { ...current, custody: 'unknown' };
+const withUnknown = decision(incomplete);
+const other = signed({ ...d.payload, transaction: 'TEST-REPO-2' }, keys.decision.privateKey);
+const register = [
+  ['current pair', d, supported, current, 'READY_FOR_HUMAN_DECISION'],
+  ['missing review', d, null, current, 'MISSING_EVIDENCE'],
+  ['same key for review', d, review(d, 'support', keys.decision.privateKey), current, 'SIGNER_INVALID'],
+  ['altered review', d, { ...supported, payload: { ...supported.payload, status: 'hold' } }, current, 'SIGNER_INVALID'],
+  ['swapped historical review', d, review(old, 'support'), current, 'BINDING_MISMATCH'],
+  ['other transaction', other, review(other, 'support'), current, 'BINDING_MISMATCH'],
+  ['historical pair', old, review(old, 'support'), current, 'SUPERSEDED'],
+  ['unknown custody', withUnknown, review(withUnknown, 'support'), incomplete, 'OBSERVATION_INSUFFICIENT'],
+  ['reviewer withholds', d, review(d, 'hold'), current, 'REVIEW_REQUIRED'],
+];
+for (const [label, first, second, observation, expectedResult] of register) {
+  assert.equal(classify(first, second, observation), expectedResult, label);
+}
+console.log(JSON.stringify({ cases: register.length, controls: register.map(row => [row[0], row[4]]) }));
+```
+
+</details>
+
+A useful outside replay returns the nine dispositions, any mismatches and which fact would need to be sourced from the operator's own register. Please use sample IDs and fixture data in public replies.
+
+
+### Lifecycle follow-up
+
+We ran a second, fictional lifecycle on macOS and Linux. Its 22 checks cover opening, substitution, dispute, close, delivery retries, source correction and reconciliation of a synthetic paid refresh. Both machines produced identical result bytes (SHA-256 `1f1849a8fb7da2bd84aba5fb744aea1a04c3e3324fb126d61121a8e81ad4360a`).
+
+The simulated ledger recorded three effects. A replayed opening was counted once. A repeated delivery ID carrying changed content was rejected, a new observation cleared the previous review, and a dispute required another review before close. A separate synthetic reconciliation checked the refresh ID, the delivered and accepted digests, and the order of observations. These are protocol and workflow examples with fictional records.
+
+If you operate a similar process, a useful return is the status your receiver emits when the observation is corrected before a substitution. Include the relevant source and decision revisions. Sample or redacted identifiers are enough.
+

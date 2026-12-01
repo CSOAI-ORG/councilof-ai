@@ -1,8 +1,8 @@
 /**
  * c76 — a verified settlement followed by failed output is labelled PAID_NOT_DELIVERED on the
- * three paid handlers (evidence-bundle, rwa/evidence, receipts/batch), with the settlement echo
+ * post-settlement handlers (evidence-bundle and receipts/batch), with the settlement echo
  * preserved and no successful delivery row written. Offline: every fetch is stubbed; signing is
- * forced to fail through a module mock. Success paths are covered by the existing route tests.
+ * forced to fail through a module mock. RWA preflights signing before payment is contacted.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -36,9 +36,13 @@ const STATIC: Record<string, unknown> = {
 };
 
 function stub(tx: boolean) {
+  const facilitatorCalls: string[] = [];
   vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(u instanceof Request ? u.url : u));
-    if (url.host === "f.example") return new Response(JSON.stringify(url.pathname.endsWith("/verify") ? { isValid: true } : { success: true, network: "base", ...(tx ? { transaction: "0xtx" } : {}) }));
+    if (url.host === "f.example") {
+      facilitatorCalls.push(url.pathname);
+      return new Response(JSON.stringify(url.pathname.endsWith("/verify") ? { isValid: true } : { success: true, network: "base", ...(tx ? { transaction: "0xtx" } : {}) }));
+    }
     if (url.host === "xrplcluster.com") {
       const m = JSON.parse(String(init?.body)).method;
       if (m === "account_info") return new Response(JSON.stringify({ result: { status: "success", ledger_index: 1, account_data: { Flags: 0, Domain: "", Sequence: 1 } } }));
@@ -48,6 +52,7 @@ function stub(tx: boolean) {
     if (url.host === "councilof.ai" && url.pathname in STATIC) return new Response(JSON.stringify(STATIC[url.pathname]));
     return new Response("nope", { status: 404 });
   });
+  return facilitatorCalls;
 }
 class Kv { rows = new Map<string, string>(); async get(k: string) { return this.rows.get(k) ?? null; } async put(k: string, v: string) { this.rows.set(k, v); } }
 afterEach(() => { vi.unstubAllGlobals(); fail.sign = false; });
@@ -55,13 +60,12 @@ afterEach(() => { vi.unstubAllGlobals(); fail.sign = false; });
 const hdr = () => btoa(JSON.stringify({ x402Version: 2, scheme: "exact", network: "eip155:8453", payload: { signature: "0x", authorization: {} } }));
 const ROUTES: [string, (c: never) => Promise<Response>, string][] = [
   ["evidence-bundle", bundle as never, "/api/evidence-bundle?obligation=article-50&bundle=1"],
-  ["rwa/evidence", rwa as never, `/api/rwa/evidence?asset=BBRL`],
   ["receipts/batch", batch as never, "/api/receipts/batch?from=2026-08-31T00:00:00Z&to=2026-09-02T00:00:00Z"],
 ];
 const call = (h: (c: never) => Promise<Response>, path: string, kv: Kv, payment = true) =>
   h({ request: new Request(ORIGIN + path, { headers: payment ? { "x-payment": hdr() } : {} }), env: { X402_FACILITATOR_URL: "https://f.example", REVENUE_KV: kv }, params: {} } as never);
 
-describe("paid failure after settlement — three routes", () => {
+describe("three paid handlers preserve settlement state on failure", () => {
   for (const [name, h, path] of ROUTES) {
     it(`${name}: sign failure after settlement is PAID_NOT_DELIVERED, settlement preserved, no delivery row`, async () => {
       stub(true); fail.sign = true;
@@ -89,6 +93,19 @@ describe("paid failure after settlement — three routes", () => {
       expect(body.settle?.transaction || null).toBeNull();
     });
   }
+
+  it.each([true, false])("rwa/evidence: signing fails before contacting the facilitator (tx configured: %s)", async (hasTx) => {
+    const contacts = stub(hasTx);
+    fail.sign = true;
+    const kv = new Kv();
+    const response = await call(rwa as never, "/api/rwa/evidence?asset=BBRL", kv);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ error: "uncheckable", reason: "offline failure marker", settled: false });
+    expect(contacts).toEqual([]);
+    expect(response.headers.get("x-payment-response")).toBeNull();
+    expect(response.headers.get("x-csoai-delivery-state")).toBeNull();
+    expect(kv.rows.size).toBe(0);
+  });
 
   it("rwa/evidence: an unpaid preview is never labelled as a paid failure", async () => {
     stub(true); fail.sign = true;
