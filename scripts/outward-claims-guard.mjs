@@ -73,8 +73,9 @@ function declaredWrapperUnmeasured(res, url, response) {
       res.method !== "GET" || res.description !== WRAPPER_UNMEASURED_DESCRIPTION ||
       res.paid_for !== "issuance" || res.url !== url) return false;
   const origin = new URL(SITE).origin;
+  // The well-known manifest binds the preview to this concrete pair.
   if (url !== origin + "/api/wrapper?id=usdc.e:arbitrum" ||
-      res.free_preview !== origin + "/api/wrapper?id=<wrapped-symbol:chain>&preview=1") return false;
+      res.free_preview !== url + "&preview=1") return false;
   const body = response.body;
   const payment = body?.payment;
   return body?.schema === "csoai.wrapper-parity/0.1" &&
@@ -1576,7 +1577,7 @@ async function main() {
     const wrapperResource = {
       method: "GET", url: wrapperOrigin + "/api/wrapper?id=usdc.e:arbitrum",
       paid_for: "issuance",
-      free_preview: wrapperOrigin + "/api/wrapper?id=<wrapped-symbol:chain>&preview=1",
+      free_preview: wrapperOrigin + "/api/wrapper?id=usdc.e:arbitrum&preview=1",
       description: WRAPPER_UNMEASURED_DESCRIPTION,
     };
     const manifestCases = [
@@ -2189,6 +2190,19 @@ async function main() {
         }
       }
     ];
+    const singlePairNoSale = manifestCases[0];
+    for (const [name, freePreview] of [
+      ["catalogue template", wrapperOrigin + "/api/wrapper?id=<wrapped-symbol:chain>&preview=1"],
+      ["different pair", wrapperOrigin + "/api/wrapper?id=usdc.e:optimism&preview=1"],
+      ["foreign origin", "https://foreign.invalid/api/wrapper?id=usdc.e:arbitrum&preview=1"],
+    ]) {
+      manifestCases.push({
+        ...singlePairNoSale,
+        name: "single-pair preview refuses " + name,
+        want: "FAIL",
+        resource: { free_preview: freePreview },
+      });
+    }
     // The manifest declares this alternative for every per-asset wrapper door too.
     // Keep fixtures independent of the classifier's description/shape constants.
     const assetDescription = "Wrapped-asset parity evidence for {ASSET}: every roster pair of that asset, read live in one request. One signed card per pair: wrapped supply, escrow balance where an escrow exists, finalized blocks whose hash a second RPC operator confirmed. States per pair: ESCROW_PARITY_READ, UNCHECKABLE_NATIVE_ISSUANCE, INDEXED_CUSTODIAL or UNMEASURED. All UNMEASURED answers 200 preview-only and is never sold. Free preview; verification is free.";

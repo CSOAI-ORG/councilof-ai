@@ -4,11 +4,14 @@ import collections
 import hashlib
 import json
 import html
+import sys
 from pathlib import Path
 from register import canonical, digest, validate
 from participation import review_routes
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from scripts.mechanism.verify_frozen_sources import SOURCES, load as load_frozen_sources, verify
 
 
 def sha(path):
@@ -24,6 +27,15 @@ def build(root, groups_path):
     paths['tracker'] = root / 'council-os/working-group-tracker.json'
     docs = {k: json.loads(p.read_text()) for k, p in paths.items()}
     manifest, coverage = docs['frozen'], docs['coverage']
+    source_bytes, source_rows, _ = load_frozen_sources(root)
+    recovery = verify(source_rows, manifest)
+    if recovery['problems']:
+        raise ValueError('Historical source verification failed: ' + '; '.join(recovery['problems'][:3]))
+    paths['recovered_source_texts'] = root / SOURCES
+    historical_status = {
+        row['provision_id']: 'HASH_VERIFIED_CAPPED' if row['truncated_at_10000'] else 'HASH_VERIFIED'
+        for row in source_rows
+    }
     mapped = {p['provision_id']: p for p in coverage['provisions_touched']}
     instruments = {p['celex']: p for p in coverage['instruments']}
     rows = []
@@ -34,7 +46,8 @@ def build(root, groups_path):
         instrument = instruments[ident.split(':')[0]]
         rows.append({'id': ident, 'sha256': frozen_hash, 'instrument': instrument['name'],
                      'url': instrument['source_url'], 'coverage': item.get('status', 'HASH_ONLY'),
-                     'source_bytes': 'UNRESOLVED', 'legal_applicability': 'NOT_DETERMINED',
+                     'source_bytes': 'UNRESOLVED', 'historical_source_status': historical_status[ident],
+                     'legal_applicability': 'NOT_DETERMINED',
                      'predicates': item.get('predicates', []), 'related_axes': item.get('related_axes', [])})
     counts = dict(collections.Counter(r['coverage'] for r in rows))
     if counts != coverage['totals']:
@@ -43,7 +56,13 @@ def build(root, groups_path):
     data = {'schema': 'council.charter-federation/0.1', 'as_of': '2026-10-30',
             'grants_authority': False, 'charter_sha256': sha(paths['charter']),
             'inputs': {k: {'path': str(p.relative_to(root)), 'sha256': sha(p)} for k, p in paths.items()},
-            'frozen_corpus': {'root': manifest['corpus_root'], 'count': len(rows), 'source_bytes': 'UNRESOLVED', 'coverage': counts},
+            'frozen_corpus': {'root': manifest['corpus_root'], 'count': len(rows), 'source_bytes': 'UNRESOLVED', 'coverage': counts,
+                              'historical_source_recovery': {
+                                  'verified': recovery['hashes_reproduced'],
+                                  'capped': sum(status == 'HASH_VERIFIED_CAPPED' for status in historical_status.values()),
+                                  'normaliser_version': recovery['normaliser_version'],
+                                  'source_sha256': hashlib.sha256(source_bytes).hexdigest(),
+                              }},
             'articles': [{'article': a['article'], 'title': a['title'].replace('SovSpace', 'Dependency graph')} for a in docs['charter']['articles']], 'provisions': rows, 'sources': sources,
             'groups': docs['groups']['groups'], 'group_scope': docs['groups']['note'],
             'working_group_tracker': docs['tracker'],
