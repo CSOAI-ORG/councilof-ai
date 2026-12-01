@@ -1059,6 +1059,67 @@
       "source": "functions/api/a2a/verify.ts"
     },
     {
+      "id": "api-academic-federation",
+      "kind": "http",
+      "path": "/api/academic-federation",
+      "method": "GET",
+      "name": "Academic federation",
+      "description": "Public research-quest catalog plus stateless client-reported digest comparison. No outside URL input, source fetching, storage, account, signing, payment, real human identity, GSPC admission or operational action.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.academic-digest-submission/0.1",
+        "csoai.academic-evidence-quest/0.1",
+        "csoai.academic-federation/0.1",
+        "csoai.academic-self-reported-digest/0.1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/academic-federation",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/academic-federation.ts"
+    },
+    {
+      "id": "api-academic-federation-post",
+      "kind": "http",
+      "path": "/api/academic-federation",
+      "method": "POST",
+      "name": "Academic federation (POST)",
+      "description": "Public research-quest catalog plus stateless client-reported digest comparison. No outside URL input, source fetching, storage, account, signing, payment, real human identity, GSPC admission or operational action.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.academic-digest-submission/0.1",
+        "csoai.academic-evidence-quest/0.1",
+        "csoai.academic-federation/0.1",
+        "csoai.academic-self-reported-digest/0.1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/academic-federation",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/academic-federation.ts"
+    },
+    {
       "id": "api-action-jobs",
       "kind": "http",
       "path": "/api/action-jobs",

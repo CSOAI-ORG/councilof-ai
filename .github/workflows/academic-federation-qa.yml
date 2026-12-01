@@ -1,0 +1,45 @@
+name: Academic Federation Research QA
+
+on:
+  pull_request:
+    paths:
+      - "research/academic-federated-replay-2026-11-30/**"
+      - "functions/api/academic-federation*"
+      - "public/research/academic-federation/**"
+      - "scripts/academic-federation/**"
+      - ".github/workflows/academic-federation-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Source-hash, authority and temporal legal negative controls
+        run: python3 -m unittest discover -s research/academic-federated-replay-2026-11-30 -p "test_*.py" -v
+      - name: Install pinned JavaScript dependencies (no package scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Cloudflare Pages API contract and refusal controls
+        run: npx vitest run functions/api/academic-federation.test.ts --reporter=dot
+      - name: Contributor UI and health probe tests (offline mocked)
+        run: node --test scripts/academic-federation/*.node-test.mjs
+      - name: Research-only manifest and safe publication note
+        run: |
+          test -f research/academic-federated-replay-2026-11-30/DRAFT-PARTICIPANT-TERMS.md
+          test -f research/academic-federated-replay-2026-11-30/m4-legal-compare.json
+          test -f public/research/academic-federation/index.html
+          echo "These tests validate only a local research release candidate."
+          echo "No credentials, real human approvals, public deployment, legal judgments or institutional acceptances were created."
