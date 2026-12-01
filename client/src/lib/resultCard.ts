@@ -8,6 +8,8 @@
  * shown; there is no placeholder number.
  */
 
+import { verifyCardHref } from "./cardParam";
+
 export type StatTile = {
   key: string;
   label: string;
@@ -656,6 +658,8 @@ export type ModelRow = {
   name_published?: boolean;
   /** The model's first card in the signed card index (scripts/build-models-measured.mjs); null when it has none. */
   first_signed_card?: string | null;
+  /** An already verified mill card for a model without a signed-index card. */
+  example_mill_card_path?: string;
 };
 
 /** The anchor of a model's row on /models-measured/ (the page and the Get results card share it). */
@@ -664,9 +668,16 @@ export function modelAnchor(id: string): string {
 }
 
 /** Where "Verify yourself" goes for a model: its first signed card, checked in the browser. */
-export function modelVerifyHref(row: Pick<ModelRow, "first_signed_card"> | null | undefined): string {
+export function modelVerifyHref(row: Pick<ModelRow, "first_signed_card" | "example_mill_card_path"> | null | undefined): string {
   const id = row?.first_signed_card;
-  return typeof id === "string" && /^[0-9a-f]{64}$/i.test(id) ? `/dashboard?tab=verify&card=${id.toLowerCase()}` : "/dashboard?tab=verify";
+  if (typeof id === "string" && /^[0-9a-f]{64}$/i.test(id)) {
+    return "/dashboard?tab=verify&card=" + id.toLowerCase();
+  }
+  const path = row?.example_mill_card_path;
+  if (typeof path === "string" && /^\/interop\/mill-cards-signed\/signed-[a-z0-9._-]+\.json$/i.test(path)) {
+    return verifyCardHref(path) + "#check-record";
+  }
+  return "/dashboard?tab=verify";
 }
 
 function norm(s: string): string {

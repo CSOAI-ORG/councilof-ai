@@ -241,6 +241,12 @@ describe("resultCard", () => {
     expect(modelVerifyHref({ first_signed_card: id })).toBe(`/dashboard?tab=verify&card=${id}`);
     expect(modelVerifyHref({ first_signed_card: null })).toBe("/dashboard?tab=verify");
     expect(modelVerifyHref({ first_signed_card: "not-a-hash" })).toBe("/dashboard?tab=verify");
+    const path = "/interop/mill-cards-signed/signed-safety-example.json";
+    expect(modelVerifyHref({ example_mill_card_path: path })).toBe(
+      "/gspc-verify/?card=" + encodeURIComponent(path) + "#check-record",
+    );
+    expect(modelVerifyHref({ example_mill_card_path: "https://example.com/signed-safety-example.json" }))
+      .toBe("/dashboard?tab=verify");
     expect(modelAnchor("qwen3:8b")).toBe("model-qwen3-8b");
     expect(modelAnchor("Qwen/Qwen2.5-0.5B-Instruct")).toBe("model-qwen-qwen2-5-0-5b-instruct");
   });
