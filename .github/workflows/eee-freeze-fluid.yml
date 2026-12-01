@@ -116,6 +116,9 @@ jobs:
       - name: Sign (board signer, this job's OIDC token)
         if: env.DRY_RUN == 'false'
         run: cd packages/venturi-capsule && python venturi_capsule.py sign --out "$W/batch" --token github-oidc && python venturi_capsule.py verify --out "$W/batch"
+      - name: Publication gate (privacy scan of the exact bytes to be published)
+        if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
+        run: python3 scripts/privacy/publication_gate.py --label eee-freeze-fluid "$W/today" "$W/batch"
       - name: Publish manifest and batch to csoai/eee-capsules
         if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
         env:
