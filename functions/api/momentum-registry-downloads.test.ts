@@ -43,6 +43,41 @@ describe("compact footer registry figures", () => {
       expect(fig.detail).toContain("not people or customers");
     }
   });
+  it("leaves the datasets our own services read out of the CSOAI figure, from the census's own rows", async () => {
+    // Live census of 30 Nov 2026: 521,556 of CSOAI's 1,024,133 cumulative events were of the ten datasets our
+    // own Pages functions and jobs read, and the footer printed "1M+" for CSOAI. Those rows stay apart.
+    const body = census();
+    body.packages.push(
+      { entity: "csoai", registry: "huggingface", repo_type: "dataset", name: "csoai/evidence-index", downloads_all_time: 400_000 } as any,
+      { entity: "csoai", registry: "huggingface", repo_type: "dataset", name: "csoai/hub-queue", downloads_all_time: null } as any,
+      // Same name on another registry is not a self-read dataset.
+      { entity: "csoai", registry: "pypi", name: "csoai/evidence-index", downloads_all_time: 5_000 } as any,
+    );
+    body.by_entity.downloads_all_time.csoai = { state: "PARTIAL", value: 1_655_000, covered: 4, attempted: 5, as_of };
+    const result = await registryDownloadFigures(deps(body));
+    if (!result.ok) throw new Error(result.reason);
+    const csoai = result.value.figs.find(f => f.id === "registry_csoai_all_time")!;
+    expect(csoai.value).toBe(1_255_000);
+    expect(csoai.lower_bound).toBe(false); // the only unanswered counter was a self-read dataset
+    expect(csoai.display).toBe("1.2M+");
+    expect(csoai.display_sr).toBe("1,255,000");
+    expect(csoai.source_label).toBe("Published census · 3 of 3 CSOAI-labelled counters answered · 2 Hugging Face datasets our own services read left out");
+    expect(csoai.detail).toContain("400,000 events in the same census");
+    expect(csoai.detail).toContain("never added back");
+    const meok = result.value.figs.find(f => f.id === "registry_meok_all_time")!;
+    expect([meok.value, meok.lower_bound, meok.source_label]).toEqual([2_900_000, true, "Published census · 1 of 2 MEOK-labelled counters answered"]);
+    expect(meok.detail).not.toContain("left out");
+  });
+  it("omits the CSOAI figure rather than print zero when only self-read datasets answered", async () => {
+    const body = census();
+    body.packages = body.packages.filter(p => p.entity !== "csoai");
+    body.packages.push({ entity: "csoai", registry: "huggingface", repo_type: "dataset", name: "csoai/evidence-index", downloads_all_time: 400_000 } as any);
+    body.by_entity.downloads_all_time.csoai = { state: "READ", value: 400_000, covered: 1, attempted: 1, as_of };
+    const result = await registryDownloadFigures(deps(body));
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.value.figs.map(f => f.id)).toEqual(["registry_meok_all_time"]);
+    expect(result.value.omitted[0]).toEqual({ id: "registry_csoai_all_time", reason: expect.stringContaining("our own services read") });
+  });
   it("withholds a total that disagrees with the actual package rows", async () => {
     const body = census(); body.by_entity.downloads_all_time.csoai.value += 1;
     const result = await registryDownloadFigures(deps(body));

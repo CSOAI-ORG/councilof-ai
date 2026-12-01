@@ -917,7 +917,17 @@ export async function listings(deps: Deps, specs: ListingSpec[] = LISTINGS): Pro
   return { ok, omitted };
 }
 
-/** Cumulative registry events, kept under their own publishing labels and checked against the census rows. */
+/**
+ * Cumulative registry events, kept under their own publishing labels and checked against the census rows.
+ *
+ * CSOAI's figure leaves out the Hugging Face datasets our own services read (SELF_READ_DATASETS): their
+ * counters include our own reads, and the rule at the top of this file says those downloads and the rest
+ * are never added. The home page's distribution card and llms.txt already take them out; this figure is
+ * the same census read, so it takes them out too. Live census of 30 Nov 2026: 521,556 of CSOAI's
+ * 1,024,133 cumulative events were of those ten datasets, and the footer printed "1M+" for CSOAI.
+ * The split comes from the census's own package rows and must add back to by_entity; if it does not,
+ * the figure is omitted rather than guessed.
+ */
 export async function registryDownloadFigures(deps: Deps): Promise<Got<{ figs: Figure[]; omitted: Omitted[] }>> {
   const got = await read(deps, own(deps, DISTRIBUTION_CENSUS));
   if (!got.ok) return got;
@@ -928,6 +938,8 @@ export async function registryDownloadFigures(deps: Deps): Promise<Got<{ figs: F
   const age = deps.now().getTime() - Date.parse(asOf);
   if (age < 0 || age > DISTRIBUTION_MAX_AGE_HOURS * 3_600_000)
     return { ok: false, reason: "distribution census is future-dated or older than 48 hours" };
+  const selfIds = new Set(SELF_READ_DATASETS.map((s) => s.id));
+  const isSelfRead = (p: any) => p?.registry === "huggingface" && typeof p?.name === "string" && selfIds.has(p.name);
   const figs: Figure[] = [];
   const omitted: Omitted[] = [];
   for (const [entity, label] of [["csoai", "CSOAI"], ["meok", "MEOK"]]) {
@@ -943,16 +955,34 @@ export async function registryDownloadFigures(deps: Deps): Promise<Got<{ figs: F
       omitted.push({ id, reason: `${label} cumulative count does not reconcile with its own dated package rows` });
       continue;
     }
-    const compact = floorCompact(row.value);
+    // Only CSOAI publishes the datasets our own services read; MEOK's rows are untouched.
+    const selfRead = entity === "csoai" ? packages.filter(isSelfRead) : [];
+    const selfCounted = selfRead.filter((p: any) => isCount(p.downloads_all_time));
+    const selfSum = selfCounted.reduce((n: number, p: any) => n + p.downloads_all_time, 0);
+    const value = row.value - selfSum;
+    const covered = row.covered - selfCounted.length;
+    const attempted = row.attempted - selfRead.length;
+    if (!isPositive(value) || covered < 1 || covered > attempted) {
+      omitted.push({ id, reason: `${label} cumulative count has no readable rows once the datasets our own services read are left out` });
+      continue;
+    }
+    const lower = covered < attempted;
+    const compact = floorCompact(value);
+    const leftOut = selfRead.length
+      ? ` · ${selfRead.length} Hugging Face datasets our own services read left out`
+      : "";
+    const leftOutDetail = selfRead.length
+      ? ` Left out, never added back: the ${selfRead.length} Hugging Face datasets our own services read (hf_self_read), ${nf.format(selfSum)} events in the same census, because their counters include our own reads.`
+      : "";
     figs.push({
       id, group: "reach", label: `${label}-labelled registry download events, cumulative`,
-      value: row.value, display: partial ? `≥ ${compact.display.replace(/\+$/, "")}` : compact.display,
-      display_sr: `${partial ? "at least " : ""}${nf.format(row.value)}`,
+      value, display: lower ? `≥ ${compact.display.replace(/\+$/, "")}` : compact.display,
+      display_sr: `${lower ? "at least " : ""}${nf.format(value)}`,
       unit: "gross registry download events", as_of: asOf, as_of_basis: "source",
       source_url: own(deps, DISTRIBUTION_CENSUS),
-      source_label: `Published census · ${row.covered} of ${row.attempted} ${label}-labelled counters answered`,
-      detail: "Includes automated traffic and service reads. Counter methods differ. Publishing labels stay separate; these are not people or customers.",
-      detail_url: "/reach/", lower_bound: partial,
+      source_label: `Published census · ${covered} of ${attempted} ${label}-labelled counters answered${leftOut}`,
+      detail: `Includes automated traffic and service reads.${leftOutDetail} Counter methods differ. Publishing labels stay separate; these are not people or customers.`,
+      detail_url: "/reach/", lower_bound: lower,
     });
   }
   return { ok: true, value: { figs, omitted } };
