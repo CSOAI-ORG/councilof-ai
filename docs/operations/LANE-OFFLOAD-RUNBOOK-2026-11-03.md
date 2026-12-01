@@ -88,7 +88,7 @@ dispatch the pod; the lane reads results from PRs and artifacts.
 ## 5. Human steps that remain owner-gated
 
 1. **Desktop Commander Authorize** — the one-time OAuth click in the DC dashboard; until it
-   happens, DC coordination rides issues + `LANE_COORDINATION.md` like everything else.
+   happens, DC coordination rides issues + `LANE_COORDINATION.md` (now in the private repo `CSOAI-ORG/councilof-ai-internal`) like everything else.
 2. **Mill workflows re-enable** — `disabled_manually` is a human decision; the sweeper's
    green-mill auto-merge arms itself the moment they run again.
 3. **Apply-mode flip confirmation** — the sweeper schedule applies from 2026-11-03; say the
