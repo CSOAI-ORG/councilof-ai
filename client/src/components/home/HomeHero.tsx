@@ -59,8 +59,8 @@ export default function HomeHero() {
             <span>Check the evidence yourself.</span>
           </h1>
           <p className="hp-hero-lede" data-testid="hero-what-we-do">
-            Look up a model or agent, see what we tested and check the signed evidence.
-            Our results include the test method, the limits and any published corrections.
+            Look up measurements for AI models, agents and the systems they call.
+            See the tests, their limits and any published corrections.
           </p>
           <div className="hp-actions">
             <a
