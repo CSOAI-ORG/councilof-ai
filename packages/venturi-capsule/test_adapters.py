@@ -179,6 +179,25 @@ def _eee_caps():
 ALL_FIXTURES["eee_record"] = _eee_caps
 
 
+def _subject_caps():
+    """subject_refetch (1 Dec 2026): two synthetic snapshots by one reader, read in fluid mode (one CHANGED)."""
+    import gzip, pathlib, tempfile
+    from adapters import subject_refetch
+    t = pathlib.Path(tempfile.mkdtemp())
+    def sn(name, text):
+        d = t / name; d.mkdir()
+        with gzip.open(d / "snapshot.jsonl.gz", "wt") as f:
+            f.write(json.dumps({"axis": "regulator-transparency", "item_id": "x-1", "url": "https://example.org/", "state": "REACHABLE",
+                                "http_status": 200, "text_sha256": text, "content_sha256": text, "bank_file_sha256": "c" * 64,
+                                "fetched_at": "t"}) + "\n")
+        (d / "snapshot.meta.json").write_text(json.dumps({"reader": "r/1", "taken_at": "t"}))
+        return str(d / "snapshot.jsonl.gz")
+    return list(subject_refetch.capsules(sn("a", "a" * 64), {}, aux=sn("b", "b" * 64)))
+
+
+ALL_FIXTURES["subject_refetch"] = _subject_caps
+
+
 def _td_caps():
     from adapters import tool_drift as td
     from test_tool_drift import row, obs, tools, BASE, E

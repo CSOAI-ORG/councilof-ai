@@ -109,16 +109,19 @@ jobs:
           if [ "$MODE" = FROZEN ]; then
             python venturi_capsule.py build --adapter eee_record --src "$W/today/manifest.jsonl.gz" --out "$W/batch"
           else
-            python venturi_capsule.py build --adapter eee_record --src "$W/prev/manifest.jsonl.gz" --aux "$W/today/manifest.jsonl.gz" --out "$W/batch"
+            if ! python venturi_capsule.py build --adapter eee_record --src "$W/prev/manifest.jsonl.gz" --aux "$W/today/manifest.jsonl.gz" --out "$W/batch" 2> "$RUNNER_TEMP/build.err"; then
+              cat "$RUNNER_TEMP/build.err"; grep -q "^NO_INPUT" "$RUNNER_TEMP/build.err" || exit 1
+            fi
           fi
-          python venturi_capsule.py verify --out "$W/batch"
+          if [ -f "$W/batch/record.json" ]; then python venturi_capsule.py verify --out "$W/batch"; echo "HAVE_BATCH=true" >> "$GITHUB_ENV"
+          else echo "no record changed since the last manifest: no batch today (counted, not signed)"; echo "HAVE_BATCH=false" >> "$GITHUB_ENV"; fi
           rm -rf "$W/today/cache"
       - name: Sign (board signer, this job's OIDC token)
-        if: env.DRY_RUN == 'false'
+        if: env.DRY_RUN == 'false' && env.HAVE_BATCH == 'true'
         run: cd packages/venturi-capsule && python venturi_capsule.py sign --out "$W/batch" --token github-oidc && python venturi_capsule.py verify --out "$W/batch"
       - name: Publication gate (privacy scan of the exact bytes to be published)
         if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
-        run: python3 scripts/privacy/publication_gate.py --label eee-freeze-fluid "$W/today" "$W/batch"
+        run: python3 scripts/privacy/publication_gate.py --label eee-freeze-fluid "$W/today" $([ "$HAVE_BATCH" = true ] && echo "$W/batch")
       - name: Publish manifest and batch to csoai/eee-capsules
         if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
         env:
@@ -132,8 +135,9 @@ jobs:
           api.create_repo(r, repo_type="dataset", exist_ok=True)
           api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/today", path_in_repo=f"manifests/{d}",
                             commit_message=f"manifest {d}")
-          api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/batch", path_in_repo=f"batches/{d}-{os.environ['MODE'].lower()}",
-                            commit_message=f"{os.environ['MODE'].lower()} capsule batch {d}")
+          if os.environ.get("HAVE_BATCH") == "true":
+              api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/batch", path_in_repo=f"batches/{d}-{os.environ['MODE'].lower()}",
+                                commit_message=f"{os.environ['MODE'].lower()} capsule batch {d}")
           PY
       - name: Summary
         if: always()
