@@ -162,7 +162,7 @@ function ModelLookup({ subject }: { subject: string }) {
                 className={`inline-flex min-h-11 items-center font-semibold text-emerald-800 underline underline-offset-2 dark:text-emerald-300 ${FOCUS}`}
                 data-testid="get-results-model-results"
               >
-                See its {top.cards} result{top.cards === 1 ? "" : "s"}
+                See its catalogue entry
               </a>
             </p>
           ) : null}

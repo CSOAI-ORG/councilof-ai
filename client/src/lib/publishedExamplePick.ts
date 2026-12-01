@@ -11,6 +11,13 @@
  * A cell at exactly 0 is skipped while a non-zero third-party cell exists. The matrix leaves
  * floor-level zeros out of its quotable figures, and a first example should be a quotable record.
  */
+import { verifyCardHref } from "./cardParam";
+
+// A fixed third-party teaching example from the public signed card set.
+export const PUBLISHED_CARD_EXAMPLE_HREF = verifyCardHref(
+  "/signed/cards/648618b3c4e6c7847eb0d6d7052e94a0c49de6b985830677b8337e1b5a2f470f.json",
+) + "#check-record";
+
 export type ExampleCell = { id: string; url: string; model: string };
 
 /** The same rule the example loader applies (lib/publicCardExample). */
