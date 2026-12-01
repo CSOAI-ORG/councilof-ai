@@ -1,0 +1,175 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 CSOAI
+"""eee_record: published evaluation results in Every Eval Ever (evaleval/EEE_datastore) -> capsules.
+
+Two modes, chosen by --aux:
+
+  FROZEN (no --aux): --src is one frozen manifest (scripts/freeze/hf_freeze.py). One capsule per evaluation record
+  (*.json under data/). Where the record ships an instance-level sidecar (*_samples.jsonl) and that sidecar has been
+  fetched into --src's sidecar cache, every evaluation_result whose score is a mean of instance scores is recomputed
+  from the sidecar: MATCH or MISMATCH. A record with no sidecar, or a metric that is not a mean of instance scores,
+  is UNCHECKABLE for recomputation and is still pinned by its content digest at the frozen commit. UNCHECKABLE is
+  never a pass.
+
+  FLUID (--aux = a later manifest): one capsule per record that was ADDED, CHANGED (content digest differs) or
+  REMOVED between the two commits. Unchanged records get no capsule; they are counted in the batch record. Nothing is
+  re-signed because a day passed.
+
+Measurement only. A MISMATCH says the published aggregate does not equal the mean of the published per-item scores at
+that commit; it does not say who is wrong, why, or that the result is false. Nothing here judges the benchmark, the
+model or the submitter. The record's own text is never copied into the capsule; only digests, ids and numbers are.
+"""
+import collections, gzip, json, math, pathlib
+import venturi_capsule as v
+from adapters import PendingSource
+
+NAME = "eee_record"
+KIND = "measurement.eee_record"
+REPO = "evaleval/EEE_datastore"
+TOL = 1e-6
+LIMITS_FROZEN = [
+    "recomputation checks one arithmetic relation only: published aggregate score = mean of the published per-item scores "
+    "for the same evaluation_result_id; it does not re-run the model, re-grade any item or test the benchmark's validity",
+    "a record without a per-item sidecar, or with a metric that is not a mean of per-item scores, is UNCHECKABLE, not a pass",
+    "pinned at one Hugging Face commit; the record may have changed since (see the fluid capsules)",
+    "the submitter's metadata is read as published and not verified",
+]
+LIMITS_FLUID = [
+    "a recorded difference between two commits of the datastore; it does not say why the record changed and never judges intent",
+    "join is by exact file path; a record moved to a new path reads as one REMOVED and one ADDED",
+    "unchanged records carry no capsule; they are counted in the batch record",
+]
+
+
+def load_manifest(path):
+    """{'commit', 'repo', 'rows': {path: {oid, size}}} from a frozen manifest (.jsonl or .jsonl.gz + .meta.json)."""
+    p = pathlib.Path(path)
+    if not p.exists():
+        raise PendingSource(f"no frozen manifest at {p}")
+    meta_p = p.with_name(p.name.split(".jsonl")[0] + ".meta.json")
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    op = gzip.open if p.name.endswith(".gz") else open
+    rows = {}
+    with op(p, "rt") as f:
+        for line in f:
+            r = json.loads(line)
+            rows[r["path"]] = {"oid": r["oid"], "size": r["size"]}
+    return {"commit": meta.get("commit"), "repo": meta.get("repo", REPO), "file_sha256": v.file_sha(p), "rows": rows,
+            "sidecar_dir": meta.get("sidecar_dir"), "frozen_at": meta.get("frozen_at")}
+
+
+def is_record(path):
+    return path.startswith("data/") and path.endswith(".json")
+
+
+def sidecar_path(path):
+    return path[:-len(".json")] + "_samples.jsonl"
+
+
+def recompute(record, sidecar_lines):
+    """-> (state, per_result list). Pure. A result is recomputable only when its metric is a proportion/continuous score
+    in [min,max] and every sidecar line for that evaluation_result_id carries a numeric evaluation.score."""
+    by_id = collections.defaultdict(list)
+    for r in sidecar_lines:
+        s = (r.get("evaluation") or {}).get("score")
+        by_id[r.get("evaluation_result_id")].append(s)
+    out = []
+    for er in record.get("evaluation_results") or []:
+        rid = er.get("evaluation_result_id")
+        pub = (er.get("score_details") or {}).get("score")
+        mc = er.get("metric_config") or {}
+        scores = by_id.get(rid) or []
+        if not isinstance(pub, (int, float)) or not scores:
+            out.append({"result_id_sha256": v.sha(str(rid).encode()), "state": "UNCHECKABLE",
+                        "reason": "no published score" if not isinstance(pub, (int, float)) else "no per-item rows for this result id"})
+            continue
+        if mc.get("score_type") not in (None, "continuous", "binary") or any(not isinstance(s, (int, float)) for s in scores):
+            out.append({"result_id_sha256": v.sha(str(rid).encode()), "state": "UNCHECKABLE",
+                        "reason": "metric is not a mean of numeric per-item scores"})
+            continue
+        mean = sum(scores) / len(scores)
+        ok = math.isclose(mean, pub, rel_tol=0, abs_tol=TOL)
+        out.append({"result_id_sha256": v.sha(str(rid).encode()), "state": "MATCH" if ok else "MISMATCH",
+                    "published": repr(float(pub)), "recomputed": "%.12f" % mean, "n_items": len(scores),
+                    "abs_diff": "%.3e" % abs(mean - pub)})
+    states = {o["state"] for o in out}
+    if not out or states == {"UNCHECKABLE"}:
+        return "UNCHECKABLE", out
+    return ("MISMATCH" if "MISMATCH" in states else "MATCH"), out
+
+
+def _frozen_capsule(m, path, cache):
+    row = m["rows"][path]
+    sc = sidecar_path(path)
+    rec_file = cache / path if cache else None
+    sc_file = cache / sc if cache else None
+    sources = {"record_oid": row["oid"], "manifest_sha256": m["file_sha256"], "commit": m["commit"]}
+    if sc not in m["rows"]:
+        state, diff = "UNCHECKABLE", {"recompute": "UNCHECKABLE", "reason": "record ships no per-item sidecar"}
+    elif not (rec_file and rec_file.exists() and sc_file and sc_file.exists()):
+        state, diff = "UNCHECKABLE", {"recompute": "UNCHECKABLE", "reason": "sidecar listed but not fetched in this run"}
+        sources["sidecar_oid"] = m["rows"][sc]["oid"]
+    else:
+        record = json.loads(rec_file.read_text())
+        with open(sc_file) as f:
+            lines = [json.loads(l) for l in f if l.strip()]
+        state, per = recompute(record, lines)
+        diff = {"recompute": state, "results": per}
+        sources.update(sidecar_oid=m["rows"][sc]["oid"], record_sha256=v.file_sha(rec_file), sidecar_sha256=v.file_sha(sc_file))
+    return v.make_capsule(
+        kind=KIND, subject_id=f"hf://datasets/{m['repo']}@{m['commit']}/{path}",
+        claim={"statement": "the published aggregate score equals the mean of the published per-item scores",
+               "frozen_commit": m["commit"]},
+        declared={"record_oid": row["oid"], "record_bytes": row["size"]},
+        observed={"sidecar_present": sc in m["rows"]}, differential=diff, sources=sources,
+        measurement_state=state, limitations=LIMITS_FROZEN, observed_at=m.get("frozen_at"))
+
+
+def _fluid_capsule(t1, t2, path):
+    a, b = t1["rows"].get(path), t2["rows"].get(path)
+    state = "ADDED" if a is None else "REMOVED" if b is None else "CHANGED"
+    return v.make_capsule(
+        kind=KIND, subject_id=f"hf://datasets/{t2['repo']}/{path}",
+        claim={"statement": "this evaluation record is byte-identical at both commits",
+               "t1_commit": t1["commit"], "t2_commit": t2["commit"]},
+        declared={"oid": a and a["oid"], "bytes": a and a["size"]},
+        observed={"oid": b and b["oid"], "bytes": b and b["size"]},
+        differential={"change": state},
+        sources={"t1_manifest_sha256": t1["file_sha256"], "t2_manifest_sha256": t2["file_sha256"],
+                 "t1_oid": a and a["oid"], "t2_oid": b and b["oid"]},
+        measurement_state=state, limitations=LIMITS_FLUID, observed_at=t2.get("frozen_at"))
+
+
+def capsules(src, stats, aux=None):
+    t1 = load_manifest(src)
+    recs1 = [p for p in t1["rows"] if is_record(p)]
+    if not aux:
+        cache = pathlib.Path(t1["sidecar_dir"]) if t1.get("sidecar_dir") else None
+        by = collections.Counter()
+        stats.update(mode="FROZEN", commit=t1["commit"], n_records=len(recs1),
+                     n_with_sidecar=sum(1 for p in recs1 if sidecar_path(p) in t1["rows"]))
+        for p in sorted(recs1):
+            c = _frozen_capsule(t1, p, cache)
+            by[c["measurement_state"]] += 1
+            yield c
+        stats["states"] = dict(by)
+        return
+    t2 = load_manifest(aux)
+    recs2 = {p for p in t2["rows"] if is_record(p)}
+    s1 = set(recs1)
+    changed = sorted(p for p in s1 & recs2 if t1["rows"][p]["oid"] != t2["rows"][p]["oid"])
+    added, removed = sorted(recs2 - s1), sorted(s1 - recs2)
+    stats.update(mode="FLUID", t1_commit=t1["commit"], t2_commit=t2["commit"], n_t1=len(s1), n_t2=len(recs2),
+                 n_added=len(added), n_removed=len(removed), n_changed=len(changed),
+                 n_unchanged=len(s1 & recs2) - len(changed))
+    for p in added + removed + changed:
+        yield _fluid_capsule(t1, t2, p)
+
+
+def meta(src, stats):
+    return {"source": {"repo": REPO, **{k: stats.get(k) for k in ("commit", "t1_commit", "t2_commit")}},
+            "counts": {k: stats[k] for k in stats if k.startswith("n_") or k in ("mode", "states")},
+            "what_this_is": "one capsule per published evaluation record (frozen) or per record that changed between "
+                            "two commits (fluid), in the Every Eval Ever datastore",
+            "what_this_is_not": "not a re-run of any model, not a grade of any benchmark, not an endorsement, "
+                                "not a judgement of any submitter"}

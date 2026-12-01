@@ -51,6 +51,8 @@ export const EXACT_WORKFLOW_REFS: ReadonlySet<string> = new Set([
   "CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master",
   "CSOAI-ORG/councilof-ai/.github/workflows/silent-change-watch.yml@refs/heads/master",
   "CSOAI-ORG/councilof-ai/.github/workflows/daily-report.yml@refs/heads/master",
+  // eee-freeze-fluid (1 Dec 2026): signs the batch record of Every Eval Ever capsules (frozen baseline, then daily deltas).
+  "CSOAI-ORG/councilof-ai/.github/workflows/eee-freeze-fluid.yml@refs/heads/master",
 ]);
 const allowedWf = ["public-root", "hf-fin-shells", "hf-inference-mill", "auto-eat-sign"];
 
