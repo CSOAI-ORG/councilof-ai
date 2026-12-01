@@ -62,8 +62,8 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 64px;
-  padding-top: 76px;
-  padding-bottom: 64px;
+  padding-top: 54px;
+  padding-bottom: 40px;
 }
 .hp-hero-copy {
   min-width: 0;
@@ -93,6 +93,21 @@
   line-height: 1.7;
   max-width: 485px;
   color: #d1dfd3;
+}
+.hp-hero-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.hp-hero-sources {
+  margin-top: 8px;
+  color: #d1dfd3;
+  font-size: 13px;
+}
+.hp-hero-sources summary {
+  width: fit-content;
+  line-height: 44px;
+  cursor: pointer;
 }
 /* One claim per line, its live proof link beside it. */
 .hp-hero-proof {
@@ -153,11 +168,12 @@
   text-decoration: none;
 }
 .hp-button-primary {
-  background: #c5ee9b;
-  color: #0e2b1c;
+  background: #04624a;
+  border-color: #91d6b1;
+  color: #fff;
 }
 .hp-button-primary:hover {
-  background: #d8f7b9;
+  background: #0c7559;
 }
 .hp-button-light {
   border-color: #78998c;
@@ -166,7 +182,7 @@
 }
 .hp-button-light:hover {
   background: #153c2b;
-  border-color: #c5ee9b;
+  border-color: #91d6b1;
 }
 .hp-button-dark {
   background: #073826;
@@ -189,7 +205,6 @@
   font-size: 12px;
   font-weight: 550;
   min-height: 44px;
-  margin-top: 17px;
 }
 .hp-hero-developers:hover {
   color: #c5ee9b;
@@ -259,12 +274,6 @@
   color: #dfebdd;
   font-size: 11px;
   font-weight: 550;
-}
-.hp-hero-index a span {
-  font:
-    10px ui-monospace,
-    monospace;
-  color: #9cbaa0;
 }
 .hp-hero-index a:hover {
   color: #c5ee9b;
@@ -1017,8 +1026,7 @@
   border-color: #39503c;
 }
 .dark .hp-button-dark {
-  background: #c5ee9b;
-  color: #0e2b1c;
+  border-color: #91d6b1;
 }
 .dark .hp-newsletter-form label {
   color: #e3ebdf;
@@ -1212,8 +1220,7 @@
     margin-top: 15px;
   }
   .hp-hero-developers {
-    font-size: 10px;
-    margin-top: 10px;
+    font-size: 12px;
   }
   .hp-hero-art {
     aspect-ratio: 1.6;
@@ -1231,12 +1238,9 @@
     font-size: 10px;
   }
   .hp-hero-index a {
-    font-size: 9px;
-    gap: 9px;
-    min-height: 43px;
-  }
-  .hp-hero-index a span {
-    font-size: 8px;
+    font-size: 11px;
+    padding-right: 8px;
+    min-height: 44px;
   }
   .hp-section {
     padding: 43px 0;

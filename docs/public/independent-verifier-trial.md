@@ -4,6 +4,8 @@ Try the existing free verifier on one public historical measurement card and ret
 
 CSOAI's own reproduction is recorded below. Independent outside use remains unestablished by that reproduction. No payment or positive endorsement is requested.
 
+For a command-line trial, [recompute a complete public capsule batch offline](#recompute-a-capsule-batch-offline).
+
 ## One small task
 
 1. Open [this exact public card JSON](https://councilof.ai/signed/cards/82994353b8f94337746ddf73700b0edc425d695d43910dbfeb53d118d5a09a1c.json) and copy its complete JSON.
@@ -37,6 +39,18 @@ Return your result in the discussion where you received this trial, [open a publ
 For the optional Python client, include its printed result or error. Include any source/version you actually used; do not infer the running server's version from this document's reference pin. Exclude confidential inputs. An unsuccessful trial is useful evidence too.
 
 A returned report can establish a particular independent attempt and its outcome. It does not by itself establish production adoption, a sale, certification or acceptance by a directory maintainer.
+
+## Recompute a capsule batch offline
+
+Use this second trial to check the integrity of one historical A2A measurement-capsule batch. Python 3 and the public files are sufficient. The replay itself needs no account, wallet or network access.
+
+1. Open the [Council quickstart](https://councilof.ai/quickstart.json) and use the `free_reproduction` entry. Download its pinned `record.url` and `capsules.archive_url` and compare each file's SHA-256 against the corresponding value before running the checker.
+2. Review the source and follow the batch command in the [pinned checker instructions](https://github.com/zhaoxinghua09-cell/independent-recomputations/tree/5a20a98a9553fe3a007f500ddf204ff1567d6efe#2-a-measurement-capsule-batch). Point `--record` and `--file` at the exact files from step 1 and use the quickstart's expected root.
+3. Compare your results with the quickstart. The archived sample contains 33 identifiers and an expected RFC 9162 batch root beginning `bf12f4ad`. Retain the archive and record digests, checker revision, output and any discrepancy.
+
+The checker covers canonical bytes, identifiers, ordering, archive digest, state counts and the batch root. The original checks reported inside the capsules, signatures, timestamp attestations and current endpoint behaviour have separate verification paths.
+
+An outside reviewer can [return a capsule replay result](https://github.com/CSOAI-ORG/councilof-ai/issues/new?title=%5BCapsule%20replay%5D%20A2A%20batch%20result) using public sample identifiers and the actual output or first error. Include the date, environment, checker revision and relationship to CSOAI. Public issue filing requires GitHub sign-in. Keep private data and credentials out of the report.
 
 ## Keep the result and scope any separate request
 

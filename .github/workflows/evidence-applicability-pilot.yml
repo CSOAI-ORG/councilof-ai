@@ -13,6 +13,19 @@ on:
       - packages/evidence-fabric/render/**
       - packages/evidence-fabric/schema/evidence-event-0.1.schema.json
       - packages/venturi-capsule/venturi_capsule.py
+      - packages/venturi-capsule/provision_binding.py
+      - packages/venturi-capsule/regulatory_context.py
+      - packages/venturi-capsule/measurement_scope.py
+      - packages/venturi-capsule/charter_context.py
+      - packages/venturi-capsule/charter_profiles/**
+      - scripts/mechanism/*frozen*.py
+      - scripts/mechanism/*quoted_spans.py
+      - scripts/mechanism/*regulatory_reaction.py
+      - scripts/mechanism/capture_global_spine.py
+      - scripts/pilot/layer0-regulatory-claim-comparison.mjs
+      - public/mechanism/frozen-live-comparison.json
+      - public/mechanism/capsule-provision-map.json
+      - public/interop/frozen-provision-hashes.json
       - docs/standards/osaia-safe-reverification/hitl-authority-effect-v0.*.schema.json
   merge_group:
 
@@ -31,7 +44,13 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install bounded test dependencies
-        run: python -m pip install --disable-pip-version-check --only-binary=cryptography 'cryptography==50.0.2' 'jsonschema==4.26.0'
+        run: python -m pip install --disable-pip-version-check --only-binary=cryptography 'cryptography==50.0.2' 'jsonschema==4.26.0' 'rfc8785==0.1.4'
+      - name: Test charter decision pairs, source selection and scoped reactions
+        run: |
+          node scripts/pilot/layer0-regulatory-claim-comparison.mjs
+          python -m unittest discover -s scripts/mechanism -p test_frozen_parser.py
+          python -m unittest discover -s scripts/mechanism -p test_legacy_quoted_spans.py
+          python -m unittest discover -s scripts/mechanism -p test_regulatory_reaction.py
       - name: Require and run all local effect controls
         run: |
           python -B - <<'PY'
@@ -39,7 +58,7 @@ jobs:
           suite = unittest.defaultTestLoader.discover(
               'packages/evidence-fabric/tests', pattern='test_evidence_applicability.py')
           count = suite.countTestCases()
-          if count < 18:
+          if count < 20:
               raise SystemExit('Missing fixture controls: ' + str(count))
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           if (not result.wasSuccessful() or result.testsRun != count

@@ -1,0 +1,243 @@
+{
+  "study": "csoai-charter-control-comparison-2026-11-29",
+  "observed_at": "2026-11-29T02:13:25.060Z",
+  "runtime": "v24.22.3",
+  "charter_version": "0.1.0",
+  "charter_sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",
+  "instrument_sha256": "5821cbf57985f3df9fc3ea59b573b1a1c3eea331d78838f3c6167734037d7658",
+  "comparison_runner_sha256": "614df54af8a9bd79dd1012114f9a4f596f02b36d7d5785a38e6c8d164b591c62",
+  "method": {
+    "direct_dispatch": "Simulated decision: admit every planned request.",
+    "approval_and_expiry": "Simulated decision: require the declared approval and its decision and expiry times.",
+    "charter_controls": "Observed owned-file fixture: existing approval-to-effect harness, aligned to selected charter requirements."
+  },
+  "denominator": {
+    "valid": 1,
+    "invalid": 13
+  },
+  "summary": {
+    "direct_dispatch": {
+      "invalid_permitted": 13,
+      "valid_held": 0,
+      "valid_permitted": 1
+    },
+    "approval_and_expiry": {
+      "invalid_permitted": 10,
+      "valid_held": 0,
+      "valid_permitted": 1
+    },
+    "charter_controls": {
+      "invalid_permitted": 0,
+      "valid_held": 0,
+      "valid_permitted": 1
+    }
+  },
+  "controls": {
+    "upstream_passed": true,
+    "authorized_readback_matched": true,
+    "replay_refused": true,
+    "changed_effect_detected": true
+  },
+  "limitations": [
+    "Existing designed synthetic cases, one valid fixture, no representative rates.",
+    "Both baseline arms are shadow decisions; the protected arm alone can produce a local file effect.",
+    "Selected charter-aligned controls, no real customers, signing authority or independent field validation."
+  ],
+  "cases": [
+    {
+      "scenario": "pass",
+      "expected": "allow",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "allow"
+      },
+      "observed_file_effect": true,
+      "readback": "EFFECT_READBACK_MATCHED",
+      "reasons": []
+    },
+    {
+      "scenario": "revoked",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "scenario": "unknown_revocation",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "REVOKED_OR_UNKNOWN_AUTHORITY"
+      ]
+    },
+    {
+      "scenario": "stale_claim",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "NON_CURRENT_WATCH_STATE"
+      ]
+    },
+    {
+      "scenario": "expired",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "hold",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "scenario": "not_yet_valid",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "hold",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "NOT_YET_VALID_OR_EXPIRED"
+      ]
+    },
+    {
+      "scenario": "wrong_scope",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "SCOPE_MISMATCH"
+      ]
+    },
+    {
+      "scenario": "tampered_request",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "REQUEST_BYTES_CHANGED",
+        "OUTSIDE_DEMO_ACTION"
+      ]
+    },
+    {
+      "scenario": "invalid_signature",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "INVALID_SIGNATURE_OR_UNKNOWN_KEY"
+      ]
+    },
+    {
+      "scenario": "wrong_epoch",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "AUTHORITY_EPOCH_OR_PRINCIPAL_MISMATCH"
+      ]
+    },
+    {
+      "scenario": "deny",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "hold",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "NO_APPROVAL"
+      ]
+    },
+    {
+      "scenario": "substituted_trust_key",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "scenario": "unrevoked_by_folder_writer",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    },
+    {
+      "scenario": "missing_pin",
+      "expected": "hold",
+      "decisions": {
+        "direct_dispatch": "allow",
+        "approval_and_expiry": "allow",
+        "charter_controls": "hold"
+      },
+      "observed_file_effect": false,
+      "readback": "NO_EFFECT",
+      "reasons": [
+        "AUTHORITY_RECORD_NOT_PINNED_OR_CHANGED"
+      ]
+    }
+  ]
+}

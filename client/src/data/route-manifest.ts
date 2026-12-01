@@ -248,6 +248,11 @@ export const ROUTE_MANIFEST: RouteEntry[] = [
   "title": "Blog Keeping Ai Claims Current"
  },
  {
+  "path": "/blog/measurement-capsules-checking-a-corrected-source",
+  "comp": "BlogPost",
+  "title": "Blog Measurement Capsules Checking A Corrected Source"
+ },
+ {
   "path": "/blog/owasp-asi-ten-of-ten",
   "comp": "BlogPost",
   "title": "Blog Owasp Asi Ten Of Ten"

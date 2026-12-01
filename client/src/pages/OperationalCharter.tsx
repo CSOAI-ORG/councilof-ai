@@ -10,6 +10,7 @@ import { useEffect } from "react";
 
 const LINKS: { href: string; label: string; note: string }[] = [
   { href: "/operational-charter/", label: "Read the operational charter", note: "The human-readable page." },
+  { href: "/operational-charter/#charter-editions", label: "Read the January Partnership Charter", note: "The Maternal Covenant, the full 52-article source and how its numbering differs." },
   { href: "/.well-known/constitutional-harness.json", label: "Machine-readable charter", note: "The exact bytes. Their sha256 is pinned in the amendment log." },
   { href: "/.well-known/charter-amendments.json", label: "Amendment log", note: "Append-only. One entry per published version, with what it replaced." },
   { href: "/corrections/", label: "Corrections", note: "How a published record is corrected without rewriting it." },

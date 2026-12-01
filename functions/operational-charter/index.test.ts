@@ -32,6 +32,11 @@ describe("/operational-charter/ canonical Pages view", () => {
     expect(charter.match(/<h2>Article [0-9]+/g)).toHaveLength(22);
     expect(charter).toContain('href="/contact/?arm=run"');
     expect(charter).toContain('id="measurement-enquiry"');
+    expect(charter).toContain('id="charter-editions"');
+    expect(charter).toContain('CSOAI_Partnership_Charter_Complete.pdf#page=21');
+    expect(charter).toContain('0672c56b46dc0be974029d2c2b1f82e7647632f8/docs/CSOAI_COMPLETE_CHARTER.md');
+    expect(charter).toContain('Supply Chain Transparency');
+    expect(charter).toContain('Healthcare AI');
   });
 
   it("HEAD keeps the asset status and headers with an empty body", async () => {

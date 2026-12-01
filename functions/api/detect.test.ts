@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { onRequestPost as detect } from "./detect";
 
 /* Regression for the 2026-09-04 forgery. Before the fix, a manifest signed with a
@@ -6,6 +6,10 @@ import { onRequestPost as detect } from "./detect";
  * PASS/c2pa.signature_valid, metadata_layer:"verified", and echoed the claimed signer
  * as attribution — then wrapped the whole thing in a DSSE receipt signed with the real
  * board key. Integrity is not identity. */
+
+// Manifest attribution fixtures run offline. Publisher probes have their own integration controls.
+beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 }))));
+afterEach(() => vi.unstubAllGlobals());
 
 const ORIGIN = "https://councilof.ai";
 const canon = (v: unknown): string =>
