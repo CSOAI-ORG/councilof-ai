@@ -23,14 +23,6 @@ export default function Resources() {
       category: "Methodology",
     },
     {
-      title: "Watchdog Analyst Certification Manual",
-      description: "Complete training materials for becoming a certified AI safety watchdog analyst.",
-      type: "PDF",
-      pages: 68,
-      updated: "2025-01-15",
-      category: "Training",
-    },
-    {
       title: "33-seat Council design specification",
       description: "Detailed documentation of the designed multi-agent review mechanism and agent architecture.",
       type: "PDF",
