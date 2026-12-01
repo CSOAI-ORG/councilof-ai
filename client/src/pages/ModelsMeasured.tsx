@@ -10,7 +10,7 @@
  * prompt overlays on stock base models, and a measurement body does not quote itself.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "wouter";
+import { Link, useSearchParams } from "wouter";
 import { Search } from "lucide-react";
 import { setMetaDescription } from "@/lib/utils";
 import ModelCountKey from "@/components/ModelCountKey";
@@ -85,8 +85,18 @@ function Table({ rows, caption, testid }: { rows: Row[]; caption: string; testid
 
 export default function ModelsMeasured() {
   const [read, setRead] = useState<Read>({ kind: "loading" });
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
   const filter = query.trim().toLowerCase();
+
+  function setQuery(value: string) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set("q", value);
+      else next.delete("q");
+      return next;
+    }, { replace: true });
+  }
 
   useEffect(() => {
     document.title = "AI models measured on frozen banks — Council of AI";

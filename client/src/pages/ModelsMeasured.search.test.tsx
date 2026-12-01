@@ -35,6 +35,7 @@ it("finds recorded aliases without changing coverage totals and opens the exact 
       });
     };
     await update("  TAG-ONE  ");
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("  TAG-ONE  ");
     expect(host.querySelector('[role="status"]')?.textContent).toBe("1 matching model");
     expect(host.querySelector('[data-testid="models-measured-headline"]')?.textContent).toBe("2");
     expect(host.querySelector("#model-vendor-model-one a")?.getAttribute("href")).toBe(
@@ -49,10 +50,12 @@ it("finds recorded aliases without changing coverage totals and opens the exact 
       [...host.querySelectorAll("button")].find((button) => button.textContent === "Clear search")!.click();
     });
     expect(input.value).toBe("");
+    expect(new URLSearchParams(window.location.search).has("q")).toBe(false);
     expect(host.querySelectorAll("tbody tr")).toHaveLength(3);
   } finally {
     await act(async () => root.unmount());
     host.remove();
+    window.history.replaceState(null, "", window.location.pathname);
     vi.unstubAllGlobals();
   }
 });
