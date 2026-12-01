@@ -32,7 +32,10 @@ const config={ESTATE_PAY_TO:payTo,resolvePayTo:()=>payTo,facilitatorUrl:env=>env
 async function load(relative){
  relative=relative.replaceAll("\\","/");if(modules.has(relative))return modules.get(relative);
  const source=await fs.readFile(path.join(root,relative),"utf8");
- if(relative.endsWith(".json"))return synthetic(relative,{default:JSON.parse(source)});
+ if(relative.endsWith(".json")){
+  const json=JSON.parse(source);
+  return synthetic(relative,{...(json && !Array.isArray(json) && typeof json==="object" ? json : {}),default:json});
+ }
  const m=new vm.SourceTextModule(stripTypeScriptTypes(source,{mode:"transform",sourceUrl:relative}),{context,identifier:relative});
  modules.set(relative,m);
  await m.link(async(spec,parent)=>{
@@ -46,7 +49,7 @@ async function load(relative){
   if(target==="functions/api/_x402_discovery.ts")return synthetic("discovery",{declareDiscoveryExtension:()=>({}),descriptionForPath:()=>"",onBeforeSettle:value=>value});
   if(target==="functions/mcp/_handlers.ts")return synthetic("mcp-rpc",{rpc:(id,result)=>Response.json({jsonrpc:"2.0",id,result})});
   if(target==="functions/api/_x402_jws.ts")return synthetic("jws",{parseJws:()=>null,signJws:async(_payload,key)=>{assert.equal(key,"synthetic-receipt-fixture-only");return "synthetic.unverified.receipt";},verifyJwsSignature:async()=>false,JWS_ALG:"EdDSA"});
-  if(target==="functions/_lib/cardSign.ts")return synthetic("card-sign",{signPayload:async()=>({sha256:"f".repeat(64),sig_ed25519:null,unsigned_reason:"synthetic unsigned fixture; key absent"}),canonicalBytes:value=>new TextEncoder().encode(JSON.stringify(value)),PAYLOAD_CAP_BYTES:3072});
+  if(target==="functions/_lib/cardSign.ts")return synthetic("card-sign",{signPayload:async()=>({sha256:"f".repeat(64),sig_ed25519:null,unsigned_reason:"synthetic unsigned fixture; key absent"}),canonicalBytes:value=>new TextEncoder().encode(JSON.stringify(value)),sha256Hex:async bytes=>Buffer.from(await webcrypto.subtle.digest("SHA-256",bytes)).toString("hex"),PAYLOAD_CAP_BYTES:3072});
   if(parent.identifier==="functions/api/_ras_door.ts" && target==="functions/api/rwa/evidence.ts")return synthetic("verdict",{VERDICT_RE:/never-match-synthetic-fixture-a4b4/});
   if(target==="functions/api/_x402_descriptions.ts"){
    const imported=source.match(/import\s*\{([^}]+)\}\s*from\s*["']\.\/_x402_descriptions["']/);
@@ -121,6 +124,20 @@ await test("corrupt current account is unavailable rather than an ownership gran
 await test("auth-free legacy payment remains unowned compatibility",async()=>{
  const legacy=envelope("0x"+"9".repeat(64));delete legacy.csoaiPurchase;
  const r=await buyer.checkBuyerPayment(paidReq(legacy,null),env,target,legacy);assert.equal(r.ok,true);assert.equal(r.buyer,undefined);
+});
+await test("conflicting guest payment headers refuse before any financial effect",async()=>{
+ const first=envelope("0x"+"9".repeat(64));delete first.csoaiPurchase;
+ const second=envelope("0x"+"8".repeat(64));delete second.csoaiPurchase;
+ const r=paidReq(first,null);r.headers.set("payment-signature",encoded(second));
+ const before=financialCalls.length;const result=await x402.verifyX402Payment(r,env,target);
+ assert.equal(result.ok,false);assert.match(result.reason,/ambiguous payment headers/);
+ assert.equal(financialCalls.length,before);
+});
+await test("identical guest payment headers retain unowned compatibility",async()=>{
+ const legacy=envelope("0x"+"9".repeat(64));delete legacy.csoaiPurchase;
+ const r=paidReq(legacy,null);r.headers.set("payment-signature",encoded(legacy));
+ const result=await buyer.checkBuyerPayment(r,env,target,legacy);
+ assert.equal(result.ok,true);assert.equal(result.buyer,undefined);
 });
 await test("tagged v1 and v2 payment headers bind to the verified account",async()=>{
  for(const [version,header]of [[1,"x-payment"],[2,"payment-signature"]]){

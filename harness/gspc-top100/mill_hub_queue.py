@@ -916,11 +916,30 @@ def js_safe_number(x):
     return x
 
 
+def regulatory_at_measurement(*, acquire=False, evidence_dir=None):
+    # This mill is also run as a standalone file by external job runners. Mark
+    # that environment explicitly if its release does not include the harness.
+    package = str(HERE.parent.parent / "packages/venturi-capsule")
+    if package not in sys.path:
+        sys.path.insert(0, package)
+    try:
+        import card_regulatory_screen
+    except ModuleNotFoundError as exc:
+        if exc.name != "card_regulatory_screen":
+            raise
+        return {"state": "HARNESS_UNAVAILABLE", "claim_state": "REVIEW_REQUIRED",
+                "worldwide_coverage": "UNESTABLISHED"}
+    if acquire:
+        return card_regulatory_screen.new_observation(evidence_dir)
+    return card_regulatory_screen.at_check()
+
+
 def stage_unsigned(model_id: str, axis: str, hits: int, n: int, reason: str, route: str | None = None,
-                   evidence: dict | None = None) -> dict:
+                   evidence: dict | None = None, regulatory_receipt: dict | None = None) -> dict:
     acc = round(hits / n, 4) if n else None
     body = {
         "kind": "gspc.measurement-card",
+        "regulatory_at_measurement": regulatory_receipt if regulatory_receipt is not None else regulatory_at_measurement(),
         "axis": axis,
         "model": model_id,
         "issuer": "CSOAI Ltd",
@@ -1018,6 +1037,7 @@ def mill(
     bank_dataset: str | None = None,
     bank_revision: str | None = None,
     revision_fetch=None,
+    acquire_regulations: bool = False,
 ) -> dict:
     rows = load_queue(queue_path)
     ax = axis if axis in MODEL_AXES else "governance"
@@ -1183,7 +1203,9 @@ def mill(
             items_name, items_sha = write_item_evidence(out_dir, ax, ev_rows)
             evidence["items_file"] = items_name
             evidence["items_sha256"] = items_sha
-            wrap = stage_unsigned(mid, ax, hits, n, reason, route=_ROUTE.get(mid), evidence=evidence)
+            regulatory = regulatory_at_measurement(acquire=acquire_regulations, evidence_dir=out_dir)
+            wrap = stage_unsigned(mid, ax, hits, n, reason, route=_ROUTE.get(mid), evidence=evidence,
+                                  regulatory_receipt=regulatory)
             blob = json.dumps(wrap, separators=(",", ":"), ensure_ascii=True).encode()
             if len(blob) > MAX_PAYLOAD:
                 skips.append({"id": mid, "axis": ax, "reason": f"HALT {len(blob)}B>3KB"})
@@ -1259,6 +1281,7 @@ def main() -> int:
         grade_n=args.grade,
         axis=args.axis,
         dry=args.dry,
+        acquire_regulations=not args.dry,
         banks_dir=Path(args.banks) if args.banks else None,
         items_cap=args.items,
         only_ids=only,

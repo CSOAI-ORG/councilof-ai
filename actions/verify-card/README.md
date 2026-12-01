@@ -82,5 +82,10 @@ From a checkout containing the source and package fixtures, run the offline test
 node --test actions/verify-card/*.test.mjs
 ```
 
-These local tests do not establish a successful GitHub-hosted workflow run. That
-runtime check remains a release requirement for this revision.
+On 30 November 2026, the [GitHub-hosted self-test](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/46339007734)
+ran both composite actions from source revision `3fac4b9fce208efb2734313e4defb3ec0d4b0549`.
+The signed index check reported 335 valid cards and zero undetected tamper controls.
+The composites reported a valid original, an invalid modified copy and a valid
+root-included sample with an OpenTimestamps sidecar present. The run covers
+Council-hosted execution. Consumer workflows and Bitcoin timestamp validation
+require separate evidence.

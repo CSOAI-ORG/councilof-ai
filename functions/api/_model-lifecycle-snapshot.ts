@@ -101,7 +101,7 @@ export const MODEL_LIFECYCLE_SNAPSHOT = {
     "rule": "a family is MEASURED when this estate's signed card corpus carries a signed, quotable card naming it; card and axis counts are read from that file and are never typed here",
     "inputs": {
       "upstream_sha256": "723ca47205b3ffff09c6c9b4ddfa3798ab4a8e72d195b0dae4afcbf0fe2a207d",
-      "models_measured_sha256": "13112e115af3f5df0a28d6195e419d35c3fc4efe8c88464a2236d1ac9dcf41e0",
+      "models_measured_sha256": "871f3add9b4c8f9f1163a1a97b8125bfdab5012e23f6a8947503fa413f611030",
       "models_measured_inputs_sha256": "3d08e661b6f0b218ae7943c922f42e090873c0b54bb7ef7635bd582a301f9476",
       "estate_measurement_as_of": "2026-11-21T23:11:50Z",
       "estate_measurement_version": "2026-11-21.3",

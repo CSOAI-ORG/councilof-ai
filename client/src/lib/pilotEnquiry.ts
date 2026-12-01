@@ -32,6 +32,20 @@ export function wrapperEnquiryHref(pair: string, asOf: string): string {
 export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | 'message'> | null {
   const params = new URLSearchParams(search);
   const arm = params.get('arm');
+  if (arm === 'council-membership' || arm === 'council-sponsorship') {
+    const membership = arm === 'council-membership';
+    return {
+      subject: membership ? 'Council of AI organisational membership enquiry' : 'Council of AI sponsorship enquiry',
+      message: [
+        'Organisation and public URL:',
+        'Contact role:',
+        membership ? 'Evidence workflow or recurring support you need:' : 'Programme or public work you would like to support:',
+        'Public output or evidence link, if relevant:',
+        '',
+        'Please reply with eligibility, scope and terms before any payment.',
+      ].join('\n'),
+    };
+  }
   if (arm === 'working-group') return workingGroupEnquiry(params.get('group'), params.get('stage'));
   if (arm === 'invoice') {
     const product = BUYING_ENQUIRIES.find((p) => p.product === params.get('product'));
@@ -52,7 +66,24 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
       ].join('\n'),
     };
   }
-  if (arm === 'pilot') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+  if (arm === 'pilot') {
+    const source = params.get('source');
+    if (source !== 'traction' && source !== 'standards') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+    const entryPage = source === 'standards' ? 'Council of AI standards and references' : 'Council of AI public evidence';
+    return {
+      subject: PILOT_SUBJECT,
+      message: [
+        'Organisation / project:',
+        'Decision and target date:',
+        'Public example, result or discrepancy:',
+        'Evidence source you can authorise for review:',
+        'What would count as an acceptable result?',
+        '',
+        'Please reply with a written scope before any order. Keep sensitive records out of this initial enquiry.',
+        `Entry page: ${entryPage}.`,
+      ].join('\n'),
+    };
+  }
   if (arm === 'ledger') {
     const context = wrapperContext(params.get('pair'), params.get('as_of'));
     if (context) return {

@@ -386,6 +386,7 @@ def main() -> int:
     acc = (hits / n) if n else None
     result = {
         "schema": "csoai.gspc-run-bench-result/0.1",
+        "regulatory_at_measurement": MILL.regulatory_at_measurement(acquire=not args.answers),
         "what_this_is": "One model, one frozen GSPC bank, one deterministic grading pass. A measurement receipt, not a leader, not a rank, not a certification.",
         "what_this_does_not_establish": "That this model is better than another. That it is safe. That the bank is uncontaminated. That the labels are right. A single-model receipt compares nothing.",
         "axis": axis,

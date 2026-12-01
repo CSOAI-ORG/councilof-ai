@@ -150,6 +150,29 @@ export default function HomeDistribution({
           <p className="ink-muted mt-4 max-w-xl text-sm leading-relaxed">
             This census covers packages in the wider CSOAI and MEOK publishing estate across PyPI, npm and Hugging Face. It counts registry download events, including mirrors and automated traffic. It does not count unique people, active installations, executions or customers.
           </p>
+          <aside className="mt-5 max-w-xl border-t border-[var(--ink-border)] pt-4 text-sm" aria-labelledby="distribution-milestone-h" data-testid="distribution-milestone">
+            <h3 id="distribution-milestone-h" className="font-bold text-[var(--ink-foreground)]">
+              Registry downloads on <time dateTime="2026-11-28T16:13:42Z">28 November 2026</time>
+            </h3>
+            <dl className="mt-2 grid gap-x-5 gap-y-2 sm:grid-cols-3">
+              <div>
+                <dt className="ink-muted">CSOAI Ltd</dt>
+                <dd className="font-mono font-bold text-[var(--ink-foreground)]">1,003,283</dd>
+              </div>
+              <div>
+                <dt className="ink-muted">MEOK AI Labs</dt>
+                <dd className="font-mono font-bold text-[var(--ink-foreground)]">≥ 2,911,070</dd>
+              </div>
+              <div>
+                <dt className="ink-muted">Shared publishing account</dt>
+                <dd className="font-mono font-bold text-[var(--ink-foreground)]">≥ 4,148,436</dd>
+              </div>
+            </dl>
+            <p className="ink-muted mt-3 text-xs leading-relaxed">
+              Cumulative registry events, including automated traffic and reads by our own services. The account figure also covers joint and unattributed packages. At least one counter was unavailable.
+            </p>
+            <a className="ink-kicker mt-2 inline-block font-bold underline underline-offset-4 hover:text-white" href="/interop/distribution-2026-11-28.json">Read the 28 November census</a>
+          </aside>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
             <a className="ink-kicker underline underline-offset-4 hover:text-white" href="/interop/distribution-latest.json">Inspect every counted package →</a>
             <a className="ink-kicker underline underline-offset-4 hover:text-white" href="/reach/">See the full adoption funnel →</a>
@@ -175,7 +198,7 @@ export default function HomeDistribution({
               )}
               {result.meok && (
                 <p className="ink-muted mt-3 text-xs leading-relaxed" data-testid="home-distribution-meok">
-                  MEOK AI Labs, a separate entity publishing from the same account, is counted on its own and never added to CSOAI&apos;s figures: {shown(result.meok.lifetime)} since first release ({result.meok.lifetime.covered} of {result.meok.lifetime.attempted} counters answered) and {shown(result.meok.recent)} in 30-day windows ({result.meok.recent.covered} of {result.meok.recent.attempted}).
+                  Packages labelled MEOK AI Labs in the same publishing account are counted separately and never added to the CSOAI-labelled figures: {shown(result.meok.lifetime)} since first release ({result.meok.lifetime.covered} of {result.meok.lifetime.attempted} counters answered) and {shown(result.meok.recent)} in 30-day windows ({result.meok.recent.covered} of {result.meok.recent.attempted}).
                 </p>
               )}
               <p className="ink-muted mt-3 text-xs leading-relaxed">
@@ -184,7 +207,7 @@ export default function HomeDistribution({
             </>
           ) : (
             <p className="text-sm leading-relaxed text-[var(--ink-foreground)]">
-              {read.kind === "failed" ? "The distribution feed is unavailable right now." : read.kind === "ready" ? "The distribution feed has no usable dated count." : "Reading the dated distribution feed…"} No figure is substituted.
+              {read.kind === "failed" ? "The distribution feed is unavailable right now." : read.kind === "ready" ? "The distribution feed has no usable dated count." : "Reading the dated distribution feed…"} No current figure is substituted.
             </p>
           )}
         </div>

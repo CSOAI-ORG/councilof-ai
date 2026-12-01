@@ -4,7 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Search, ChevronDown, Mail, BookOpen, AlertCircle, CheckCircle } from 'lucide-react';
+import { Search, ChevronDown, MessageCircle, Mail, BookOpen, AlertCircle, CheckCircle } from 'lucide-react';
+import WatchdogHelpRoutes from '@/components/WatchdogHelpRoutes';
 
 export default function HelpCenter() {
   useEffect(() => { document.title = "CSOAI Help Center — Support, Guides & Answers"; }, []);
@@ -39,13 +40,13 @@ export default function HelpCenter() {
       ],
     },
     {
-      title: 'Watchdog Program',
+      title: 'AI concerns and public evidence',
       icon: AlertCircle,
-      description: 'Details about incident reporting and analyst roles',
+      description: 'Support boundaries and independent reporting routes',
       articles: [
-        { title: 'How to Report an Incident', href: '#' },
-        { title: 'Becoming a Watchdog Analyst', href: '#' },
-        { title: 'Understanding Report Status', href: '#' },
+        { title: 'Find appropriate help for an AI concern', href: '#ai-concern-help' },
+        { title: 'Ask about public Council evidence', href: '/contact/' },
+        { title: 'Challenge a Council record', href: '/complaints/' },
       ],
     },
     {
@@ -71,7 +72,7 @@ export default function HelpCenter() {
     },
     {
       question: 'How can I become a Watchdog Analyst?',
-      answer: 'Start at /academy, complete the training modules, and get a signed record of what you finished. We do not issue a certificate of system compliance.',
+      answer: 'Academy training does not appoint an analyst or authorize case work. A role needs separately recorded human acceptance, scope and authority. A staffed Council incident-review service is not established by completing training.',
     },
     {
       question: 'What are the different compliance frameworks?',
@@ -79,26 +80,32 @@ export default function HelpCenter() {
     },
     {
       question: 'How do I report an AI safety incident?',
-      answer: 'Use the Watchdog section to submit an incident report. Provide details about the incident, the AI system involved, and any supporting evidence.',
+      answer: 'This page does not offer a verified Council incident-intake service. Use the public help routes below to find an appropriate independent or official channel, and check its remit before sharing information. Do not send confidential allegations, credentials, personal records or identifying material to Council AI staff.',
     },
     {
-      question: 'Is my data secure?',
-      answer: 'Yes, we use industry-standard encryption and security practices. All data is encrypted in transit and at rest. We comply with GDPR and other privacy regulations.',
+      question: 'What information should I share in a Council enquiry?',
+      answer: 'Keep enquiries to public evidence. Do not send credentials, personal records or confidential allegations through these public routes. For sensitive disclosures, use an appropriate independent or official channel directly.',
     },
   ];
 
   const contactMethods = [
     {
       icon: Mail,
-      title: 'Email',
-      description: 'contact@csoai.org',
-      link: 'mailto:contact@csoai.org',
+      title: 'Public evidence enquiry',
+      description: 'Use the existing contact route to request a human response about published Council evidence.',
+      link: '/contact/',
     },
     {
-      icon: AlertCircle,
-      title: 'Dispute a published result',
-      description: 'Open a dispute with the evidence',
-      link: '/dispute/',
+      icon: MessageCircle,
+      title: 'Challenge a Council record',
+      description: 'Use the published complaints process. Independent appeals capacity is not established.',
+      link: '/complaints/',
+    },
+    {
+      icon: BookOpen,
+      title: 'Help with an AI concern',
+      description: 'Find an appropriate independent or official channel and check its remit.',
+      link: '#ai-concern-help',
     },
   ];
 
@@ -221,6 +228,10 @@ export default function HelpCenter() {
         </div>
       </section>
 
+      <div id="ai-concern-help" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <WatchdogHelpRoutes />
+      </div>
+
       {/* Contact Support */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
@@ -257,10 +268,10 @@ export default function HelpCenter() {
               Can't Find What You're Looking For?
             </h2>
             <p className="text-xl text-green-100 mb-8">
-              Contact our support team and we'll help you get the answers you need.
+              Use the published contact route for questions about public Council evidence.
             </p>
             <a href="/contact" className="bg-white text-green-600 hover:bg-gray-100">
-              Contact Support
+              Open the contact route
             </a>
           </motion.div>
         </div>

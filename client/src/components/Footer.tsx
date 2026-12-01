@@ -148,9 +148,9 @@ export function Footer() {
       // this also used to clear was removed on 27 Sep 2026.)
       style={{ paddingBottom: "calc(1rem + var(--cookie-banner-h, 0px))" }}
     >
-      <div className="section-shell py-12 sm:py-14">
+      <div className="section-shell py-8 sm:py-10">
         {/* Brand + socials */}
-        <div className="mb-10 flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-6">
+        <div className="mb-6 flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-4">
           <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
             <>
             <svg viewBox="0 0 100 100" className="h-9 w-9" aria-hidden="true">
@@ -179,11 +179,11 @@ export function Footer() {
                 <circle cx="72" cy="60" r="5" fill="#fff"/>
               </g>
             </svg>
-            <span className="text-xl font-bold">CSOAI</span>
+            <span className="text-lg font-bold">Council of AI</span>
             </>
           </Link>
           <p className="text-muted-foreground text-sm max-w-md">
-            An operating UK AI measurement and evidence organisation run by CSOAI Ltd. We publish records you can check. Measurement is not certification.
+            Operated by CSOAI Ltd, a UK private limited company. We publish AI measurement records you can check.
           </p>
           <div className="-mx-2.5 flex gap-1 sm:ml-auto">
             {socialLinks.map((social) => (
@@ -205,7 +205,7 @@ export function Footer() {
 
 
         {/* Link columns (6) */}
-        <div className="mb-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
           {footerSections.map((section) => (
             <div key={section.title}>
               <h3 className="t-kicker mb-3 text-foreground">{section.title}</h3>
@@ -239,6 +239,11 @@ export function Footer() {
 
 
 
+        <FooterStats />
+
+        <details className="mb-6 border-y border-border py-3" data-testid="footer-public-records">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-emerald-900">Registrations, participation and public records</summary>
+          <div className="pt-4">
         {/*
           REFERENCE FRAMEWORKS — text, with the relationship named, never a logo row.
           2026-09-26: "framework we measure against" became "reference framework (no crosswalk
@@ -348,10 +353,6 @@ export function Footer() {
           </p>
         </div>
 
-        {/* Live figures from GET /api/momentum: each links to its source and carries its date;
-            a figure whose source failed is absent, never zero. */}
-        <FooterStats />
-
         {/* Standing, participation and official-source work — distinct relationships, each linked
             to its evidence. Regulators are never presented as members, clients or endorsers. */}
         <AuthoritySignals />
@@ -389,6 +390,8 @@ export function Footer() {
         {/* Where we take part — one line from public/interop/memberships.json; every name links to
             its evidence. Participation is not endorsement, a listing is not adoption. */}
         <MembershipStrip variant="footer" />
+          </div>
+        </details>
 
         {/*
           The trust row. A careful reader - and every serious agent - looks for exactly these

@@ -1896,6 +1896,14 @@ def spray_zenodo(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[di
 
     # 1. new version draft
     status, body, _ = http(f"{Z}/deposit/depositions/{latest['id']}/actions/newversion", method="POST", headers=auth, timeout=120)
+    if status in (401, 403):
+        # The credential cannot write here: the token, its scopes or the account's standing. That is
+        # an owner action, as for every other surface without a working credential, so it is BLOCKED,
+        # not FAILED. This is the first write, so nothing was changed. It used to fail every scheduled
+        # run, which hid the runs that failed for a real reason.
+        return [result("zenodo", "BLOCKED", concept_url,
+                       detail=f"Zenodo refused to create a new version (HTTP {status}: {body[:200]!r}). The credential "
+                              "cannot write to this concept, which only the owner can fix. Nothing was written.")]
     if status not in (200, 201):
         return [result("zenodo", "FAILED", concept_url, detail=f"newversion HTTP {status}: {body[:300]!r}")]
     draft_url = json.loads(body)["links"]["latest_draft"]
@@ -2041,16 +2049,25 @@ def spray_pypi(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict
         (pkg / "README.md").write_text(readme.rstrip() + "\n" + block)
         if BANNED.search((pkg / "README.md").read_text()):
             return [result("pypi", "FAILED", page, detail="README would carry a banned word")]
+        dist = Path(d) / "dist"
         try:
-            run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(Path(d) / "dist"), str(pkg)])
+            run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(dist), str(pkg)])
         except RuntimeError as e:
             return [result("pypi", "FAILED", page, detail=f"build: {e}")]
+        try:
+            wheel, = dist.glob("*.whl")
+            aliases = "csoai_gspc/axis_aliases.json"
+            with zipfile.ZipFile(wheel) as archive:
+                if archive.read(aliases) != (pkg / aliases).read_bytes():
+                    raise ValueError("wheel axis aliases differ from the source")
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
+            return [result("pypi", "FAILED", page, detail=f"wheel alias check: {e}")]
         env = {**os.environ}
         if token:
             env.update(TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
         try:
             up = run([sys.executable, "-m", "twine", "upload", "--non-interactive", "--skip-existing",
-                      *[str(p) for p in sorted((Path(d) / "dist").iterdir())]], env=env)
+                      *[str(p) for p in sorted(dist.iterdir())]], env=env)
         except RuntimeError as e:
             return [result("pypi", "FAILED", page, detail=f"twine: {str(e).replace(token or '∅', '***')}")]
         if "Skipping" in up.stdout + up.stderr:   # PyPI's JSON lagged behind an upload this run did not make

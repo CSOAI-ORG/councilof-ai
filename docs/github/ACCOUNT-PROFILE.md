@@ -11,6 +11,7 @@ We measure how AI systems behave on published tests and make the results availab
 | Current results, coverage and limitations | [Measurement board](https://councilof.ai/board/) |
 | Test methods and grading rules | [Methodology](https://councilof.ai/methodology/) |
 | Check a supported signed record | [Free verifier](https://councilof.ai/gspc-verify/) |
+| Recompute a public capsule batch | [Offline replay](https://github.com/CSOAI-ORG/councilof-ai/blob/master/docs/public/independent-verifier-trial.md#recompute-a-capsule-batch-offline) |
 | Published corrections | [Corrections ledger](https://councilof.ai/corrections/) |
 | Read evidence from your software | [Connection guide](https://councilof.ai/connect/) |
 | Discuss a defined evidence requirement | [Services](https://councilof.ai/services/) · [Contact](https://councilof.ai/contact/) |

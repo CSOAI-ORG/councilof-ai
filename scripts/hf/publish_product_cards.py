@@ -20,6 +20,14 @@ def digest(data):
 def validate(entry, before, current, proposed):
     if before.private is not False:
         raise ValueError('public visibility is required')
+    if entry.get('record_role'):
+        from product_cards import MODEL_RECORD_FILES, MODEL_RECORD_REPAIRS
+        repair = MODEL_RECORD_REPAIRS.get(entry['id'])
+        if (entry['kind'] != 'model' or not repair
+                or any(entry[key] != repair[key] for key in ('parent', 'before_sha256', 'after_sha256'))
+                or set(entry.get('expected_files', [])) != MODEL_RECORD_FILES
+                or set(file_ids(before)) != MODEL_RECORD_FILES):
+            raise ValueError('reviewed model-record target and inventory required')
     if digest(proposed) != entry['after_sha256']:
         raise ValueError('preview bytes differ from reviewed manifest')
     if digest(current) == entry['after_sha256']:
@@ -51,7 +59,8 @@ def main():
             before_ids = file_ids(before)
             commit = api.create_commit(repo, repo_type=kind, parent_commit=before.sha,
                 operations=[CommitOperationAdd(path_in_repo='README.md', path_or_fileobj=proposed)],
-                commit_message='Clarify reuse and provenance; remove repeated dated notices')
+                commit_message=('Clarify measurement-record role and discovery metadata' if entry.get('record_role')
+                                else 'Clarify reuse and provenance; remove repeated dated notices'))
             record.update(commit=commit.oid, status='COMMITTED_PENDING_VERIFICATION')
             with receipt.open('a') as f:
                 f.write(json.dumps(record) + '\n')

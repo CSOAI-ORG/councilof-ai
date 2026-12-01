@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -104,12 +105,16 @@ export async function runPaidRetentionControls(h) {
       authorization:'fixture-sensitive',cookie:'fixture-cookie','set-cookie':'fixture-cookie',
       'x-private-secret':'fixture-secret','content-disposition':'attachment; filename="original.json"',
       'x-csoai-card-sha256':'a'.repeat(64),'x-csoai-payload-sha256':'b'.repeat(64),
+      'x-csoai-regulatory-receipt':gzipSync(Buffer.from('publisher HEAD observations')).toString('base64'),
+      'x-csoai-regulatory-receipt-encoding':'gzip',
       'payment-response':'standard-original-echo','x-payment-response':'old-echo',
     }),{...opts(kv),paymentResponse:'final-settlement-echo'});
     const headers=Object.fromEntries(packet(kv).retained_output.headers);
     assert.equal(headers['content-disposition'],'attachment; filename="original.json"');
     assert.equal(headers['x-csoai-card-sha256'],'a'.repeat(64));
     assert.equal(headers['x-csoai-payload-sha256'],'b'.repeat(64));
+    assert.equal(headers['x-csoai-regulatory-receipt-encoding'],'gzip');
+    assert.equal(headers['x-csoai-regulatory-receipt'],gzipSync(Buffer.from('publisher HEAD observations')).toString('base64'));
     assert.equal(headers['payment-response'],'standard-original-echo');
     assert.equal(headers['x-payment-response'],out.headers.get('x-payment-response'));
     assert.equal(headers['x-payment-response'],'final-settlement-echo');

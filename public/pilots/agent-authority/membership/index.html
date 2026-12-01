@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="See how a small team can record a changed quote, hand over AI-assisted work or review an AI supplier change with the Council of AI Evidence Pilot.">
+  <title>Evidence Membership | Council of AI</title>
+  <link rel="canonical" href="https://councilof.ai/pilots/agent-authority/membership/">
+  <link rel="stylesheet" href="./membership.css">
+  <script defer src="./membership.js"></script>
+  <script type="module" src="./regulatory-readback.js"></script>
+</head>
+<body>
+  <header class="shell masthead"><a href="https://councilof.ai/" class="wordmark">Council of AI</a><a href="https://councilof.ai/gspc-verify/">Verify a record</a></header>
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <p class="kicker">Evidence Membership</p>
+          <h1>Show customers what changed and who checked it.</h1>
+          <p class="lede">Keep a dated record when an AI-assisted quote, client deliverable or supplier claim changes. Give the people relying on it a clear answer and a way to raise a mistake.</p>
+          <div class="actions"><a class="button primary" href="#business-examples">See business examples</a><a class="button light" href="#replay">Try the charter replay</a><a class="button light" href="https://councilof.ai/contact/?arm=pilot">Discuss a pilot</a></div>
+        </div>
+        <aside aria-label="Pilot workflow" class="workflow">
+          <h2>From claim to decision</h2>
+          <ol><li><strong>Capture</strong><span>Pin the exact claim and source version.</span></li>
+            <li><strong>Re-check</strong><span>Read the source again or replay its test.</span></li>
+            <li><strong>Review</strong><span>Keep, correct or hold the claim, with reasons.</span></li>
+            <li><strong>Deliver</strong><span>Send a verifiable record with its history.</span></li></ol>
+        </aside>
+      </div>
+    </section>
+    <section class="shell section" id="business-examples" aria-labelledby="business-heading">
+      <h2 id="business-heading">A record your customer can use</h2>
+      <div class="decisions">
+        <article class="stat">
+          <h3>Check a changed quote</h3>
+          <p>When AI helps draft a revised quote, record which scope changed, who approved the new version and which version the customer received.</p>
+        </article>
+        <article class="stat">
+          <h3>Hand over AI-assisted work</h3>
+          <p>Compare your original and delivered files. Share what the check found, which copy the client received and whether a later copy replaces it.</p>
+          <a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5113">See the file comparison</a>
+        </article>
+        <article class="stat">
+          <h3>Review an AI supplier change</h3>
+          <p>Keep the source and date for a supplier claim you rely on. Flag changes for the person who decides whether your team can keep using the tool.</p>
+        </article>
+      </div>
+      <div class="offer-note">
+        <h3>Example of a customer handover</h3>
+        <p class="fine">Illustrative quote change</p>
+        <p><strong>What changed.</strong> The revised quote adds weekend access to the agreed scope.</p>
+        <p><strong>What was decided.</strong> The business checked the change against the customer’s request. Customer acceptance is still pending.</p>
+        <p><strong>What the customer can do.</strong> Read the dated version, ask the business to correct the scope, or follow the record that replaces it.</p>
+      </div>
+    </section>
+    <section class="shell section" id="replay" aria-labelledby="replay-title">
+      <p class="kicker">Interactive research example</p>
+      <h2 id="replay-title">Would the action go ahead?</h2>
+      <p class="description">Compare decisions on the same synthetic approval cases. The first two paths simulate decisions. The third ran the existing charter-aligned controls against an owned local file.</p>
+      <p id="load-status" role="status">Loading the recorded comparison…</p>
+      <div id="results" hidden>
+        <div class="stats" id="stats"></div>
+        <div class="inspector">
+          <label for="case">Inspect a case</label>
+          <select id="case"></select>
+          <div id="case-result" aria-live="polite"></div>
+        </div>
+      </div>
+      <noscript><p>Enable JavaScript to switch cases, or download the comparison below.</p></noscript>
+      <div class="resource-links"><a href="./comparison.json" download>Download all results (JSON)</a><a href="https://councilof.ai/operational-charter/">Read the charter</a><a href="https://councilof.ai/pilots/agent-authority/">Inspect the existing research</a><a href="#source-coverage">Inspect source coverage</a></div>
+      <p class="fine">Designed fixtures establish behaviour on this case bank. Customer outcomes and independent field validation require a separate study.</p>
+      <h3>What happened when each decision could write a file?</h3>
+      <p>Across three runs of the same 14 synthetic cases, direct dispatch wrote a marker on 39 of 39 invalid attempts. Checking declared approval and expiry allowed 30. The charter controls held all 39. All three paths allowed the valid case each time. A separate process checked all 126 marker outcomes.</p>
+      <div class="resource-links"><a href="./paired-effects.json" download>Download the measured outcomes</a><a href="./paired-effects-context.json">Inspect the source commitments</a><a href="https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/pilot/charter-owned-marker-trial.mjs">Reproduce the experiment</a></div>
+    </section>
+    <section class="coverage" id="source-coverage" aria-labelledby="coverage-heading">
+      <div class="shell section">
+        <h2 id="coverage-heading">What sources did the Council check?</h2>
+        <p class="description">Inspect the official English texts compared with the frozen EU corpus, the wider source inventory and the requests raised for review. Legal applicability requires a separate assessment for each claim.</p>
+        <button type="button" id="coverage-refresh" class="button light" hidden>Refresh evidence</button>
+        <p role="status" id="coverage-status">Reading the latest published comparison…</p>
+        <div id="coverage-detail" hidden>
+          <div id="coverage-stats" class="stats"></div>
+          <p id="coverage-age" class="fine"></p>
+          <h3>Wider jurisdiction coverage</h3>
+          <p id="coverage-global"></p><p id="coverage-inventory" class="fine"></p>
+          <details id="coverage-regions" hidden><summary>Provision rows by jurisdiction code</summary>
+            <table><thead><tr><th scope="col">Jurisdiction code</th><th scope="col">Retained provision rows</th></tr></thead>
+            <tbody id="coverage-region-rows"></tbody></table>
+          </details>
+          <h3>Canadian federal legislation</h3>
+          <p id="coverage-canada"></p><a id="canada-index" hidden>Inspect the bilingual section index</a>
+          <h3>International AI policies</h3>
+          <p id="coverage-japan"></p><a id="japan-index" hidden>Inspect the Japanese XML article index</a>
+          <p id="coverage-policies"></p><a id="policies-index" hidden>Inspect the OECD.AI policy index</a>
+          <h3>Reaction record</h3><p id="coverage-reaction"></p>
+        </div>
+        <noscript><p>Open the evidence files below to inspect their timestamps, scope and individual rows.</p></noscript>
+        <div class="resource-links"><a href="/mechanism/frozen-live-comparison.json">Comparison file</a><a href="/mechanism/regulatory-reaction.json">Reaction file</a><a href="/interop/frozen-provision-hashes.json">Frozen manifest</a><a href="/interop/constitutional-charter-gspc-layer0-crosswalk-v1.json">Charter and GSPC crosswalk</a></div>
+      </div>
+    </section>
+    <section class="offer">
+      <div class="shell section offer-grid">
+        <div><p class="kicker">For small businesses, agencies and assurance teams</p><h2>Start with one decision.</h2>
+          <p class="description">Bring one workflow or release and up to ten claims to check. Agree the sources and the re-check. The evidence pack shows what changed, the reviewer’s decision and any points still open.</p>
+          <a class="button primary" href="https://councilof.ai/contact/?arm=pilot">Discuss one workflow</a></div>
+        <div class="offer-note"><h3>Continue with membership</h3><p>If the same checks recur, agree a monthly schedule for up to thirty claims. Receive a change report and human review of material changes. Confirm scope, fees and review capacity in writing.</p>
+          <a href="https://councilof.ai/claim-maintenance/">Read Claim Maintenance</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Operated by CSOAI Ltd</span><a href="https://councilof.ai/challenge/">Challenge a finding</a><a href="https://councilof.ai/corrections/">Corrections ledger</a></footer>
+</body>
+</html>
