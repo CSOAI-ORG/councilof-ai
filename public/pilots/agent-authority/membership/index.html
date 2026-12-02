@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Compare files and verify public evidence for free. Organisations can arrange annual claim monitoring and human review. Agents can request individual artefacts over x402.">
+  <meta name="description" content="See how a small team can record a changed quote, hand over AI-assisted work or review an AI supplier change with the Council of AI Evidence Pilot.">
   <title>Evidence Membership | Council of AI</title>
   <link rel="canonical" href="https://councilof.ai/pilots/agent-authority/membership/">
   <link rel="stylesheet" href="./membership.css">
@@ -19,9 +19,9 @@
           <p class="kicker">Evidence Membership</p>
           <h1>Show customers what changed and who checked it.</h1>
           <p class="lede">Keep a dated record when an AI-assisted quote, client deliverable or supplier claim changes. Give the people relying on it a clear answer and a way to raise a mistake.</p>
-          <div class="actions"><a class="button primary" href="./file-check.html">Check two files for free</a><a class="button light" href="#annual">Compare memberships</a></div>
+          <div class="actions"><a class="button primary" href="#business-examples">See business examples</a><a class="button light" href="#replay">Try the charter replay</a><a class="button light" href="https://councilof.ai/contact/?arm=pilot">Discuss a pilot</a></div>
         </div>
-        <aside aria-label="Claim review workflow" class="workflow">
+        <aside aria-label="Pilot workflow" class="workflow">
           <h2>From claim to decision</h2>
           <ol><li><strong>Capture</strong><span>Pin the exact claim and source version.</span></li>
             <li><strong>Re-check</strong><span>Read the source again or replay its test.</span></li>
@@ -29,41 +29,6 @@
             <li><strong>Deliver</strong><span>Send a verifiable record with its history.</span></li></ol>
         </aside>
       </div>
-    </section>
-    <section class="shell section" id="membership-options" aria-labelledby="options-heading">
-      <h2 id="options-heading"><span id="annual">Choose your membership</span></h2>
-      <div class="member-options">
-        <article class="offer-note" id="free">
-          <h3>Free membership</h3>
-          <p>For small businesses, self-employed people and researchers. Check work yourself and share the result with a client or colleague.</p>
-          <ul><li>Compare two private files on your device.</li><li>Verify public Council records and replay the charter test.</li><li>Start free without an account or wallet.</li></ul>
-          <a class="button light" href="./file-check.html">Compare my files</a>
-          <div class="resource-links"><a href="/gspc-verify/">Verify a Council record</a><a href="#replay">Replay the charter test</a></div>
-        </article>
-        <article class="offer-note" id="sme">
-          <h3>SME membership</h3>
-          <p>For a team that wants the Council to maintain one live workflow, such as supplier checks or customer handovers.</p>
-          <ul><li>Up to 10 agreed claims, checked monthly.</li><li>A named reviewer and up to one hour of exception review each month.</li><li>A baseline and a quarterly evidence pack with corrections.</li></ul>
-          <a class="button primary" href="/contact/?arm=council-membership&amp;source=evidence&amp;tier=sme">Request SME terms</a>
-        </article>
-        <article class="offer-note" id="enterprise">
-          <h3>Enterprise membership</h3>
-          <p>For large organisations, including Fortune 100 and Fortune 500 companies, that need evidence across teams and suppliers.</p>
-          <ul><li>Up to 50 agreed claims across three workflows, checked weekly.</li><li>A named lead and up to four hours of exception review each month.</li><li>A monthly evidence pack, correction history and a receiver verification session at onboarding.</li></ul>
-          <a class="button primary" href="/contact/?arm=council-membership&amp;source=evidence&amp;tier=enterprise">Request enterprise terms</a>
-        </article>
-      </div>
-      <p class="fine" id="annual-terms">Both managed memberships are billed once per year. We confirm source access, reviewer capacity, delivery dates, the total fee and renewal terms in writing.</p>
-      <div class="machine-option" id="x402">
-        <h3>Need one artefact through an API?</h3>
-        <p>Use x402 with any membership or on its own. Preview the resource, read its current USDC quote, then choose whether to pay for that request. Verification stays free.</p>
-        <div class="resource-links"><a href="/api/coverage-evidence?asset=tether&amp;preview=1">Open a free API preview</a><a href="/api/coverage-evidence?asset=tether">Read the x402 quote</a><a href="/.well-known/x402.json">Agent catalogue</a></div>
-      </div>
-    </section>
-    <section class="shell member-tools" aria-labelledby="tools-heading">
-      <h3 id="tools-heading">Use evidence in your own tools</h3>
-      <p>Explore the measurements, connect an agent or verify a record in your browser.</p>
-      <div class="resource-links"><a href="/dashboard/?tab=home">Council OS</a><a href="https://huggingface.co/spaces/csoai/gspc-board">Hugging Face board</a><a href="/extension/">Browser extension (release candidate)</a><a href="/agent-plugin/manifest.json">Plugin installation details</a><a href="/.well-known/mcp.json">Free MCP connection details</a></div>
     </section>
     <section class="shell section" id="business-examples" aria-labelledby="business-heading">
       <h2 id="business-heading">A record your customer can use</h2>
@@ -127,9 +92,8 @@
           </details>
           <h3>Canadian federal legislation</h3>
           <p id="coverage-canada"></p><a id="canada-index" hidden>Inspect the bilingual section index</a>
-          <h3>Japanese law</h3>
-          <p id="coverage-japan"></p><a id="japan-index" hidden>Inspect the Japanese XML article index</a>
           <h3>International AI policies</h3>
+          <p id="coverage-japan"></p><a id="japan-index" hidden>Inspect the Japanese XML article index</a>
           <p id="coverage-policies"></p><a id="policies-index" hidden>Inspect the OECD.AI policy index</a>
           <h3>Reaction record</h3><p id="coverage-reaction"></p>
         </div>
@@ -137,7 +101,15 @@
         <div class="resource-links"><a href="/mechanism/frozen-live-comparison.json">Comparison file</a><a href="/mechanism/regulatory-reaction.json">Reaction file</a><a href="/interop/frozen-provision-hashes.json">Frozen manifest</a><a href="/interop/constitutional-charter-gspc-layer0-crosswalk-v1.json">Charter and GSPC crosswalk</a></div>
       </div>
     </section>
-
+    <section class="offer">
+      <div class="shell section offer-grid">
+        <div><p class="kicker">For small businesses, agencies and assurance teams</p><h2>Start with one decision.</h2>
+          <p class="description">Bring one workflow or release and up to ten claims to check. Agree the sources and the re-check. The evidence pack shows what changed, the reviewer’s decision and any points still open.</p>
+          <a class="button primary" href="https://councilof.ai/contact/?arm=pilot">Discuss one workflow</a></div>
+        <div class="offer-note"><h3>Continue with membership</h3><p>If the same checks recur, agree a monthly schedule for up to thirty claims. Receive a change report and human review of material changes. Confirm scope, fees and review capacity in writing.</p>
+          <a href="https://councilof.ai/claim-maintenance/">Read Claim Maintenance</a></div>
+      </div>
+    </section>
   </main>
   <footer class="shell footer"><span>Operated by CSOAI Ltd</span><a href="https://councilof.ai/challenge/">Challenge a finding</a><a href="https://councilof.ai/corrections/">Corrections ledger</a></footer>
 </body>

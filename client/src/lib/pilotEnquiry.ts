@@ -34,22 +34,6 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
   const arm = params.get('arm');
   if (arm === 'council-membership' || arm === 'council-sponsorship') {
     const membership = arm === 'council-membership';
-    if (membership && params.get('source') === 'evidence') {
-      const tier = params.get('tier');
-      const service = tier === 'sme' ? 'SME' : tier === 'enterprise' ? 'Enterprise' : null;
-      return {
-        subject: service ? `Annual Evidence Membership — ${service} terms` : 'Annual Evidence Membership — written quote',
-        message: [
-          ...(service ? [`Requested membership: ${service}`] : []),
-          'Organisation and decision owner:',
-          'Claim or public source to monitor:',
-          'How often should we re-check it?',
-          'Who needs the change report or evidence pack?',
-          '',
-          'Please quote one annual fee and confirm the review capacity, delivery schedule and renewal terms.',
-        ].join('\n'),
-      };
-    }
     return {
       subject: membership ? 'Council of AI organisational membership enquiry' : 'Council of AI sponsorship enquiry',
       message: [

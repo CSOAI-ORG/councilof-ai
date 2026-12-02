@@ -16,22 +16,6 @@ const ia = readFileSync(new URL("../data/library-ia.ts", import.meta.url), "utf8
 const escaped = (text: string) => text.replace(/'/g, "&#x27;");
 
 describe("traction public-truth contract", () => {
-  it("routes free evidence use and annual managed review to the correct entry points", () => {
-    expect(source).toContain("/pilots/agent-authority/membership/#free");
-    expect(source).toContain("/pilots/agent-authority/membership/#annual");
-    const annual = enquiryPreset("?arm=council-membership&source=evidence");
-    expect(annual?.subject).toContain("Annual Evidence Membership");
-    expect(annual?.message).toContain("one annual fee");
-    for (const tier of ["sme", "enterprise"]) {
-      const managed = enquiryPreset(`?arm=council-membership&source=evidence&tier=${tier}`);
-      expect(managed?.subject.toLowerCase()).toContain(tier);
-      expect(managed?.message).toContain("Requested membership:");
-    }
-    expect(enquiryPreset("?arm=council-membership&source=evidence&tier=other")).toEqual(annual);
-    expect(enquiryPreset("?arm=council-sponsorship&source=evidence")?.subject).toContain("sponsorship");
-    expect(enquiryPreset("?arm=pilot")?.message).toBe(PILOT_MESSAGE);
-  });
-
   it("offers a source-linked research review without granting authority or implying funding", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/traction", children: createElement(Traction) }));
     expect(html).toContain('id="research-diligence"');
