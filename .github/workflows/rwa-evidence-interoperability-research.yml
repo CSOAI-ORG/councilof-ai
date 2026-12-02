@@ -24,8 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Thirty-two Python measurement scope and negative-control tests
-        run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_rwa_profile.py" -v
+      - name: Forty-seven Python measurement, product-scope and negative-control tests
+        run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
       - name: Twenty-two JavaScript receiver and refusal tests
         run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs
       - name: Bounded historical public-source replay without credentials
@@ -43,3 +43,7 @@ jobs:
           assert p['gspc']['new_board_measurement'] is False
           print('SAFE_RESEARCH_ONLY: no title, settlement, human mandate or SCITT receipt issued')
           PY
+
+      - name: Existing RWA unpaid product smoke (manual invocation only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_product_smoke.py --live --out /tmp/csoai-rwa-public-product-readiness.json
