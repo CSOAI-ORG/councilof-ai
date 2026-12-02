@@ -1,0 +1,39 @@
+name: FlashProve pinned fixture refusal controls (one-shot research)
+on:
+  push:
+    branches: [research/continuity-swarm-human-20261202]
+    paths: [.github/workflows/research-flashprove-refusals-20261202.yml]
+permissions: {}
+jobs:
+  upstream-refusal-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify upstream synthetic fixture and ten altered-copy controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(id -u)" -ne 0
+          work="$(mktemp -d)"
+          cd "$work"
+          echo 'upstream_commit=9e2bdd8ff5bf9c62f18263d7dac189b0400b260c'
+          curl --fail --silent --show-error --location --max-time 90 --max-filesize 250000000 https://codeload.github.com/anthropics/FlashProve/tar.gz/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c -o source.tar.gz
+          echo '564eaf75ba9a2d3ebefa1bc35aa45b3f4990e4be74009bf8121641c7314e1a19  source.tar.gz' | sha256sum --check
+          tar -xzf source.tar.gz --no-same-owner --no-same-permissions
+          cd FlashProve-9e2bdd8ff5bf9c62f18263d7dac189b0400b260c
+          g++ --version | head -1
+          env -i HOME="$HOME" PATH=/usr/bin:/bin LC_ALL=C timeout 300 bash verifier/build.sh
+          sha256sum bin/cp_verify examples/rejected-proofs/try_altered_copies.py examples/rejected-proofs/altered_copies.tsv
+          echo 'ce700974a03d43586d66ca742f9bbc8ad45c936d03dfdb8614dd559a2780aa13  examples/accepted-proof/example.req' | sha256sum --check
+          echo 'add7f2a4843f8c512c0e2875546581db11b9ba227ee008b5f719dfacb125de76  examples/accepted-proof/example.y' | sha256sum --check
+          echo '5ed47fd101093e826a5bc833e57633e5a9237b49213c8f37cf518a3c1c8d9d99  examples/accepted-proof/example.proof' | sha256sum --check
+          echo 'command: python3 examples/rejected-proofs/try_altered_copies.py bin/cp_verify NEW_TEMP_DIR/altered-copies'
+          set +e
+          env -i HOME="$HOME" PATH=/usr/bin:/bin LC_ALL=C timeout 100 python3 -I examples/rejected-proofs/try_altered_copies.py bin/cp_verify "$work/altered-copies" > "$work/refusals.log" 2>&1
+          rc=$?
+          set -e
+          cat "$work/refusals.log"
+          echo "upstream_refusal_suite_exit=$rc"
+          test "$rc" -eq 0
+          test "$(tail -n 1 "$work/refusals.log")" = '10 altered sets: all rejected'
+          echo 'Scope: stored synthetic proof controls only. Not a proof of soundness, new model inference, production integration or embedded evaluation.'
