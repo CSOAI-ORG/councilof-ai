@@ -439,6 +439,24 @@ function discover() {
     console.error(`notes: could not derive /notes/:slug routes — ${e.message}`);
     process.exitCode = 1;
   }
+  // ── /mcps/:slug — every MCP catalogue detail page, derived from mcpRegistry.json ──
+  // /mcps/ (MCPRegistry) and /frameworks/:slug link every server to /mcps/<slug>, and App.tsx
+  // routes that to MCPDetail, but nothing queued the :slug values, so all 292 links cold-loaded
+  // as 404s on the static host (public-surface audit PS-09, 25 Nov 2026). Same pattern as
+  // /answers and /notes: read the slugs from the data file the pages render.
+  try {
+    const mcpRegistry = JSON.parse(readFileSync("client/src/data/mcpRegistry.json", "utf8"));
+    const slugs = (Array.isArray(mcpRegistry?.servers) ? mcpRegistry.servers : [])
+      .map((s) => s && s.slug)
+      .filter((s) => typeof s === "string" && /^[a-z0-9-]+$/.test(s));
+    if (slugs.length === 0) throw new Error("no slugs parsed from mcpRegistry.json");
+    for (const s of slugs) found.add(`/mcps/${s}`);
+    console.log(`mcps: queued ${slugs.length} /mcps/:slug pages from mcpRegistry.json`);
+  } catch (e) {
+    // Loud, not silent: a parse failure here means the catalogue's detail links ship as 404s.
+    console.error(`mcps: could not derive /mcps/:slug routes — ${e.message}`);
+    process.exitCode = 1;
+  }
   // /api/* are data endpoints served by Pages Functions — snapshotting them writes an
   // index.html that can shadow the JSON on the static host, and (2026-08-25) bakes live
   // data (incl. corrections-ledger text) into pages the brand gate then rejects.

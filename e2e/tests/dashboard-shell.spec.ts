@@ -767,23 +767,22 @@ test("workspace navigation opens on desktop and remains usable across layout bou
   }
 });
 
-test("the home header carries a booking door to /assess/ within one click", async ({ page }) => {
+test("the home header carries a measurement-enquiry door to /contact/ within one click", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("[data-site-header]").first();
-  const desktop = header.getByTestId("header-book-measurement");
+  const desktop = header.getByTestId("header-discuss-measurement");
   const opener = header.getByRole("button", { name: "Open menu", exact: true });
   // isVisible does not wait. Settle the responsive entry before choosing its branch.
   await expect.poll(async () => await desktop.isVisible() || await opener.isVisible()).toBe(true);
   let booking = desktop;
   if (!(await desktop.isVisible())) {
     await opener.click();
-    booking = header.getByTestId("mobile-book-measurement");
+    booking = header.getByTestId("mobile-discuss-measurement");
   }
   await expect(booking).toBeVisible();
-  await expect(booking).toHaveAttribute("href", "/assess/");
-  await booking.click();
-  await expect(page).toHaveURL(/\/dashboard\/?\?.*tab=measured/);
-  await expect(page.getByTestId("dashboard-pane-measured")).toBeVisible();
+  // Site audit 2026-12-01 (P0-6): the door opens a conversation, not the /assess/ pay flow. The
+  // contact page is prerendered later in the deploy, so this gate checks the target, not the visit.
+  await expect(booking).toHaveAttribute("href", "/contact/?arm=run");
 });
 
 for (const width of [375, 894, 1024, 1280, 1440, 1536]) {
@@ -846,7 +845,7 @@ for (const width of [375, 894, 1024, 1280, 1440, 1536]) {
     const openMenu = header.getByRole("button", { name: "Open menu", exact: true });
     if (width < 1536) {
       await expect(openMenu).toBeVisible();
-      await expect(header.getByTestId("header-book-measurement")).toBeHidden();
+      await expect(header.getByTestId("header-discuss-measurement")).toBeHidden();
       await openMenu.click();
       const closeMenu = header.getByRole("button", { name: "Close menu", exact: true });
       await expect(closeMenu).toBeVisible();
@@ -862,8 +861,8 @@ for (const width of [375, 894, 1024, 1280, 1440, 1536]) {
         await link.scrollIntoViewIfNeeded();
         await expect(link).toBeInViewport();
       }
-      const booking = header.getByTestId("mobile-book-measurement");
-      await expect(booking).toHaveAttribute("href", "/assess/");
+      const booking = header.getByTestId("mobile-discuss-measurement");
+      await expect(booking).toHaveAttribute("href", "/contact/?arm=run");
       await booking.scrollIntoViewIfNeeded();
       await expect(booking).toBeInViewport();
       await closeMenu.click();
@@ -871,8 +870,8 @@ for (const width of [375, 894, 1024, 1280, 1440, 1536]) {
       await expect(booking).toHaveCount(0);
     } else {
       await expect(openMenu).toBeHidden();
-      await expect(header.getByTestId("header-book-measurement")).toBeVisible();
-      await expect(header.getByTestId("header-book-measurement")).toHaveAttribute("href", "/assess/");
+      await expect(header.getByTestId("header-discuss-measurement")).toBeVisible();
+      await expect(header.getByTestId("header-discuss-measurement")).toHaveAttribute("href", "/contact/?arm=run");
       await expect(header.getByRole("button", { name: "Measure", exact: true })).toBeVisible();
     }
 

@@ -523,7 +523,7 @@ def main() -> int:
             "downloads_all_time": roll_up(registries, "downloads_all_time", "cumulative, all time", as_of),
         },
         "by_entity": {
-            "rule": ("CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account. Every "
+            "rule": ("MEOK is another trading name of CSOAI Ltd; CSOAI and MEOK AI Labs packages publish from one account. Every "
                      "row is labelled with its entity, never filtered. The CSOAI and MEOK AI Labs figures "
                      "are two figures and are never added: quote each under its own label. totals counts "
                      "every row of the account, joint and unattributed included, so it is neither "

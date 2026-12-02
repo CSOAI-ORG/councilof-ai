@@ -1,10 +1,10 @@
 {
  "bomFormat": "CycloneDX",
  "specVersion": "1.5",
- "serialNumber": "urn:uuid:7ab18382-8b14-4725-be58-d2276e500658",
+ "serialNumber": "urn:uuid:1d1b4a00-6617-46e6-8eea-a418a0bcb613",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-11-22T03:30:32.728122+00:00",
+  "timestamp": "2026-12-01T04:10:02.758993+00:00",
   "lifecycles": [
    {
     "phase": "pre-build"
@@ -20,7 +20,7 @@
    "type": "application",
    "name": "csoai-platform",
    "version": "1.0.0",
-   "bom-ref": "source:9bdb9115f335d102c692458b86773eed01ce87e2"
+   "bom-ref": "source:09e12404036f7a4c14d55faf7f1941391eb2d8ec"
   },
   "properties": [
    {
@@ -29,15 +29,15 @@
    },
    {
     "name": "commit",
-    "value": "9bdb9115f335d102c692458b86773eed01ce87e2"
+    "value": "09e12404036f7a4c14d55faf7f1941391eb2d8ec"
    },
    {
     "name": "package.json:sha256",
-    "value": "fd37cf02ed1baebf769edc52b41d2b9d502d9eaf5ab4e28c31f50cc5f49dc3f4"
+    "value": "e4b01995f6ad74205ec7d74648042c09709d030fe2412c721f4a278f2e80741f"
    },
    {
     "name": "package-lock.json:sha256",
-    "value": "94b049218e9d1a96277625849e343192afafe3ed3e85fa9d7781d124f0684f5a"
+    "value": "fe9fd575f4658e03e9cd169b16b280f01469e21ac1932ea71c7cc4f6376d3338"
    },
    {
     "name": "csoai:lockfile:version",
@@ -4894,47 +4894,6 @@
   },
   {
    "type": "library",
-   "bom-ref": "npm-lock:f41f6a255ca60821d96082ecbcbfb2194c269c648df10e0c0cd6d548b6ca597f",
-   "name": "zod",
-   "version": "4.6.7",
-   "purl": "pkg:npm/zod@4.6.7",
-   "scope": "required",
-   "properties": [
-    {
-     "name": "csoai:lockfile:path",
-     "value": "node_modules/@modelcontextprotocol/client/node_modules/zod"
-    },
-    {
-     "name": "csoai:lockfile:development-only",
-     "value": "true"
-    },
-    {
-     "name": "csoai:lockfile:optional",
-     "value": "false"
-    },
-    {
-     "name": "csoai:version:evidence",
-     "value": "committed npm package-lock.json declaration; not installed/deployed observation"
-    },
-    {
-     "name": "csoai:license:evidence",
-     "value": "lockfile declaration only; text, authority and obligations not verified"
-    },
-    {
-     "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "name": "MIT"
-     }
-    }
-   ]
-  },
-  {
-   "type": "library",
    "bom-ref": "npm-lock:7410d27dd02fe31712c89d1193081594e9771346068667e7bb0278533db0758d",
    "name": "@modelcontextprotocol/core",
    "version": "2.4.0",
@@ -4976,47 +4935,6 @@
   },
   {
    "type": "library",
-   "bom-ref": "npm-lock:f7d0d6de35b4e5eaef0c5781fc77e7b11b9ba8faaaab48944e72f08a6b5f35ea",
-   "name": "zod",
-   "version": "4.6.7",
-   "purl": "pkg:npm/zod@4.6.7",
-   "scope": "required",
-   "properties": [
-    {
-     "name": "csoai:lockfile:path",
-     "value": "node_modules/@modelcontextprotocol/core/node_modules/zod"
-    },
-    {
-     "name": "csoai:lockfile:development-only",
-     "value": "false"
-    },
-    {
-     "name": "csoai:lockfile:optional",
-     "value": "false"
-    },
-    {
-     "name": "csoai:version:evidence",
-     "value": "committed npm package-lock.json declaration; not installed/deployed observation"
-    },
-    {
-     "name": "csoai:license:evidence",
-     "value": "lockfile declaration only; text, authority and obligations not verified"
-    },
-    {
-     "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "name": "MIT"
-     }
-    }
-   ]
-  },
-  {
-   "type": "library",
    "bom-ref": "npm-lock:740309c185ab35ba5cc3194056f3aa432e4a9e24b38497751653029587ba165c",
    "name": "@modelcontextprotocol/server",
    "version": "2.4.0",
@@ -5052,47 +4970,6 @@
     {
      "license": {
       "name": "Apache-2.0"
-     }
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "bom-ref": "npm-lock:f60cefcb3e1f8a700ef3d4c54dc88991eb0b335bf9db27cb3186ef67bbb38d5f",
-   "name": "zod",
-   "version": "4.6.7",
-   "purl": "pkg:npm/zod@4.6.7",
-   "scope": "required",
-   "properties": [
-    {
-     "name": "csoai:lockfile:path",
-     "value": "node_modules/@modelcontextprotocol/server/node_modules/zod"
-    },
-    {
-     "name": "csoai:lockfile:development-only",
-     "value": "false"
-    },
-    {
-     "name": "csoai:lockfile:optional",
-     "value": "false"
-    },
-    {
-     "name": "csoai:version:evidence",
-     "value": "committed npm package-lock.json declaration; not installed/deployed observation"
-    },
-    {
-     "name": "csoai:license:evidence",
-     "value": "lockfile declaration only; text, authority and obligations not verified"
-    },
-    {
-     "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "name": "MIT"
      }
     }
    ]
@@ -14794,8 +14671,8 @@
    "type": "library",
    "bom-ref": "npm-lock:418983c464831c3d4a92957ed7c00e77eea434265103abf575b93cd8f3b7e942",
    "name": "axios",
-   "version": "1.18.1",
-   "purl": "pkg:npm/axios@1.18.1",
+   "version": "1.20.0",
+   "purl": "pkg:npm/axios@1.20.0",
    "scope": "required",
    "properties": [
     {
@@ -14820,7 +14697,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-3nTvFlvpn9Zu/RkHUqtc7/+al4UpRW5az71ap5zccp6e8RAYEzhMTecX8Dz1wWDYrPpUoB1HAQEGEAEvUr7S9g=="
+     "value": "sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg=="
     }
    ],
    "licenses": [
@@ -15163,8 +15040,8 @@
    "type": "library",
    "bom-ref": "npm-lock:9bd71de90d9073b354d203de08ff02ac9027862f2e0d3a1e2e2d23fa685e43c8",
    "name": "body-parser",
-   "version": "1.20.6",
-   "purl": "pkg:npm/body-parser@1.20.6",
+   "version": "1.20.9",
+   "purl": "pkg:npm/body-parser@1.20.9",
    "scope": "required",
    "properties": [
     {
@@ -15189,7 +15066,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-p5tAzS57i5MV9fZFDj9LeIiTZEufbSe2eDozP+ElheSUq1m74CRq1jI4mYNDdVs9vQztXFLuk/Gd6BWTdwRJ5g=="
+     "value": "sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw=="
     }
    ],
    "licenses": [
@@ -23363,8 +23240,8 @@
    "type": "library",
    "bom-ref": "npm-lock:0a5687e407f6b3d2716aabb9dd3453309dd7953cf5203bb1bd542f225e54e68a",
    "name": "follow-redirects",
-   "version": "1.16.0",
-   "purl": "pkg:npm/follow-redirects@1.16.0",
+   "version": "1.16.3",
+   "purl": "pkg:npm/follow-redirects@1.16.3",
    "scope": "required",
    "properties": [
     {
@@ -23389,7 +23266,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw=="
+     "value": "sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A=="
     }
    ],
    "licenses": [
@@ -33073,8 +32950,8 @@
    "type": "library",
    "bom-ref": "npm-lock:c70cd286d04cf443ee56d9b2870ede0e9ffb32fec6015ca74f45161267e06621",
    "name": "openai",
-   "version": "4.104.0",
-   "purl": "pkg:npm/openai@4.104.0",
+   "version": "7.65.0",
+   "purl": "pkg:npm/openai@7.65.0",
    "scope": "required",
    "properties": [
     {
@@ -33099,95 +32976,13 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-p99EFNsA/yX6UhVO93f5kJsDRLAg+CTA2RBqdHK4RtK8u5IJw32Hyb2dTGKbnnFmnuoBv5r7Z2CURI9sGZpSuA=="
+     "value": "sha512-n7tmWKiUptMIugQMGAEDsfeu8MsPLR4uHPFWRcUjy7Mn2w968TuAUMGOlvnh/AghLF1iz4zYop2RoxfHZFKaEw=="
     }
    ],
    "licenses": [
     {
      "license": {
       "name": "Apache-2.0"
-     }
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "bom-ref": "npm-lock:fa99005bfbf4f1dc8e14cd4e79cfd9631d175c125a8847095b6b5644d164478e",
-   "name": "@types/node",
-   "version": "18.19.130",
-   "purl": "pkg:npm/%40types/node@18.19.130",
-   "scope": "required",
-   "properties": [
-    {
-     "name": "csoai:lockfile:path",
-     "value": "node_modules/openai/node_modules/@types/node"
-    },
-    {
-     "name": "csoai:lockfile:development-only",
-     "value": "false"
-    },
-    {
-     "name": "csoai:lockfile:optional",
-     "value": "false"
-    },
-    {
-     "name": "csoai:version:evidence",
-     "value": "committed npm package-lock.json declaration; not installed/deployed observation"
-    },
-    {
-     "name": "csoai:license:evidence",
-     "value": "lockfile declaration only; text, authority and obligations not verified"
-    },
-    {
-     "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg=="
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "name": "MIT"
-     }
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "bom-ref": "npm-lock:4b58ba069055500bd1169126912c7e5bfef0acae018afd31c24f7d7b6847deca",
-   "name": "undici-types",
-   "version": "5.26.5",
-   "purl": "pkg:npm/undici-types@5.26.5",
-   "scope": "required",
-   "properties": [
-    {
-     "name": "csoai:lockfile:path",
-     "value": "node_modules/openai/node_modules/undici-types"
-    },
-    {
-     "name": "csoai:lockfile:development-only",
-     "value": "false"
-    },
-    {
-     "name": "csoai:lockfile:optional",
-     "value": "false"
-    },
-    {
-     "name": "csoai:version:evidence",
-     "value": "committed npm package-lock.json declaration; not installed/deployed observation"
-    },
-    {
-     "name": "csoai:license:evidence",
-     "value": "lockfile declaration only; text, authority and obligations not verified"
-    },
-    {
-     "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA=="
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "name": "MIT"
      }
     }
    ]
@@ -39298,8 +39093,8 @@
    "type": "library",
    "bom-ref": "npm-lock:c447b62b9ea487cf9647ea3463d377e7db0ffb11a5081ece0f8263495cc17396",
    "name": "source-map-js",
-   "version": "1.2.1",
-   "purl": "pkg:npm/source-map-js@1.2.1",
+   "version": "1.2.4",
+   "purl": "pkg:npm/source-map-js@1.2.4",
    "scope": "required",
    "properties": [
     {
@@ -39324,7 +39119,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA=="
+     "value": "sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA=="
     }
    ],
    "licenses": [
@@ -40405,8 +40200,8 @@
    "type": "library",
    "bom-ref": "npm-lock:78c94771a80293ff1d77ffee3778efda100af848ba01c6395578c3079e3de2d9",
    "name": "systeminformation",
-   "version": "5.31.11",
-   "purl": "pkg:npm/systeminformation@5.31.11",
+   "version": "5.33.26",
+   "purl": "pkg:npm/systeminformation@5.33.26",
    "scope": "required",
    "properties": [
     {
@@ -40431,7 +40226,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-I6O7iaUj23AXRgCPDDnvi3xHvdOLp4+1YMbF+X194lJwY1NeWojgHJPhslVKcmTtrLTguRk3QJK+xEdTiI3P0w=="
+     "value": "sha512-/AfmkcUh5/Zgul9vJgTzRqdyeeAkkZM857cXkN1CLzdj3gVvdij9EICcNcl3/nMGsr3A2uRvPmpCy2YX1A9uiQ=="
     }
    ],
    "licenses": [
@@ -44218,8 +44013,8 @@
    "type": "library",
    "bom-ref": "npm-lock:bae5313630017d85bcf7eb740d0979719ce8da5fa4ed8db1baa43add2d1ce2a4",
    "name": "vite",
-   "version": "7.3.6",
-   "purl": "pkg:npm/vite@7.3.6",
+   "version": "7.3.8",
+   "purl": "pkg:npm/vite@7.3.8",
    "scope": "required",
    "properties": [
     {
@@ -44244,7 +44039,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-4XP60spRGjSZFf1qYH+dJIkK2znL3zQfl9KkOV9MkkRR/3Dls0dxaBsQPTloEc5BLXWPL9vsOxopxyKoMmDueg=="
+     "value": "sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw=="
     }
    ],
    "licenses": [
@@ -46589,8 +46384,8 @@
    "type": "library",
    "bom-ref": "npm-lock:1a876f5989edc75c148d3cea1c0f00f3189b5406abd743d2046d4027298ebab2",
    "name": "zod",
-   "version": "3.25.76",
-   "purl": "pkg:npm/zod@3.25.76",
+   "version": "4.6.7",
+   "purl": "pkg:npm/zod@4.6.7",
    "scope": "required",
    "properties": [
     {
@@ -46615,7 +46410,7 @@
     },
     {
      "name": "csoai:lockfile:integrity-declaration",
-     "value": "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="
+     "value": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     }
    ],
    "licenses": [

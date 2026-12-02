@@ -67,7 +67,14 @@ export function danglingRowRefs(u: MembershipUpdatesManifest = UPDATES, ids?: Se
   return u.entries.filter((e) => e.row !== null && !known.has(e.row)).map((e) => e.row as string);
 }
 
+/** Evidence URLs a manifest row records as no longer resolving (status_note): printed, never linked. */
+const DEAD_EVIDENCE = new Set(MEMBERSHIPS.rows.filter((r) => r.status_note).map((r) => r.evidence));
+
 function Evidence({ update }: { update: MembershipUpdate }) {
+  if (update.evidence_kind === "public_url" && DEAD_EVIDENCE.has(update.evidence)) {
+    // e.g. https://www.smithery.ai/servers/csoai/gspc answered 404 on 13 Nov 2026 (site audit 2026-12-01).
+    return <span className="break-all text-slate-700">{update.evidence}</span>;
+  }
   if (update.evidence_kind === "public_url") {
     return (
       <a href={update.evidence} rel="noopener noreferrer" className="break-all text-emerald-800 underline underline-offset-4">

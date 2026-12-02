@@ -66,7 +66,10 @@ describe("memberships updates artifact", () => {
       expect(updates, `evidence of ${u.headline}`).toContain(esc(u.evidence));
       expect(updates, `date of ${u.headline}`).toContain(`dateTime="${u.date}"`);
       if (u.row) expect(updates, `row link ${u.row}`).toContain(`href="/memberships#${u.row}"`);
-      if (u.evidence_kind === "public_url") expect(updates).toContain(`href="${esc(u.evidence)}"`);
+      // A row whose evidence no longer resolves (status_note) is printed, never linked (site audit 2026-12-01).
+      const dead = MEMBERSHIPS.rows.some((r) => r.status_note && r.evidence === u.evidence);
+      if (u.evidence_kind === "public_url" && !dead) expect(updates).toContain(`href="${esc(u.evidence)}"`);
+      if (u.evidence_kind === "public_url" && dead) expect(updates).not.toContain(`href="${esc(u.evidence)}"`);
     }
   });
 

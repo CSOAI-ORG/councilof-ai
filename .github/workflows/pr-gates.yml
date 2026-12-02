@@ -331,6 +331,12 @@ jobs:
         if: steps.scope.outputs.gated == 'true'
         with: { node-version: 20 }
 
+      # Exercise the same read-only public behaviour sentinel with synthetic fixtures
+      # before merge. The live counterpart runs only after a gated deployment.
+      - name: Live behaviour release guard — offline failure controls
+        if: steps.scope.outputs.gated == 'true'
+        run: node scripts/live-behaviour-guard.mjs --selftest
+
       - name: Release follow-on trigger contract and negative controls
         if: steps.scope.outputs.gated == 'true'
         run: |
@@ -575,6 +581,17 @@ jobs:
         run: |
           node scripts/node-engine-floor-gate.mjs --selftest
           node scripts/node-engine-floor-gate.mjs
+
+      # Site audit 2026-12-01 (P0-5): three published posts linked twelve paths on a developer's laptop
+      # (href="/Users/..."). This checks the page sources at review time; deploy.yml checks the built pages.
+      # It runs here rather than inside build:client so package.json (and the stamped SBOM pinned to it)
+      # does not change.
+      - name: Local-path link gate — no href/src to /Users/… or file:// in page sources
+        if: steps.scope.outputs.gated == 'true'
+        run: |
+          node scripts/local-path-link-gate.mjs --selftest
+          node scripts/local-path-link-gate.mjs client/src
+          node scripts/local-path-link-gate.mjs --html public
 
       # `scripts` joined this line on 2026-09-06. It was absent, and EIGHT test files under
       # scripts/ had therefore never run in CI - 1007 assertions, including the vocabulary gate
@@ -1123,6 +1140,7 @@ jobs:
           node --test scripts/academy/*.node-test.mjs
           node scripts/academy/module-inventory.mjs --check
           python3 -m pytest -q scripts/test_public_root.py -k kinds_index
+          python3 -B scripts/test_xrpl_impersonation_adapter.py
           python3 -m pytest -q harness/gspc-top100/test_priority_pick.py harness/gspc-top100/test_inflight_cells.py
           # The pre-send mail check: no address but the one being checked may ever be put to a mail server.
           python3 -m pytest -q scripts/outward-gate/test_contact_reachability.py

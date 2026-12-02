@@ -342,7 +342,7 @@ function Boundary() {
         <RotatingHighlight {...SECTION_TITLES.boundary} />
       </Heading>
       <Body>
-        The limits are the brand. We are a measurement body and nothing else, and saying so plainly is
+        The limits are the brand. We measure, and do nothing else, and saying so plainly is
         more useful to you than any badge would be. Read the four lines below as hard exclusions, not
         modesty.
       </Body>
@@ -477,7 +477,7 @@ function OwnErrors() {
         <RotatingHighlight {...SECTION_TITLES.corrections} />
       </Heading>
       <Body>
-        Anyone can be right on a good day. Judge a measurement body on what it does on a bad one.
+        Anyone can be right on a good day. Judge anyone who measures on what they do on a bad one.
         Our corrections record at{" "}
         <code className="rounded bg-gray-100 px-1.5 py-0.5 text-[15px]">/api/corrections</code>{" "}
         says, for every entry, what was wrong, how it was caught and what changed.

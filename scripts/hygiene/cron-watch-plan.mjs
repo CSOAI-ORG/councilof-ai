@@ -14,6 +14,22 @@
  */
 
 /**
+ * Allow a full interval and one day of delay for a single fixed weekly cron.
+ * Keep the default staleness budget for other schedules.
+ */
+export function scheduleBudgetHours(workflowYaml, defaultHours) {
+  const triggers = workflowYaml.match(
+    /^on:[ \t]*(?:#[^\r\n]*)?\r?\n((?:[ \t#][^\r\n]*(?:\r?\n|$)|\r?\n)*)/m,
+  )?.[1] ?? "";
+  const rules = [...triggers.matchAll(/^[ \t]*-[ \t]+cron:[ \t]*([^#\r\n]+)/gm)];
+  if (rules.length !== 1) return defaultHours;
+
+  const cron = rules[0][1].trim().replace(/^(['"])(.*)\1$/, "$2");
+  const weekly = /^[0-5]?\d\s+(?:[01]?\d|2[0-3])\s+\*\s+\*\s+(?:[0-6]|SUN|MON|TUE|WED|THU|FRI|SAT)$/i;
+  return weekly.test(cron) ? Math.max(defaultHours, 8 * 24) : defaultHours;
+}
+
+/**
  * Decide one workflow's verdict from its runs.
  *
  * @param runs         the runs the API returned (with ?event=schedule applied)

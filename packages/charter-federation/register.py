@@ -47,7 +47,20 @@ def validate(data):
             raise ValueError('Unknown working group')
     for p in data['provisions']:
         if p['source_bytes'] != 'UNRESOLVED' or p['legal_applicability'] != 'NOT_DETERMINED':
-            raise ValueError('This snapshot has no recovered legal-text evidence')
+            raise ValueError('Frozen inventory source status and legal applicability must be preserved')
+    recovery = data['frozen_corpus'].get('historical_source_recovery')
+    statuses = [p.get('historical_source_status') for p in data['provisions']]
+    source = data['inputs'].get('recovered_source_texts')
+    if recovery is None:
+        if source is not None or any(status is not None for status in statuses):
+            raise ValueError('Historical source recovery summary is missing')
+    elif (not all(status in ('HASH_VERIFIED', 'HASH_VERIFIED_CAPPED') for status in statuses)
+          or recovery['verified'] != len(statuses)
+          or recovery['capped'] != statuses.count('HASH_VERIFIED_CAPPED')
+          or source is None
+          or source['path'] != 'public/interop/frozen-provision-sources-v1.jsonl'
+          or source['sha256'] != recovery['source_sha256']):
+        raise ValueError('Historical source recovery disagrees with its rows or input')
     return data
 
 
@@ -99,7 +112,7 @@ def propose(data, source_id, expected_register_sha256, rationale):
 TOOLS = [
     {'name': 'charter_sources', 'description': 'Search reference sources and infrastructure candidates; no authority or compliance determination.',
      'inputSchema': {'type': 'object', 'properties': {'query': {'type': 'string', 'maxLength': 200}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 50}}, 'additionalProperties': False}},
-    {'name': 'charter_provision', 'description': 'Read one frozen identifier, hash, coverage and unresolved-source limitation.',
+    {'name': 'charter_provision', 'description': 'Read a frozen identifier, hash, coverage and historical source recovery status.',
      'inputSchema': {'type': 'object', 'properties': {'id': {'type': 'string'}}, 'required': ['id'], 'additionalProperties': False}},
     {'name': 'charter_prepare_change', 'description': 'Return a revision-bound draft only. Does not submit, sign, approve, publish or execute.',
      'inputSchema': {'type': 'object', 'properties': {'source_id': {'type': 'string'}, 'expected_register_sha256': {'type': 'string'}, 'rationale': {'type': 'string', 'minLength': 20, 'maxLength': 2000}},

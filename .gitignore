@@ -52,3 +52,24 @@ evidence-packs/
 # derived at build time from the signed bytes (scripts/surface/build-pod-cards-index.mjs); never commit a stale copy
 public/interop/pod-cards-index.json
 
+
+# Internal operations notes moved to the private repo CSOAI-ORG/councilof-ai-internal on 2026-12-01.
+# This repository is public; agents coordinate there (LANE_COORDINATION.md, OWNER_ASKS.md,
+# LANE-REQUESTS/). Do not re-create these files here. Earlier copies remain in git history.
+/OWNER_ASKS.md
+/LANE_COORDINATION.md
+/HANDOFF-*.md
+/HERMES-EXECUTION-LEDGER-*.md
+/ROOT-LANE-NOTES.md
+/LAUNCH_CHECKLIST.md
+/PRODUCTION_PLAN_*.md
+/CONSOLIDATION.md
+/todo.md
+/LANE-REQUESTS/
+/audit-estate-*.json
+/audit-settlement-classification.json
+/TUI-*.md
+/TUI-*.json
+# Read or written by public code (scripts/build_tui2_singletons.py), so they stay tracked here.
+!/TUI-2-FINANCIAL-COVERAGE.md
+!/TUI-2-MEASUREMENT-QUEUE.json

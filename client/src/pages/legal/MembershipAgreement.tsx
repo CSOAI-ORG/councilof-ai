@@ -3,6 +3,7 @@
 // "contract terms" carve-out in the price gate was functioning as the site's price
 // list. Tier structure and revenue BANDS stay — a band says which tier applies to a
 // reader, and is their revenue, not our charge. The figures are quoted privately.
+import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { FileText, Users, Shield, CreditCard, Scale, Clock, AlertTriangle, Building2, CheckCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,6 +36,8 @@ const incidentTimelines = [
 export default function MembershipAgreement() {
   return (
     <div className="min-h-screen bg-background">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* Hero Section */}
       <section className="relative py-20 bg-gradient-to-br from-primary/5 via-background to-primary/10">
         <div className="container mx-auto px-4">
@@ -52,7 +55,7 @@ export default function MembershipAgreement() {
               Membership Agreement
             </h1>
             <p className="text-xl text-muted-foreground mb-4">
-              Council Safety of Artificial Intelligence (CSOAI)
+              {`CSOAI Ltd, a company registered in England and Wales (company number 16939677), registered office 3rd Floor, 86–90 Paul Street, London EC2A 4NE, trading as Council of AI ("we", "us").`}
             </p>
             <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
               <span>Version 1.0</span>
@@ -81,8 +84,8 @@ export default function MembershipAgreement() {
                 </p>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-                    <h4 className="font-semibold mb-2">Council Safety of Artificial Intelligence ("CSOAI")</h4>
-                    <p className="text-sm text-muted-foreground">United Kingdom</p>
+                    <h4 className="font-semibold mb-2">CSOAI Ltd, trading as Council of AI</h4>
+                    <p className="text-sm text-muted-foreground">{`CSOAI Ltd, a company registered in England and Wales (company number 16939677), registered office 3rd Floor, 86–90 Paul Street, London EC2A 4NE, trading as Council of AI ("we", "us").`}</p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted">
                     <h4 className="font-semibold mb-2">The Member</h4>
@@ -269,7 +272,7 @@ export default function MembershipAgreement() {
                   <ul className="space-y-2">
                     {[
                       "Link to signed measurement cards they hold",
-                      "Cite Council of AI as an independent measurement body",
+                      "Cite Council of AI as an independent UK company",
                       "Access member resources and the public verify rail"
                     ].map((item, index) => (
                       <li key={index} className="flex items-start gap-2">
@@ -481,7 +484,7 @@ export default function MembershipAgreement() {
 
           {/* Footer */}
           <div className="text-center text-sm text-muted-foreground pt-8 border-t">
-            <p>© 2026 Council Safety of Artificial Intelligence. All Rights Reserved.</p>
+            <p>© 2026 CSOAI Ltd. Registered in England & Wales No. 16939677.</p>
           </div>
         </div>
       </div>

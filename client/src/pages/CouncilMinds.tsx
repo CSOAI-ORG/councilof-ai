@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useEffect } from "react";
 
 // CouncilMinds — the cognition + voice layer. Every Sov Town, humanoid and node
@@ -36,6 +37,8 @@ export default function CouncilMinds() {
   useEffect(() => { document.title = "Council Minds — the cognition & voice layer · CSOAI"; }, []);
   return (
     <div className="min-h-screen bg-white">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-900 to-teal-900 text-white py-20">
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(700px 380px at 80% -10%, rgba(45,212,191,.22), transparent 60%)" }} />
         <div className="relative max-w-6xl mx-auto px-6">

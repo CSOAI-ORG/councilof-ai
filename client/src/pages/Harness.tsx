@@ -198,7 +198,7 @@ export default function Harness() {
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-white">
       <div className="mx-auto max-w-5xl px-6 py-14">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-600">
-          The measurement body
+          Council of AI
         </p>
         <h1 className="mt-3 text-4xl font-black text-gray-900 sm:text-4xl">The measurement harness</h1>
         <p className="mt-4 max-w-3xl text-lg text-gray-600">

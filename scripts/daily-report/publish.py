@@ -15,10 +15,17 @@ from pathlib import Path
 import check_report
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "hf"))
+from cite_block import apply as cite_apply  # noqa: E402
+
 REPO_ID = "csoai/gspc-daily-reports"
 CARD = HERE / "dataset-card.md"
 AXIS_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 CORRECTION_ID = re.compile(r"C-[0-9]{4}-[0-9]{4}-[0-9]{2}")
+
+
+def render_dataset_card():
+    return cite_apply(CARD.read_text(encoding="utf-8"), REPO_ID).encode("utf-8")
 
 
 def get_token():
@@ -109,7 +116,7 @@ def main():
     uploads = {f"reports/{date}/{p.name}": p.read_bytes() for p in (files["md"], files["sig"], check_path)}
     uploads[f"reports/{date}/{files['json'].name}"] = raw
     uploads[f"viewer/{date}.jsonl"] = projection
-    uploads["README.md"] = CARD.read_bytes()
+    uploads["README.md"] = render_dataset_card()
 
     # Scan exactly the same bytes that go into the Hub commit below.
     with tempfile.TemporaryDirectory(prefix="gspc-daily-publication-") as staging:
