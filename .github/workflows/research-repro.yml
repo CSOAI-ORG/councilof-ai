@@ -1,8 +1,9 @@
 # Evidence ladder L1: re-run the deterministic 25 Nov 2026 research scripts
-# (PRs #4862, #4863, #4865, #4866, #4868, #4869, #4870, #4871) and fail when a
-# committed result drifts. Read-only: no secrets, no signing, no publication.
-# Network: the scripts fetch sha256-pinned inputs from huggingface.co and
-# raw.githubusercontent.com and refuse any byte mismatch.
+# (PRs #4862, #4863, #4865, #4866, #4868, #4869, #4870, #4871) and the research
+# merged 26-30 Nov 2026 that no workflow ran (#4909, #4944, #5064, #5073, #5107,
+# #5111, #5126, #5130, #5135), and fail when a committed result drifts. Read-only: no secrets, no signing, no publication.
+# Network: the scripts fetch sha256-pinned inputs from huggingface.co,
+# raw.githubusercontent.com and councilof.ai and refuse any byte mismatch.
 # Not run here (declared in the checker): the two cross-family open-LM scripts
 # (recorded on CUDA, need model downloads) and the live councilof.ai probe.
 # The reaction-bridge *.test.mjs files already run in reaction-bridge-offline.yml.
@@ -21,6 +22,15 @@ on:
       - "scripts/research/research-repro-check.py"
       - "scripts/research/test_research_repro_check.py"
       - "scripts/axis-specialists.mjs"
+      - "docs/research/sampled-weight-alignment-20261127/**"
+      - "docs/research/evaleval-protected-inspection-20261130/**"
+      - "docs/public/evaleval-protected-review/**"
+      - "public/research/capsule-receiver-replay-2026-11-30/**"
+      - "public/benchmarks/forecast-replay/receive/**"
+      - "scripts/gspc_article1_care_ablation_prover.py"
+      - "scripts/test_gspc_article1_care_ablation_prover.py"
+      - "scripts/gspc_care_multiprospective_miner.py"
+      - "scripts/gspc_psychosis_delusion_guard.py"
       - ".github/workflows/research-repro.yml"
   push:
     branches: [master]
@@ -33,6 +43,15 @@ on:
       - "scripts/research/research-repro-check.py"
       - "scripts/research/test_research_repro_check.py"
       - "scripts/axis-specialists.mjs"
+      - "docs/research/sampled-weight-alignment-20261127/**"
+      - "docs/research/evaleval-protected-inspection-20261130/**"
+      - "docs/public/evaleval-protected-review/**"
+      - "public/research/capsule-receiver-replay-2026-11-30/**"
+      - "public/benchmarks/forecast-replay/receive/**"
+      - "scripts/gspc_article1_care_ablation_prover.py"
+      - "scripts/test_gspc_article1_care_ablation_prover.py"
+      - "scripts/gspc_care_multiprospective_miner.py"
+      - "scripts/gspc_psychosis_delusion_guard.py"
       - ".github/workflows/research-repro.yml"
   workflow_dispatch:
 permissions:
@@ -43,7 +62,7 @@ concurrency:
 jobs:
   reproduce-recorded-host:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -70,7 +89,7 @@ jobs:
           retention-days: 14
   reproduce-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
