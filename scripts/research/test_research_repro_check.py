@@ -59,6 +59,41 @@ class DiagnosticTests(unittest.TestCase):
                 self.assertEqual(r["status"],"DRIFT" if changed else "EXACT")
                 self.assertEqual(r["detail"]["changed_coefficients"],81 if changed else 0)
 
+    def test_json_file_kind_keeps_drift_strict(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            (root/"recorded.json").write_text(json.dumps({"mae":0.25,"rows":[1,2],"state":"HOLD"}))
+            entry={"name":"fixture","kind":"json_file","cwd":".","cmd":["fixture","{tmp}/out.json"],
+                   "artifact":"{tmp}/out.json","committed":"recorded.json","ignore":[]}
+            cases=(({"mae":0.25,"rows":[1,2],"state":"HOLD"},"EXACT"),
+                   ({"mae":0.25+1e-15,"rows":[1,2],"state":"HOLD"},"TOLERANCE"),
+                   ({"mae":0.26,"rows":[1,2],"state":"HOLD"},"DRIFT"),
+                   ({"mae":0.25,"rows":[1,2],"state":"HOLD","extra":None},"DRIFT"))
+            for value,expected in cases:
+                def run(cmd,cwd,value=value):
+                    pathlib.Path(cmd[-1]).write_text(json.dumps(value))
+                    return 0,b"",b""
+                with patch.object(check,"ROOT",d),patch.object(check,"run",run):
+                    r=check.check(entry)
+                self.assertEqual(r["status"],expected)
+
+    def test_json_file_digest_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            doc={"models":[1],"comparisons":[2],"observed_at":"x"}
+            good=check.hashlib.sha256(json.dumps({"models":[1],"comparisons":[2]},sort_keys=True,separators=(",",":")).encode()).hexdigest()
+            for sha,expected in ((good,"EXACT"),("0"*64,"DRIFT")):
+                entry={"name":"fixture","kind":"json_file","cwd":".","cmd":["fixture","{tmp}/r.json"],
+                       "artifact":"{tmp}/r.json","digest_keys":["models","comparisons"],"sha256":sha}
+                def run(cmd,cwd):
+                    pathlib.Path(cmd[-1]).write_text(json.dumps(doc))
+                    return 0,b"",b""
+                with patch.object(check,"ROOT",d),patch.object(check,"run",run):
+                    self.assertEqual(check.check(entry)["status"],expected)
+
+    def test_manifest_names_unique(self):
+        names=[e["name"] for e in check.MANIFEST]
+        self.assertEqual(len(names),len(set(names)))
+
     def test_overflowing_delta_unavailable(self):
         self.assertEqual(check.export_diagnostic(artifact(1e308),artifact(-1e308))["coefficient_comparison"],"UNAVAILABLE")
 
