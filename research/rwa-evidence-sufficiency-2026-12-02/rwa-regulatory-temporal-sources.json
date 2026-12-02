@@ -1,0 +1,81 @@
+{
+  "schema": "csoai.rwa-regulatory-temporal-source-register/0.1",
+  "observed_at": "2026-12-02",
+  "purpose": "DECLARATION_OF_SOURCE_STATUS_NOT_LEGAL_APPLICABILITY_OR_ISSUER_COMPLIANCE",
+  "sources": [
+    {
+      "id": "nydfs-usd-stablecoin-guidance-2022",
+      "jurisdiction": "US-NY",
+      "source_type": "ISSUED_AGENCY_GUIDANCE",
+      "title": "NYDFS guidance on US dollar-backed stablecoin issuance",
+      "publisher": "New York Department of Financial Services",
+      "source_url": "https://www.dfs.ny.gov/industry_guidance/industry_letters/il20220608_issuance_stablecoins",
+      "publication_date": "2022-06-08",
+      "reported_effective_date": null,
+      "active_at_observation": "NOT_INDEPENDENTLY_DETERMINED",
+      "seen_http_status": 200,
+      "raw_sha256": "be68811207608f32fb40f27302ccc77b9b72c2895e1efc87d0a309dd0d1ca5b0",
+      "bytes": 52934,
+      "applicability": "HUMAN_SCOPE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "nydfs-part-202-proposal-2026",
+      "jurisdiction": "US-NY",
+      "source_type": "PROPOSED_RULE",
+      "title": "Proposed 23 NYCRR Part 202 payment stablecoin issuer rule",
+      "publisher": "New York Department of Financial Services",
+      "source_url": "https://www.dfs.ny.gov/system/files/documents/2026/06/rppd-23reg202-text_0.pdf",
+      "publication_date": "2026-06-09",
+      "reported_effective_date": null,
+      "effective_condition": "Conditional on GENIUS Act effective date if and when adopted; later adoption and amendments need official verification",
+      "active_at_observation": "UNQUALIFIED_PROPOSAL_MUST_NOT_BE_TREATED_AS_ENACTED",
+      "seen_http_status": 403,
+      "raw_sha256": null,
+      "bytes": null,
+      "applicability": "HUMAN_SCOPE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "occ-final-genius-2026",
+      "jurisdiction": "US-FEDERAL",
+      "source_type": "PUBLISHED_FINAL_RULE_FUTURE_EFFECTIVE",
+      "title": "OCC final GENIUS Act issuer implementing regulation 91 FR 67000",
+      "publisher": "Office of the Comptroller of the Currency / Federal Register via govinfo",
+      "source_url": "https://www.govinfo.gov/content/pkg/FR-2026-10-23/html/2026-21706.htm",
+      "publication_date": "2026-10-23",
+      "reported_effective_date": "2027-01-18",
+      "active_at_observation": "NOT_YET_EFFECTIVE_AS_OF_2026_12_02",
+      "seen_http_status": 200,
+      "raw_sha256": "d067c2a5231b64fea56a1c0917e20ffe0b878bcaeb3d4dd7e09a64e82de1da6f",
+      "bytes": 1530078,
+      "applicability": "ENTITY_ACTIVITY_HUMAN_SCOPE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "fca-crypto-regime-2027",
+      "jurisdiction": "UK",
+      "source_type": "OFFICIAL_PUBLISHED_FUTURE_REGULATORY_REGIME",
+      "title": "FCA new cryptoasset regime and commencement guidance",
+      "publisher": "UK Financial Conduct Authority",
+      "source_url": "https://www.fca.org.uk/firms/new-regime-cryptoasset-regulation",
+      "publication_date": null,
+      "reported_effective_date": "2027-10-25",
+      "active_at_observation": "NOT_YET_EFFECTIVE_AS_OF_2026_12_02",
+      "seen_http_status": 200,
+      "raw_sha256": "7619362a7acf7c46d28abea7ad61ff1731fd356f9a8bf59de2b84fe8dcf261fe",
+      "bytes": 192055,
+      "applicability": "ACTIVITY_JURISDICTION_HUMAN_REVIEW_REQUIRED"
+    }
+  ],
+  "jurisdiction_coverage": [
+    "US-NY",
+    "US-FEDERAL",
+    "UK"
+  ],
+  "not_covered": [
+    "All EU MiCA article applicability",
+    "international conflict-of-laws",
+    "particular RLUSD issuer licence and participant rights",
+    "other global jurisdictions"
+  ],
+  "publication_status_is_not_legal_applicability": true,
+  "owner_gate": "Qualified counsel and regulator-specific source owner must verify final rule version, effective date, scope, amendments and issuer activity before adding compliance claims."
+}
