@@ -64,3 +64,21 @@ This pilot uses Python 3.9+ stdlib and no keys. Run: python3 -m unittest -v test
 For a live product, existing RWA API ownership, global regulatory watch, counsel, qualified reviewer identity, issuer/register permission, formal transparency receipt if used, independent receiver and protected deployment release must sign off. Existing GSPC, Venturi, SovX, RAS and MEOK controls remain owner-gated. The report digest is **ordinary deterministic Python JSON, not RFC 8785/JCS**, never Ed25519-signed or OTS-anchored.
 
 Explicitly absent here: new capsule, new signature, real issuer deployment verification, live financial reconciliation, legal applicability, financial transfer, connected bank, actual paid contract, independent academic reviewer or production deploy.
+
+
+## 2 December public product readiness: separate from asset acceptance
+
+A **new fixed-path, unpaid, read-only production probe** (rwa_product_smoke.py) and its 15 negative-control tests check four existing Council endpoints. Live checks from both owned Macs succeeded: GET /api/rwa/evidence?preview=1&asset=RLUSD returned **200**, the same product without payment returned **HTTP 402**, x402 version 2 with a PAYMENT-REQUIRED challenge header and a declared payment option, GET /api/gspc returned **200 with 34 axes**, and the SCITT root preparation endpoint returned **200 with signature, registration and receipt all null**. The RWA preview carried **417 frozen EU provision anchors, explicitly global_coverage=UNESTABLISHED**. The preview was not a paid delivery, legal title/settlement, independent Transparency Service receipt, or compliance result. **No payment headers or wallet keys were sent.** The public product is reachable but real customer payments and acceptance were not tested.
+
+**Total scoped local qualification:** 32 Python source and domain controls + 15 Python product rail controls + 22 separate JavaScript receiver controls = **69 passing tests per owned Mac**, with two separate source-replay implementations and matching old-source digests. A CI workflow enforces 47 Python and 22 Node tests and frozen public source replay. The actual paid RWA deliverable must still be tested only through the existing authorised product/payment acceptance route, not by purchasing something from this research script.
+
+Run research:
+- python3 -m unittest -v test_rwa_profile test_rwa_product_smoke
+- node --test rwa_receiver.test.mjs
+- python3 rwa_profile.py --live --out live-research-report.json
+- node rwa_receiver.mjs --report live-research-report.json --live
+
+Run **unpaid public health only**, when authorised to make bounded GET requests:
+- python3 rwa_product_smoke.py --live --out public-product-readiness.json
+
+These are read-only operations; all financial consequences remain held. Both owned Macs have been used; a real third-party issuer, bank, university, regulator, lawyer or customer has not independently accepted this evidence packet.
