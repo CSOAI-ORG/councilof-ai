@@ -24,9 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Two hundred and forty-five Python issuer, trustee, capsule, legal and temporal controls
+      - name: Two hundred and seventy-six Python including source-bound RWA exception routing controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
-      - name: One hundred and eleven JavaScript independent source, ledger, graph and Venturi capsule tests
+      - name: One hundred and thirty-five JavaScript including independent RWA prospective-review receiver tests
         run: node --test research/rwa-evidence-sufficiency-2026-12-02/*.test.mjs
       - name: Bounded historical public-source replay without credentials
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_profile.py --live --out /tmp/csoai-rwa-sidecar-replayed.json
@@ -105,6 +105,24 @@ jobs:
           assert b['signer'] is None and b['scitt'] is None and b['ots'] is None
           assert b['provision_binding'] is None and b['admitted_to_gspc'] is False
           print('THREE_UNSIGNED_VENTURI_RESEARCH_CAPSULES_REPRODUCED')
+          PY
+      - name: Source-bound RWA-to-HIM candidate queue and no real authority replay
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_exception_handoff.py --root research/rwa-evidence-sufficiency-2026-12-02 --out /tmp/csoai-rwa-public-source-candidates.json
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_exception_handoff.py --root research/rwa-evidence-sufficiency-2026-12-02 --mode PLEDGE_REVIEW_SIMULATION --out /tmp/csoai-rwa-prospective-pledge-candidates.json
+          node research/rwa-evidence-sufficiency-2026-12-02/rwa_exception_receiver.mjs --pack /tmp/csoai-rwa-public-source-candidates.json --thread research/rwa-evidence-sufficiency-2026-12-02/rwa-rlusd-evidence-thread.json --capsules research/rwa-evidence-sufficiency-2026-12-02/rwa-venturi-capsule-research.json
+          node research/rwa-evidence-sufficiency-2026-12-02/rwa_exception_receiver.mjs --pack /tmp/csoai-rwa-prospective-pledge-candidates.json --thread research/rwa-evidence-sufficiency-2026-12-02/rwa-rlusd-evidence-thread.json --capsules research/rwa-evidence-sufficiency-2026-12-02/rwa-venturi-capsule-research.json
+          python3 - <<'PY'
+          import json
+          public=json.load(open('/tmp/csoai-rwa-public-source-candidates.json'))
+          pledge=json.load(open('/tmp/csoai-rwa-prospective-pledge-candidates.json'))
+          assert public['human_candidate_count']==0
+          assert pledge['human_candidate_count']==2
+          assert len(public['monitoring'])==2 and len(pledge['source_recoveries'])==1
+          assert public['cases_submitted_to_him']==pledge['cases_submitted_to_him']==0
+          assert public['qualified_human_decisions']==pledge['qualified_human_decisions']==0
+          assert not pledge['production_authority'] and not pledge['asset_trade_or_customer_redemption_performed']
+          print('CANDIDATE_ONLY: no unverified local decision may grant RWA financial authority')
           PY
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
