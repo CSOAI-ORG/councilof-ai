@@ -234,7 +234,7 @@ describe("/api/momentum — every figure is live, sourced and dated", () => {
     expect(by.pypi_csoai_all_time.trend?.delta).toBe(528 + 145 + 300);
     expect(by.pypi_meok_all_time.value).toBe(2490000);
     expect(by.pypi_meok_all_time.label).toContain("MEOK AI Labs");
-    expect(by.pypi_meok_all_time.label).toContain("not CSOAI");
+    expect(by.pypi_meok_all_time.label).toContain("not in the CSOAI figure");
     expect(p.anchors.find((a) => a.id === "rekor")?.links?.[0].url).toBe("https://search.sigstore.dev/?logIndex=2968539665");
     expect(by.pypi_csoai_all_time.display).toBe("7,030");
     expect(by.pypi_csoai_all_time.lower_bound).toBe(true); // the record is PARTIAL

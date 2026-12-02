@@ -210,7 +210,7 @@ export default function TrustCenter() {
       id: "compliance-list",
       title: "What compliance certifications do you have?",
       content:
-        "ISO 27001 (Information Security), ISO 42001 (AI Management System) and SOC 2 Type II are on our certification roadmap — marked 'In Progress' above because they are genuinely in progress, not attained. We do not claim certifications we have not been awarded. Our GDPR posture is described in the Data Processing Agreement. As a measurement body, we hold ourselves to the same rule we score others by: a claim you cannot show the artifact for is not a claim you ship.",
+        "ISO 27001 (Information Security), ISO 42001 (AI Management System) and SOC 2 Type II are on our certification roadmap — marked 'In Progress' above because they are genuinely in progress, not attained. We do not claim certifications we have not been awarded. Our GDPR posture is described in the Data Processing Agreement. As a measurer, we hold ourselves to the same rule we score others by: a claim you cannot show the artifact for is not a claim you ship.",
       icon: <Award className="h-5 w-5" />,
     },
     {

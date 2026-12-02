@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import {useState, useMemo, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +46,8 @@ export default function MCPRegistry() {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* 2026-09-26: the EU AI Act urgency banner (a free diagnostic call and an "audit-ready"
           promise) was removed — this page is a catalogue, not a sales funnel. */}
 
@@ -184,11 +187,10 @@ export default function MCPRegistry() {
           {filtered.map((s) => (
             <Card key={s.slug} className="p-5 flex flex-col border hover:border-emerald-400 hover:shadow-md transition-all">
               <div className="flex items-start justify-between gap-2 mb-2">
-                {/* Human-readable catalogue details live under /mcps; /mcp/* is the MCP protocol endpoint. */}
+                {/* Site audit 2026-12-01 (P0-5): /mcps/<slug> detail pages are not published (each answered 404),
+                    so the name is plain text until they are. /mcp/* is the MCP protocol endpoint. */}
                 <h3 className="font-bold text-base leading-tight">
-                  <Link href={`/mcps/${s.slug}`}>
-                    <span className="text-emerald-900 hover:text-emerald-700 hover:underline">{s.name}</span>
-                  </Link>
+                  <span className="text-emerald-900">{s.name}</span>
                 </h3>
                 {s.builtInHouse && <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] shrink-0">In-house</Badge>}
               </div>

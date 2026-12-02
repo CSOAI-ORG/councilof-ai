@@ -13,6 +13,7 @@ from unittest import mock
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_report  # noqa: E402
+import fetch_previous_report as fetch  # noqa: E402
 import generate_daily_report as g  # noqa: E402
 import publish  # noqa: E402
 
@@ -336,6 +337,73 @@ class PullRequestDryRun(Base):
         (self.d / "key.b64").write_text("not a key")
         sig = g.sign_pointer(b"{}", DATE, self.d / "key.b64")
         self.assertEqual((sig["status"], sig["signature"]), ("UNSIGNED", None))
+
+
+class PreviousReport(Base):
+    def archive(self, date=DATE):
+        archive = self.d / "archive" / date
+        archive.mkdir(parents=True)
+        raw = json.dumps(dict(self.report, report_date=date)).encode()
+        body = archive / check_report.report_name(date)
+        body.write_bytes(raw)
+        body.with_suffix(".sig").write_text(json.dumps(sign_with_board(raw, date=date)))
+        return body
+
+    def load_previous(self, today="2026-11-24"):
+        with mock.patch.object(g, "ARCHIVE", self.d / "archive"), \
+                mock.patch.object(check_report, "BOARD_KEY", STAND_IN_KEY):
+            return g.load_previous_report(today)
+
+    def test_uses_the_newest_board_signed_report_strictly_before_today(self):
+        self.archive()
+        self.archive("2026-11-23")
+        self.archive("2026-11-24")
+        self.assertEqual(self.load_previous()["report_date"], "2026-11-23")
+
+    def test_skips_an_unverifiable_predecessor_and_uses_an_older_verified_report(self):
+        self.archive()
+        latest = self.archive("2026-11-23")
+        latest.write_bytes(latest.read_bytes() + b" ")
+        self.assertEqual(self.load_previous()["report_date"], DATE)
+
+    def test_legacy_unsigned_or_missing_signatures_cannot_supply_a_comparison(self):
+        body = self.archive()
+        signature = body.with_suffix(".sig")
+        for envelope in ({"schema": "csoai.daily-report-sig/0.1"},
+                         {"schema": check_report.SIG_SCHEMA, "signature": None}, None):
+            with self.subTest(envelope=envelope):
+                if envelope is None:
+                    signature.unlink()
+                else:
+                    signature.write_text(json.dumps(envelope))
+                previous = self.load_previous()
+                self.assertIsNone(previous)
+                changes = g.build_changes_section({}, previous, {}, None, {})
+                self.assertIsNone(changes["previous_report"])
+                self.assertIn("No verified previous report", changes["summary"])
+
+    def test_fetches_json_and_signature_from_one_immutable_revision(self):
+        revision = "0123456789abcdef0123456789abcdef01234567"
+        base = f"{fetch.DATASET}/resolve/{revision}/reports/{DATE}"
+        metadata = json.dumps({"sha": revision}).encode()
+        entries = json.dumps([{"type": "directory", "path": f"reports/{date}"}
+                              for date in ("2026-11-21", DATE, "2026-11-23")]).encode()
+        report = json.dumps(dict(self.report, report_date=DATE)).encode()
+        signature = json.dumps(sign_with_board(report)).encode()
+        with mock.patch.object(fetch, "read", side_effect=[metadata, entries, report, signature]) as read:
+            self.assertEqual(fetch.fetch_previous_report(self.d, "2026-11-23"), (DATE, revision))
+        self.assertEqual(read.call_args_list, [mock.call(fetch.DATASET_API),
+                                             mock.call(f"{fetch.DATASET_API}/tree/{revision}/reports"),
+                                             mock.call(f"{base}/{JSON}"), mock.call(f"{base}/{SIG}")])
+        self.assertEqual(self.load_previous(), json.loads(report))
+
+    def test_missing_fetched_signature_leaves_no_report_to_use(self):
+        metadata = json.dumps({"sha": "a" * 40}).encode()
+        entries = json.dumps([{"type": "directory", "path": f"reports/{DATE}"}]).encode()
+        with mock.patch.object(fetch, "read", side_effect=[metadata, entries, b"{}", OSError()]):
+            with self.assertRaises(OSError):
+                fetch.fetch_previous_report(self.d, "2026-11-23")
+        self.assertIsNone(self.load_previous())
 
 
 class ViewerProjection(unittest.TestCase):

@@ -182,12 +182,12 @@ export default function About() {
       {/* Hero Section - Origin Story */}
       <div className="surface-ink text-white py-16 sm:py-24">
         <div className="container max-w-4xl">
-          <Badge className="mb-6 bg-emerald-500/20 text-emerald-300 border-emerald-500/30">About Council of AI</Badge>
+          <Badge className="mb-6 bg-emerald-500/20 text-emerald-300 border-emerald-500/30">CSOAI Ltd · Companies House 16939677</Badge>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 leading-tight">
-            An independent body that measures AI and publishes the evidence
+            About Council of AI
           </h1>
           <p className="text-lg text-gray-300 leading-relaxed mb-8" data-testid="about-accountable-entity">
-            Council of AI is an independent UK body that measures AI models and agents. It is the public name of <strong className="text-white">CSOAI Ltd</strong>, UK Companies House{" "}
+            Council of AI is an independent UK company that measures AI models and agents. It is the public name of <strong className="text-white">CSOAI Ltd</strong>, UK Companies House{" "}
             <a
               href="https://find-and-update.company-information.service.gov.uk/company/16939677"
               className="text-emerald-300 underline"

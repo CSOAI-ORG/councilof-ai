@@ -17,7 +17,8 @@ never edit · the judge is never the subject · a lock is not a grade.
    script + restamp (`surface/stamp_file.py`, `ots_manifest_rebuild.py`, `gen_sbom.py`) — never
    manual edits.
 4. **Other lanes' surfaces are read-only** (codex research-evidence cycle, consolidation waves,
-   the pod publishers). Conflicts go to `LANE_COORDINATION.md` as appended notices, never as
+   the pod publishers). Conflicts go to `LANE_COORDINATION.md` in the private repo `CSOAI-ORG/councilof-ai-internal` as appended
+   notices, never as
    byte counter-attacks.
 5. **Owner-gated rows are observed, never faked** (B7 HF token, B17 signing bearer, D21 RunPod
    volume). The lane files dated observations on them; it does not simulate progress.

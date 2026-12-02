@@ -100,7 +100,7 @@ export function composeEvidenceIndex(input: EvidenceInput): Record<string, unkno
       "published key at /gspc-verify without contacting us.",
     what_this_is_not:
       "Not a certification, not a conformity assessment, not an accreditation, and not legal " +
-      "advice. Council of AI is a measurement body. A determination of compliance stays with " +
+      "advice. Council of AI measures. A determination of compliance stays with " +
       "the authorities.",
     compiled_on: now,
     compiled_on_note: "This device's clock. The measurement dates are the board's, below.",
