@@ -6,6 +6,8 @@ on:
       - "research/rwa-evidence-sufficiency-2026-12-02/**"
       - "public/research/rwa-evidence-continuity/**"
       - "scripts/research/rwa-evidence-passport-2026-12-02.test.mjs"
+      - "scripts/research/rwa-passport-readiness.mjs"
+      - "scripts/research/rwa-passport-readiness.test.mjs"
       - ".github/workflows/rwa-evidence-interoperability-research.yml"
   workflow_dispatch:
 
@@ -144,6 +146,8 @@ jobs:
           PY
       - name: Static public RWA source passport scope and accessible research UI
         run: node --test scripts/research/rwa-evidence-passport-2026-12-02.test.mjs
+      - name: RWA passport post-release read-only mock acceptance
+        run: node --test scripts/research/rwa-passport-readiness.test.mjs
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_product_smoke.py --live --out /tmp/csoai-rwa-public-product-readiness.json
