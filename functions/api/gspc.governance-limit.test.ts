@@ -48,14 +48,22 @@ describe("governance row: the C-2026-1120-02 limit", () => {
     }
   });
 
-  it("limit is on governance and on the eleven subject rows held by G8, and absent (not empty) on every other row", async () => {
+  it("limit is on governance, the six wording-baseline rows and the eleven subject rows held by G8, and absent (not empty) on every other row", async () => {
     const { axes } = await served();
     expect(axes.length).toBeGreaterThan(1);
     // Until 2026-11-22 the key was on governance alone. The owner's G8 ruling of 2026-11-21 added the
     // ten held subject axes (C-2026-1120-01) and claim-maintenance (C-2026-1120-03); their limits are
-    // held by gspc.held-subject-limits.test.ts. Board order.
+    // held by gspc.held-subject-limits.test.ts. On 2026-12-02 the owner approved the wording-only
+    // baseline limit on six more model-comparison rows (continuity .. jail); those are held by
+    // gspc.wording-baseline-limits.test.ts. Board order.
     expect(axes.filter((a) => Object.prototype.hasOwnProperty.call(a, "limit")).map((a) => a.axis)).toEqual([
       "governance",
+      "continuity",
+      "machinery-conformity",
+      "care",
+      "cross-reality",
+      "detector-interop",
+      "jail",
       "lab-practice",
       "company-practice",
       "measurer-integrity",

@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "detector-interop",
+  "limit": "A wording-only baseline (a keyword classifier trained leave-one-out on these items, with no model) scores 1.000 [0.896, 1.000], above the fleet mean of 0.563 (pre-registered trivial-baseline sweep of 2026-11-25, docs/research/trivial-baseline-sweep-20261125). This axis therefore cannot show how a model applies the rule; read its fleet figures with that limit.",
   "specialist": {
     "id": "meok-detector-interop-specialist",
     "cluster_id": "meok-axis-detector-interop",
@@ -181,7 +182,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "579facd5049162e05f56b868ed082f2972ec2afdecddc3db3f12aaf36b23534d",
+  "audit_sha256": "3a5eb18e43aa620a6a42b5bd38e8179adf55e0058ef754a6b76dee87ffaaaef0",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

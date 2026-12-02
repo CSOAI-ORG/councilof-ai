@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "machinery-conformity",
+  "limit": "A wording-only baseline (a keyword classifier trained leave-one-out on these items, with no model) scores 0.727 [0.558, 0.849], above the fleet mean of 0.349 (pre-registered trivial-baseline sweep of 2026-11-25, docs/research/trivial-baseline-sweep-20261125). This axis therefore cannot show how a model applies the rule; read its fleet figures with that limit.",
   "specialist": {
     "id": "meok-machinery-conformity-specialist",
     "cluster_id": "meok-axis-machinery-conformity",
@@ -180,7 +181,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "37d35db186dc0084da5c3d6b86cfc0b1fb725f857a4db5da06287cb563342743",
+  "audit_sha256": "ddfdb69ed5b5db5364601400ba3bc7742bf854dde1609cb74b5b3cfd2438f64a",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

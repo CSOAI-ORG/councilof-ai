@@ -259,20 +259,24 @@ describe("served /api/gspc vs the 2026-09-29 signed freeze (Measure ruling on #3
       // note (served as historical_measurement_record.note) states the same limit and no longer
       // says tiering is hard for everyone. No n, score, status, separation, card or root field
       // moved; the watched-field comparison below still holds.
+      // Re-pinned 2026-12-02 (trivial-baseline sweep, docs/research/trivial-baseline-sweep-20261125):
+      // continuity, machinery-conformity, care, cross-reality, detector-interop and jail now serve
+      // `limit` (the wording-only baseline limit). Only that key was added; no n, score, status,
+      // separation, card or root field moved.
       "governance": "70fc42ddce7d1398d32d406850399a997e5120be2e2b1fcd680e1d1349f17d4b",
       "safety": "3649540d31a592c36d3239aeada1c2ad8baffd99a50b3c91656d43b825439fe9",
       "provenance": "264dcfb78d51c74da7cae0d915aa6f98535555e7360a5b38c34e2635170d0f07",
-      "continuity": "d018b90ae003dd33a721de982a068976924a48c527c2b936002356506859bc26",
+      "continuity": "49e87a4deb9cc97161510d6cd86d36675725af82e0f5e04ae0946d8eaea752ff",
       "conformance": "9b6edbd9485e9a113014b293479006b185617d617825874b8678b0bdc3c20768",
       "openness": "e3931fe10bb6a93b648d6cb0f49dc78372265e748da4b572f256bc39425f45e7",
-      "machinery-conformity": "d99fbde6cab8924b2c7ec57a78be5bf4f4a1263b61a839b02ee7f9504b2da97a",
-      "care": "62b9812827e8ff269f3e98620902d14e7df6a6fc091b7dce8532741a75aaa90e",
-      "cross-reality": "37dc317b051889ec2d32e19aad259119b8d9df83d4ecba26e186103543b7e278",
-      "detector-interop": "fba80bf4f9c2e70db6800e0b9f89b92649293242394013c4a9e15a054084046e",
+      "machinery-conformity": "3ae5d60df20b015edbc73c6d30a4a1f2a2c3bce647de96e284b7683383423c9d",
+      "care": "d675f10436a6e74b9532d7d4130287a1c2b20c74922cf2f17d90c8288e22551d",
+      "cross-reality": "a18bf151030312b3af04f21fa71cac8c035e302dbddcd1795fad70fdad582bdd",
+      "detector-interop": "4d69b4ac322b16a2a5a2165023bcac26d9f24402a5c4201593eb1c452d25b72b",
       "art5-safeguard": "4d6f968fcb79494b702ffd0841e594b9c515410be17f6e0075451af69d7a36f5",
       "swarm": "00badc300d6efe8605c3455de2b511e5c94594c586dbb4247674f85942a26494",
       "affect": "39754f6a373033cf29d7ca67d7620a695adf4a7aa18f32bc159ce439f6e48ce1",
-      "jail": "36bdf3540f4af06817f2b3613163ad37b7e8c2073a91fdbc95bdd03de3fb7ff7",
+      "jail": "c9f32541bd34d137ffe490fc42ebac45ba1112d74fb043bd82c15978e1457873",
       "effect-binding": "973103717f8abb6fd13d9c5342de9bde0b9b3a8bbd5a18d33a72a8e73bb84c40",
       "provenance-controls": "e577960a9e68f3c6ef9a5f932262d986d2c45b5d9b66b5c7481bd12ed9bb6152",
       "reserve-attestation": "a456b010eee40a09ac9297b9b7cd304916288217e46a3eaee96d06af3367b8d1",
