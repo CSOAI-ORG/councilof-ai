@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Eighty-three Python source, issuer-account and legal authority controls
+      - name: One-hundred Python source, finance, authority and canonical event controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
-      - name: Fifty-two JavaScript independent receiver and refusal tests
-        run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.test.mjs
+      - name: Seventy JavaScript independent source, ledger and event receiver tests
+        run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.test.mjs research/rwa-evidence-sufficiency-2026-12-02/rlusd_spine_receiver.test.mjs
       - name: Bounded historical public-source replay without credentials
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_profile.py --live --out /tmp/csoai-rwa-sidecar-replayed.json
       - name: Second implementation checks four immutable public-source digests
@@ -44,6 +44,22 @@ jobs:
           print('SAFE_RESEARCH_ONLY: no title, settlement, human mandate or SCITT receipt issued')
           PY
 
+      - name: Canonical Council Evidence Spine readback (unsigned PARTIAL, no root)
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_evidence_event.py --fabric packages/evidence-fabric/event.py --report research/rwa-evidence-sufficiency-2026-12-02/rlusd-actual-issuer-accountroot.json --out /tmp/csoai-rlusd-evidence-event.json --jsonl-out /tmp/csoai-rlusd-evidence-event.jsonl
+          python3 packages/evidence-fabric/event.py validate /tmp/csoai-rlusd-evidence-event.jsonl
+          node research/rwa-evidence-sufficiency-2026-12-02/rlusd_spine_receiver.mjs --event /tmp/csoai-rlusd-evidence-event.json
+      - name: Evidence event identity equals frozen research input
+        run: |
+          python3 - <<'PY'
+          import json
+          p='research/rwa-evidence-sufficiency-2026-12-02/rlusd-spine-partial-evidence-event.json'
+          a=json.load(open(p))
+          b=json.load(open('/tmp/csoai-rlusd-evidence-event.json'))
+          assert a['event_id']==b['event_id']
+          assert b['state']=='PARTIAL' and b['signature'] is None
+          print('EXACT_JCS_EVENT_ID',b['event_id'])
+          PY
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_product_smoke.py --live --out /tmp/csoai-rwa-public-product-readiness.json
