@@ -1,0 +1,14 @@
+{
+ "checked": {
+  "i_tool": 480,
+  "ii_EXA": 60,
+  "sib_header_mismatch": 70,
+  "ii_EXP": 60,
+  "iii_BDO": 36,
+  "iv_claims": 840
+ },
+ "failures": {},
+ "n_fail_items": 0,
+ "audit_note": "First pass of check iii used a plain substring test ('n:'), which matches inside 'separation:' and flagged 12 BDO items; re-checked by splitting each card into ' | '-separated fields and comparing field names exactly: 0 of 36 BDO cards contain the omitted field. Checks i, ii and iv unchanged. Excluded items: none.",
+ "excluded_items": []
+}
