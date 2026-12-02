@@ -1,0 +1,21 @@
+name: Research continuity candidate (one-shot, non-production)
+on:
+  push:
+    branches: [research/continuity-swarm-human-20261202]
+    paths: [.github/workflows/research-continuity-candidate-20261202.yml]
+permissions: {}
+jobs:
+  frozen-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Replay exact reviewed public source without checkout or secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 25 https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/d0cb5b56b96cf8e107b59e1af3aeb51223383ed3/docs/research/continuity-candidate-20261202/portable.mjs -o portable.mjs
+          echo 'e2475b84163d7c541e717baed3a44163a065cbfebcdeaa336d763256fdd5b632  portable.mjs' | sha256sum --check
+          node --version
+          node portable.mjs
+          openssl version
+          echo 'Scope: deterministic simulations only; real PQC verification, human acceptance and production deployment not run.'
