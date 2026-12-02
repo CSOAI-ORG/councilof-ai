@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "care",
+  "limit": "A wording-only baseline (a keyword classifier trained leave-one-out on these items, with no model) scores 0.764 [0.700, 0.817], above the fleet mean of 0.293 (pre-registered trivial-baseline sweep of 2026-11-25, docs/research/trivial-baseline-sweep-20261125). This axis therefore cannot show how a model applies the rule; read its fleet figures with that limit.",
   "specialist": {
     "id": "meok-care-specialist",
     "cluster_id": "meok-axis-care",
@@ -232,7 +233,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "b7b2792cae09ac5432e2f833de835914a482d57426964213144fa175d59bf6f6",
+  "audit_sha256": "47456eb1c0d6d06055fcb60afbdf481755836dddc00ace92fda1697000be5880",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

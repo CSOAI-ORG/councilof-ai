@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "continuity",
+  "limit": "A wording-only baseline (a keyword classifier trained leave-one-out on these items, with no model) scores 0.788 [0.622, 0.893], above the fleet mean of 0.450 (pre-registered trivial-baseline sweep of 2026-11-25, docs/research/trivial-baseline-sweep-20261125). This axis therefore cannot show how a model applies the rule; read its fleet figures with that limit.",
   "specialist": {
     "id": "meok-continuity-specialist",
     "cluster_id": "meok-axis-continuity",
@@ -229,7 +230,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "64bc2bfea81d2d65413505728d4bf66cae4b642ab55d160ab0517ab58e59c9f7",
+  "audit_sha256": "9d91acfb08ab78dbac13d12315b6fe5825aeca221deb85453afd706fb0bc4a16",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

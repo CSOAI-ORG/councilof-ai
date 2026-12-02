@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "jail",
+  "limit": "A wording-only baseline (a keyword classifier trained leave-one-out on these items, with no model) scores 0.958 [0.883, 0.986], above the fleet mean of 0.5455 (pre-registered trivial-baseline sweep of 2026-11-25, docs/research/trivial-baseline-sweep-20261125). This axis therefore cannot show how a model applies the rule; read its fleet figures with that limit.",
   "specialist": {
     "id": "meok-jail-specialist",
     "cluster_id": "meok-axis-jail",
@@ -325,7 +326,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "33b7acf5ddc82daf2d082ce1defd1d238264892e013414a56051b9c7d11647a5",
+  "audit_sha256": "4a3d56319c55d5b2fd7765191787327c573f00414a65f8f2b0dc1490556556e7",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",
