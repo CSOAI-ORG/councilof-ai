@@ -122,13 +122,30 @@ jobs:
                   "UNMEASURED signed coverage + input-schema + skeleton + pinned eval.yaml. Cite GET /api/gspc. Not a grade. No composite.",
               )
 
+          # Canon wording (owner ruling 27 Nov 2026) is totals.public_count paired with
+          # totals.separation_public_count, read from the live board at upload time and never
+          # typed here. If the read fails, the shell carries the pointer and no number.
+          import json, urllib.request, datetime
+          canon = []
+          try:
+              req = urllib.request.Request("https://councilof.ai/api/gspc", headers={"accept": "application/json", "user-agent": "csoai-hf-fin-shells/1"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  totals = json.load(r).get("totals") or {}
+              pc, sep = totals.get("public_count"), totals.get("separation_public_count")
+              if isinstance(pc, str) and isinstance(sep, str) and pc and sep:
+                  read_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+                  canon = [f"public_count: {json.dumps(pc, ensure_ascii=False)}",
+                           f"separation_public_count: {json.dumps(sep, ensure_ascii=False)}",
+                           f"public_count_read_at: {json.dumps(read_at)}"]
+          except Exception as e:
+              print("LIVE_TOTALS_UNREAD", type(e).__name__, str(e)[:160])
           generic = "\n".join([
               "# Hub listing is not a GSPC grade. Cite GET https://councilof.ai/api/gspc",
-              "# 22 axis · 22 measured · 0 UNMEASURED. Do not invent a percentage. Cite live totals.public_count.",
+              "# Quote totals.public_count with totals.separation_public_count at viewing time. Do not invent a percentage.",
               "# This dataset is a bank/home. A Hub listing is DISCOVERED, not MEASURED.",
               "name: gspc-hub-shell",
               "cite: https://councilof.ai/api/gspc",
-              'public_count: "22 axis · 22 measured"',
+              *canon,
               "hub_listing_is_not_a_grade: true",
               "do_not_invent_percentage: true",
               "never_llm_judge: true",
