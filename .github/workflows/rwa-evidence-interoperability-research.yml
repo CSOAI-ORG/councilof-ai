@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Two hundred and seventy-six Python including source-bound RWA exception routing controls
+      - name: Two hundred and ninety-five Python including pinned FINOS CDM7 and RWA H.I.M. candidate controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
       - name: One hundred and thirty-five JavaScript including independent RWA prospective-review receiver tests
         run: node --test research/rwa-evidence-sufficiency-2026-12-02/*.test.mjs
@@ -124,6 +124,22 @@ jobs:
           assert not pledge['production_authority'] and not pledge['asset_trade_or_customer_redemption_performed']
           print('CANDIDATE_ONLY: no unverified local decision may grant RWA financial authority')
           PY
+      - name: FINOS CDM7 model candidate fieldmap with no fabricated trade or settlement
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_finos_cdm7_fieldmap.py --root research/rwa-evidence-sufficiency-2026-12-02 --out /tmp/csoai-rwa-cdm7-evidence-sidecar.json
+          python3 - <<'PY'
+          import json
+          frozen=json.load(open('research/rwa-evidence-sufficiency-2026-12-02/rwa-finos-cdm7-fieldmap.json'))
+          frozen.pop('actual_finos_source_recheck',None)
+          replay=json.load(open('/tmp/csoai-rwa-cdm7-evidence-sidecar.json'))
+          assert replay==frozen
+          assert replay['cdm_model_version']=='7.0.0'
+          assert replay['proposed_business_terms']['trade_state'] is None
+          assert replay['proposed_business_terms']['settlement_event'] is None
+          assert replay['proposed_business_terms']['cash_leg'] is None
+          assert not any(replay['deliverable_gates'].values())
+          print('CDM7_CANDIDATE_FIELD_MAP_ONLY_NO_INSTITUTIONAL_EFFECT')
+          PY
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_product_smoke.py --live --out /tmp/csoai-rwa-public-product-readiness.json
@@ -148,3 +164,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_role_timeline.py --terms research/rwa-evidence-sufficiency-2026-12-02/rlusd-terms-2026-11-16-source-readback.json --report research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --out /tmp/rlusd-bank-role-timeline.json --live-occ
+
+      - name: Optional pinned FINOS original source readback (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_finos_cdm7_fieldmap.py --root research/rwa-evidence-sufficiency-2026-12-02 --out /tmp/csoai-rwa-finos-source-replay.json --live-source-check
