@@ -211,7 +211,7 @@ const getFrameworkGuideUrl = (id: string): string => {
 const faqs = [
   {
     question: "What is Council of AI?",
-    answer: "An independent AI measurement company — the independent measurement body for AI behaviour. We measure how an AI system behaves on our own published instruments, issue the result as an Ed25519-signed, hash-chained 3KB measurement card, and re-attest it over time. Not a certification body; not an observability tool.",
+    answer: "An independent AI measurement company — an independent UK company that measures AI behaviour. We measure how an AI system behaves on our own published instruments, issue the result as an Ed25519-signed, hash-chained 3KB measurement card, and re-attest it over time. Not a certification body; not an observability tool.",
   },
   {
     question: "What do I actually get?",
@@ -277,7 +277,7 @@ export default function NewHomeV2() {
                 transition={{ duration: 0.5 }}
                 className="mb-4 text-xs md:text-sm font-medium uppercase tracking-[0.2em] text-emerald-700"
               >
-                Council of AI — the independent measurement body for AI behaviour
+                Council of AI — an independent UK company that measures AI behaviour
               </motion.p>
 
               <motion.h1
@@ -1027,7 +1027,7 @@ export default function NewHomeV2() {
               <span className="text-slate-500"> makes our own model look bad.</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Anyone can publish a benchmark they win. The test of a measurement body is what it
+              Anyone can publish a benchmark they win. The test of a measurer is what it
               does with a result it does not like. Here is ours, on the same page as the one we
               are proud of.
             </p>
@@ -1132,7 +1132,7 @@ export default function NewHomeV2() {
               Six training arenas serve the same frozen items, marked by the same published key,
               and place you against the 29 AI models we measured on them. You see the statutory
               provision behind every answer, so you can argue with the key instead of trusting it.
-              It is training — we are a measurement body and we accredit nobody.
+              It is training — we measure and we accredit nobody.
             </p>
             <div className="flex flex-wrap gap-3">
               <a href="/arena/" className="inline-flex items-center rounded-lg bg-white px-5 py-3 font-semibold text-slate-900 hover:bg-slate-100">

@@ -295,7 +295,7 @@ def main() -> int:
             "Free-text author strings are carried as labels and never used to include or exclude."
         ),
         "entity_rule": (
-            "CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account. Every "
+            "MEOK is another trading name of CSOAI Ltd; CSOAI and MEOK AI Labs packages publish from one account. Every "
             "row carries `entity`, and the measurement artifact reports the estate total and each "
             "entity's share. Attribution labels a row; it never drops one. The earlier list "
             "dropped 29 MEOK-authored PyPI names and published the remainder as the estate's "

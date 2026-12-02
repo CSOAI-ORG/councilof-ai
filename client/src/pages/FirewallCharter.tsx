@@ -44,7 +44,7 @@ const PRINCIPLES: { title: string; body: string }[] = [
   {
     title: "7 · Corrections are published, never silently edited.",
     body:
-      "When we are wrong, the correction is appended and signed; the original stays. History is append-only. A measurement body that can quietly rewrite its own record is not a measurement body.",
+      "When we are wrong, the correction is appended and signed; the original stays. History is append-only. A measurer that can quietly rewrite its own record is not measuring anything.",
   },
 ];
 
@@ -84,7 +84,7 @@ export default function FirewallCharter() {
 
         <div className="mt-10 rounded-xl bg-emerald-600/5 border border-emerald-600/20 p-5">
           <p className="text-sm leading-relaxed text-gray-700">
-            <strong>Register.</strong> Council of AI is a measurement body, not a certification,
+            <strong>Register.</strong> Council of AI measures; it is not a certification,
             accreditation, or notified body. Measurement is not endorsement. Verification of any
             signed record is free forever, for everyone —{" "}
             <a href="/gspc-verify" className="font-semibold text-emerald-700 underline">

@@ -6,6 +6,7 @@
  * to a separately published measurement artifact.
  */
 
+import { Helmet } from "react-helmet-async";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -459,6 +460,8 @@ export default function GovernmentDashboard() {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-900 text-white py-20 relative overflow-hidden">
         {/* Background pattern */}

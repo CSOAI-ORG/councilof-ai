@@ -121,7 +121,7 @@ const OWN = { downloads_30d: rollUpRows(csoaiPackages().filter(isSelf), "downloa
 // labelled with its entity, and each entity's pair is its own. These four add up to `totals`
 // below (230 and 2000), which is exactly why `totals` is neither entity's figure.
 const byEntity = () => ({
-  rule: "CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account. The CSOAI and MEOK AI Labs figures are two figures and are never added.",
+  rule: "MEOK is another trading name of CSOAI Ltd. The CSOAI and MEOK AI Labs figures are two figures and are never added.",
   downloads_30d: {
     meok: { value: 80, covered: 250, attempted: 260, state: "PARTIAL", as_of: CENSUS_AS_OF },
     csoai: rollUpRows(csoaiPackages(), "downloads_30d"), // 120 over 300 of 312

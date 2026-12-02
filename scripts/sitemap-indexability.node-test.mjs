@@ -50,6 +50,23 @@ test('measured non-indexable and cross-canonical pages are absent', () => {
   }
 });
 
+// Site credibility audit 2026-12-01 (P0-4): internal, speculative and placeholder pages carry
+// noindex (meta tag, or the edge header for /native-panel/) and leave the sitemap.
+const auditNoindex20261201 = [
+  '/prosperity-fund/', '/jewels/master-catalogue/', '/government/', '/battlecards/', '/www-csoai-org-tombstone',
+  '/minds/', '/founding-council-agreement/', '/membership-agreement/', '/soai-pdca/', '/features/pdca-framework/',
+  '/pdca-simulator/', '/genai-mil', '/globe3d', '/tour-globe', '/j-space/', '/native-panel/', '/mcps/',
+  ...['ai-company', 'harness', 'humanoid-lab', 'interop-group', 'interpretability-group'].map((c) => `/leaderboards/${c}/`),
+];
+
+test('2026-12-01 audit: noindex pages are absent from the sitemap', () => {
+  assert.equal(auditNoindex20261201.length, 22);
+  for (const path of auditNoindex20261201) {
+    assert.ok(!listed.has(`https://councilof.ai${path}`), `delist ${path}`);
+    assert.ok(!listed.has(`https://councilof.ai${path.replace(/\/$/, '')}`), `delist ${path} (bare)`);
+  }
+});
+
 test('2026-11-17 crawl: noindex mirrors and canonical-elsewhere pages are absent', () => {
   assert.equal(observedNoindex20261117.length, 13);
   assert.equal(observedCanonicalElsewhere20261117.length, 8);

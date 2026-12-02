@@ -13,7 +13,6 @@ import FooterVerifyStrip from './FooterVerifyStrip';
 import FooterStats from './momentum/FooterStats';
 import AuthoritySignals from './AuthoritySignals';
 import MembershipStrip from './MembershipStrip';
-import { PAID_STEP_HREF, PAID_STEP_LINE } from './paidStep';
 import { useSiteChromeHidden } from '@/lib/osChrome';
 import { CONTACT_MAILBOX } from '@/lib/buying';
 
@@ -360,12 +359,8 @@ export function Footer() {
         {/* Find us / verify us — live platform logos + listings */}
         <FooterVerifyStrip />
 
-        <p data-paid-step="x402" className="text-muted-foreground text-xs text-center mt-4 mb-2">
-          {PAID_STEP_LINE}{" "}
-          <a href={PAID_STEP_HREF} className="text-primary underline underline-offset-2 hover:decoration-2">
-            GET {PAID_STEP_HREF}
-          </a>
-        </p>
+        {/* Site audit 2026-12-01 (P0-6): the x402 paid-step line left the global footer. The catalog
+            stays on /services/ and /agents/, where a reader looking for it will find it. */}
 
         {/*
           OWNER RULING 2026-09-22: the seven-stage funnel came out of the site chrome. Four of the
