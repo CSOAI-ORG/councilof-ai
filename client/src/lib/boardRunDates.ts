@@ -9,6 +9,13 @@
  * every MEASURED axis in the model family ("gspc") that is a deterministic-facts run rather than a
  * fleet comparison, whose name the line does not already carry, with the date read from that
  * axis. Nothing is typed; an axis whose date cannot be read is left out, never guessed.
+ *
+ * The subject axes (family "subject", kind "measured-subject": lab-practice, harness-fidelity,
+ * watchdog-ingest, …) joined the board after the signed line was written and are not named by it
+ * either, so until 2 Dec 2026 the line's newest date was effect-binding's while the board's newest
+ * measurement was a subject run (E2E walk 2026-12-02, finding 7). They are added as ONE clause,
+ * "subject axes <earliest> – <latest>" (a single date when they share one), with every date read
+ * from the axes themselves; the clause is left out when no subject axis carries a readable date.
  */
 type AxisLike = {
   axis?: unknown;
@@ -53,6 +60,28 @@ export function boardRunDates(data: BoardLike): string | null {
     const day = axisRunDate(a);
     if (day) extras.push(`${a.axis} ${day}`);
   }
-  const parts = [base, ...extras].filter((p) => p !== "");
+  const subject = subjectRunDates(axes, base);
+  const parts = [base, ...extras, ...(subject ? [subject] : [])].filter((p) => p !== "");
   return parts.length ? parts.join(" · ") : null;
+}
+
+/**
+ * The subject-axis runs as one dated clause, read from the axes: "subject axes 2026-10-28 – 2026-11-02",
+ * or "subject axes 2026-10-28" when every readable date is the same day. null when the signed line
+ * already speaks for them or no subject axis carries a date.
+ */
+export function subjectRunDates(axes: readonly AxisLike[], base = ""): string | null {
+  if (/\bsubject axes\b/.test(base)) return null;
+  const days = new Set<string>();
+  for (const a of axes) {
+    if (!a || typeof a !== "object") continue;
+    if (a.status !== "MEASURED" || a.family !== "subject" || a.kind !== "measured-subject") continue;
+    const day = axisRunDate(a);
+    if (day) days.add(day);
+  }
+  if (days.size === 0) return null;
+  const sorted = [...days].sort();
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  return first === last ? `subject axes ${first}` : `subject axes ${first} – ${last}`;
 }
