@@ -10,6 +10,7 @@ are GENERATED MIRRORS from this monorepo.
 - Do not ingest report text or personal data, route a real report, contact a reporter, or execute a remediation until source rights, privacy controls, a qualified human rota and case-specific authority are recorded.
 - Package rename: sovos-* → csoai-* (e.g. sovos_core → csoai_core)
 - Never git add -A (multi-lane)
+- Lane coordination, owner asks, lane requests and handoffs live in the private repo `CSOAI-ORG/councilof-ai-internal` (`from-public-repo/LANE_COORDINATION.md`, `from-public-repo/OWNER_ASKS.md`, `from-public-repo/LANE-REQUESTS/`). This repository is public: never write internal notes, key locations, credential state or agent disputes here; the root `.gitignore` blocks the old file names.
 - Deploy: **GHA on master only** (push to master triggers `deploy.yml`; direct wrangler is owner-only per DEPLOY-LOCK.md)
 
 ## Outside people's contact details never go into this repository
