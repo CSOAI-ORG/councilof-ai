@@ -75,9 +75,10 @@ describe("no mounted page hosts or advertises a MEOK product", () => {
 
   it("/ei3 states the boundary and stays UNMEASURED", () => {
     const c = stripComments(read("pages/EI3.tsx"));
-    expect(c).toContain("separate business");
+    // Audit 1 Dec 2026: MEOK is another trading name of CSOAI Ltd, not a separate business.
+    expect(c).toContain("another trading name of CSOAI Ltd");
     expect(c).toContain("UNMEASURED");
     const head = JSON.parse(read("data/seo-head.json")).components.EI3;
-    expect(head.description).toContain("separate business");
+    expect(head.description).toContain("CSOAI Ltd trading name");
   });
 });

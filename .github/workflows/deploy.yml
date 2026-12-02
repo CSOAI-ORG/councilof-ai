@@ -293,6 +293,13 @@ jobs:
           node scripts/brand-gate.mjs --selftest
           node scripts/brand-gate.mjs dist/client
 
+      # Site audit 2026-12-01 (P0-5): three published posts linked twelve paths on a developer's
+      # laptop (href="/Users/..."). build:client checks the sources; this checks the pages that ship.
+      - name: Local-path link gate — no href/src to /Users/… or file:// in the built pages
+        run: |
+          node scripts/local-path-link-gate.mjs --selftest
+          node scripts/local-path-link-gate.mjs --html dist/client
+
       # Runs AFTER prerender, so the rendered checks (one <main> per page, no raw enum keys in
       # primary copy, /status/index.html is a status page) see what a reader sees.
       - name: Content-promise gate — promises and destinations gated together

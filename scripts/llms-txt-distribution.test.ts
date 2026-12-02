@@ -186,7 +186,7 @@ describe("the producer prints a figure only when the home page would", () => {
     expect(lines[1]).toBe(`- CSOAI packages, without the 10 datasets our own services read, in the last 30 days: ${fmt(sumOf(others, "downloads_30d"))} gross downloads — state READ, ${others.length} of ${others.length} counters answered. Window: last 30 days, each registry over its own 30-day window. as_of ${asOf}.`);
     expect(lines[2]).toContain(`${fmt(sumOf(own, "downloads_all_time"))} gross downloads since first release — state READ, 10 of 10 counters answered; ${fmt(sumOf(own, "downloads_30d"))} in the last 30 days`);
     for (const w of WINDOWS) expect(sec, "CSOAI's figure with our own reads inside it").not.toContain(fmt(d.by_entity[w].csoai.value));
-    expect(lines[3]).toContain("MEOK AI Labs, a separate entity publishing from the same account, is counted on its own and never added to CSOAI's figures: 2,746,597 gross downloads since first release — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND");
+    expect(lines[3]).toContain("MEOK AI Labs packages (MEOK is another trading name of CSOAI Ltd) are counted on their own and never added to CSOAI's figures: 2,746,597 gross downloads since first release — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND");
     expect(lines[3]).toContain("228,554 in the last 30 days — state PARTIAL, 317 of 318 counters answered, so it is a LOWER BOUND");
     for (const total of ["3,852,241", "771,433", "3,637,118", "742,961"]) expect(sec).not.toContain(total);
     expect(sec).toContain("pypi `meok-.github-profile` (labelled meok) — http 404. Its value is null, never 0.");

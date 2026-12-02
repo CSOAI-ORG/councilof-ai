@@ -54,10 +54,23 @@ export default function HomeHero() {
             Independent AI measurement
           </p>
           <h1 id="home-hero-h">
-            We measure AI models and agents.
+            We measure AI models and agents.{" "}
             <br />
             <span>Check the evidence yourself.</span>
           </h1>
+          {/* Site audit 2026-12-01 (§4.1): the first body text says, in one plain paragraph, who runs
+              the site, where it is and what it measures. */}
+          <p className="hero-definition hp-hero-lede" data-testid="hero-definition">
+            Council of AI is the public name of CSOAI Ltd, a UK company (
+            <a href="https://find-and-update.company-information.service.gov.uk/company/16939677" rel="noopener noreferrer">
+              Companies House 16939677
+            </a>
+            ) founded in January 2026 by Nicholas Templeman. We test AI models and agents on fixed, published
+            question sets, grade the answers by a published rule rather than by another AI, and publish each
+            result with its test, sample size and date. Results are signed so anyone can check them for free,
+            and our own mistakes go in a public corrections ledger. We measure; we do not approve or accredit
+            anyone.
+          </p>
           <p className="hp-hero-lede" data-testid="hero-what-we-do">
             Look up measurements for AI models, agents and the systems they call.
             See the tests, their limits and any published corrections.

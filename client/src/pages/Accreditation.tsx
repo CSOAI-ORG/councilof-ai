@@ -106,7 +106,7 @@ export default function Accreditation() {
               AI Safety Training &amp; Attestation
             </h1>
             <p className="text-xl text-blue-100 mb-8">
-              CSOAI is a measurement body, not an accreditation authority. Our training paths lead to
+              CSOAI measures; it is not an accreditation authority. Our training paths lead to
               signed attestations aligned with the EU AI Act, NIST AI RMF, TC260 and ISO/IEC 42001 —
               measured against live regulatory text, never a substitute for accredited certification.
             </p>

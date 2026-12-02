@@ -7,7 +7,7 @@
 import { Link } from "wouter";
 import { Shield, CheckCircle, ArrowRight, ExternalLink } from "lucide-react";
 
-const DOCTRINE = `Council of AI (CSOAI Ltd, UK 16939677) is a measurement body. We issue
+const DOCTRINE = `Council of AI (CSOAI Ltd, UK 16939677) measures. We issue
 verified measurement credentials — 3KB Ed25519-signed cards that tell you how your AI
 behaved against frozen, published benchmarks. We do not fix the AI. We do not consult on
 remediation. We do not take a fee, a kickback, or equity from any remediation provider.
@@ -43,7 +43,7 @@ export default function RemediationPartners() {
       <section className="border-b border-gray-100 bg-gradient-to-b from-emerald-50 to-white">
         <div className="mx-auto max-w-4xl px-6 py-20">
           <span className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">
-            Measurement body, not a remediation shop
+            We measure; we do not remediate
           </span>
           <h1 className="mt-4 text-4xl font-black text-gray-900 sm:text-4xl">
             We measure.<br />

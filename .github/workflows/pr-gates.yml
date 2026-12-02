@@ -582,6 +582,17 @@ jobs:
           node scripts/node-engine-floor-gate.mjs --selftest
           node scripts/node-engine-floor-gate.mjs
 
+      # Site audit 2026-12-01 (P0-5): three published posts linked twelve paths on a developer's laptop
+      # (href="/Users/..."). This checks the page sources at review time; deploy.yml checks the built pages.
+      # It runs here rather than inside build:client so package.json (and the stamped SBOM pinned to it)
+      # does not change.
+      - name: Local-path link gate — no href/src to /Users/… or file:// in page sources
+        if: steps.scope.outputs.gated == 'true'
+        run: |
+          node scripts/local-path-link-gate.mjs --selftest
+          node scripts/local-path-link-gate.mjs client/src
+          node scripts/local-path-link-gate.mjs --html public
+
       # `scripts` joined this line on 2026-09-06. It was absent, and EIGHT test files under
       # scripts/ had therefore never run in CI - 1007 assertions, including the vocabulary gate
       # over docs/PROVABLE-ARCHIVE-METHOD.md and the outreach drafts, the EAS attestation

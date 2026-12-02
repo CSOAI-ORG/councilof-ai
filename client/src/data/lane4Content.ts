@@ -28,7 +28,7 @@ export const LANE4: Record<string, Lane4Page> = {
       },
       {
         q: "Is CSOAI a certification body?",
-        a: "No. CSOAI is a measurement body. You receive a signed, provision-anchored attestation record of measured behaviour. Accredited conformity certification requires a national accreditation chain, and we hold no such accreditation — we will not pretend otherwise.",
+        a: "No. CSOAI measures. You receive a signed, provision-anchored attestation record of measured behaviour. Accredited conformity certification requires a national accreditation chain, and we hold no such accreditation — we will not pretend otherwise.",
       },
       {
         q: "How current is the regulatory data behind the scores?",
@@ -199,7 +199,7 @@ export const LANE4: Record<string, Lane4Page> = {
     faq: [
       {
         q: "Does Council of AI certify AI systems?",
-        a: "No. CSOAI is a measurement body, not an accreditation authority or certification body. Accredited conformity certification requires a national accreditation chain (for example UKAS in the UK) and a certification body operating under ISO/IEC 17065 or 42006. We hold no such accreditation.",
+        a: "No. CSOAI measures; it is not an accreditation authority or certification body. Accredited conformity certification requires a national accreditation chain (for example UKAS in the UK) and a certification body operating under ISO/IEC 17065 or 42006. We hold no such accreditation.",
       },
       {
         q: "What do I receive instead of a certificate?",
