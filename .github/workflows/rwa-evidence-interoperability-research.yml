@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: One-hundred Python source, finance, authority and canonical event controls
+      - name: One hundred and eighty-eight Python scoped evidence, temporal and referee controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
-      - name: Seventy JavaScript independent source, ledger and event receiver tests
-        run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.test.mjs research/rwa-evidence-sufficiency-2026-12-02/rlusd_spine_receiver.test.mjs
+      - name: Ninety-one JavaScript independent source, ledger and cross-event graph tests
+        run: node --test research/rwa-evidence-sufficiency-2026-12-02/*.test.mjs
       - name: Bounded historical public-source replay without credentials
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_profile.py --live --out /tmp/csoai-rwa-sidecar-replayed.json
       - name: Second implementation checks four immutable public-source digests
@@ -60,6 +60,37 @@ jobs:
           assert b['state']=='PARTIAL' and b['signature'] is None
           print('EXACT_JCS_EVENT_ID',b['event_id'])
           PY
+      - name: Reproduce Oct 2026 issuer reserve arithmetic and scope (offline)
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_reserve_temporal.py --scope research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --rlusd research/rwa-evidence-sufficiency-2026-12-02/rlusd-actual-issuer-accountroot.json --out /tmp/rlusd-reserve-temporal.json
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_regulatory_status.py --manifest research/rwa-evidence-sufficiency-2026-12-02/rwa-regulatory-temporal-sources.json --out /tmp/rlusd-regulation-typed.json
+      - name: Three predeclared authored comparator policies (not an official GSPC grade)
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_three_arm_experiment.py --attestation research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --rlusd research/rwa-evidence-sufficiency-2026-12-02/rlusd-actual-issuer-accountroot.json --regulation research/rwa-evidence-sufficiency-2026-12-02/rwa-regulatory-temporal-sources.json --out /tmp/rlusd-three-arms.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('/tmp/rlusd-three-arms.json'))
+          assert x['n_cases']==30
+          assert x['real_source_bound_cases']==12 and x['authored_negative_controls']==18
+          assert [x['arms'][a]['false_clear'] for a in ('DIGEST_ONLY','AXIS_AND_SCOPE','REFEREE_AUTHORITY_AND_EFFECT')]==[22,13,0]
+          assert not x['official_gspc_measurement'] and x['human_participants']==0
+          print('AUTHOR_DESIGNED_FIXTURE_ONLY: zero clinical, bank or real-world safety-efficacy claims')
+          PY
+      - name: Council canonical JCS 3-event graph, partial and uncheckable
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_evidence_thread.py --attestation research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --rlusd research/rwa-evidence-sufficiency-2026-12-02/rlusd-actual-issuer-accountroot.json --regulation research/rwa-evidence-sufficiency-2026-12-02/rwa-regulatory-temporal-sources.json --accountroot-event research/rwa-evidence-sufficiency-2026-12-02/rlusd-spine-partial-evidence-event.json --fabric packages/evidence-fabric/event.py --out /tmp/rlusd-proof-graph.json
+          node research/rwa-evidence-sufficiency-2026-12-02/rwa_temporal_graph_receiver.mjs --thread /tmp/rlusd-proof-graph.json
+          python3 - <<'PY'
+          import json
+          original=json.load(open('research/rwa-evidence-sufficiency-2026-12-02/rwa-rlusd-evidence-thread.json'))
+          replay=json.load(open('/tmp/rlusd-proof-graph.json'))
+          assert original['thread']['graph_plain_jcs_sha256_not_merkle']==replay['thread']['graph_plain_jcs_sha256_not_merkle']
+          assert [x['event_id'] for x in original['events']]==[x['event_id'] for x in replay['events']]
+          assert [x['state'] for x in replay['events']]==['PARTIAL','PARTIAL','UNCHECKABLE']
+          assert all(x['signature'] is None for x in replay['events'])
+          assert not replay['thread']['asset_transfer'] and replay['thread']['scitt_receipt'] is None
+          print('THREE_CANONICAL_EVENTS_AND_UNSIGNED_SCOPE_GRAPH_REPRODUCED')
+          PY
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_product_smoke.py --live --out /tmp/csoai-rwa-public-product-readiness.json
@@ -69,3 +100,8 @@ jobs:
         run: |
           python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_issuer_ledger.py --live --out /tmp/csoai-rlusd-issuer-public.json
           node research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.mjs --report /tmp/csoai-rlusd-issuer-public.json --live
+
+      - name: Optional live original October PDF integrity (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_reserve_temporal.py --scope research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --rlusd research/rwa-evidence-sufficiency-2026-12-02/rlusd-actual-issuer-accountroot.json --out /tmp/rlusd-pdf-source-hash.json --fetch-pdf
