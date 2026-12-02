@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="See how a small team can record a changed quote, hand over AI-assisted work or review an AI supplier change with the Council of AI Evidence Pilot.">
+  <meta name="description" content="Compare files and verify public evidence for free. Organisations can arrange annual claim monitoring and human review. Agents can request individual artefacts over x402.">
   <title>Evidence Membership | Council of AI</title>
   <link rel="canonical" href="https://councilof.ai/pilots/agent-authority/membership/">
   <link rel="stylesheet" href="./membership.css">
@@ -19,15 +19,37 @@
           <p class="kicker">Evidence Membership</p>
           <h1>Show customers what changed and who checked it.</h1>
           <p class="lede">Keep a dated record when an AI-assisted quote, client deliverable or supplier claim changes. Give the people relying on it a clear answer and a way to raise a mistake.</p>
-          <div class="actions"><a class="button primary" href="#business-examples">See business examples</a><a class="button light" href="#replay">Try the charter replay</a><a class="button light" href="https://councilof.ai/contact/?arm=pilot">Discuss a pilot</a></div>
+          <div class="actions"><a class="button primary" href="./file-check.html">Check two files for free</a><a class="button light" href="#annual">Explore annual membership</a></div>
         </div>
-        <aside aria-label="Pilot workflow" class="workflow">
+        <aside aria-label="Claim review workflow" class="workflow">
           <h2>From claim to decision</h2>
           <ol><li><strong>Capture</strong><span>Pin the exact claim and source version.</span></li>
             <li><strong>Re-check</strong><span>Read the source again or replay its test.</span></li>
             <li><strong>Review</strong><span>Keep, correct or hold the claim, with reasons.</span></li>
             <li><strong>Deliver</strong><span>Send a verifiable record with its history.</span></li></ol>
         </aside>
+      </div>
+    </section>
+    <section class="shell section" id="membership-options" aria-labelledby="options-heading">
+      <h2 id="options-heading">Choose how you use the evidence</h2>
+      <div class="member-options">
+        <article class="offer-note" id="free">
+          <h3>Free membership</h3>
+          <p>For small businesses, self-employed people and researchers. Compare two files on your device, download the result, or verify a published Council record. Start immediately without an account or wallet.</p>
+          <a class="button light" href="./file-check.html">Compare my files</a>
+          <div class="resource-links"><a href="/gspc-verify/">Verify a Council record</a><a href="#replay">Replay the charter test</a></div>
+        </article>
+        <article class="offer-note" id="annual">
+          <h3>Annual organisation membership</h3>
+          <p>Give us the claims your team relies on. Agree one yearly fee, the sources, the re-check schedule and a named reviewer. Receive a baseline, change reports, reviewed corrections and a portable evidence pack.</p>
+          <a class="button primary" href="/contact/?arm=council-membership&amp;source=evidence">Request an annual quote</a>
+          <p class="fine">The written scope sets the annual fee, review capacity and renewal terms before you order.</p>
+        </article>
+      </div>
+      <div class="machine-option" id="x402">
+        <h3>Need one artefact through an API?</h3>
+        <p>Use x402 with either membership or on its own. Preview the resource, read its current USDC quote, then choose whether to pay for that request. Verification stays free.</p>
+        <div class="resource-links"><a href="/api/coverage-evidence?asset=tether&amp;preview=1">Open a free API preview</a><a href="/api/coverage-evidence?asset=tether">Read the x402 quote</a><a href="/.well-known/x402.json">Agent catalogue</a></div>
       </div>
     </section>
     <section class="shell section" id="business-examples" aria-labelledby="business-heading">
@@ -92,8 +114,9 @@
           </details>
           <h3>Canadian federal legislation</h3>
           <p id="coverage-canada"></p><a id="canada-index" hidden>Inspect the bilingual section index</a>
-          <h3>International AI policies</h3>
+          <h3>Japanese law</h3>
           <p id="coverage-japan"></p><a id="japan-index" hidden>Inspect the Japanese XML article index</a>
+          <h3>International AI policies</h3>
           <p id="coverage-policies"></p><a id="policies-index" hidden>Inspect the OECD.AI policy index</a>
           <h3>Reaction record</h3><p id="coverage-reaction"></p>
         </div>
@@ -101,15 +124,7 @@
         <div class="resource-links"><a href="/mechanism/frozen-live-comparison.json">Comparison file</a><a href="/mechanism/regulatory-reaction.json">Reaction file</a><a href="/interop/frozen-provision-hashes.json">Frozen manifest</a><a href="/interop/constitutional-charter-gspc-layer0-crosswalk-v1.json">Charter and GSPC crosswalk</a></div>
       </div>
     </section>
-    <section class="offer">
-      <div class="shell section offer-grid">
-        <div><p class="kicker">For small businesses, agencies and assurance teams</p><h2>Start with one decision.</h2>
-          <p class="description">Bring one workflow or release and up to ten claims to check. Agree the sources and the re-check. The evidence pack shows what changed, the reviewer’s decision and any points still open.</p>
-          <a class="button primary" href="https://councilof.ai/contact/?arm=pilot">Discuss one workflow</a></div>
-        <div class="offer-note"><h3>Continue with membership</h3><p>If the same checks recur, agree a monthly schedule for up to thirty claims. Receive a change report and human review of material changes. Confirm scope, fees and review capacity in writing.</p>
-          <a href="https://councilof.ai/claim-maintenance/">Read Claim Maintenance</a></div>
-      </div>
-    </section>
+
   </main>
   <footer class="shell footer"><span>Operated by CSOAI Ltd</span><a href="https://councilof.ai/challenge/">Challenge a finding</a><a href="https://councilof.ai/corrections/">Corrections ledger</a></footer>
 </body>
