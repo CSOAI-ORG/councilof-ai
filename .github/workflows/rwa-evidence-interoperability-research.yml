@@ -1,0 +1,45 @@
+name: RWA Evidence Interoperability Research QA
+
+on:
+  pull_request:
+    paths:
+      - "research/rwa-evidence-sufficiency-2026-12-02/**"
+      - ".github/workflows/rwa-evidence-interoperability-research.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-and-public-source-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Thirty-two Python measurement scope and negative-control tests
+        run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_rwa_profile.py" -v
+      - name: Twenty-two JavaScript receiver and refusal tests
+        run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs
+      - name: Bounded historical public-source replay without credentials
+        run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_profile.py --live --out /tmp/csoai-rwa-sidecar-replayed.json
+      - name: Second implementation checks four immutable public-source digests
+        run: node research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.mjs --report /tmp/csoai-rwa-sidecar-replayed.json --live
+      - name: No fictitious signed or financial service accepted
+        run: |
+          python3 - <<'PY'
+          import json
+          p=json.load(open('/tmp/csoai-rwa-sidecar-replayed.json'))
+          assert p['research_reconciliations']['buidl_candidate']['state']=='HOLD_INSTITUTIONAL_EVIDENCE_INCOMPLETE'
+          assert p['interoperability']['scitt']['transparency_service_receipt'] is None
+          assert p['meok_layer_o']['execution_authority'] is False
+          assert p['gspc']['new_board_measurement'] is False
+          print('SAFE_RESEARCH_ONLY: no title, settlement, human mandate or SCITT receipt issued')
+          PY
