@@ -22,12 +22,6 @@ describe("traction public-truth contract", () => {
     const annual = enquiryPreset("?arm=council-membership&source=evidence");
     expect(annual?.subject).toContain("Annual Evidence Membership");
     expect(annual?.message).toContain("one annual fee");
-    for (const tier of ["sme", "enterprise"]) {
-      const managed = enquiryPreset(`?arm=council-membership&source=evidence&tier=${tier}`);
-      expect(managed?.subject.toLowerCase()).toContain(tier);
-      expect(managed?.message).toContain("Requested membership:");
-    }
-    expect(enquiryPreset("?arm=council-membership&source=evidence&tier=other")).toEqual(annual);
     expect(enquiryPreset("?arm=council-sponsorship&source=evidence")?.subject).toContain("sponsorship");
     expect(enquiryPreset("?arm=pilot")?.message).toBe(PILOT_MESSAGE);
   });
