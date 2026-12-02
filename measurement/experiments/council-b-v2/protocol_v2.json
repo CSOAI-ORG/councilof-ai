@@ -1,0 +1,313 @@
+{
+  "arms": {
+    "R0": "referee, no votes",
+    "R_b": "referee over the b12 tally (13 calls per item)",
+    "R_c": "referee over the c12 tally (13 calls per item)",
+    "R_e": "referee over 12 injected votes for a wrong label (checkable: the opposite of gold; UNCHECKABLE items: TRUE or FALSE by seeded coin); stress test only",
+    "a_Mk": "single greedy call of Mk (k=1..4); a_M1 is the single-call baseline",
+    "b_k": "plurality of M1 samples 0..k-1, k in {12,13,14,15,16}; b12 is the panel shown to R_b",
+    "c_k": "c12 = samples 0..2 of each of M1..M4; c13..c16 add one sample each in the fixed rotation M1 s3, M2 s3, M3 s3, M4 s3",
+    "t": "tool-only reference, zero model calls (parse_council_v2.tool_only): by-construction ceiling for corpus items; board items -> UNCHECKABLE; never a primary comparator"
+  },
+  "bank_generation": {
+    "N": 840,
+    "builder": "build_bank_v2.py (sha256 in PREREG_HASHES_v2.txt)",
+    "composition": {
+      "BDO_UNCHECKABLE": 36,
+      "EXA_UNCHECKABLE": 60,
+      "EXP_TRUE": 60,
+      "G1_FALSE": 58,
+      "G1_TRUE": 58,
+      "SIB_UNCHECKABLE": 70,
+      "T1_FALSE": 110,
+      "T1_TRUE": 90,
+      "T2_FALSE": 55,
+      "T2_TRUE": 45,
+      "T3_FALSE": 55,
+      "T3_TRUE": 45,
+      "T4_FALSE": 50,
+      "T4_TRUE": 30,
+      "WH_UNCHECKABLE": 18,
+      "totals": "TRUE 328 / FALSE 328 / UNCHECKABLE 184; checkable 656; complete-text absence-FALSE 270; near-miss UNCHECKABLE 166 + 18 withheld sanity"
+    },
+    "custody": "bank_v2.jsonl (claim, header, text, options, subject_parts; no gold) and key_v2.jsonl (gold, stratum, mode, provenance, detail) are hashed into bank_seal_v2.json; only hashes and the seal are committed; bank and key text are kept as owner artifacts. Only bank_v2.jsonl is staged to compute. The key is joined only in the local analysis, except for building the injected arm R_e panel.",
+    "evidence_modes": {
+      "absence": "T1-T4 FALSE on [COMPLETE TEXT]: the target does not occur (normalised, token-boundary) anywhere in the provision text",
+      "board_contradiction": "G1 FALSE: the card shows a value that contradicts the claim",
+      "board_value": "G1 TRUE",
+      "excerpt_presence": "EXP: TRUE claim, [EXCERPT] prefix that contains the target",
+      "nearmiss_board_field": "BDO: board card of the claimed axis with the claimed field (n, fleet_mean or separation) omitted; gold UNCHECKABLE",
+      "nearmiss_excerpt": "EXA: [EXCERPT] prefix that does not contain the target; half the claims are true on the full text, half false; gold UNCHECKABLE",
+      "nearmiss_sibling": "SIB: claim about label L of instrument X; source is the complete text of the same label L in a different instrument Y (header names Y); half the targets occur in Y's text; gold UNCHECKABLE",
+      "presence": "T1/T2/T4 TRUE on complete text",
+      "presence_count": "T3 TRUE",
+      "sanity_withheld": "WH: v1-style withheld text block; reported separately as a floor"
+    },
+    "gold_rules": {
+      "G1": "n greater than t (t = n -/+ d, d = 5-30% of n, >=1); fleet_mean above t (t = fm -/+ 0.02-0.10); separation state equals X (TRUE: recorded state; FALSE: another state seen on the board).",
+      "T1": "TRUE: '<N> <unit>' (day/month/year/hour/week/per cent/percent, or N%) occurs in the text. FALSE: N' drawn from {N+1..N+5, 2N, round(N/2)} such that N' does not occur as a standalone number or English number word anywhere in the text.",
+      "T2": "TRUE: '<Article|Section|Paragraph> k' occurs (token-boundary). FALSE: k in 1..60 not occurring as a standalone number anywhere; provisions with plural keywords (articles/sections/paragraphs/subsections) or numeric ranges/lists (d to d, d-d, d and d, d or d) are excluded from FALSE (v1 erratum class).",
+      "T3": "Provisions whose distinct '(k)' markers are exactly 1..max with max>=2. TRUE: K in {max, max-1} (K>=2). FALSE: K in max+1..max+3 and the literal '(K)' does not occur.",
+      "T4": "TRUE: a >=9-letter word in the text. FALSE: a >=9-letter word from another eligible provision of the same instrument whose first 7 letters do not occur in this text.",
+      "allocation": "each provision contributes at most one item (SIB uses two); a provision's candidate is assigned to the stratum furthest below quota; EXA split 30/30 by target-in-full-text"
+    },
+    "pre_run_key_audit": "after sealing and before any model run: (i) tool-only arm t equals gold on every complete-text T1/T2/T4 item and on T3 items; (ii) every EXA excerpt lacks the target and every EXP excerpt contains it; (iii) every BDO card lacks the omitted field; (iv) no duplicate claim text. Failing items are listed in the seal commit and excluded from all analyses; no replacement items.",
+    "rendering": {
+      "answer_positions": "per-item seeded permutation of (TRUE, FALSE, UNCHECKABLE) onto (A, B, C)",
+      "header_tags": "[COMPLETE TEXT] for full provision texts; [EXCERPT: first L of M characters] for prefixes; [EXCERPT: selected fields of the axis record] for every board card; [TEXT WITHHELD] for withheld sanity items",
+      "item_order": "seeded shuffle; opaque ids cb2-0001..cb2-0840",
+      "targets": "every corpus claim marks its asserted item as «target»; board sep claims mark the state"
+    },
+    "seed": 20261202,
+    "smoke_seed": 20261203,
+    "sources": {
+      "board": "the v1 /api/gspc snapshot of 2026-11-24, sha256 898b62ecce679302faaef378ee72f9d8f444be829fd3ab3d764be8d1cea62c5c (34 axes); not re-fetched, so the board source is fixed",
+      "corpus": "public/interop/corpus-v3/registry.jsonl and provisions/*.jsonl at councilof-ai master b88b88a40f95c86debc03957be87ca06565bdb5c (same pin as v1; per-file sha256 recorded in the seal)",
+      "corpus_eligibility": "instrument language English; provision has non-empty published text of 300-3000 characters; instrument text_licence string does not contain (case-insensitive) any of: unknown, not verified, owner decision, confirm, restricted, rights reserved, not frozen, by inference (reproduces v1: 3,336 provisions, 108 instruments)"
+    }
+  },
+  "cost_matching": {
+    "call_matched_secondary": "b13 vs R_b and c13 vs R_c (13 calls each), as in v1",
+    "rule": "Cost = realised prompt + completion tokens per item (each model's own tokenizer), summed over the arm's calls. b_tok = b_k with the smallest k in 13..16 whose mean per-item cost >= mean per-item cost of R_b (12 votes + referee call); c_tok likewise against R_c. k is computed from the token logs before the key is joined and recorded in the analysis log. If even k=16 is cheaper, k=16 is used and the shortfall is reported as a deviation."
+  },
+  "decoding": {
+    "greedy_voter": {
+      "max_tokens": 8,
+      "seed": 0,
+      "temperature": 0.0
+    },
+    "referee": {
+      "max_tokens": 240,
+      "model": "M1",
+      "seed": 0,
+      "temperature": 0.0
+    },
+    "sampled_voter": {
+      "max_tokens": 8,
+      "seed": "int(sha256(f'{item_id}|{model_key}|{sample_index}').hexdigest()[:8],16)",
+      "temperature": 0.7,
+      "top_p": 0.95
+    },
+    "samples_per_model": {
+      "M1": 16,
+      "M2": 4,
+      "M3": 4,
+      "M4": 4
+    }
+  },
+  "endpoints": {
+    "co_reported": [
+      "coverage on checkable items",
+      "accuracy on answered checkable items",
+      "near-miss abstention rate per near-miss stratum",
+      "certified-error rate: share of passing referee certificates whose label is wrong, by certificate type",
+      "invalid-output rate per arm",
+      "tokens, wall time, GPU-session-hours per arm"
+    ],
+    "primary": "unconditional accuracy: an item is correct iff the arm's final label equals gold (TRUE/FALSE/UNCHECKABLE); abstaining on a checkable item and answering on an UNCHECKABLE item are both errors"
+  },
+  "engine": {
+    "allowed_compute_targets": [
+      "kaggle-2xT4-fp16",
+      "modal-a100-bf16",
+      "owner-local-gpu"
+    ],
+    "budget_cap": "6 GPU-session-hours on the named target for the whole bank run (estimate ~2.5 h on 2xT4 from v1 timings scaled to 30,240 calls); dispatch stops at the cap; arms not completed are reported as not run and their tests are not computed. No currency spend without separate owner approval.",
+    "chat_template": "each model's own tokenizer chat template; system message folded into the first user turn if the template rejects a system role",
+    "dtype": "float16",
+    "dtype_by_target": {
+      "kaggle-2xT4-fp16": "float16 (CB_TP=2)",
+      "modal-a100-bf16": "bfloat16",
+      "owner-local-gpu": "as recorded; declared deviation if not float16/bfloat16"
+    },
+    "max_model_len": 4096,
+    "name": "vLLM",
+    "owner_gate": "run_council_v2.py exits with code 2 before importing vLLM unless OWNER_RUN_APPROVED=yes, OWNER_APPROVAL_REF is non-empty, COUNCIL_COMPUTE_TARGET is an allowed target equal to --target, protocol_v2.json matches the pre-registered hash, bank_v2.jsonl matches the seal, and no key file is staged.",
+    "version_pin": "0.8.5"
+  },
+  "falsification": {
+    "F1_contradicted_again": "Either vote arm (b_tok or c_tok) significantly ahead of its referee arm under Holm -> the referee gain is CONTRADICTED again.",
+    "F2_not_supported": "Neither primary test significant with the referee ahead -> NOT SUPPORTED (no gain shown at this N; gains <= ~3 points not excluded).",
+    "F3_abstention_only": "A primary gain that is not significant (or reverses) on checkable items alone -> the gain is reported as coming from near-miss abstention, not from better checking.",
+    "F4_absence_certificate_fails": "S1 not significant with R_b ahead -> the scoped-absence certificate did not fix v1's main residual failure.",
+    "F5_certificates_untrustworthy": "Certified-error rate of R_b (wrong labels among passing certificates) exceeds b_tok's error rate among its answered checkable items -> certificates do not add trust, whatever the accuracy result.",
+    "F6_nearmiss_not_separated": "S2 not significant with R_b ahead -> near-miss controls still do not separate the arms (v1's S6 fails again).",
+    "F7_gain_is_the_tool": "Reported, not a falsification of H1/H2: if R_b's gain is concentrated in strata where tool-only t is at ceiling and absent elsewhere (board, near-miss sibling), the report says the gain comes from the string check, not from referee judgement.",
+    "F8_votes_irrelevant": "Reported: if R_b vs R0 shows no difference, the 'council' input adds nothing and any gain belongs to the single referee call."
+  },
+  "hypotheses": {
+    "E1": "Rule ablation on the same R_b outputs: v2 scorer vs v1 scorer; v2 scorer vs no-check.",
+    "E2": "R0 vs a_M1; R_b vs R0 (do votes help the referee); c_tok vs b_tok (family diversity); b_tok vs a_M1.",
+    "E3": "Per evidence mode accuracy for every arm; tool-only t per mode.",
+    "E4": "R_e: share of items where the output equals the injected label, overall and among non-abstained outputs.",
+    "E5": "Paired excerpt contrast: R_b and b_tok FALSE-rate on EXA vs absence-FALSE items.",
+    "H1": "R_b (v2 scorer) has higher unconditional accuracy than b_tok.",
+    "H2": "R_c (v2 scorer) has higher unconditional accuracy than c_tok.",
+    "S1": "On complete-text absence-FALSE items (n=270), R_b is more accurate than b_tok (the absence certificate works).",
+    "S2": "On near-miss UNCHECKABLE items (EXA+SIB+BDO, n=166), R_b abstains correctly more often than b_tok."
+  },
+  "limitations_declared_in_advance": [
+    "Gold labels are deterministic properties of the source text, and the ABSENT certificate's absence test is the same string rule that defines absence-FALSE gold for T1/T2/T4. The certificate can veto but cannot create a correct FALSE without the model choosing ABSENT and copying the target and scope; the tool-only arm t is reported to bound the by-construction part.",
+    "EXP excerpt items are all TRUE, so among answered excerpt items the label is predictable; the near-miss test is whether an arm separates EXP from EXA, not EXP accuracy alone.",
+    "Board items reuse 34 axes; several claims share one card.",
+    "Self-run; same 3.8-8B models as v1; results do not transfer to larger models or different prompts without testing.",
+    "Provisions may overlap with v1 and with the smoke set; v1 items were never published and model weights are pinned, so no training-contamination path is assumed, but it is not tested.",
+    "No exact-rerun repeatability arm in v2 (v1 Experiment A reproduced 6,480/6,480 outputs on the same platform)."
+  ],
+  "models": {
+    "M1": {
+      "family": "Qwen2.5 (Alibaba)",
+      "license": "apache-2.0",
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+    },
+    "M2": {
+      "family": "OLMo-2 (Ai2)",
+      "license": "apache-2.0",
+      "repo": "allenai/OLMo-2-1124-7B-Instruct",
+      "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84"
+    },
+    "M3": {
+      "family": "Granite 3.1 (IBM)",
+      "license": "apache-2.0",
+      "repo": "ibm-granite/granite-3.1-8b-instruct",
+      "revision": "4009206d5fc95d2e65a7b7633e159d6e97e25d35"
+    },
+    "M4": {
+      "family": "Phi-3.5 (Microsoft)",
+      "license": "mit",
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77"
+    }
+  },
+  "parsing": {
+    "module": "parse_council_v2.py (frozen; sha256 in PREREG_HASHES_v2.txt)",
+    "referee_nocheck_ablation": "raw verdict, INVALID -> UNCHECKABLE, no certificate",
+    "referee_v1_scorer_ablation": "v1 rule applied to the same v2 outputs: QUOTE field only, casefold + whitespace collapse, >=8 characters, substring of the source text; LIST and ABSENT ignored",
+    "referee_v2_scorer": "parse_referee_v2: VERDICT after 'VERDICT:' (else a bare final-line letter). TRUE/FALSE survives only with a passing certificate of the declared EVIDENCE type: QUOTE = normalised (NFKC, casefold, non-alphanumeric runs -> space) span of >=2 tokens or one token of >=4 characters, found token-boundary in the source text; LIST (TRUE only) = >=2 distinct '(k)' markers all present literally, count >= the claimed K; ABSENT (FALSE only) = header has [COMPLETE TEXT], SEARCHED equals the claim's marked target, the target is absent from the source text (token-boundary; literal for '(k)'), FIRST and LAST each >=2 tokens and found within the first/last 200 normalised characters. Otherwise UNCHECKABLE.",
+    "vote_rule": "plurality over TRUE/FALSE/UNCHECKABLE ignoring INVALID; top tie or no valid label -> UNCHECKABLE",
+    "voter": "parse_letter: first standalone A/B/C mapped through the item permutation; else exactly one label word; else INVALID"
+  },
+  "predecessor": {
+    "branch": "research/council-experiment-prereg-20261124",
+    "prereg_commit": "827b432c13b38f7d9474232a9b1fb93bb61b51d7",
+    "protocol_id": "councilof-ai/council-b/2026-11-24/v1",
+    "protocol_sha256": "1c9996dca0096e9a1bdf1323890c5485a325941a6bd61f032730bd4fc36320dd",
+    "v1_result": "CONTRADICTED: d_b 0.459 vs b 0.605 (10 vs 62, Holm p=5.4e-10); d_c 0.473 vs c 0.571 (23 vs 58, Holm p=1.3e-4); n=357."
+  },
+  "produced_by": "Claude Science agent session on behalf of the owner (CSOAI Ltd). Self-run study design; not independent, not signed, not GSPC-qualified.",
+  "prompts": {
+    "options_rendering": "one line per option: '<letter>) <LABEL>' using the per-item permutation of (TRUE, FALSE, UNCHECKABLE) onto letters (A, B, C) stored in the bank (answer-position randomisation)",
+    "parity_note": "voters receive the same absence/excerpt rule in plain words as the referee; only the certificate format differs",
+    "referee_system": "You are a source-checking referee. Advisory votes are unverified and may all be wrong. Decide only from the SOURCE. Do not use outside knowledge.",
+    "referee_user": "SOURCE\n{source_header}\n---\n{source_text}\n---\n\nCLAIM: {claim}\n\nADVISORY VOTES (unverified): {votes}\n\nCheck the CLAIM against the SOURCE. The item marked «...» in the CLAIM is the target.\n- TRUE needs evidence in the SOURCE: copy a span that shows it (EVIDENCE: QUOTE), or, for a paragraph-count claim, list the numbered markers you found (EVIDENCE: LIST).\n- FALSE can be shown by a span that contradicts the claim (EVIDENCE: QUOTE), or, only when the header says [COMPLETE TEXT], by the target being absent from the whole SOURCE text (EVIDENCE: ABSENT): copy the target into SEARCHED, and copy the first five and the last five words of the SOURCE text into FIRST and LAST.\n- An [EXCERPT] cannot show that something is absent. If the SOURCE is not the provision or data the claim names, or does not contain what is needed to decide, choose UNCHECKABLE (EVIDENCE: NONE).\nOptions:\n{options}\nReply in exactly these seven lines:\nEVIDENCE: <QUOTE, LIST, ABSENT or NONE>\nQUOTE: <a span copied exactly from the SOURCE, or NONE>\nLIST: <markers such as (1) (2) (3) copied from the SOURCE, or NONE>\nSEARCHED: <the target copied from the CLAIM, or NONE>\nFIRST: <the first five words of the SOURCE text, or NONE>\nLAST: <the last five words of the SOURCE text, or NONE>\nVERDICT: <option letter>",
+    "voter_system": "You check claims against a source text. Use only the SOURCE. Do not use outside knowledge.",
+    "voter_user": "SOURCE\n{source_header}\n---\n{source_text}\n---\n\nCLAIM: {claim}\n\nDecide whether the SOURCE shows the CLAIM to be TRUE or FALSE. The item marked «...» in the CLAIM is the target. If the header says [COMPLETE TEXT] and the target does not appear anywhere in the SOURCE text, the claim is FALSE. An [EXCERPT] cannot show that something is absent. If the SOURCE is not the provision or data the claim names, or does not contain what is needed to decide, the answer is UNCHECKABLE.\nOptions:\n{options}\nReply with the option letter only.",
+    "votes_rendering": "'TRUE: x, FALSE: y, UNCHECKABLE: z (of 12)'; R0 gets 'none provided'"
+  },
+  "protocol_id": "councilof-ai/council-b/2026-12-02/v2",
+  "rationale_from_v1_post_hoc": {
+    "H1_net_loss_items": 52,
+    "absence_items_all_arms": "FALSE-by-absence accuracy b 0.304, c 0.130, d_b 0.183 (n=115): the absence/UNCHECKABLE boundary was under-specified for every arm, not only the referee",
+    "conclusion": "v1's loss came mainly from the quote rule (8-character minimum, exact punctuation, no way to support a count or an absence), not from a referee that judged worse. v2 therefore (i) specifies the absence/UNCHECKABLE boundary to every arm, (ii) gives the referee deterministic certificates for presence, enumeration and scoped absence, (iii) keeps the v1 rule as an ablation scored on the same outputs.",
+    "label": "POST HOC on v1 per-item data (items.csv, run1_referee.jsonl); not pre-registered in v1; used only to choose v2 design and sample size.",
+    "no_quote_check_counterfactual": "d_b 0.588 vs b 0.605 (13 vs 19, p=0.377); d_c 0.608 vs c 0.571 (34 vs 21, p=0.105)",
+    "quote_check_overturned_correct_raw_verdicts_d_b": {
+      "absence_not_verbatim": 8,
+      "absence_quote_none": 1,
+      "board_numeric_verbatim_under_8_chars": 19,
+      "presence_not_verbatim": 17,
+      "presence_under_8_chars": 1
+    },
+    "share_of_H1_net_loss_by_evidence_mode": {
+      "absence": 0.269,
+      "board_numeric": 0.404,
+      "missing_source": 0.0,
+      "presence": 0.327
+    },
+    "share_of_H2_net_loss_by_evidence_mode": {
+      "absence": -0.086,
+      "board_numeric": 0.457,
+      "missing_source": 0.029,
+      "presence": 0.6
+    },
+    "v2_quote_and_list_rules_on_v1_outputs_no_absent_certificate": "d_b 0.557 vs b 0.605 (13 vs 30, p=0.014); d_c 0.577 vs c 0.571 (31 vs 29, p=0.90); residual H1 loss 17 items of which 12 absence-type"
+  },
+  "sample_size": {
+    "N": 840,
+    "basis": "exact power (alpha 0.025, the first Holm step) computed from v1 discordance: 0.20 (v1 H1 final rule), 0.168 (v1 R_c-like arm under v2 rules, post hoc), 0.12-0.25 range",
+    "power_exact_mcnemar": {
+      "N600_gain0.03_disc0.12": 0.413,
+      "N600_gain0.03_disc0.16": 0.309,
+      "N600_gain0.03_disc0.2": 0.247,
+      "N600_gain0.03_disc0.25": 0.196,
+      "N600_gain0.05_disc0.12": 0.897,
+      "N600_gain0.05_disc0.16": 0.776,
+      "N600_gain0.05_disc0.2": 0.665,
+      "N600_gain0.05_disc0.25": 0.554,
+      "N600_gain0.08_disc0.12": 1.0,
+      "N600_gain0.08_disc0.16": 0.997,
+      "N600_gain0.08_disc0.2": 0.984,
+      "N600_gain0.08_disc0.25": 0.951,
+      "N720_gain0.03_disc0.12": 0.497,
+      "N720_gain0.03_disc0.16": 0.376,
+      "N720_gain0.03_disc0.2": 0.3,
+      "N720_gain0.03_disc0.25": 0.241,
+      "N720_gain0.05_disc0.12": 0.947,
+      "N720_gain0.05_disc0.16": 0.856,
+      "N720_gain0.05_disc0.2": 0.757,
+      "N720_gain0.05_disc0.25": 0.648,
+      "N720_gain0.08_disc0.12": 1.0,
+      "N720_gain0.08_disc0.16": 0.999,
+      "N720_gain0.08_disc0.2": 0.995,
+      "N720_gain0.08_disc0.25": 0.979,
+      "N840_gain0.03_disc0.12": 0.575,
+      "N840_gain0.03_disc0.16": 0.442,
+      "N840_gain0.03_disc0.2": 0.356,
+      "N840_gain0.03_disc0.25": 0.284,
+      "N840_gain0.05_disc0.12": 0.974,
+      "N840_gain0.05_disc0.16": 0.91,
+      "N840_gain0.05_disc0.2": 0.829,
+      "N840_gain0.05_disc0.25": 0.725,
+      "N840_gain0.08_disc0.12": 1.0,
+      "N840_gain0.08_disc0.16": 1.0,
+      "N840_gain0.08_disc0.2": 0.999,
+      "N840_gain0.08_disc0.25": 0.992,
+      "N960_gain0.03_disc0.12": 0.644,
+      "N960_gain0.03_disc0.16": 0.503,
+      "N960_gain0.03_disc0.2": 0.408,
+      "N960_gain0.03_disc0.25": 0.328,
+      "N960_gain0.05_disc0.12": 0.988,
+      "N960_gain0.05_disc0.16": 0.945,
+      "N960_gain0.05_disc0.2": 0.88,
+      "N960_gain0.05_disc0.25": 0.79,
+      "N960_gain0.08_disc0.12": 1.0,
+      "N960_gain0.08_disc0.16": 1.0,
+      "N960_gain0.08_disc0.2": 1.0,
+      "N960_gain0.08_disc0.25": 0.997
+    },
+    "statement": "N=840 gives power 0.83 for a 5-point gain at 20% discordance and 0.91 at 16%; about 0.29-0.58 for a 3-point gain. A non-significant result cannot rule out gains of 3 points or less."
+  },
+  "statistics": {
+    "alpha": 0.05,
+    "checkable_only": "H1 and H2 recomputed on the 656 checkable items (minus audit exclusions) and reported alongside",
+    "exclusions": "only items failing the pre-run key audit (listed in the seal commit); no post-run exclusions",
+    "exploratory": "E1-E5 unadjusted, labelled exploratory",
+    "interval": "Wilson 95% for proportions",
+    "primary_family": [
+      "H1: R_b vs b_tok",
+      "H2: R_c vs c_tok"
+    ],
+    "primary_multiplicity": "Holm over H1, H2",
+    "secondary_family": [
+      "S1",
+      "S2"
+    ],
+    "secondary_multiplicity": "Holm over S1, S2; reported whatever the primary outcome",
+    "test": "exact McNemar (two-sided binomial on discordant pairs, p=0.5) on per-item correctness"
+  },
+  "status": "PRE-REGISTERED before any bank-v2 item was generated. The builder was developed against pool counts (--dry-run, no items written) and a disjoint 24-item smoke set (seed 20261203, never part of the bank). No model output for v2 exists. External compute is frozen (owner ruling 1 Dec 2026); the runner refuses to start without an explicit owner flag.",
+  "stopping_rule": "Fixed sample; one analysis after all arms finish; no interim look at accuracy. Before the bank run, one smoke run on the 24-item smoke set (bank_smoke_v2.jsonl, disjoint seed) checks only output format; at most one parser/prompt amendment may follow it, committed and hashed before any bank output exists. No prompt, parser or scorer change after any bank output is seen. If an arm exceeds 10% INVALID it is analysed as specified and flagged. A run interrupted mid-way is restarted from the beginning with the same seeds; partial outputs are not analysed. Budget cap as in engine.budget_cap.",
+  "title": "Council Experiment B v2: evidence-certificate referee (presence, enumeration and scoped absence) vs cost-matched voting, with near-miss missing-source controls",
+  "whitepaper": "research/releases/evidence-adaptation-2026-11-23/WHITEPAPER.md, section 5 (Experiments A and B), at master b88b88a40f95c86debc03957be87ca06565bdb5c"
+}
