@@ -35,9 +35,12 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
   if (arm === 'council-membership' || arm === 'council-sponsorship') {
     const membership = arm === 'council-membership';
     if (membership && params.get('source') === 'evidence') {
+      const tier = params.get('tier');
+      const service = tier === 'sme' ? 'SME' : tier === 'enterprise' ? 'Enterprise' : null;
       return {
-        subject: 'Annual Evidence Membership — written quote',
+        subject: service ? `Annual Evidence Membership — ${service} terms` : 'Annual Evidence Membership — written quote',
         message: [
+          ...(service ? [`Requested membership: ${service}`] : []),
           'Organisation and decision owner:',
           'Claim or public source to monitor:',
           'How often should we re-check it?',

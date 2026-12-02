@@ -238,7 +238,7 @@ export default function Traction() {
         </div>
         <div id="membership" className="scroll-mt-24 rounded-2xl border border-slate-200 p-6">
           <h3 className="text-lg font-bold">Discuss organisational membership</h3>
-          <p className="mt-3 leading-7 text-slate-700">Annual Evidence Membership covers agreed claim checks, human review and a portable evidence pack for your organisation. We’re starting those conversations with organisations in the open-source communities where we already participate, including the Linux Foundation ecosystem.</p>
+          <p className="mt-3 leading-7 text-slate-700">SME and Enterprise Evidence Memberships cover agreed claim checks, human review and portable evidence packs for one annual fee. We’re starting those conversations with organisations in the open-source communities where we already participate, including the Linux Foundation ecosystem.</p>
           <p className="mt-3 leading-7 text-slate-700">We confirm eligibility, scope, any available human review and fees in writing. Sponsorship enquiries follow a separate review.</p>
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
             <a href="/pilots/agent-authority/membership/#annual" className="text-emerald-800 underline">Annual Evidence Membership</a>
