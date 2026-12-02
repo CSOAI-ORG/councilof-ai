@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: One hundred and eighty-eight Python scoped evidence, temporal and referee controls
+      - name: Two hundred and seven Python scoped issuer/holder legal evidence and temporal controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
       - name: Ninety-one JavaScript independent source, ledger and cross-event graph tests
         run: node --test research/rwa-evidence-sufficiency-2026-12-02/*.test.mjs
@@ -105,3 +105,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_reserve_temporal.py --scope research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --rlusd research/rwa-evidence-sufficiency-2026-12-02/rlusd-actual-issuer-accountroot.json --out /tmp/rlusd-pdf-source-hash.json --fetch-pdf
+
+      - name: Optional current RLUSD issuer/trustee terms readback (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_holder_terms.py --live --compare-with research/rwa-evidence-sufficiency-2026-12-02/rlusd-terms-2026-11-16-source-readback.json --out /tmp/rlusd-current-terms-status.json
