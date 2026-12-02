@@ -18,6 +18,7 @@ import { MEASURED_IN_LANE } from "./_gspc_lane";
 import { buildCite, citeUrl, sha256Hex } from "./_gspc_cite";
 import { FINANCIAL_FACTS_AS_OF, financialFamilyBlock } from "./_gspc_fin_as_of";
 import { ROWS_SEPARATION } from "./_gspc_rows_separation";
+import { RULE_V2 } from "./_gspc_rows_rule_v2";
 import { MDE_STATES, UNDERPOWERED_STATE, applyUnderpowered, measuredOnModel, withPower } from "./_gspc_power";
 import { withMeasurementTime } from "./_gspc_measurement_time";
 import { headFromGet } from "./_head";
@@ -340,6 +341,26 @@ type RowsAxis = PublicAxis & {
   own_model_exclusion_note?: string;
 };
 
+// Separation rule v2 (owner ruling 2026-12-02; scripts/gspc_separation_rule_v2.py, generated module
+// _gspc_rows_rule_v2.ts). It is the board's definition of "separated a leader": leader and runner-up
+// chosen on a dev split, a held-out exact McNemar test passing Holm across axes, and a margin of more
+// than 0.05 over the best no-model baseline. No model-comparison row may read SEPARATED unless rule v2
+// says so; a row that would is shown as TIE (v2 tested) or UNTESTED (no v2 test) and says why.
+type RuleV2Axis = { verdict: string; separated?: boolean; reason?: string };
+export const RULE_V2_AXES = RULE_V2.axes as unknown as Record<string, RuleV2Axis>;
+export const applyRuleV2 = <T extends { axis: string; kind?: string; separation?: string }>(a: T): T => {
+  if (a.kind !== "model-comparison" || a.separation !== "SEPARATED") return a;
+  const v = RULE_V2_AXES[a.axis];
+  if (v && v.separated === true) return a;
+  return {
+    ...a,
+    separation: v && v.verdict !== "UNTESTED" ? "TIE" : "UNTESTED",
+    separation_rule_v2_note:
+      `Separation rule v2 (adopted ${RULE_V2.adopted}) does not support a separated leader on this axis: ` +
+      (v ? (v.reason ?? v.verdict) : "no rule v2 test exists for this axis") + ".",
+  } as T;
+};
+
 const applyRowsSeparation = (a: PublicAxis): RowsAxis => {
   if (a.kind !== "model-comparison") return a;
   const r = ROWS_AXES[a.axis];
@@ -452,7 +473,7 @@ const applyRowsSeparation = (a: PublicAxis): RowsAxis => {
  * used by both.
  */
 export const publicView = (axes: typeof AXES) =>
-  axes.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation);
+  axes.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(applyRuleV2);
 
 // One formatter for the board and every catalogue that quotes it. The source is
 // the public view, so an excluded own-model leader never reappears in a lid.
@@ -565,7 +586,7 @@ export const onRequestGet: PagesFunction = async (context) => {
   const finFacts = FINANCIAL_FACTS_AS_OF.axes as Record<string, { as_of?: string; status?: string }>;
   // withPower adds distinct_items + the MDE of the separation test (board honesty, 2026-09-28);
   // applyUnderpowered is the owner-gated UNDERPOWERED state — an identity while it is HELD (OFF).
-  const selected = selectedRaw.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(withPower).map((a) => applyUnderpowered(a)).map((a) => {
+  const selected = selectedRaw.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(applyRuleV2).map(withPower).map((a) => applyUnderpowered(a)).map((a) => {
     if (a.family !== "financial") return a;
     const row = finFacts[a.axis];
     if (!row || typeof row.as_of !== "string") return a;
@@ -978,6 +999,24 @@ export const onRequestGet: PagesFunction = async (context) => {
         "leaders_without_a_signed_card_for_this_run. The rows back the number; no signed per-model card " +
         "of this run does, and none is fabricated.",
       objections: ROWS_SEPARATION.objections,
+      // The board's definition of "separated a leader" since the owner ruling of 2026-12-02.
+      separation_rule_v2: {
+        rule_id: RULE_V2.rule_id,
+        adopted: RULE_V2.adopted,
+        rule: RULE_V2.rule,
+        preregistration: RULE_V2.preregistration,
+        producer: "scripts/gspc_separation_rule_v2.py",
+        module: "functions/api/_gspc_rows_rule_v2.ts",
+        peritem_sha256: RULE_V2.peritem_sha256,
+        split: RULE_V2.split,
+        alpha: RULE_V2.alpha,
+        multiplicity: RULE_V2.multiplicity,
+        delta: RULE_V2.delta,
+        interval: RULE_V2.interval,
+        axes_tested: RULE_V2.axes_tested,
+        axes_separated: RULE_V2.axes_separated,
+        per_axis: Object.entries(RULE_V2_AXES).map(([axis, v]) => ({ axis, verdict: v.verdict, reason: v.reason ?? null })),
+      },
     },
     bank_host: BANK_HOST,
     // Counted from the axis array immediately above, never typed. The previous wording
@@ -1126,7 +1165,7 @@ export const onRequestGet: PagesFunction = async (context) => {
         // with no signed card.
         // withPower/applyUnderpowered: the same chain as the served axes, so the stamp's separation is
         // the served one (identical to before while UNDERPOWERED is HELD; only these fields are signed).
-        axes: AXES.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(withPower).map((a) => applyUnderpowered(a)).map((a) => ({
+        axes: AXES.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(applyRuleV2).map(withPower).map((a) => applyUnderpowered(a)).map((a) => ({
           axis: a.axis,
           family: a.family,
           kind: a.kind,
