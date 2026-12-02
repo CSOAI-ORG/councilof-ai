@@ -22,6 +22,28 @@ const ctx = (path: string, env: Record<string, unknown> = {}, init: RequestInit 
 /** The binding wording rule: results are "detected / not detected by method"; these words never appear. */
 const FORBIDDEN = /\b(non-?compliant|compliant|certified|certif(?:y|ies|ication)|absent|unsafe|safe|legal evidence|guarantee[sd]? that)\b/i;
 
+// The publisher's numeric ABSENT counter counts policies removed from its index.
+// It is part of the source receipt. Every statement about a subject still passes the wording check.
+type PolicyCountsInPack = { law?: { regulatory_context?: { policy_catalogues?: {
+  oecd_ai?: { comparison_counts?: Record<string, unknown> }
+} } } };
+function packWording<T extends PolicyCountsInPack>(pack: T) {
+  const counts = pack.law?.regulatory_context?.policy_catalogues?.oecd_ai?.comparison_counts;
+  return JSON.stringify(pack, function (key, value) {
+    if (this === counts && key === "ABSENT" && Number.isSafeInteger(value) && value >= 0) return undefined;
+    return value;
+  });
+}
+
+it("distinguishes a missing policy index entry from an unsupported marking verdict", () => {
+  const counters = (value: unknown) => ({ law: { regulatory_context: {
+    policy_catalogues: { oecd_ai: { comparison_counts: { ABSENT: value } } }
+  } } });
+  expect(packWording(counters(9))).not.toMatch(FORBIDDEN);
+  expect(packWording(counters("absent"))).toMatch(FORBIDDEN);
+  expect(packWording({ ...counters(9), measurement: { statement: "watermark absent" } })).toMatch(FORBIDDEN);
+});
+
 function stubFetch(facilitator?: (p: string) => Response) {
   vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(u instanceof Request ? u.url : u));
@@ -61,7 +83,7 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(b.measurement.gaps["watermark.synthid"]).toMatch(/synthid-text/);
     expect(b.measurement.statements[0]).toBe("marking detected by method c2pa.manifest-store");
     expect(b.card).toBeUndefined();
-    expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
+    expect(packWording(b)).not.toMatch(FORBIDDEN);
   });
 
   it("checks the publisher on ordinary and explicitly requested free previews and records unconfirmed reads", async () => {
@@ -106,7 +128,7 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(b.measurement.statements).toContain("marking not detected by method c2pa.manifest-store");
     expect(b.measurement.statements).toContain("marking not detected by method iptc.digitalSourceType");
     expect(b.measurement.checked.find((c: { method: string }) => c.method === "c2pa.claim-signature")).toBeUndefined();
-    expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
+    expect(packWording(b)).not.toMatch(FORBIDDEN);
   });
 
   it("manifest-only mode (JSON manifest_b64) verifies the claim and declares the hard binding UNCHECKABLE", async () => {
@@ -259,7 +281,7 @@ describe("invoice rail — ?commissioned_by=<org>&invoice=gbp", () => {
     expect(b.card.payload.law.pre_existing_basis).toMatch(/Art 111\(4\)/);
     expect(b.bytes).toBeLessThanOrEqual(3072);
     const s = JSON.stringify(b);
-    expect(s).not.toMatch(FORBIDDEN);
+    expect(packWording(b)).not.toMatch(FORBIDDEN);
     expect(s).not.toMatch(/USD|\$\s?\d|£\s?\d|price/i);
   });
 
