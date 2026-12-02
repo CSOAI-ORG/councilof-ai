@@ -5,10 +5,10 @@
   "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master)",
   "not_a_grade": "The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the capsules' own instruments measured.",
   "artifact": {
-   "path": "measurement-capsules/v0.2/index/2026-11-30.json",
-   "sha256": "01791b4dacae92aac3ecb7cea74317156810b7a6bcd68dedfdb5a872d5e8af53",
+   "path": "measurement-capsules/v0.2/index/2026-12-02.json",
+   "sha256": "079f1154c798bd996e7b16d8915d871402e208fe97aee9165506bc222c9e389f",
    "schema": "csoai.measurement-capsule-index/0.3",
-   "as_of": "2026-11-30T21:12:21Z"
+   "as_of": "2026-12-02T05:41:33Z"
   },
   "index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
   "root_over_batch_merkle_roots": "9f02f2a1f14c5af6df15fea61e85c6f0379bc13c9cebe29122eaa010d78e862f",
@@ -89,21 +89,21 @@
    ]
   ],
   "chain": {
-   "date": "2026-11-30",
-   "chain_seq": 37,
-   "prev_date": "2026-11-29",
-   "prev_index_sha256": "f6c9e4af25064a0c9583bc51e781ef33206c3ca5b1b493a0d8320344b66e6345",
+   "date": "2026-12-02",
+   "chain_seq": 38,
+   "prev_date": "2026-11-30",
+   "prev_index_sha256": "01791b4dacae92aac3ecb7cea74317156810b7a6bcd68dedfdb5a872d5e8af53",
    "prev_index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
-   "gap_days": 0,
+   "gap_days": 1,
    "supersedes_sha256": null
   }
  },
  "signature": {
   "did": "did:web:csoai.org#board-attestation-1",
   "alg": "Ed25519",
-  "sig_ed25519": "ac1dabf59715a3d2277967b073090e5ff7c19522533b82511401cb36647ac2170400135b751cfb45e97c4857363b95d97bfc7b8db3e98d9014c8c55e6f510e01",
-  "payload_sha256": "945171c025cb4857d7377c003901c28fc28b02c48aebbf35337f330e34357af5",
-  "signed_at": "2026-11-30T21:12:22.462Z"
+  "sig_ed25519": "7e29fa20ec3e81366d5e24d0590326beb0f477286501381c77c5713b0a9e0c1f589259762e7aecf88417062a8e4d5e6a4b02f1dcf7a60a155753607dfb02e503",
+  "payload_sha256": "879090274311572f6b3725eb6130f046224b4a48a557e34cde9ddb65f6741217",
+  "signed_at": "2026-12-02T05:41:33.989Z"
  },
  "local_verification": {
   "result": "VERIFIES",
