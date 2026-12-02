@@ -24,9 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Two hundred and twenty-five Python issuer, trustee, legal and temporal evidence controls
+      - name: Two hundred and forty-five Python issuer, trustee, capsule, legal and temporal controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
-      - name: Ninety-one JavaScript independent source, ledger and cross-event graph tests
+      - name: One hundred and eleven JavaScript independent source, ledger, graph and Venturi capsule tests
         run: node --test research/rwa-evidence-sufficiency-2026-12-02/*.test.mjs
       - name: Bounded historical public-source replay without credentials
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_profile.py --live --out /tmp/csoai-rwa-sidecar-replayed.json
@@ -90,6 +90,21 @@ jobs:
           assert all(x['signature'] is None for x in replay['events'])
           assert not replay['thread']['asset_transfer'] and replay['thread']['scitt_receipt'] is None
           print('THREE_CANONICAL_EVENTS_AND_UNSIGNED_SCOPE_GRAPH_REPRODUCED')
+          PY
+      - name: Council original Venturi v0.2 source-pin and RFC6962 research capsule replay
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_venturi_capsule_candidate.py --thread research/rwa-evidence-sufficiency-2026-12-02/rwa-rlusd-evidence-thread.json --regulation research/rwa-evidence-sufficiency-2026-12-02/rwa-regulatory-temporal-sources.json --attestation research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --terms research/rwa-evidence-sufficiency-2026-12-02/rlusd-terms-2026-11-16-source-readback.json --venturi packages/venturi-capsule/venturi_capsule.py --fabric packages/evidence-fabric/event.py --out /tmp/csoai-rwa-unsigned-capsule-study.json
+          node research/rwa-evidence-sufficiency-2026-12-02/rwa_venturi_research_receiver.mjs --batch /tmp/csoai-rwa-unsigned-capsule-study.json
+          python3 - <<'PY'
+          import json
+          p='research/rwa-evidence-sufficiency-2026-12-02/rwa-venturi-capsule-research.json'
+          a=json.load(open(p)); b=json.load(open('/tmp/csoai-rwa-unsigned-capsule-study.json'))
+          assert a['batch_unsigned_rfc6962_merkle_root']==b['batch_unsigned_rfc6962_merkle_root']
+          assert [x['capsule_id'] for x in a['capsules']]==[x['capsule_id'] for x in b['capsules']]
+          assert [x['measurement_state'] for x in b['capsules']]==['PARTIAL','PARTIAL','UNCHECKABLE']
+          assert b['signer'] is None and b['scitt'] is None and b['ots'] is None
+          assert b['provision_binding'] is None and b['admitted_to_gspc'] is False
+          print('THREE_UNSIGNED_VENTURI_RESEARCH_CAPSULES_REPRODUCED')
           PY
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
