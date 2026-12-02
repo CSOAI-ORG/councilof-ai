@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Re-run the 25 Nov 2026 research scripts and compare with their committed results.
 
+2 Dec 2026 extension: also re-runs the research merged 26-30 Nov 2026 that no workflow ran
+(PRs #4909, #4944, #5064, #5073, #5107, #5111, #5126, #5130, #5135) through the same strict
+comparison (kind json_file). Inputs those scripts download are digest-checked by the scripts.
+
 Evidence ladder L1 (wired in CI). This replays synthetic and pinned research
 fixtures; it is not a new GSPC measurement and authorises nothing.
 
@@ -30,7 +34,7 @@ the status. It never changes pass/fail:
 Usage: python3 scripts/research/research-repro-check.py [--only NAME ...]
        [--report out.json] [--summary out.md]
 """
-import argparse, hashlib, json, math, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, hashlib, json, math, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 from importlib import metadata
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -92,6 +96,68 @@ MANIFEST = [
     lab("meok_judge_discrimination", ["meok-judge-discrimination-local-20261125.json"]),
     {"name": "meok_reaction_federation", "kind": "pinned_node", "script": "scripts/research/meok-reaction-federation.mjs",
      "results": [LAB + "/meok-reaction-federation-local-20261125.json"], "ignore": TIMING},
+    # ---- 2 Dec 2026 extension: research merged 26-30 Nov 2026 with no CI job ----
+    # PR #4909 (merged 28 Nov)
+    {"name": "sovos_chain_referee_audit", "kind": "json_file", "cwd": LAB, "stdout": True,
+     "cmd": ["python3", "sovos_chain_referee_audit.py"],
+     "committed": LAB + "/sovos-chain-referee-20261126.json", "ignore": VERSION_LABELS},
+    # Observed 2 Dec on an arm64 Mac (Python 3.11, NumPy 2.4.6): every summary value matches, but
+    # receipt_sha256 differs (receipts.json is not committed, so the cause cannot be localised), and the
+    # current script adds primary_followup (commit 97db1ccf4) after the original result was committed.
+    {"name": "sovos_prior_refresh_original", "kind": "json_file", "cwd": LAB, "portability": "receipt_bytes_unreproduced",
+     "cmd": ["python3", "sovos_prior_refresh.py", "--out", "{tmp}/out"], "artifact": "{tmp}/out/report.json",
+     "committed": LAB + "/sovos-prior-refresh-results-20261127.json", "ignore": []},
+    {"name": "sovos_prior_refresh_equal_budget", "kind": "json_file", "cwd": LAB, "portability": "receipt_bytes_unreproduced",
+     "cmd": ["python3", "sovos_prior_refresh.py", "--protocol", "equal-budget", "--out", "{tmp}/out"],
+     "artifact": "{tmp}/out/report.json",
+     "committed": LAB + "/sovos-prior-refresh-equal-budget-results-20261127.json", "ignore": []},
+    {"name": "reaction_observation_attempts", "kind": "json_file", "cwd": LAB,
+     "cmd": ["python3", "reaction_observation_attempts.py", "--plan", "reaction-observation-attempts-plan-20261127.json",
+             "--out", "{tmp}/result.json"], "artifact": "{tmp}/result.json",
+     "committed": LAB + "/reaction-observation-attempts-results-20261127.json", "ignore": VERSION_LABELS},
+    # PR #5135
+    {"name": "reaction_long_horizon", "kind": "json_file", "cwd": LAB,
+     "cmd": ["python3", "reaction_long_horizon.py", "--plan", "reaction-long-horizon-plan-20261130.json",
+             "--out", "{tmp}/result.json"], "artifact": "{tmp}/result.json",
+     "committed": LAB + "/reaction-long-horizon-results-20261130.json", "ignore": VERSION_LABELS},
+    # PR #4944: network range reads of five pinned public checkpoints; digest rule from its README.
+    {"name": "sampled_weight_alignment", "kind": "json_file", "copy_files": ["docs/research/sampled-weight-alignment-20261127/plan.json",
+     "docs/research/sampled-weight-alignment-20261127/experiment.py"], "cmd": ["python3", "experiment.py"],
+     "artifact": "{tmp}/work/report.json", "digest_keys": ["models", "comparisons"],
+     "sha256": "f0f8c4207473f80f9464b6b76a51b43b6c56bca086729920f78d55b3a967b1d1"},
+    # PR #5107 / #5111: published inputs; each script checks its own pinned input digests.
+    {"name": "capsule_receiver_replay", "kind": "json_file", "stdout": True,
+     "cwd": "public/research/capsule-receiver-replay-2026-11-30",
+     "downloads": [["https://councilof.ai/interop/claim-maintenance-wave-2026-10-28.json", "in/claim-maintenance-wave-2026-10-28.json"],
+                   ["https://councilof.ai/interop/claim-maintenance-wave-2026-10-30.json", "in/claim-maintenance-wave-2026-10-30.json"]],
+     "cmd": ["python3", "replay.py", "{tmp}/in"],
+     "committed": "public/research/capsule-receiver-replay-2026-11-30/result.json", "ignore": []},
+    {"name": "a2a_lineage_replay", "kind": "json_file", "stdout": True,
+     "cwd": "public/research/capsule-receiver-replay-2026-11-30/a2a-lineage",
+     "downloads": [["https://huggingface.co/datasets/csoai/measurement-capsules/resolve/d0de65a18eda12a2cddcd14aadc394bfc2366239/v0.2/a2a_card/capsules.jsonl.gz", "in/capsules.jsonl.gz"],
+                   ["https://councilof.ai/interop/a2a-card-census-2026-09-25/record.json", "in/original-census.json"],
+                   ["https://councilof.ai/interop/a2a-card-census-2026-09-25/record.v0.1.1.json", "in/record.v0.1.1.json"],
+                   ["https://councilof.ai/interop/a2a-card-census-2026-09-25/correction.v0.1.1.evidence.json", "in/correction.v0.1.1.evidence.json"]],
+     "cmd": ["python3", "replay-a2a-lineage.py", "{tmp}/in"],
+     "committed": "public/research/capsule-receiver-replay-2026-11-30/a2a-lineage/a2a-lineage-result.json", "ignore": []},
+    # PR #5130
+    {"name": "evaleval_inspection_budget", "kind": "json_file", "stdout": True,
+     "cwd": "docs/research/evaleval-protected-inspection-20261130", "cmd": ["python3", "replay.py", "{tmp}/cache"],
+     "committed": "docs/research/evaleval-protected-inspection-20261130/results.json", "ignore": []},
+    # PR #5126: the tests read the pinned example that fetch-example.sh downloads and hash-checks.
+    {"name": "evaleval_compare_scores_tests", "kind": "selftest", "copy": "docs/public/evaleval-protected-review",
+     "pre": [["sh", "fetch-example.sh"]], "cmd": ["python3", "-m", "unittest", "-v"]},
+    # PR #5064: committed example result for the cross-format replay; FAITH flattener self-check.
+    {"name": "forecast_replay_examples", "kind": "json_file", "stdout": True, "copy": "public/benchmarks/forecast-replay/receive",
+     "cmd": ["python3", "replay_examples.py"],
+     "committed": "public/benchmarks/forecast-replay/receive/example-result.json", "ignore": []},
+    {"name": "forecast_replay_faith", "kind": "selftest", "copy": "public/benchmarks/forecast-replay/receive",
+     "cmd": ["python3", "replay_faith.py"]},
+    # PR #5073: pairing-correction regression tests and historical artifact verification (offline).
+    {"name": "care_ablation_prover_tests", "kind": "selftest", "cwd": "scripts",
+     "cmd": ["python3", "test_gspc_article1_care_ablation_prover.py", "-v"]},
+    {"name": "care_ablation_prover_verify", "kind": "selftest", "cwd": "scripts",
+     "cmd": ["python3", "gspc_article1_care_ablation_prover.py", "--verify"]},
 ]
 
 
@@ -274,6 +340,30 @@ def export_diagnostic(run_bytes, committed_bytes):
     return detail
 
 
+def prepare(entry, tmp):
+    """Working directory for one entry: the checkout, or a temporary copy; fetch declared inputs."""
+    cwd = os.path.join(ROOT, entry.get("cwd", "."))
+    if entry.get("copy"):
+        cwd = os.path.join(tmp, "work")
+        shutil.copytree(os.path.join(ROOT, entry["copy"]), cwd)
+    elif entry.get("copy_files"):
+        cwd = os.path.join(tmp, "work")
+        os.makedirs(cwd)
+        for rel in entry["copy_files"]:
+            shutil.copy(os.path.join(ROOT, rel), cwd)
+    for url, rel in entry.get("downloads", []):
+        dst = os.path.join(tmp, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        req = urllib.request.Request(url, headers={"User-Agent": "research-repro-check/0.2 (read-only CI)"})
+        with urllib.request.urlopen(req, timeout=120) as r, open(dst, "wb") as f:
+            f.write(r.read())
+    for pre in entry.get("pre", []):
+        rc, so, se = run([c.replace("{tmp}", tmp) for c in pre], cwd)
+        if rc != 0:
+            raise RuntimeError("setup command failed: %s: %s" % (" ".join(pre), se.decode()[-300:]))
+    return cwd
+
+
 def check(entry):
     rec = {"name": entry["name"], "kind": entry["kind"], "comparisons": []}
     tmp = tempfile.mkdtemp(prefix="research-repro-")
@@ -284,8 +374,9 @@ def check(entry):
             rec["inputs_moved_since_pin"] = pinned_root(entry, committed_doc, tmp)
             rc, so, se = run(["node", os.path.join(tmp, entry["script"]), tmp], ROOT)
         else:
+            cwd = prepare(entry, tmp)
             cmd = [c.replace("{tmp}", tmp) for c in entry["cmd"]]
-            rc, so, se = run(cmd, os.path.join(ROOT, entry["cwd"]))
+            rc, so, se = run(cmd, cwd)
         rec["seconds"] = round(time.time() - t0, 1)
         rec["exit_code"] = rc
         if rc != 0:
@@ -299,6 +390,29 @@ def check(entry):
             got = hashlib.sha256(so).hexdigest()
             rec["status"] = "EXACT" if got == entry["sha256"] else "DRIFT"
             rec["detail"] = {"run_sha256": got, "committed_sha256": entry["sha256"]}
+        elif entry["kind"] == "json_file":
+            if entry.get("stdout"):
+                got = json.loads(so)
+            else:
+                with open(entry["artifact"].replace("{tmp}", tmp)) as f:
+                    got = json.load(f)
+            if entry.get("digest_keys"):
+                sub = {k: got[k] for k in entry["digest_keys"]}
+                d = hashlib.sha256(json.dumps(sub, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                rec["status"] = "EXACT" if d == entry["sha256"] else "DRIFT"
+                rec["detail"] = {"run_sha256": d, "committed_sha256": entry["sha256"], "keys": entry["digest_keys"]}
+            else:
+                with open(os.path.join(ROOT, entry["committed"])) as f:
+                    committed = json.load(f)
+                ignore = entry.get("ignore", [])
+                diffs = compare(got, committed, ignore)
+                exact = not diffs and not compare(got, committed, []) and max_numeric_delta(got, committed) == 0.0
+                st = "EXACT" if exact else ("TOLERANCE" if not diffs else "DRIFT")
+                rec["comparisons"].append({"committed": entry["committed"], "status": st, "ignored_paths": ignore,
+                                           "max_abs_numeric_delta": max_numeric_delta(got, committed, ignore),
+                                           "drift": sorted(diffs, key=lambda d: "[" in d["path"])[:25], "drift_count": len(diffs),
+                                           "drift_by_subtree": subtree_counts(diffs)})
+                rec["status"] = st
         elif entry["kind"] == "export_bytes":
             with open(entry["artifact"].replace("{tmp}", tmp), "rb") as f:
                 a = f.read()
@@ -368,7 +482,8 @@ def main():
         lines += ["| %s | %s | %s | %s |" % (r["name"], r.get("portability"), r["status"], r.get("seconds", "")) for r in records]
         lines += ["", "Throughput profiles: timing fields are machine-dependent and are not compared; "
                   "digests and counts are. Not run here: the two cross-family open-LM scripts (CUDA, model download) "
-                  "and the live councilof.ai readback probe."]
+                  "and the live councilof.ai readback probe. Also not run: #5137 local-model witness scripts (need a local model server) "
+                  "and #5064 metr_nemo_identity / test_forecast_import (need the upstream NeMo reader and a browser receipt)."]
         open(a.summary, "a").write("\n".join(lines) + "\n")
     if bad:
         print("DRIFT or FAILURE:", ", ".join(bad))
