@@ -1,0 +1,39 @@
+name: FlashProve public fixture research replay (one-shot)
+on:
+  push:
+    branches: [research/continuity-swarm-human-20261202]
+    paths: [.github/workflows/research-flashprove-fixture-20261202.yml]
+permissions: {}
+jobs:
+  stored-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read pinned public research artifact and verify fixture in isolated hosted runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(id -u)" -ne 0
+          work="$(mktemp -d)"
+          cd "$work"
+          echo 'upstream_commit=9e2bdd8ff5bf9c62f18263d7dac189b0400b260c'
+          curl --fail --silent --show-error --location --max-time 90 --max-filesize 250000000 https://codeload.github.com/anthropics/FlashProve/tar.gz/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c -o source.tar.gz
+          sha256sum source.tar.gz
+          tar -xzf source.tar.gz --no-same-owner --no-same-permissions
+          cd FlashProve-9e2bdd8ff5bf9c62f18263d7dac189b0400b260c
+          g++ --version | head -1
+          echo 'build: verifier/build.sh'
+          env -i HOME="$HOME" PATH=/usr/bin:/bin LC_ALL=C timeout 300 bash verifier/build.sh
+          echo 'build_exit=0'
+          id="$(cat examples/accepted-proof/ID.txt)"
+          echo "commitment_id=$id"
+          sha256sum bin/cp_verify examples/accepted-proof/example.req examples/accepted-proof/example.y examples/accepted-proof/example.proof
+          set +e
+          env -i HOME="$HOME" PATH=/usr/bin:/bin LC_ALL=C timeout 40 bin/cp_verify examples/accepted-proof/config examples/accepted-proof/ivk examples/accepted-proof/example.req examples/accepted-proof/example.y examples/accepted-proof/example.proof -id "$id" > "$work/accepted.log" 2>&1
+          rc=$?
+          set -e
+          cat "$work/accepted.log"
+          echo "accepted_exit=$rc"
+          test "$rc" -eq 0
+          test "$(tail -n 1 "$work/accepted.log")" = YES
+          echo 'Scope: upstream stored synthetic fixture; not fresh inference, GPU proof generation, production integration or embedded evaluation. No secrets or write tokens supplied to third-party process.'
