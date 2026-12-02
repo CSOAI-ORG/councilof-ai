@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Two hundred and seven Python scoped issuer/holder legal evidence and temporal controls
+      - name: Two hundred and twenty-five Python issuer, trustee, legal and temporal evidence controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
       - name: Ninety-one JavaScript independent source, ledger and cross-event graph tests
         run: node --test research/rwa-evidence-sufficiency-2026-12-02/*.test.mjs
@@ -110,3 +110,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_holder_terms.py --live --compare-with research/rwa-evidence-sufficiency-2026-12-02/rlusd-terms-2026-11-16-source-readback.json --out /tmp/rlusd-current-terms-status.json
+
+      - name: Optional official OCC bank charter vs dated terms check (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_role_timeline.py --terms research/rwa-evidence-sufficiency-2026-12-02/rlusd-terms-2026-11-16-source-readback.json --report research/rwa-evidence-sufficiency-2026-12-02/rlusd-oct2026-attestation-scope.json --out /tmp/rlusd-bank-role-timeline.json --live-occ
