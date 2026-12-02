@@ -19,7 +19,7 @@
           <p class="kicker">Evidence Membership</p>
           <h1>Show customers what changed and who checked it.</h1>
           <p class="lede">Keep a dated record when an AI-assisted quote, client deliverable or supplier claim changes. Give the people relying on it a clear answer and a way to raise a mistake.</p>
-          <div class="actions"><a class="button primary" href="./file-check.html">Check two files for free</a><a class="button light" href="#annual">Explore annual membership</a></div>
+          <div class="actions"><a class="button primary" href="./file-check.html">Check two files for free</a><a class="button light" href="#annual">Compare memberships</a></div>
         </div>
         <aside aria-label="Claim review workflow" class="workflow">
           <h2>From claim to decision</h2>
@@ -31,24 +31,32 @@
       </div>
     </section>
     <section class="shell section" id="membership-options" aria-labelledby="options-heading">
-      <h2 id="options-heading">Choose how you use the evidence</h2>
+      <h2 id="options-heading"><span id="annual">Choose your membership</span></h2>
       <div class="member-options">
         <article class="offer-note" id="free">
           <h3>Free membership</h3>
-          <p>For small businesses, self-employed people and researchers. Compare two files on your device, download the result, or verify a published Council record. Start immediately without an account or wallet.</p>
+          <p>For small businesses, self-employed people and researchers. Check work yourself and share the result with a client or colleague.</p>
+          <ul><li>Compare two private files on your device.</li><li>Verify public Council records and replay the charter test.</li><li>Start free without an account or wallet.</li></ul>
           <a class="button light" href="./file-check.html">Compare my files</a>
           <div class="resource-links"><a href="/gspc-verify/">Verify a Council record</a><a href="#replay">Replay the charter test</a></div>
         </article>
-        <article class="offer-note" id="annual">
-          <h3>Annual organisation membership</h3>
-          <p>Give us the claims your team relies on. Agree one yearly fee, the sources, the re-check schedule and a named reviewer. Receive a baseline, change reports, reviewed corrections and a portable evidence pack.</p>
-          <a class="button primary" href="/contact/?arm=council-membership&amp;source=evidence">Request an annual quote</a>
-          <p class="fine">The written scope sets the annual fee, review capacity and renewal terms before you order.</p>
+        <article class="offer-note" id="sme">
+          <h3>SME membership</h3>
+          <p>For a team that wants the Council to maintain one live workflow, such as supplier checks or customer handovers.</p>
+          <ul><li>Up to 10 agreed claims, checked monthly.</li><li>A named reviewer and up to one hour of exception review each month.</li><li>A baseline and a quarterly evidence pack with corrections.</li></ul>
+          <a class="button primary" href="/contact/?arm=council-membership&amp;source=evidence&amp;tier=sme">Request SME terms</a>
+        </article>
+        <article class="offer-note" id="enterprise">
+          <h3>Enterprise membership</h3>
+          <p>For large organisations, including Fortune 100 and Fortune 500 companies, that need evidence across teams and suppliers.</p>
+          <ul><li>Up to 50 agreed claims across three workflows, checked weekly.</li><li>A named lead and up to four hours of exception review each month.</li><li>A monthly evidence pack, correction history and a receiver verification session at onboarding.</li></ul>
+          <a class="button primary" href="/contact/?arm=council-membership&amp;source=evidence&amp;tier=enterprise">Request enterprise terms</a>
         </article>
       </div>
+      <p class="fine" id="annual-terms">Both managed memberships are billed once per year. We confirm source access, reviewer capacity, delivery dates, the total fee and renewal terms in writing.</p>
       <div class="machine-option" id="x402">
         <h3>Need one artefact through an API?</h3>
-        <p>Use x402 with either membership or on its own. Preview the resource, read its current USDC quote, then choose whether to pay for that request. Verification stays free.</p>
+        <p>Use x402 with any membership or on its own. Preview the resource, read its current USDC quote, then choose whether to pay for that request. Verification stays free.</p>
         <div class="resource-links"><a href="/api/coverage-evidence?asset=tether&amp;preview=1">Open a free API preview</a><a href="/api/coverage-evidence?asset=tether">Read the x402 quote</a><a href="/.well-known/x402.json">Agent catalogue</a></div>
       </div>
     </section>

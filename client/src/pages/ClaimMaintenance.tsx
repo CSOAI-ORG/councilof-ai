@@ -433,11 +433,12 @@ node claim-capture.mjs --verify artifact.json`}</Code>
         <p className="mt-3"><a className="underline" href="/pilots/agent-authority/membership/#free">Use free Evidence Membership</a></p>
         <h3 className="mt-8 text-xl font-semibold">Annual claim maintenance</h3>
         <p className="mt-3 leading-7 text-slate-700">
-          Organisations can agree one yearly fee for an inventory of claims, scheduled source checks, a named
+          SME membership maintains one workflow. Enterprise membership supports multiple teams and supplier claims.
+          Both have one yearly fee for scheduled source checks, a named
           reviewer and portable reports. Each material change goes to a human for a recorded decision. The written
           scope sets the claim limit, review capacity, delivery dates and renewal terms.
         </p>
-        <p className="mt-3"><a className="underline" href="/contact/?arm=council-membership&amp;source=evidence">Request an annual quote</a></p>
+        <p className="mt-3"><a className="underline" href="/pilots/agent-authority/membership/#annual">Compare SME and Enterprise membership</a></p>
         <p className="mt-4 leading-7 text-slate-700">
           For an individual machine-readable artefact, check the live offer in the <a className="underline" href="/.well-known/x402.json">x402 catalogue</a>.
           Each purchase covers the quoted request. Public evidence verification stays free.
