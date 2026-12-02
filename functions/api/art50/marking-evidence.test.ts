@@ -172,6 +172,40 @@ describe("x402 rail — price only inside the 402", () => {
     expect((await preview.json()).measurement).toBeUndefined();
   });
 
+describe("free_preview self-links carry url= — never a bare ?preview=1", () => {
+  it("the 402 names a working preview URL for the same input, and that URL measures it free", async () => {
+    stubFetch();
+    const r = await get(ctx(`${EP}?url=https://cdn.example/plain.png`));
+    expect(r.status).toBe(402);
+    const b = await r.json();
+    expect(b.csoai.free_preview).toBe(
+      `${ORIGIN}${EP}?preview=1&url=${encodeURIComponent("https://cdn.example/plain.png")}`,
+    );
+    // Round-trip: the link itself is a working free preview, not a 400.
+    const u = new URL(b.csoai.free_preview);
+    const preview = await get(ctx(`${u.pathname}${u.search}`));
+    expect(preview.status).toBe(200);
+    const pv = await preview.json();
+    expect(pv).toMatchObject({ mode: "preview", signed: false });
+    expect(pv.measurement.subject).toMatchObject({ source: "url", url: "https://cdn.example/plain.png" });
+  });
+
+  it("an upload has no URL to re-measure by, so the 402 omits free_preview instead of a bare link", async () => {
+    stubFetch();
+    const r = await post(ctx(`${EP}`, {}, { method: "POST", headers: { "content-type": "image/png" }, body: PLAIN_PNG }));
+    expect(r.status).toBe(402);
+    const b = await r.json();
+    expect(b.csoai.free_preview).toBeUndefined();
+  });
+
+  it("bare ?preview=1 is still a 400 by design — no input to measure", async () => {
+    stubFetch();
+    const r = await get(ctx(`${EP}?preview=1`));
+    expect(r.status).toBe(400);
+    expect((await r.json()).measurement).toBeUndefined();
+  });
+});
+
   it("rejects empty or malformed base64 before x402 settlement or invoice issuance", async () => {
     const fetchSpy = vi.fn(async () => new Response("unexpected network call", { status: 500 }));
     vi.stubGlobal("fetch", fetchSpy);
