@@ -89,3 +89,20 @@ Implemented: rlusd_holder_terms.py, rlusd_role_timeline.py and their source/temp
 The new typed H.I.M. candidate identifies who could competently review an actual case: issuer legal counsel, authorised collateral trustee agent and institution customer-entitlement operator, with real identity, mandate, conflicts and private contract evidence. **No actual human case is enqueued or approved.** The old 2024 indexed snapshot is not treated as an immutable authenticated previous publisher version.
 
 **Additional acceptance:** 225 Python and 91 independently authored JS = **316 scoped passing tests per owned Mac** across the whole RWA/RLUSD evidence branch, including 18 role-timeline and 19 terms source tests. This expanded historic graph remains unsigned and unadopted by any regulator, bank or standards body. Legal claims must not be retroactively attached to the Oct 30 reserve record; the original three canonical Evidence Spine events are deliberately preserved unchanged.
+
+
+## 8. Native Venturi v0.2 three-capsule research candidate (UNSIGNED, not admitted)
+
+The original SHA-pinned Council Venturi implementation at packages/venturi-capsule/venturi_capsule.py was reused **unchanged**. A new Python research producer and independently written Node 22 verifier build and check THREE source-bound csoai.measurement-capsule/0.2 records, with the original RFC8785/JCS byte identity and RFC6962 source-leaf Merkle reference:
+
+| Capsule status | Exact research capsule ID | Claim scope |
+| --- | --- | --- |
+| PARTIAL | d8f0057e74e1933176fd50b3804bd402da36f5fa31ace6cd4d3f371470892d2c | Ripple issuer account from its documentation agrees with two same-index public XRPL AccountRoot field sets, not token supply |
+| PARTIAL | 5c6ae32706631a1106215a618accdfe5889a6a5384081ec67e3a4c132d3109be | Reported October issuer-hosted reserve table arithmetically sums at its own financial date, not a 2 December CPA/bank re-audit |
+| UNCHECKABLE | e480f8ae6f93800e576fcff8b4894303d23a81a10808527b17fc44c272fba611 | Oct30 all-network reserve report cannot be reconciled to Dec2 single-network AccountRoot metadata or backdated trustee rights |
+
+The exact **unsigned research RFC6962 root** from these three IDs is **1b9c775b00ad34d9d76d3bc7d5ec5c0d7e54db18529e5552a4c3c614d1bc3c0e**. The three canonical capsule records are each below **3 KB** (largest 2,035 bytes) and match both Council's original Venturi capsule-ID algorithm and independent Evidence Fabric JCS bytes. The separate JavaScript receiver independently recomputes IDs and RFC6962 domain-separated tree root, checks the historical Evidence Spine graph's source ID, refuses forged signature/OTS/SCITT, illegal issuer-to-trustee backdating, US-NY law misbound to frozen EU anchors and paid/operation claims.
+
+**Important:** This is an **unsigned, distinct, research-only trio**; it is NOT added to the original 33 historical A2A capsules, does not constitute 33 authenticated voters or 34 GSPC-axis measurements, and has NOT been admitted to the signed daily index, GSPC board, independent root ceremony, a real Transparency Service or a real financial institution. A genuine 0.3 capsule would require correctly applicable **specific legal provision IDs and original source/version**. The Council's existing frozen **EU** CELEX provision map must not be silently attached to a US-NY RLUSD source.
+
+**Execution:** 20 Python plus 20 independently written Node controls were added. Final scoped total **245 Python + 111 Node = 356 passing tests on each of two Council-owned Macs**. The dedicated RWA Evidence Interoperability Research QA workflow passed on the candidate; repository-wide gates must be reviewed at exact final revision before release. See rwa_venturi_capsule_candidate.py, test_rwa_venturi_capsule_candidate.py, rwa_venturi_research_receiver.mjs, rwa_venturi_research_receiver.test.mjs and the frozen batch JSON. No signer, correction ledger or genuine external reviewer has accepted this output.
