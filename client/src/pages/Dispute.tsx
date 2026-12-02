@@ -169,8 +169,8 @@ export default function Dispute() {
             /contact
           </Link>
           , citing the card hash or board cell you contest. There is no fee, no account, and
-          no pay-to-prioritise: a dispute that sits in a paid queue would be a measurement
-          body selling access to its own appeal — that is exactly what this estate does not do.
+          no pay-to-prioritise: a dispute that sits in a paid queue would be a measurer
+          selling access to its own appeal — that is exactly what this estate does not do.
         </p>
 
         <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5">

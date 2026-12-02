@@ -53,11 +53,11 @@ describe("the home page carries the master menu", () => {
     expect(home.links).toEqual(about.links);
   });
 
-  it("keeps the booking door one tap from the open menu", () => {
+  it("keeps the measurement-enquiry door one tap from the open menu", () => {
     mount();
-    const assessment = container.querySelector<HTMLAnchorElement>('#mobile-site-navigation [data-testid="mobile-book-measurement"]');
-    expect(assessment?.getAttribute("href")).toBe("/assess/");
-    expect(assessment?.textContent).toBe("Book a measurement");
+    const assessment = container.querySelector<HTMLAnchorElement>('#mobile-site-navigation [data-testid="mobile-discuss-measurement"]');
+    expect(assessment?.getAttribute("href")).toBe("/contact/?arm=run");
+    expect(assessment?.textContent).toBe("Discuss a measurement");
   });
 
   it("closes after a same-page link click even when the router path does not change", () => {
@@ -82,7 +82,7 @@ describe("the home page carries the master menu", () => {
       menuAt(path);
       const menu = container.querySelector("#mobile-site-navigation")!;
       expect(menu.querySelectorAll('button[aria-controls^="mobile-group-"]').length, path).toBeGreaterThan(0);
-      expect(menu.querySelector('[data-testid="mobile-book-measurement"]'), path).not.toBeNull();
+      expect(menu.querySelector('[data-testid="mobile-discuss-measurement"]'), path).not.toBeNull();
       expect(menu.querySelector('[data-testid="homepage-mobile-navigation"]'), path).toBeNull();
     }
   });

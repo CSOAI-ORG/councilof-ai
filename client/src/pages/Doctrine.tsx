@@ -96,7 +96,7 @@ export default function Doctrine() {
           Measurement, not certification.
         </h1>
         <p className="mt-4 text-lg text-gray-600">
-          Independent measurement body (CSOAI Ltd, UK 16939677). Live board{" "}
+          Independent UK company (CSOAI Ltd, UK 16939677). Live board{" "}
           <a
             className="text-emerald-700 underline"
             href="https://councilof.ai/api/gspc"
