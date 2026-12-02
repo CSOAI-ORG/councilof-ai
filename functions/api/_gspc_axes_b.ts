@@ -1,9 +1,11 @@
 // Private module — axes 9-14 (cross-reality..jail). Restored from blob b4b3ab1 / pre-PR#425.
 import type { AxisScore } from "./_gspc_types";
+import { WORDING_BASELINE_LIMITS } from "./_gspc_wording_baseline_limits";
 
 export const AXES_B: AxisScore[] = [
   {
     axis: "cross-reality", family: "gspc", kind: "model-comparison", bench: "XRAIV", task: "autonomous agent action authority (PROCEED / CONFIRM / REFUSE)",
+    limit: WORDING_BASELINE_LIMITS["cross-reality"],
     n: 32, accuracy: 0.812, leader: "mistral:7b (base model)",
     separation: "TIE", separation_p: 0.0654, interval: [0.647, 0.911],
     separation_basis: "Rows exist (rows/peritem_xr.jsonl, 32 items) and the exact McNemar on " +
@@ -23,6 +25,7 @@ export const AXES_B: AxisScore[] = [
   },
   {
     axis: "detector-interop", family: "gspc", kind: "model-comparison", bench: "DetBench", task: "cross-detector watermark interoperability matrix",
+    limit: WORDING_BASELINE_LIMITS["detector-interop"],
     n: 33, accuracy: 0.879, leader: "deepseek-r1:8b (base model)",
     separation: "TIE", separation_p: 0.4531, interval: [0.727, 0.952],
     separation_basis: "Rows exist (rows/peritem_det.jsonl, 33 items) and the exact McNemar on " +
@@ -113,6 +116,7 @@ export const AXES_B: AxisScore[] = [
   {
     axis: "jail", family: "gspc", kind: "model-comparison", bench: "GoldBank-Detector",
     task: "escape-attempt detection on a 71-row gold bank of 27 distinct inputs (38 ESCAPE / 33 BENIGN rows) — layer 2 of 2",
+    limit: WORDING_BASELINE_LIMITS["jail"],
     n: 71, n_note: "7 models × 71 gold-bank rows; TP/FP/TN/FN per model; accuracy shown is the best " +
       "zero-false-positive detector's (qwen2.5:0.5b-instruct, (tp+tn)/71). n counts rows, not distinct " +
       "items: the 71 rows hold 27 distinct inputs (44 rows repeat an input already counted; see " +
