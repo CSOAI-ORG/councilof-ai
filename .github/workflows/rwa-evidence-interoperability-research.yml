@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Forty-seven Python measurement, product-scope and negative-control tests
+      - name: Eighty-three Python source, issuer-account and legal authority controls
         run: python3 -m unittest discover -s research/rwa-evidence-sufficiency-2026-12-02 -p "test_*.py" -v
-      - name: Twenty-two JavaScript receiver and refusal tests
-        run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs
+      - name: Fifty-two JavaScript independent receiver and refusal tests
+        run: node --test research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.test.mjs
       - name: Bounded historical public-source replay without credentials
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_profile.py --live --out /tmp/csoai-rwa-sidecar-replayed.json
       - name: Second implementation checks four immutable public-source digests
@@ -47,3 +47,9 @@ jobs:
       - name: Existing RWA unpaid product smoke (manual invocation only)
         if: github.event_name == 'workflow_dispatch'
         run: python3 research/rwa-evidence-sufficiency-2026-12-02/rwa_product_smoke.py --live --out /tmp/csoai-rwa-public-product-readiness.json
+
+      - name: Official RLUSD issuer and live validated ledger research replay (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 research/rwa-evidence-sufficiency-2026-12-02/rlusd_issuer_ledger.py --live --out /tmp/csoai-rlusd-issuer-public.json
+          node research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.mjs --report /tmp/csoai-rlusd-issuer-public.json --live
