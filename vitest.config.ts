@@ -127,6 +127,15 @@ export const NODE_TEST_FILES = [
   'scripts/research/project_turkish_reaction.test.mjs',
   'scripts/research/project_actual_host_reaction.test.mjs',
   'scripts/research/turkish_councilos_import.test.mjs',
+  // RWA evidence profile uses node:test; protected pr-gates executes these separately.
+  'research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.test.mjs',
+  'research/rwa-evidence-sufficiency-2026-12-02/rlusd_spine_receiver.test.mjs',
+  'research/rwa-evidence-sufficiency-2026-12-02/rwa_exception_receiver.test.mjs',
+  'research/rwa-evidence-sufficiency-2026-12-02/rwa_receiver.test.mjs',
+  'research/rwa-evidence-sufficiency-2026-12-02/rwa_temporal_graph_receiver.test.mjs',
+  'research/rwa-evidence-sufficiency-2026-12-02/rwa_venturi_research_receiver.test.mjs',
+  'scripts/research/rwa-evidence-passport-2026-12-02.test.mjs',
+  'scripts/research/rwa-passport-readiness.test.mjs',
 ];
 
 export default defineConfig({
