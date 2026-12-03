@@ -147,7 +147,7 @@ def validate(ev):
     v = ev["value"]
     if v is not None and not _is_num(v):
         e.append("value must be a measured JSON number or null")
-    if isinstance(st, str) and st in NO_NUMBER_STATES and v is not None:
+    if st in NO_NUMBER_STATES and v is not None:
         e.append(f"{st} carries a number ({v!r}); it must carry none")
     if _is_num(v) and not math.isfinite(v):
         e.append("value is not finite")
@@ -192,29 +192,19 @@ def validate(ev):
                      "(negative_control.expected); a declared outcome is not an expectation")
         if not (isinstance(nc_got, str) and nc_got.strip()) or nc_got == "NOT_RUN":
             e.append("CONSISTENT with no negative control run; use PARTIAL or run one")
-    try:
-        blob = json.dumps({k: ev[k] for k in ("claim", "limits", "state")}, ensure_ascii=False).lower()
-    except (TypeError, ValueError, OverflowError):
-        e.append("claim/limits/state cannot be represented as JSON")
-    else:
-        for w in BANNED_WORDS:
-            if w in blob and "never " + w not in blob and "not " + w not in blob:
-                e.append(f"doctrine word {w!r} in claim/limits")
-    if "event_id" in ev:
-        try:
-            expected_id = compute_event_id(ev)
-        except (TypeError, ValueError, OverflowError):
-            e.append("event is not canonically serialisable")
-        else:
-            if ev["event_id"] != expected_id:
-                e.append("event_id does not match the canonical bytes")
+    blob = json.dumps({k: ev[k] for k in ("claim", "limits", "state")}, ensure_ascii=False).lower()
+    for w in BANNED_WORDS:
+        if w in blob and "never " + w not in blob and "not " + w not in blob:
+            e.append(f"doctrine word {w!r} in claim/limits")
+    if "event_id" in ev and ev["event_id"] != compute_event_id(ev):
+        e.append("event_id does not match the canonical bytes")
     return e
 
 
 def check_renderable(ev):
     """Called by every renderer before it writes anything. Raises DoctrineError."""
     errs = validate(ev)
-    if not isinstance(ev, dict) or "event_id" not in ev:
+    if "event_id" not in ev:
         errs.append("event has no event_id")
     if errs:
         raise DoctrineError("; ".join(errs))
