@@ -118,17 +118,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-          api = HfApi(token=os.environ["HF_TOKEN"]); r = os.environ["FLUID_REPO"]; d = os.environ["D"]; w = os.environ["W"]
-          api.create_repo(r, repo_type="dataset", exist_ok=True)
-          api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/today", path_in_repo=f"snapshots/{d}",
-                            commit_message=f"snapshot {d}")
-          if os.environ.get("HAVE_BATCH") == "true":
-              api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/batch", path_in_repo=f"batches/{d}-{os.environ['MODE'].lower()}",
-                                commit_message=f"{os.environ['MODE'].lower()} capsule batch {d}")
-          PY
+          python scripts/freeze/publish_pair.py --repo "$FLUID_REPO" --work "$W" --date "$D" --kind snapshot --mode "$MODE" --have-batch "$HAVE_BATCH"
       - name: Summary
         if: always()
         run: |
