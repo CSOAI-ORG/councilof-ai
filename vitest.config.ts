@@ -127,6 +127,8 @@ export const NODE_TEST_FILES = [
   'scripts/research/project_turkish_reaction.test.mjs',
   'scripts/research/project_actual_host_reaction.test.mjs',
   'scripts/research/turkish_councilos_import.test.mjs',
+  // GSPC frozen-to-fluid specialist bridge (#5142): node:test file, run by pr-gates, not Vitest.
+  'scripts/research/gspc-frozen-fluid-specialist-bridge.test.mjs',
 ];
 
 export default defineConfig({
