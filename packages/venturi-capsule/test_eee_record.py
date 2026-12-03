@@ -35,6 +35,27 @@ class Recompute(unittest.TestCase):
         state, per = e.recompute(rec("r", 0.75), lines("r", [1, 0, 1, 0]))
         self.assertEqual(state, "MISMATCH"); self.assertEqual(per[0]["n_items"], 4)
 
+    def test_percentage_scale_one_success_in_100_is_one_percent(self):
+        record = rec("r", 1.0)
+        record["evaluation_results"][0]["metric_config"]["max_score"] = 100
+        state, rows = e.recompute(record, lines("r", [1] + [0] * 99))
+        self.assertEqual(state, "MATCH")
+        self.assertEqual(rows[0]["scale"], 100)
+
+    def test_percentage_scale_half_percent(self):
+        record = rec("r", 0.5)
+        record["evaluation_results"][0]["metric_config"]["max_score"] = 100
+        state, rows = e.recompute(record, lines("r", [1] + [0] * 199))
+        self.assertEqual(state, "MATCH")
+        self.assertEqual(rows[0]["scale"], 100)
+
+    def test_percentage_scale_does_not_clear_false_one_percent_at_full_success(self):
+        record = rec("r", 1.0)
+        record["evaluation_results"][0]["metric_config"]["max_score"] = 100
+        state, rows = e.recompute(record, lines("r", [1] * 100))
+        self.assertEqual(state, "MISMATCH")
+        self.assertEqual(rows[0]["scale"], 100)
+
     def test_no_rows_is_uncheckable_never_pass(self):
         self.assertEqual(e.recompute(rec("r", 0.5), lines("other", [1]))[0], "UNCHECKABLE")
 

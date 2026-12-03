@@ -58,6 +58,8 @@ jobs:
         run: python -m pip install --disable-pip-version-check 'cryptography==50.0.2' 'rfc8785==0.1.4' 'opentimestamps-client==0.7.2' 'huggingface_hub==1.19.0'
       - name: Adapter tests
         run: cd packages/venturi-capsule && python -m unittest test_eee_record -v
+      - name: Publication failure-order controls (offline)
+        run: python -m unittest discover -s scripts/freeze -p 'test_publish_pair.py' -v
       - name: Pin today's manifest
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -128,17 +130,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-          api = HfApi(token=os.environ["HF_TOKEN"]); r = os.environ["CAPSULE_REPO"]; d = os.environ["D"]; w = os.environ["W"]
-          api.create_repo(r, repo_type="dataset", exist_ok=True)
-          api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/today", path_in_repo=f"manifests/{d}",
-                            commit_message=f"manifest {d}")
-          if os.environ.get("HAVE_BATCH") == "true":
-              api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/batch", path_in_repo=f"batches/{d}-{os.environ['MODE'].lower()}",
-                                commit_message=f"{os.environ['MODE'].lower()} capsule batch {d}")
-          PY
+          python scripts/freeze/publish_pair.py --repo "$CAPSULE_REPO" --work "$W" --date "$D" --kind manifest --mode "$MODE" --have-batch "$HAVE_BATCH"
       - name: Summary
         if: always()
         run: |

@@ -110,7 +110,7 @@ def recompute(record, sidecar_lines):
             unc(f"published sample count {n_pub} differs from {len(scores)} per-item rows"); continue
         mean = sum(scores) / len(scores)
         scale = 1
-        if mc.get("max_score") in (100, 100.0) and all(0 <= x <= 1 for x in scores) and pub > 1:
+        if mc.get("max_score") in (100, 100.0) and all(0 <= x <= 1 for x in scores):
             scale = 100
         val = mean * scale
         tol = _tol(pub) * (1 if scale == 1 else 1)
