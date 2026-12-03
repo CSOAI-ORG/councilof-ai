@@ -105,7 +105,7 @@ Post hoc, not pre-registered ([posthoc_lexical_candidate.json](posthoc_lexical_c
 
 ## The 20 rule rows most in need of a lawyer's eye
 
-Ranked by the author's own doubt. Full rows, quotes and templates are in [rule_table.csv](rule_table.csv) (`lawyer_rank`, `lawyer_note`).
+Ranked by the author's own doubt. For a minimal row the provision cited is the one whose test is judged not to be met. Full rows, quotes and templates are in [rule_table.csv](rule_table.csv) (`lawyer_rank`, `lawyer_note`).
 
 | # | Rule row | Label given | Provision cited | Decisive fact as encoded | What to check |
 |---|---|---|---|---|---|
