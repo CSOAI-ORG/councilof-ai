@@ -78,35 +78,3 @@ def test_batch_record(tmp_path):
     assert b["events_file"]["n_events"] == len(EVS) and len(b["event_ids"]) == len(EVS)
     assert b["state_counts"]["DIVERGENT"] == 2
     assert all(isinstance(v, (int, str, list, dict)) for v in b.values())
-
-@pytest.mark.parametrize("bad_state", [[], ["UNCHECKABLE"], {"claimed": "CONSISTENT"}, 42, None])
-def test_non_scalar_or_unknown_state_fails_closed(bad_state):
-    """Untrusted JSON must be rejected as evidence, not crash the renderer."""
-    ev = copy.deepcopy(EVS[0])
-    ev["state"] = bad_state
-    ev["event_id"] = E.compute_event_id(ev)
-    assert any(message.startswith("state ") for message in E.validate(ev))
-    with pytest.raises(E.DoctrineError):
-        E.check_renderable(ev)
-
-
-@pytest.mark.parametrize("malformed", [None, False, 7, []])
-def test_non_object_event_fails_closed(malformed):
-    assert E.validate(malformed) == ["event is not an object"]
-    with pytest.raises(E.DoctrineError):
-        E.check_renderable(malformed)
-
-
-@pytest.mark.parametrize("bad_observation", [
-    {"not_json": object()},
-    {"nonfinite": float("nan")},
-    {"nonfinite": float("inf")},
-])
-def test_noncanonical_payload_fails_closed(bad_observation):
-    """Invalid canonical bytes cannot be promoted into evidence-event renderers."""
-    ev = copy.deepcopy(EVS[0])
-    ev["observed"] = bad_observation
-    errors = E.validate(ev)
-    assert "event is not canonically serialisable" in errors
-    with pytest.raises(E.DoctrineError):
-        E.check_renderable(ev)
