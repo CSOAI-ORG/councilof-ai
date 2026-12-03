@@ -82,7 +82,7 @@ def test_signed_batch_refuses_non_object_event_after_valid_test_signature():
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-    events = b"[]\\n"
+    events = b"[]\n"
     batch = {
         "events_file": {"sha256": hashlib.sha256(events).hexdigest()},
         "event_ids": ["synthetic-event"],
