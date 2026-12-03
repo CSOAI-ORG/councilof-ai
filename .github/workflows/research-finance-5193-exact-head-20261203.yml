@@ -1,0 +1,48 @@
+name: Finance exact-head qualification (one-shot research)
+on:
+  push:
+    branches: [research/continuity-swarm-human-20261202]
+    paths: [.github/workflows/research-finance-5193-exact-head-20261203.yml]
+permissions: {}
+jobs:
+  exact-head-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Replay exact reviewed PR 5193 files without secrets or live ledger calls
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          rev=e56c114e32c9223349cd0e0fd5a203ec6f01b3ec
+          echo "reviewed_pr_head=$rev"
+          fetch_checked() {
+            mkdir -p "$(dirname "$1")"
+            curl --fail --silent --show-error --max-time 15 --max-filesize 200000 "https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/$rev/$1" -o "$1"
+            test "$(git hash-object "$1")" = "$2"
+            printf 'verified %s %s\n' "$2" "$1"
+          }
+          fetch_checked "scripts/readers/cross_ledger_funds.py" "809a717b90e09f1d98e8f3cc7f9ec159b691417d"
+          fetch_checked "scripts/readers/test_final_block_identity.py" "fb0f6b112bdddea8d80aded9e765e02f641012a7"
+          fetch_checked "scripts/readers/cross_ledger_supply.py" "bbbcee70110cd986c92604d645d4001b964171ac"
+          fetch_checked "scripts/readers/test_cross_ledger_funds.py" "cb4216934aeefa4e6f0ace21c04bf2a180237a15"
+          fetch_checked "scripts/adapters/evm_permission_events.py" "dfb9a249557399a68ffae00da1b5af9219579d17"
+          fetch_checked "scripts/adapters/evm_permissions.py" "08d857cae0e1c761100f02ddc63a55f1b67fd518"
+          fetch_checked "scripts/readers/cross_ledger_assets.json" "637546509c0fab0174c707fa176971f47bc7882f"
+          fetch_checked "scripts/readers/fixtures/cross_ledger/base-JPMD-proof.json" "59fc1dda7a1ec6781a6546721c780372d94fda2f"
+          fetch_checked "scripts/readers/fixtures/cross_ledger/bsc-iBENJI-proof.json" "1eb4dc115273b61c1583080cf0787e06f1b570ba"
+          fetch_checked "scripts/readers/fixtures/cross_ledger/franklin-benji-contracts.lines.json" "7e12d108aae468e4e550a416074e1505b991a6ad"
+          fetch_checked "scripts/readers/fixtures/cross_ledger/jpm-coin-link.slice.json" "fee56357159f0f19c9ec740e942396f7b562d916"
+          python3 --version
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+          import socket, unittest
+          from unittest.mock import patch
+          suite = unittest.defaultTestLoader.loadTestsFromNames(["scripts.readers.test_cross_ledger_funds", "scripts.readers.test_final_block_identity"])
+          assert suite.countTestCases() == 26, suite.countTestCases()
+          with patch.object(socket.socket, "connect", side_effect=AssertionError("live network forbidden")), patch.object(socket.socket, "connect_ex", side_effect=AssertionError("live network forbidden")), patch.object(socket, "create_connection", side_effect=AssertionError("live network forbidden")):
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun == 26 and result.wasSuccessful() and not result.skipped
+          print("EXACT_HEAD_QUALIFICATION=26/26")
+          PY
+          echo 'Scope: fixture-only exact-head replay; no deployment, signing, payment, live data collection or merge approval.'
