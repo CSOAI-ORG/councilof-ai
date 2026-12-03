@@ -325,7 +325,7 @@ type WindowKey = (typeof WINDOWS)[number];
 const WINDOW_LABEL: Record<WindowKey, string> = { downloads_30d: "30-day", downloads_all_time: "cumulative" };
 
 export const ENTITY_RULE =
-  "CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account, and the census labels every package with its entity. " +
+  "MEOK (meok.ai) is another trading name of CSOAI Ltd, the same company that operates Council of AI. The census labels every package CSOAI or MEOK AI Labs. " +
   "The headline, downloads_30d and downloads_all_time are CSOAI's own figures without the Hugging Face datasets our own services read " +
   "(hf_self_read in /api/momentum). They are summed from the census's own package rows, with the census producer's rule, and published only " +
   "when both of CSOAI's by_entity windows are readable and dated like the census and the rows add back up to them, the rule the home page " +
@@ -570,7 +570,7 @@ export function grossDistribution(nowIso: string, art: DistributionArtifact = di
     measurement_requests: art.requests ?? null,
     note:
       "Gross. Mirrors, CI installs and crawlers are in this number. It is not a count of people. " +
-      `It counts ${HEADLINE_SCOPE}: those datasets are in self_read under their own label, and MEOK AI Labs, a separate entity publishing from the same account, is in by_entity under its own label; neither is ever added. ` +
+      `It counts ${HEADLINE_SCOPE}: those datasets are in self_read under their own label, and MEOK AI Labs (another trading name of CSOAI Ltd) is in by_entity under its own label; neither is ever added. ` +
       `Measured package by package on the pod and read out here; every package's own figure is in ${DISTRIBUTION_PATH}.`,
   };
 }

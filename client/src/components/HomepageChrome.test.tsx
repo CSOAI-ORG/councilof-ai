@@ -63,14 +63,14 @@ describe("site chrome is the same on the home page as on every other route", () 
     expect(html).toContain('data-testid="ask-launcher"');
     expect(html).toContain('data-testid="palette-launcher"');
     expect(html).toContain('data-testid="header-council-os"');
-    expect(html.match(/data-testid="header-book-measurement"/g)).toHaveLength(1);
-    expect(html).toMatch(/<a[^>]*href="\/assess\/"[^>]*data-testid="header-book-measurement"/);
+    expect(html.match(/data-testid="header-discuss-measurement"/g)).toHaveLength(1);
+    expect(html).toMatch(/<a[^>]*href="\/contact\/\?arm=run"[^>]*data-testid="header-discuss-measurement"/);
   });
 
   it("keeps the established dropdown navigation and measurement enquiry on other routes", () => {
     const html = renderAt("/methodology/", <Header />);
     expect(html).toContain("data-nav-trigger=");
-    expect(html).toContain('data-testid="header-book-measurement"');
+    expect(html).toContain('data-testid="header-discuss-measurement"');
     expect(html).not.toContain('href="/#how-it-works"');
   });
 });

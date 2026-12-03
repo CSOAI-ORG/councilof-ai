@@ -710,7 +710,7 @@ export async function pypiFigures(deps: Deps): Promise<Got<{ figs: Figure[]; omi
   make(
     "pypi_meok_all_time",
     "meok",
-    "PyPI downloads, MEOK AI Labs packages (a separate entity, not CSOAI), all-time",
+    "PyPI downloads, MEOK AI Labs packages (another trading name of CSOAI Ltd, not in the CSOAI figure), all-time",
     " labelled MEOK AI Labs · published from the same PyPI account; never added to the CSOAI figure",
   );
   return { ok: true, value: { figs, omitted } };
@@ -1013,7 +1013,7 @@ export const RULES = [
   "Rounded figures round down and carry '+'. A partial read says 'at least' and names what answered.",
   "All-time, 30-day and 7-day windows are separate fields and are never added.",
   "Download counts include mirrors and automated traffic; they are not people, users or customers.",
-  "PyPI downloads are two figures that are never added: packages labelled CSOAI, and packages labelled MEOK AI Labs (a separate entity publishing from the same account). Joint and unattributed packages are in neither.",
+  "PyPI downloads are two figures that are never added: packages labelled CSOAI, and packages labelled MEOK AI Labs (MEOK is another trading name of CSOAI Ltd). Joint and unattributed packages are in neither.",
   "Hugging Face downloads are two figures that are never added: the datasets our own services read (named in hf_self_read) and our other public datasets. Our own share inside the second is UNMEASURED.",
   "A third-party listing is shown only if it names us on this read. A listing is not an endorsement.",
 ];

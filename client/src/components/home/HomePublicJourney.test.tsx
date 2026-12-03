@@ -31,7 +31,9 @@ describe("public evidence and learning journeys", () => {
     expect(page.querySelector('a[href="/dashboard?tab=him"]')).not.toBeNull();
     expect(page.querySelector('a[href="/games/ruler/"]')).not.toBeNull();
     expect(page.querySelector('a[href="/gspc-arena/"]')).not.toBeNull();
-    expect(page.body.textContent).toContain("Council for the Safety of Artificial Intelligence");
+    // Site audit 2026-12-01 (P0-3): the CSOAI expansion is not spelled out in prose any more.
+    expect(page.body.textContent).toContain("Council of AI connects measurement with learning.");
+    expect(page.body.textContent).not.toContain("Council for the Safety of Artificial Intelligence");
   });
   it("keeps practice separate from authority, benchmark changes and deployed-model training", () => {
     const text = render(<HomeLearningJourney />).body.textContent;

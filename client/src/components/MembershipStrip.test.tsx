@@ -51,8 +51,15 @@ describe("MembershipStrip", () => {
     }
   });
 
-  it("links every row in the footer line too, and points at /memberships", () => {
-    for (const r of MEMBERSHIPS.rows) expect(footer, `footer row ${r.id}`).toContain(`href="${esc(evidenceHref(r))}"`);
+  it("links every live row in the footer line too, and points at /memberships", () => {
+    // Site audit 2026-12-01: pending rows and rows whose evidence no longer resolves are listed on
+    // /memberships with their state; the site-wide footer carries only live entries.
+    for (const r of MEMBERSHIPS.rows) {
+      if (r.state === "PENDING" || r.status_note) continue;
+      expect(footer, `footer row ${r.id}`).toContain(`href="${esc(evidenceHref(r))}"`);
+    }
+    expect(footer).not.toContain("(pending)");
+    expect(footer).not.toContain("(unavailable)");
     expect(footer).toContain('href="/memberships"');
     expect(footer).toContain("Where we take part →");
   });

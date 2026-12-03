@@ -1211,7 +1211,7 @@ emit("public/.well-known/mcp/server-card.json", j({
   version: REMOTE_VERSION,
   serverInfo: { name: SERVER_NAME, title: ID.display_name, version: REMOTE_VERSION },
   description:
-    "Independent AI-governance measurement body. Publishes the GSPC measurement board: quote totals.public_count from GET /api/gspc, never a typed count. " +
+    "Independent UK AI-measurement company. Publishes the GSPC measurement board: quote totals.public_count from GET /api/gspc, never a typed count. " +
     "Frozen item banks and published scoring code. Measurement only: not certification, not accreditation, no conformity assessment. " +
     `MCP registry ${dist.registry_names.canonical} server ${REMOTE_VERSION} (${dist.registry_names.deprecated_alias} is its deprecated alias). ${TOOL_COUNTS}`,
   icon_url: ID.icon,
@@ -1270,7 +1270,7 @@ emit("public/.well-known/mcp.json", j({
   schema_version: "2026-07-28",
   name: "csoai",
   description:
-    "Council of AI measurement tools exposed over MCP. Independent AI-governance measurement body — not certification, not accreditation. " +
+    "Council of AI measurement tools exposed over MCP. Independent UK AI-measurement company — not certification, not accreditation. " +
     "Live board: GET /api/gspc (quote totals.public_count).",
   servers: [
     {

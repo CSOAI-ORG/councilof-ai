@@ -5,8 +5,8 @@
  * both templates. It lives in its own module so the rule for when a figure may be printed can be
  * tested without running the producer, which derives a whole board when it runs.
  *
- * WHY CSOAI'S OWN FIGURES HEAD THE SECTION (18 Nov 2026). CSOAI Ltd and MEOK AI Labs publish from
- * one account, and the census labels every package with its entity. This section used to head with
+ * WHY CSOAI'S OWN FIGURES HEAD THE SECTION (18 Nov 2026). MEOK is another trading name of CSOAI Ltd
+ * (audit 1 Dec 2026); CSOAI and MEOK AI Labs packages publish from one account, and the census labels every package with its entity. This section used to head with
  * the artifact's `totals`: 3,852,241 downloads since first release, which is every row of the
  * account (MEOK AI Labs 2,746,597 + CSOAI 890,521 + joint + unattributed). The census producer's
  * rule (scripts/distribution-measure.py, by_entity.rule) says the CSOAI and MEOK AI Labs figures
@@ -159,7 +159,7 @@ export function distributionSection(d) {
           ? [`- The ${read.selfReadDatasets} Hugging Face datasets our own services read are counted on their own and never added to CSOAI's figures, because our reads are inside their counts (/api/momentum keeps them apart too): ${fmtN(read.selfRead.lifetime.value)} gross downloads since first release — ${stated(read.selfRead.lifetime)}; ${fmtN(read.selfRead.recent.value)} in the last 30 days — ${stated(read.selfRead.recent)}. as_of ${read.asOf}.`]
           : []),
         read.meok
-          ? `- MEOK AI Labs, a separate entity publishing from the same account, is counted on its own and never added to CSOAI's figures: ${fmtN(read.meok.lifetime.value)} gross downloads since first release — ${stated(read.meok.lifetime)}; ${fmtN(read.meok.recent.value)} in the last 30 days — ${stated(read.meok.recent)}. as_of ${read.asOf}.`
+          ? `- MEOK AI Labs packages (MEOK is another trading name of CSOAI Ltd) are counted on their own and never added to CSOAI's figures: ${fmtN(read.meok.lifetime.value)} gross downloads since first release — ${stated(read.meok.lifetime)}; ${fmtN(read.meok.recent.value)} in the last 30 days — ${stated(read.meok.recent)}. as_of ${read.asOf}.`
           : "- MEOK AI Labs' figures are not printed: by_entity carries no MEOK AI Labs pair that is readable in both windows and dated like the census. Nothing is substituted for them.",
       ].join("\n");
   const silent = pkgs.filter((r) => r.downloads_30d === null || r.downloads_all_time === null);
@@ -181,8 +181,10 @@ export function distributionSection(d) {
 disk at public/interop/distribution-latest.json, schema ${d.schema}, artifact as_of ${d.as_of}).
 Re-read it live; do not quote these figures without the state and coverage beside them.${staleLine}
 
-CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account, and the census labels
-every package with its entity. They are two figures and are never added: quote each under its own label.
+MEOK (meok.ai) is another trading name of CSOAI Ltd, the same company that operates Council of AI.
+Models CSOAI Ltd builds itself, including MEOK models, are measured with the same method and listed
+separately from third-party models on https://councilof.ai/models-measured/. The census labels every
+package CSOAI or MEOK AI Labs. They are two figures and are never added: quote each under its own label.
 CSOAI's figures leave out the Hugging Face datasets our own services read, which are summed apart; both
 come from the artifact's package rows and add back up to its \`by_entity\` CSOAI pair. MEOK AI Labs'
 figures are its \`by_entity\` values.

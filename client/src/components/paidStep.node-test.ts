@@ -16,10 +16,8 @@ test("names the live catalog and feed door, never a price", () => {
   assert.equal(/\$/.test(PAID_STEP_LINE), false);
 });
 
-test("Footer.tsx renders the shipped line", () => {
+test("the global footer no longer carries the paid-step line (site audit 2026-12-01, P0-6)", () => {
   const src = readFileSync(join(here, "Footer.tsx"), "utf8");
-  assert.match(src, /from ['"]\.\/paidStep['"]/);
-  assert.match(src, /PAID_STEP_LINE/);
-  assert.match(src, /PAID_STEP_HREF/);
-  assert.match(src, /data-paid-step/);
+  assert.doesNotMatch(src, /from ['"]\.\/paidStep['"]/);
+  assert.doesNotMatch(src, /data-paid-step/);
 });

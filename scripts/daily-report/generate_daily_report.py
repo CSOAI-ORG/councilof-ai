@@ -20,9 +20,9 @@ Emits one trio per run (per-axis sections + overall):
 ZERO FABRICATION: every number comes from the source files. A missing source is
 reported as UNAVAILABLE, never guessed.
 
-Regeneration rule: rerunnable daily. Yesterday's trio moves to archive/YYYY-MM-DD/
-and the diff section compares consecutive reports (new SEPARATED events,
-staleness aging, rank changes, corrections added).
+Regeneration rule: rerunnable daily. Yesterday's trio moves to archive/YYYY-MM-DD/.
+Only a previous report whose signed pointer verifies under the pinned board key
+can supply a comparison for new SEPARATED events, rank changes or corrections added.
 
 Signing (24 Nov 2026). The report is far larger than the board signer's 3 KB payload cap, so the board signs a pointer:
 schema, report date, file name, SHA-256 of the exact .json bytes, signed_at (check_report.pointer). The pointer goes to
@@ -300,7 +300,7 @@ def build_axis_sections(api, rankings, prev, report_dt):
         elif prev:
             changes.append("axis not present in previous report")
         else:
-            changes.append("first report — no previous report to diff against")
+            changes.append("no verified previous report is available for comparison")
 
         out[name] = {
             "family": axis.get("family"),
@@ -550,7 +550,7 @@ def build_changes_section(axes_sec, prev, corr, prev_corr, frontier):
     """Overall diff vs the previous report (consecutive reports)."""
     if not prev:
         return {"previous_report": None,
-                "summary": "First report — no previous report to diff against."}
+                "summary": "No verified previous report is available for comparison."}
     prev_date = prev.get("report_date")
     sep_events, staleness, rank_changes = [], [], []
     for name, cur in axes_sec.items():
@@ -968,17 +968,21 @@ def archive_previous(today: str):
 
 
 def load_previous_report(today: str):
-    """Newest archived report strictly older than today."""
-    cands = []
-    for p in ARCHIVE.glob("*/daily-report-*.json"):
+    """Use the newest older archive that verifies under the pinned board key."""
+    for p in sorted(ARCHIVE.glob("*/daily-report-*.json"), reverse=True):
         date = p.parent.name
-        if date < today:
-            try:
-                cands.append((date, json.loads(p.read_text())))
-            except Exception:
-                continue
-    cands.sort(key=lambda x: x[0])
-    return cands[-1][1] if cands else None
+        if date >= today or p.name != check_report.report_name(date):
+            continue
+        try:
+            raw = p.read_bytes()
+            report = json.loads(raw)
+            signature = json.loads(p.with_suffix(".sig").read_bytes())
+        except (OSError, ValueError):
+            continue
+        if (isinstance(report, dict) and report.get("report_date") == date
+                and check_report.signature_state(date, raw, signature, check_report.BOARD_KEY)[0] == "VERIFIES"):
+            return report
+    return None
 
 
 # ---------------------------------------------------------------- main

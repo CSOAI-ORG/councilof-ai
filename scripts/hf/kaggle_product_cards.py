@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 
+from axis_count_scrub import scrub_text as scrub_live_counts
 from product_cards import clean_body, first_artifact
 
 HEADING = '## Download and use this snapshot'
@@ -79,7 +80,8 @@ def render(row):
         raise ValueError('verified public visibility and a complete file inventory are required')
     current = metadata['description']
     if HEADING in current or row['ref'] == 'nicktempleman/csoai-gspc-living-board':
-        return current
+        # Already rendered: only undated live-board counts change (owner ruling 27 Nov 2026).
+        return scrub_live_counts(current)
     archive_start = '<!-- csoai-archive-by-axis:start 2026-10-06 -->'
     archive_end = '<!-- csoai-archive-by-axis:end 2026-10-06 -->'
     if row['ref'] in TRUNCATED_ARCHIVE_REFS and len(current) == 19000 and current.count(archive_start) == 1 and archive_end not in current:
@@ -147,6 +149,8 @@ The file's observation dates remain authoritative for this snapshot. The related
     # Reviewed documentation placeholders also resemble HTML to that endpoint.
     for placeholder in ('wrapped-symbol:chain', 'date', 'model:id', 'id', 'caip19', 'file', 'model-id'):
         result = result.replace('<' + placeholder + '>', placeholder.upper().replace('-', '_').replace(':', '_'))
+    # Undated live-board counts become the canonical pointer (PS-19; owner ruling 27 Nov 2026).
+    result = scrub_live_counts(result)
     if len(result) > 20000:
         raise ValueError('description exceeds 20,000 characters; requires a specific editorial pass')
     return result

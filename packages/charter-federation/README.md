@@ -4,7 +4,7 @@ This package connects the existing constitutional charter and frozen hashes to c
 
 ## What already exists
 
-The input charter has 22 articles. The frozen manifest has 417 identifiers across six instruments. The existing coverage report records 1 predicate, 12 related measures, 38 crosswalk-only records and 366 hash-only records. Original normalized legal-text bytes remain unresolved, including for records with related measurements. NIST AI RMF, ISO/IEC 42001 and OWASP are separately listed outside that frozen corpus. Do not describe this as all laws or all frameworks implemented.
+The input charter has 22 articles. The frozen manifest has 417 identifiers across six instruments. The existing coverage report records 1 predicate, 12 related measures, 38 crosswalk-only records and 366 hash-only records. The frozen inventory retains its original source-bytes status. The historical recovery projection verifies all 417 recovered source hashes against that inventory and flags 11 original length caps. Current applicability requires separate review. NIST AI RMF, ISO/IEC 42001 and OWASP are separately listed outside that frozen corpus. Do not describe this as all laws or all frameworks implemented.
 
 The canonical working-group registry defines seven forming groups and first tasks; no chairs or accepted members are inferred. The watchdog intake lane already produces a human-routing queue. This package consumes the former as a pinned input and complements the latter. Neither a source count nor a routing count is GSPC's measured sample size.
 
@@ -42,7 +42,7 @@ No component is assumed CC0. Datatracker is BSD-3-Clause, Discourse GPL-2.0-or-l
 - **Tracker:** task/evidence-first source cards, group/type search, exact frozen provision lookup, local review note and revision-bound JSON download. Recommended default for accountable work.
 - **Discussion:** question-first presentation with the same source evidence and review draft. Recommended supplementary entry for less technical contributors. It is not a shared forum: notes are local to this browser, with a clear storage-failure message.
 
-Both use generated identical register data and explicitly label unresolved sources, forming roles and unsubmitted drafts. No personas, votes, messages or memberships are fabricated. The comparison establishes functional feasibility of two views, not population preference or full-platform scalability.
+Both use generated identical register data and explicitly label historical source status, forming roles and unsubmitted drafts. No personas, votes, messages or memberships are fabricated. The comparison establishes functional feasibility of two views, not population preference or full-platform scalability.
 
 ## Participation and operational gaps
 
@@ -83,7 +83,7 @@ Open `tracker.html` or `discussion.html` directly for the local prototype. The g
 
 ## Release and operation
 
-The ordered plan in `docs/governance/charter-working-groups-completion.md` separates source integration, qualification, protected release, destination readback, genuine human operation and historical source recovery. Public reference tools can ship before all historical texts are recovered because unresolved states stay explicit. Do not announce complete legal coverage, universal platform support or a fully staffed council from this package.
+The ordered plan in `docs/governance/charter-working-groups-completion.md` separates source integration, qualification, protected release, destination readback, genuine human operation and historical source recovery. The historical recovery projection retains the exact source digest and original corpus root. The measured coverage and legal applicability states follow their existing review paths. Do not announce complete legal coverage, universal platform support or a fully staffed council from this package.
 
 ## Integrated completion path
 

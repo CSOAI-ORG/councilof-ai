@@ -52,12 +52,12 @@ export default function TermsOfService() {
               Terms of Service
             </h1>
             <p className="text-xl text-muted-foreground mb-4">
-              Council Safety of Artificial Intelligence (CSOAI)
+              {`CSOAI Ltd, a company registered in England and Wales (company number 16939677), registered office 3rd Floor, 86–90 Paul Street, London EC2A 4NE, trading as Council of AI ("we", "us").`}
             </p>
             <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-              <span>Version 1.1</span>
+              <span>Version 1.2</span>
               <Separator orientation="vertical" className="h-4" />
-              <span>Last Updated: 13 September 2026</span>
+              <span>Last Updated: 1 December 2026</span>
             </div>
           </motion.div>
         </div>
@@ -78,7 +78,7 @@ export default function TermsOfService() {
               <CardContent>
                 <p className="text-muted-foreground">
                   By accessing or using the CSOAI website (councilof.ai), platform, services, or resources,
-                  you agree to be bound by these Terms of Service ("Terms").
+                  you agree to be bound by these Terms of Service ("Terms"), an agreement between you and CSOAI Ltd.
                   <strong> If you do not agree, do not use our services.</strong>
                 </p>
               </CardContent>
@@ -96,7 +96,7 @@ export default function TermsOfService() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-muted-foreground">
-                  CSOAI Ltd (Companies House 16939677) operates Council of AI as an independent AI measurement body.
+                  CSOAI Ltd (Companies House 16939677) operates Council of AI as an independent UK company.
                   It measures and attests what systems do against dated instruments; it does
                   not, and cannot, declare conformity — a conformity certificate requires an accreditation chain CSOAI
                   does not hold.

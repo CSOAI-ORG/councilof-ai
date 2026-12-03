@@ -99,7 +99,7 @@ function trimDangling(s: string): string {
  */
 export function fitDescription(lead: string): string {
   const tails = [
-    " Council of AI is an independent AI-measurement body: we measure and sign evidence; verification is free. Measurement, not certification.",
+    " Council of AI is an independent UK AI-measurement company: we measure and sign evidence; verification is free. Measurement, not certification.",
     " Council of AI measures and signs evidence; verification is free. Measurement, not certification.",
     " Measurement, not certification; verification is free.",
     " Measurement, not certification.",
