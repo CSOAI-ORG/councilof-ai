@@ -1,0 +1,115 @@
+{
+  "label": "Sandbox replay signature, not Council production attestation",
+  "publicKey": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "aLZxklSxVv5dd5cNCm0mlWgLj7y4BCBJJMBKWkmLPNA"
+  },
+  "events": [
+    {
+      "record": {
+        "schema": "csoai.demo/claim-maintenance-replay/1",
+        "sourceType": "PUBLIC_CONFIGS_SIMULATED_TRANSITION",
+        "scope": {
+          "subject": {
+            "repo": "RedHatAI/granite-4.0-h-tiny-FP8-dynamic",
+            "revision": "7902ea6a266dd02e9762e58d6e26a94ec527d477",
+            "path": "config.json",
+            "evidenceSha256": "c0b6aad189fc2606b4332b97c23b4f31f69195ca15b06fc37b6d7702e2690c6b"
+          },
+          "claim": "Published config declares FP8 weights and dynamic FP8 input activations for configured linear layers",
+          "method": "pinned-config-metadata/1",
+          "requestedWork": "refresh-and-sign",
+          "notMeasured": [
+            "weight bytes",
+            "model execution",
+            "quality",
+            "fitness to deploy"
+          ]
+        },
+        "quoteCommitment": "8e9e7ed016321ecd3099876050dc1920daae15b3791a1c48992e434e02d5c45e",
+        "event": "ORIGINAL",
+        "previous": null,
+        "declaredDigest": "e08146ee16d933ea9703e60e7238b7c93760c1c2144ff37f88a8a006fd8ea5ac",
+        "state": "CONSISTENT",
+        "reason": "CONFIG_METADATA_MATCH",
+        "observedDigest": "c0b6aad189fc2606b4332b97c23b4f31f69195ca15b06fc37b6d7702e2690c6b",
+        "observedRepository": "RedHatAI/granite-4.0-h-tiny-FP8-dynamic",
+        "metadataSupportsFp8": true,
+        "authority": false
+      },
+      "id": "e9b6a2eedd7514f33c7e62e85bcb89a56c5bc70b4bc0d01d8b9765b56decf7d2",
+      "signature": "423c5644d78ec291d5637bca7eee9f1e5e5684050b99505502582d35c6833543aba31da175f229d6e02d7234a7213a3c56f33cb717f643eda32a907bd4b0b507"
+    },
+    {
+      "record": {
+        "schema": "csoai.demo/claim-maintenance-replay/1",
+        "sourceType": "PUBLIC_CONFIGS_SIMULATED_TRANSITION",
+        "scope": {
+          "subject": {
+            "repo": "RedHatAI/granite-4.0-h-tiny-FP8-dynamic",
+            "revision": "7902ea6a266dd02e9762e58d6e26a94ec527d477",
+            "path": "config.json",
+            "evidenceSha256": "c0b6aad189fc2606b4332b97c23b4f31f69195ca15b06fc37b6d7702e2690c6b"
+          },
+          "claim": "Published config declares FP8 weights and dynamic FP8 input activations for configured linear layers",
+          "method": "pinned-config-metadata/1",
+          "requestedWork": "refresh-and-sign",
+          "notMeasured": [
+            "weight bytes",
+            "model execution",
+            "quality",
+            "fitness to deploy"
+          ]
+        },
+        "quoteCommitment": "8e9e7ed016321ecd3099876050dc1920daae15b3791a1c48992e434e02d5c45e",
+        "event": "SUBSTITUTION_CONTROL",
+        "previous": "e9b6a2eedd7514f33c7e62e85bcb89a56c5bc70b4bc0d01d8b9765b56decf7d2",
+        "declaredDigest": "e08146ee16d933ea9703e60e7238b7c93760c1c2144ff37f88a8a006fd8ea5ac",
+        "state": "HOLD",
+        "reason": "WRONG_ARTIFACT",
+        "observedDigest": "bda8fd574ace7d968d82397f59ea6b9a702a077bbeab279a65b9dad7386a82c6",
+        "observedRepository": "ibm-granite/granite-4.0-h-tiny",
+        "metadataSupportsFp8": false,
+        "authority": false
+      },
+      "id": "5194468013e19b156b295c4803a16a393a16cb9364e7a70b49114f15ee4cf44c",
+      "signature": "8216ccf1c6c04687844a15ad8bf90004d4d833955354f839bda286123c7b2d8cda2dd57033e81c8857934bf43338e229f35b20f3c76212b8eb4ba805b9553706"
+    },
+    {
+      "record": {
+        "schema": "csoai.demo/claim-maintenance-replay/1",
+        "sourceType": "PUBLIC_CONFIGS_SIMULATED_TRANSITION",
+        "scope": {
+          "subject": {
+            "repo": "RedHatAI/granite-4.0-h-tiny-FP8-dynamic",
+            "revision": "7902ea6a266dd02e9762e58d6e26a94ec527d477",
+            "path": "config.json",
+            "evidenceSha256": "c0b6aad189fc2606b4332b97c23b4f31f69195ca15b06fc37b6d7702e2690c6b"
+          },
+          "claim": "Published config declares FP8 weights and dynamic FP8 input activations for configured linear layers",
+          "method": "pinned-config-metadata/1",
+          "requestedWork": "refresh-and-sign",
+          "notMeasured": [
+            "weight bytes",
+            "model execution",
+            "quality",
+            "fitness to deploy"
+          ]
+        },
+        "quoteCommitment": "8e9e7ed016321ecd3099876050dc1920daae15b3791a1c48992e434e02d5c45e",
+        "event": "CORRECTED_REPLAY",
+        "previous": "5194468013e19b156b295c4803a16a393a16cb9364e7a70b49114f15ee4cf44c",
+        "declaredDigest": "e08146ee16d933ea9703e60e7238b7c93760c1c2144ff37f88a8a006fd8ea5ac",
+        "state": "CONSISTENT",
+        "reason": "CONFIG_METADATA_MATCH",
+        "observedDigest": "c0b6aad189fc2606b4332b97c23b4f31f69195ca15b06fc37b6d7702e2690c6b",
+        "observedRepository": "RedHatAI/granite-4.0-h-tiny-FP8-dynamic",
+        "metadataSupportsFp8": true,
+        "authority": false
+      },
+      "id": "5aa84039aca6844e5628cf877f966308f5f3d170a7387dffd55f0a3d2071a0d0",
+      "signature": "ab3ab5402daed555a2cf3c6db1a163278e6dbf231942ab8ed3c1018a6c73a082cb8d5b7ce703e248fb318175d135e7e5dac6322919156ffa35f466d8db408001"
+    }
+  ]
+}
