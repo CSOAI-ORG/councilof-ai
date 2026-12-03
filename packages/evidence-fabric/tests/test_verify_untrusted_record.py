@@ -74,3 +74,37 @@ def test_cli_structure_invalid_state_returns_refusal_not_traceback(tmp_path, cap
     result = json.loads(capsys.readouterr().out)
     assert result["result"] == "INVALID"
     assert result["records"][0]["result"] == "INVALID"
+
+def test_signed_batch_refuses_non_object_event_after_valid_test_signature():
+    """A synthetically signed batch must not crash on non-object event JSON."""
+    import base64
+    import hashlib
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+    events = b"[]\\n"
+    batch = {
+        "events_file": {"sha256": hashlib.sha256(events).hexdigest()},
+        "event_ids": ["synthetic-event"],
+    }
+    batch_raw = V.canon(batch)
+    payload = {"artifact": {"sha256": hashlib.sha256(batch_raw).hexdigest()}}
+    key = Ed25519PrivateKey.generate()  # ephemeral fixture key, never a Council issuer
+    pub = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    kid = "did:example:verification-test#test"
+    did = {"verificationMethod": [{
+        "id": kid, "publicKeyJwk": {
+            "crv": "Ed25519", "x": base64.urlsafe_b64encode(pub).decode().rstrip("="),
+        },
+    }]}
+    signed = {
+        "payload": payload,
+        "signature": {
+            "did": kid,
+            "payload_sha256": hashlib.sha256(V.canon(payload)).hexdigest(),
+            "sig_ed25519": key.sign(V.canon(payload)).hex(),
+        },
+    }
+    state, reason = V.verify_bytes(batch_raw, V.canon(signed), events, did)
+    assert state == "INVALID"
+    assert "not a canonically serialisable record" in reason
