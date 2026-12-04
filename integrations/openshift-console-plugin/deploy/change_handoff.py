@@ -36,14 +36,17 @@ def build(board, reaction, evaluations, previous=None):
     if previous is not None and previous.get("schema") != SCHEMA:
         raise ValueError("unsupported previous handoff schema")
     frozen = checked_index(reaction["review_requests"], "request_id")
-    global_rows = checked_index(reaction["global_spine"]["review_requests"], "request_id")
+    global_report = reaction["global_spine"]
+    global_unavailable = global_report.get("state") == "ROWS_NOT_CONSUMED"
+    global_rows = {} if global_unavailable else checked_index(global_report["review_requests"], "request_id")
     evaluations = checked_index(evaluations, "path")
     evaluations_by_axis = {}
     for row in evaluations.values():
         if row["axis"] not in axes:
             raise ValueError("evaluation refers to unknown axis")
         evaluations_by_axis.setdefault(row["axis"], []).append({
-            key: row[key] for key in ("path", "revision", "state", "samples_sha256")
+            **{key: row[key] for key in ("path", "revision", "state", "samples_sha256")},
+            "evaluation_evidence_sha256": digest(stable(row)),
         })
 
     routes = []
@@ -70,7 +73,10 @@ def build(board, reaction, evaluations, previous=None):
             review_identity = {**route, "source_row_sha256": digest(stable(review_row))}
             route["revision_sha256"] = digest(stable(review_identity))
             routes.append(route)
-    old_routes = checked_index(previous["routes"], "id") if previous else {}
+    old_routes = checked_index(
+        previous["routes"] + previous.get("retained_global_routes_for_comparison", []), "id"
+    ) if previous else {}
+    deferred = [v for k, v in old_routes.items() if k.startswith("global:")] if global_unavailable else []
     new_routes = checked_index(routes, "id")
     axis_rows = [
         {"axis": name, "status": row["status"], "kind": row.get("kind"),
@@ -86,15 +92,19 @@ def build(board, reaction, evaluations, previous=None):
         "source_observed_at": reaction["observed_at"],
         "board_status_counts": dict(Counter(row["status"] for row in axes.values())),
         "frozen_comparison_counts": reaction["comparison_counts"],
-        "global_provision_counts": reaction["global_spine"]["upstream_classes"],
-        "global_provisions_reported": reaction["global_spine"]["provisions_examined"],
+        "global_source_state": global_report.get("state"),
+        "global_provision_counts": None if global_unavailable else global_report["upstream_classes"],
+        "global_provisions_reported": None if global_unavailable else global_report["provisions_examined"],
+        "retained_global_routes_for_comparison": deferred,
         "axes": axis_rows,
         "axes_new_or_changed": [row["axis"] for row in axis_rows if old_axes.get(row["axis"]) != row],
         "axes_absent_from_current_snapshot": sorted(old_axes.keys() - axes.keys()),
         "routes": routes,
         "new_or_changed": [k for k, v in new_routes.items() if
                            old_routes.get(k, {}).get("revision_sha256") != v["revision_sha256"]],
-        "absent_from_current_snapshot": sorted(old_routes.keys() - new_routes.keys()),
+        "absent_from_current_snapshot": sorted(
+            old_routes.keys() - new_routes.keys() - {row["id"] for row in deferred}
+        ),
     }
 
 
