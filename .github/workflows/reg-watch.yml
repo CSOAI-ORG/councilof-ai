@@ -66,6 +66,7 @@ jobs:
       - name: Submit only generated report files to normal gated publication
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }}
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           git config user.name "daily-evidence-product"
@@ -96,16 +97,23 @@ jobs:
             echo "No derived report changes."
             exit 0
           fi
-          BRANCH="automation/daily-evidence-${REPORT_DAY}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Mode latest: the index is rebuilt from the dated reports present in the tree, so the
+          # tree stays exactly what this run built; an earlier unmerged day stays in the branch
+          # history, and the pull request body names the previous branch tip.
+          BRANCH="automation/daily-evidence-rolling"
           git switch -c "$BRANCH"
           git commit -m "Publish derived evidence report ${REPORT_DAY}"
-          git push origin "$BRANCH"
           cat > "$RUNNER_TEMP/daily-evidence-pr.md" <<'BODY'
           Publish the derived daily clock report, source-bound findings and report archive. Only generated daily-signal artifacts are staged. Source dates, exact source hashes, missing mappings and unknown evidence remain explicit. This is report generation from committed source snapshots, not a new measurement or legal assessment.
 
           Publication uses the repository's normal required checks and master deployment. Auto-merge is requested for this bounded generated-data change; no administrator bypass is used. Prior dated source JSON is preserved; Markdown and indexes are reproducible renderings. Changed same-day inputs require a reviewed correction.
           BODY
-          PR_URL=$(gh pr create --base master --head "$BRANCH" --title "Daily evidence report ${REPORT_DAY}" --body-file "$RUNNER_TEMP/daily-evidence-pr.md")
+          PR_URL=$(bash .github/scripts/rolling-pr.sh land --branch "$BRANCH" --mode latest --title "Daily evidence report ${REPORT_DAY}" --body-file "$RUNNER_TEMP/daily-evidence-pr.md")
           gh pr merge "$PR_URL" --auto --merge
   reg-watch:
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.derived_reports_only }}
@@ -214,6 +222,7 @@ jobs:
       - name: Commit updated state (and any events)
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }}  # SNAPSHOT_PR_TOKEN: a PR opened with it fires pull_request checks; GITHUB_TOKEN cannot
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           git config user.name "reg-watch"
@@ -242,9 +251,15 @@ jobs:
           # master is GH006: the required "gates" check applies to pushes too, and
           # a push creates a commit no check has run on yet (red since 2026-09-06).
           STAMP=$(date -u +%Y-%m-%dT%H%MZ)
-          BR="automation/reg-watch-${STAMP}"
-          git push origin "HEAD:$BR"
-          gh pr create --base master --head "$BR" \
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Mode carry: event and review-request files written by an earlier unmerged run stay in
+          # the pull request; the state snapshots are this run's.
+          BR="automation/reg-watch-rolling"
+          bash .github/scripts/rolling-pr.sh land --branch "$BR" --mode carry \
             --title "watch: source-state update ${STAMP}" \
             --body "Automated regulation and GSPC research source-state update. May include provision events under \`reg-watch-events/\` and UNSIGNED, unmeasured human-review requests under \`research-review-requests/\`. The watchdog snapshot and draft daily index report public page availability only; they download no incident records, report text or snapshots. The index keeps rights unknown, case counts not in scope and reviewer status not staffed; it is not a GSPC score or safety decision. A source change is not a legal interpretation, measurement or board update. Opened as a PR because direct pushes cannot satisfy the required \`gates\` check (GH006). Needs human review and merge."
       # Regulator calendar: T-7 / T-2 / T-0 alerts for VERIFIED doors in

@@ -215,5 +215,63 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(os.listdir(directory), ["delivery.json"])
 
 
+    def test_rolling_mode_reuses_one_branch_and_only_an_open_pull_request(self):
+        fake = Commands()
+        fake.pr["head"]["ref"] = delivery.ROLLING_BRANCH
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            result = delivery.propose(REPO, "321", "456", runner=fake, rolling=True)
+        self.assertEqual(stdout.getvalue() + stderr.getvalue(), "")
+        self.assertEqual(result["state"], "PROPOSED")
+        self.assertEqual(result["head_branch"], "canary-push/rolling")
+        self.assertIn(["git", "push", "origin", "HEAD:refs/heads/canary-push/rolling"], fake.calls)
+        self.assertTrue(all("--force" not in c and "--force-with-lease" not in c and "--auto" not in c
+                            for c in fake.calls))
+        listing = [c for c in fake.calls if c[:3] == ["gh", "pr", "list"]]
+        self.assertEqual(len(listing), 1)
+        self.assertEqual(listing[0][listing[0].index("--state") + 1], "open")
+        self.assertEqual(listing[0][listing[0].index("--head") + 1], "canary-push/rolling")
+        self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in fake.calls))
+
+    def test_rolling_mode_opens_a_pull_request_only_when_none_is_open(self):
+        fake = Commands()
+        fake.existing = False
+        fake.pr["head"]["ref"] = delivery.ROLLING_BRANCH
+        result = self.run_fake_rolling(fake)
+        self.assertEqual(result["state"], "PROPOSED")
+        created = [c for c in fake.calls if c[:3] == ["gh", "pr", "create"]]
+        self.assertEqual(len(created), 1)
+        self.assertEqual(created[0][created[0].index("--head") + 1], "canary-push/rolling")
+        self.assertNotIn("321", created[0][created[0].index("--title") + 1])
+
+    def test_rolling_flag_must_be_a_boolean_and_default_stays_per_run(self):
+        for value in ("yes", 1, None):
+            fake = Commands()
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                result = delivery.propose(REPO, "321", "456", runner=fake, rolling=value)
+            self.assertEqual(result["stage"], "CONFIG")
+            self.assertEqual(fake.calls, [])
+        fake = Commands()
+        self.assertEqual(self.run_fake(fake)["head_branch"], "canary-push/321")
+        with tempfile.TemporaryDirectory() as directory:
+            target = os.path.join(directory, "delivery.json")
+            with mock.patch.object(delivery, "propose", return_value={"state": "NO_CHANGE"}) as proposed, \
+                    redirect_stdout(io.StringIO()):
+                delivery.main(["--repository", REPO, "--run-id", "321", "--capture-artifact-id", "456",
+                               "--receipt", target, "--rolling"])
+                delivery.main(["--repository", REPO, "--run-id", "321", "--capture-artifact-id", "456",
+                               "--receipt", target])
+            self.assertEqual([call.kwargs for call in proposed.call_args_list],
+                             [{"rolling": True}, {"rolling": False}])
+
+    def run_fake_rolling(self, fake):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            result = delivery.propose(REPO, "321", "456", runner=fake, rolling=True)
+        self.assertNotIn(PRIVATE, json.dumps(result) + stdout.getvalue() + stderr.getvalue())
+        self.assertEqual(stdout.getvalue() + stderr.getvalue(), "")
+        return result
+
+
 if __name__ == "__main__":
     unittest.main()
