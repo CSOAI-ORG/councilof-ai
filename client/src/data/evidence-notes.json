@@ -11,6 +11,94 @@
  },
  "notes": [
   {
+   "id": "referee-scored-below-the-vote-it-checked",
+   "date": "2026-12-02",
+   "title": "A quote-checking model referee scored below the majority vote it reviewed",
+   "summary": "In a pre-registered test on 357 claims the referee got 164 right and the vote it reviewed 216; post hoc, most of the gap traces to the referee's quote rule.",
+   "body": "Can a model referee that must quote its source improve on a majority vote? We pre-registered the test on 24 November, before any claim was written (protocol commit 827b432c). A sealed bank held 357 analysed claims about legal provisions and board figures, each TRUE, FALSE or UNCHECKABLE. Twelve sampled votes from Qwen2.5-7B were reviewed by a referee from the same model, and its TRUE or FALSE verdict stood when it carried a verbatim quote of at least 8 characters. The referee got 164 claims right; the vote it reviewed got 216. On paired items 10 went the referee's way and 62 the vote's (exact McNemar, Holm p 5.4e-10); over a mixed-family vote it was 23 against 58. The pre-registered hypothesis is contradicted. A post-hoc look at the same outputs shows why. The quote check overturned 46 correct verdicts, 20 of them exact quotes shorter than 8 characters. Scored without the check, the referee was not distinguishable from the vote: 13 items against 19, not significant. Claims that something is absent, which no quote can show, carried 14 of the 52 net items lost. Limits: models of 3.8 to 8 billion parameters, one bank, one prompt set. The study is self-run, unsigned and not independent. A second version with a fresh bank and a scoped absence check is pre-registered and not yet run. We publish counts, not the sealed bank.",
+   "artifacts": [
+    {
+     "label": "Results table for this note (counts only)",
+     "url": "https://councilof.ai/interop/insights/referee-scored-below-the-vote-it-checked-2026-12-02.json"
+    },
+    {
+     "label": "Producer script (standard library only)",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/insights/council_referee_vs_vote.py"
+    },
+    {
+     "label": "Pre-registration branch (protocol, seal, amendment; no bank text)",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/tree/research/council-experiment-prereg-20261124"
+    }
+   ],
+   "social": "Pre-registered: a model referee that had to quote its source scored 164 of 357 against 216 for the majority vote it reviewed. Post hoc, its quote rule drove most of the gap. Self-run, unsigned: https://councilof.ai/notes/referee-scored-below-the-vote-it-checked/"
+  },
+  {
+   "id": "same-pins-same-bytes-but-not-same-scores",
+   "date": "2026-12-02",
+   "title": "Same pins gave the same bytes and decisions, but not the same score digests",
+   "summary": "An exact rerun repeated 6,480 of 6,480 open-model outputs, and a re-implemented guard benchmark matched all 3,372 decisions; two published 6-decimal score digests did not reproduce.",
+   "body": "Two self-run checks asked whether pinned inputs give the same results twice. One reran Council Experiment B in a fresh Kaggle session with the same install recipe, pinned open-weight models, prompts, seeds and batch order. All 6,480 outputs compared were byte-identical: 360 greedy calls, 4,680 seeded samples and 1,440 referee calls, and no final label changed in the seven arms rerun. The other used a separately written scorer to re-run the observed guard benchmark merged in #4827 on the same pinned weights and dataset bytes. It reproduced 55 of the 57 published metrics, including all 3,372 per-case decisions on the Turkish set (255 caught, 62 missed, 287 false alarms) and 13 false alarms in 339 on NotInject. The two that failed are digests over scores rounded to 6 decimals. The sixth decimal moves with the onnxruntime release (809 of 3,711 rows between two releases) and with batch padding (399 rows); thread count moved none, and no decision flipped. #4827 recorded no library versions, so its digests cannot be recomputed from the record. The lesson: bind a digest to decisions, not rounded scores, and record library versions beside it. Limits: we ran both checks on our own machines, so neither is an independent replication. The rerun covered one GPU type and one engine version, and two onnxruntime releases were tried. The Turkish dataset's licence is listed as other, so we publish counts and no prompt text.",
+   "artifacts": [
+    {
+     "label": "Results table for this note (counts only)",
+     "url": "https://councilof.ai/interop/insights/same-pins-same-bytes-but-not-same-scores-2026-12-02.json"
+    },
+    {
+     "label": "Producer script (standard library only)",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/insights/reproducibility_same_pins.py"
+    },
+    {
+     "label": "PR #4827, the guard benchmark that was re-run",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/pull/4827"
+    }
+   ],
+   "social": "Same pins, same bytes: a rerun repeated 6,480 of 6,480 model outputs, and a re-implemented guard benchmark matched 3,372 of 3,372 decisions. Its rounded-score digests did not reproduce: https://councilof.ai/notes/same-pins-same-bytes-but-not-same-scores/"
+  },
+  {
+   "id": "field-lengths-outscore-every-model-on-governance",
+   "date": "2026-12-02",
+   "title": "Field lengths alone outscore every graded model on our governance bank",
+   "summary": "A word-count tree trained on 102 public scenarios labels 189 of 237 governance items; the top graded row gets 166 and the top stock model 139.",
+   "body": "The board's governance axis asks models to place 237 EU AI Act scenarios into four risk tiers. We asked how far a model gets without reading a word. A depth-4 decision tree on the word counts of four scenario fields, trained on the 102 upstream scenarios the board does not grade, labels 189 of the 237 correctly. That is more than all 19 graded rows: the top row, one of our own prompt overlays, gets 166, and the top stock model, mistral:7b, gets 139. The cause is the generator's template. All 70 PROHIBITED scenarios list exactly 4 input-data items, and 98 of 99 MINIMAL_RISK scenarios list 2. The graded models do not appear to use the cue, and the board already reports a tie on this axis. But a bank that a length count can solve cannot rank legal reasoning. A pre-registered re-score on 2 December removed the items a surface model solves. That leaves 9 to 44 items, too few to separate any two models, and matching the classes on length left 18 items with the format cue intact. A pre-registered sweep of no-model baselines on 25 November reached a similar conclusion on 7 model-comparison axes. The bank needs rebuilding, with the same item counts and field lengths drawn for every class. Self-run, pre-registered and unsigned. Labels are taken from upstream with no legal review, and 13 of the 19 rows share base weights.",
+   "artifacts": [
+    {
+     "label": "Results table for this note",
+     "url": "https://councilof.ai/interop/insights/field-lengths-outscore-every-model-on-governance-2026-12-02.json"
+    },
+    {
+     "label": "Producer script (standard library only)",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/insights/governance_length_shortcut.py"
+    },
+    {
+     "label": "Shortcut-resistant re-score record, 2 December",
+     "url": "https://councilof.ai/interop/insights/governance-surface-baseline-2026-12-02.json"
+    }
+   ],
+   "social": "A tree reading field word counts, not words, labels 189 of 237 items on our governance bank, more than any of 19 graded rows (top 166). The template gives labels away; the bank needs rebuilding: https://councilof.ai/notes/field-lengths-outscore-every-model-on-governance/"
+  },
+  {
+   "id": "weight-similarity-finds-shared-ancestry-not-derivation",
+   "date": "2026-12-02",
+   "title": "Sampled-weight similarity finds shared ancestry, and a free neuron permutation hides it",
+   "summary": "A pre-registered rule called 21 of 21 new declared derivatives derived and 0 of 24 independent pairs; it also flags shared initialisation and misses permuted copies.",
+   "body": "Can a few megabytes of weights show that one model was built from another? Extending #4944, we range-read row-aligned slices of pinned checkpoints and compared them, without downloading a full checkpoint or running any model. On 27 November similarity separated 18 of 18 declared derivatives from unrelated models. But the pre-registered threshold, the highest score among nine calibration negatives, sat inside the null and falsely flagged 5 of 17 held-out pairs labelled independent, all SmolLM against SmolLM2. A null-referenced rule, Stouffer Z above 3.77, was frozen after that run. On 2 December a pre-registered confirmatory test on 45 new pairs called 21 of 21 derivatives derived and 0 of 24 independent pairs. The confirmation is narrower than it sounds. Its negatives are cross-organisation pairs, mostly of different architectures, so the same-architecture null that broke the 27 November threshold is still untested. A function-preserving neuron permutation, which costs nothing, pushed every permuted copy below the rule in both runs. And two Pythia runs that share a random initialisation but were trained on different data are called derived. The statistic measures shared weight ancestry, not fine-tuning or data reuse. Limits: models up to about 600 million parameters, labels from model cards, and pairs that share models, so the intervals are optimistic. Self-run on one machine, pre-registered and unsigned.",
+   "artifacts": [
+    {
+     "label": "Results table for this note",
+     "url": "https://councilof.ai/interop/insights/weight-similarity-finds-shared-ancestry-not-derivation-2026-12-02.json"
+    },
+    {
+     "label": "Producer script (standard library only)",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/insights/weight_lineage_limits.py"
+    },
+    {
+     "label": "PR #4944, the sampled-weight method this extends",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/pull/4944"
+    }
+   ],
+   "social": "Pre-registered: sampled-weight similarity called 21 of 21 declared derivatives derived and 0 of 24 independent pairs. A free neuron permutation hides a derivative, though: https://councilof.ai/notes/weight-similarity-finds-shared-ancestry-not-derivation/"
+  },
+  {
    "id": "who-caught-our-published-errors",
    "date": "2026-11-24",
    "title": "Outside readers caught 15 of the 97 errors in our corrections record",

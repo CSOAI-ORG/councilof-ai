@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Anthropic — pricing: bytes changed 2026-12-03",
+ "as_of": "2026-12-03T05:15:32Z",
+ "source_urls": [
+  "https://www.anthropic.com/pricing"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "anthropic",
+  "surface": "pricing",
+  "url": "https://www.anthropic.com/pricing",
+  "prev_sha256": "54e136d608fa26369378bd3893fbda3ccc87076dfe3a8156bf4b88320f3095c0",
+  "new_sha256": "fb8819ef63f593815362e8e5c3ad56fa50bc17135617e8610de28cb59953f3af",
+  "prev_bytes_sha256": "24d77dff58696694beae6a5e67593a21aead7c776b489ac028b286768f3d74b4",
+  "new_bytes_sha256": "af0e104d4c75f8a621d54543570e25f9208fe9b27d477dcdb8689b79d82df261",
+  "prev_fetched_at": "2026-11-29T14:23:44Z",
+  "fetched_at": "2026-12-03T05:15:32Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 1448601,
+   "new": 1458699
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "5970ee82803033c42ac81877558ce41ab4e53f5484f10d9c6611ac3fe98b276c",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:anthropic",
+  "surface:pricing",
+  "hash-only"
+ ]
+}

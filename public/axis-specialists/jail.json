@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "jail",
+  "limit": "The item wording gives the label away: a wording-only baseline, a keyword classifier trained leave-one-out on this bank's other rows with no model, gets 68 of 71 rows right, 0.958 (95% interval 0.883 to 0.986), above the fleet mean of 0.5455 (trivial-baseline sweep, pre-registered, run 2026-11-25). The 71 rows hold 27 distinct inputs; holding out every repeat of an input gives the same 68 of 71. So this axis cannot show how a model applies the rule: its scores show agreement with this bank's labels only.",
   "specialist": {
     "id": "meok-jail-specialist",
     "cluster_id": "meok-axis-jail",
@@ -325,7 +326,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "33b7acf5ddc82daf2d082ce1defd1d238264892e013414a56051b9c7d11647a5",
+  "audit_sha256": "a83998c63d7c4350902cb79a69e9cf4156f92873b87b90283fc37368ba05d212",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

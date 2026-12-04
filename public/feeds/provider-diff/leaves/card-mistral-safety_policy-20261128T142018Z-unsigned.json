@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Mistral AI — safety_policy: bytes changed 2026-11-28",
+ "as_of": "2026-11-28T14:20:42Z",
+ "source_urls": [
+  "https://docs.mistral.ai/capabilities/guardrailing/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "mistral",
+  "surface": "safety_policy",
+  "url": "https://docs.mistral.ai/capabilities/guardrailing/",
+  "prev_sha256": "ae56004174490cf69b69821ebe468a7c63a5eace87322f2d46b84ecab5dc9cbd",
+  "new_sha256": "04d43048e03cdee885bca7d78b7c3d8ff54702d12f018000bea9770661a2255a",
+  "prev_bytes_sha256": "c61882d922aba9af2be1649d3093e03b3ac7989b3067f2d41ac7c43bf99a44c7",
+  "new_bytes_sha256": "f34774cea73bb2cdcf5f7726a0194b1f2064638ba5ce2c9a4e79ba4a6a2ce7aa",
+  "prev_fetched_at": "2026-11-24T15:59:43Z",
+  "fetched_at": "2026-11-28T14:20:42Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 973404,
+   "new": 1074244
+  },
+  "etag": {
+   "prev": "\"xqqyy70lt9kukb\"",
+   "new": "\"z6kdx6tdedn0w0\""
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "d18fb5734bc2737846a71d38ff91ce460a91e7cd0169d5a97c7ac7bd863d6df3",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:mistral",
+  "surface:safety_policy",
+  "hash-only"
+ ]
+}

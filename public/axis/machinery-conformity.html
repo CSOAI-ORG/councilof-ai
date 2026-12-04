@@ -69,6 +69,9 @@
   <h2>What this axis asks</h2>
   <p>Machinery Reg self-evolving safety-function classification (PART_A / OUT_OF_SCOPE / NOT_SAFETY_FUNCTION) (MachBench)</p>
 
+  <h2>Limit</h2>
+  <div class="note" data-limit="machinery-conformity">The item wording gives the label away: a wording-only baseline, a keyword classifier trained leave-one-out on this bank's other items with no model, gets 24 of 33 items right, 0.727 (95% interval 0.558 to 0.849), above the fleet mean of 0.349 (trivial-baseline sweep, pre-registered, run 2026-11-25). So this axis cannot show how a model applies the rule: its scores show agreement with this bank's labels only.</div>
+
   <h2>The numbers, as the board serves them</h2>
   <dl>
     <dt>State</dt><dd><span data-axis="machinery-conformity" data-status="MEASURED" data-separation="UNTESTED" data-n="33">MEASURED · UNTESTED</span></dd>

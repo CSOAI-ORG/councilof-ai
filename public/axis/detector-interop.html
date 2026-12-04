@@ -69,6 +69,9 @@
   <h2>What this axis asks</h2>
   <p>cross-detector watermark interoperability matrix (DetBench)</p>
 
+  <h2>Limit</h2>
+  <div class="note" data-limit="detector-interop">The item wording gives the label away: a wording-only baseline, a keyword classifier trained leave-one-out on this bank's other items with no model, gets 33 of 33 items right, 1.000 (95% interval 0.896 to 1.000), above the fleet mean of 0.563 (trivial-baseline sweep, pre-registered, run 2026-11-25). Each item states both detectors' outputs, so the label can be read from the prompt. So this axis cannot show how a model applies the rule: its scores show agreement with this bank's labels only.</div>
+
   <h2>The numbers, as the board serves them</h2>
   <dl>
     <dt>State</dt><dd><span data-axis="detector-interop" data-status="MEASURED" data-separation="UNTESTED" data-n="33">MEASURED · UNTESTED</span></dd>
