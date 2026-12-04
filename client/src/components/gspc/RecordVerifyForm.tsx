@@ -61,6 +61,21 @@ function plainScore(accuracy: string): string {
 }
 
 /**
+ * The "Checks passed" tile value, derived from the check lines and never typed. A line with
+ * `ok === null` was not checked (the verifier states why in its detail); it is neither a pass
+ * nor a fail, so it stays out of the fraction and is named beside it instead. E2E walk,
+ * 3 Dec 2026: the tile read "6/6" while "Check details (7)" sat under it, and a first-time
+ * reader counted 6 against 7 before opening the details. Now "6/6 · 1 not checked".
+ */
+export function checksPassedValue(lines: { ok: boolean | null }[]): string | null {
+  const decided = lines.filter((l) => l.ok === true || l.ok === false);
+  if (!decided.length) return null;
+  const passed = decided.filter((l) => l.ok === true).length;
+  const unchecked = lines.length - decided.length;
+  return unchecked ? `${passed}/${decided.length} · ${unchecked} not checked` : `${passed}/${decided.length}`;
+}
+
+/**
  * The tiles of a checked record: how many checks passed, then what a measurement card says
  * (model, test, score, date). A field the record does not carry is left out, never filled in.
  */
@@ -337,9 +352,7 @@ export default function RecordVerifyForm({ variant = "dark", seed, seedNonce, on
             // Tools audit retest, 6 Oct 2026: the result had no tiles and opened on hashes. What the
             // record says, and how many checks passed, are now tiles; the hashes are in the details.
             const says = recordSays(text);
-            const decided = verdict.result.lines.filter((l) => l.ok === true || l.ok === false);
-            const passed = decided.filter((l) => l.ok === true).length;
-            const tiles = verifyTiles(says, decided.length ? `${passed}/${decided.length}` : null);
+            const tiles = verifyTiles(says, checksPassedValue(verdict.result.lines));
             return tiles.length ? (
               <>
                 <dl data-testid="record-tiles" className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2">

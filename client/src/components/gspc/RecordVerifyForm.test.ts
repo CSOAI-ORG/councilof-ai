@@ -6,7 +6,7 @@
  * store does not have gets a plain "not in the signed card index" answer, and nothing is checked.
  */
 import { describe, expect, it, vi } from "vitest";
-import { BARE_CARD_ID, NOT_IN_INDEX, fetchSignedCard, verifyTiles } from "./RecordVerifyForm";
+import { BARE_CARD_ID, NOT_IN_INDEX, checksPassedValue, fetchSignedCard, verifyTiles } from "./RecordVerifyForm";
 
 const ID = "82994353b8f94337746ddf73700b0edc425d695d43910dbfeb53d118d5a09a1c";
 
@@ -60,5 +60,23 @@ describe("a checked record's tiles", () => {
     ]);
     expect(verifyTiles({ model: "model not recorded", axis: "not recorded", accuracy: "not recorded", created: "not recorded", own: false }, null)).toEqual([]);
     expect(verifyTiles(null, "0/1")).toEqual([{ label: "Checks passed", value: "0/1" }]);
+  });
+});
+
+// E2E walk, 3 Dec 2026: the tile read "6/6" under a "Check details (7)" expander; the seventh
+// line was "Not checked", which the fraction did not mention. The value is derived from the lines.
+describe("the Checks passed tile value", () => {
+  const pass = { ok: true as const }, fail = { ok: false as const }, skip = { ok: null };
+  it("names the not-checked lines beside the pass fraction instead of hiding them", () => {
+    expect(checksPassedValue([pass, pass, pass, pass, pass, pass, skip])).toBe("6/6 · 1 not checked");
+    expect(checksPassedValue([pass, fail, skip, skip])).toBe("1/2 · 2 not checked");
+  });
+  it("keeps the plain fraction when every line was decided", () => {
+    expect(checksPassedValue([pass, pass, pass, pass, pass])).toBe("5/5");
+    expect(checksPassedValue([fail])).toBe("0/1");
+  });
+  it("shows no tile when nothing was decided", () => {
+    expect(checksPassedValue([])).toBeNull();
+    expect(checksPassedValue([skip, skip])).toBeNull();
   });
 });
