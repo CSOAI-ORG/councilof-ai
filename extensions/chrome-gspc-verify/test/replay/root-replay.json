@@ -1,0 +1,80 @@
+{
+  "schema": "csoai.extension-signed-root-replay/0.1",
+  "source_revision": "1c7119a2f339863c32639b90aa8aaca54213270a",
+  "observed_at": "2026-12-04T07:24:24.888Z",
+  "root_as_of": "2026-11-21T23:11:50Z",
+  "root_sha256": "a15cd5566ea015badfc9ec7e284595fb7da29468e3fdd819cba24fe625a82fee",
+  "signed_card_count": 452,
+  "valid_generated_proofs": 452,
+  "wrong_position_rejected": 452,
+  "wrong_count_rejected": 452,
+  "additional_controls": [
+    {
+      "label": "wrong root snapshot",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "changed signed count",
+      "expected": "INVALID"
+    },
+    {
+      "label": "unsigned root",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "malformed signature",
+      "expected": "INVALID"
+    },
+    {
+      "label": "unknown key",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "truncated path",
+      "expected": "INVALID"
+    },
+    {
+      "label": "extra path",
+      "expected": "INVALID"
+    },
+    {
+      "label": "malformed hash",
+      "expected": "INVALID"
+    },
+    {
+      "label": "wrong leaf identity",
+      "expected": "INVALID"
+    },
+    {
+      "label": "odd-tail wrong sibling",
+      "expected": "INVALID"
+    },
+    {
+      "label": "proof missing but leaf present",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "authenticated absence",
+      "expected": "INVALID"
+    },
+    {
+      "label": "absence with unsigned root",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "duplicated tail",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "unknown root HTTP",
+      "expected": "UNCHECKABLE"
+    },
+    {
+      "label": "fabricated one-leaf proof",
+      "expected": "UNCHECKABLE"
+    }
+  ],
+  "actual_api_receipts_replayed": 3,
+  "scope": "SIGNED_PUBLIC_CARD_ROOT_NOT_CAPSULE_RFC9162_OR_LIVE_EXTENSION_RELEASE",
+  "production_authority": false
+}
