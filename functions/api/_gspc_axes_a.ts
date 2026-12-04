@@ -8,7 +8,15 @@ const GOVERNANCE_LIMIT =
   "The item wording gives the risk tier away: a wording-only baseline, a word-count classifier " +
   "trained on the other 102 scenarios, matches 225 of 237 labels (C-2026-1120-02). So this axis " +
   "does not test how a system applies the EU AI Act. Until the bank is rebuilt and a qualified " +
-  "person has checked the labels, its scores show agreement with this bank's labels only.";
+  "person has checked the labels, its scores show agreement with this bank's labels only. " +
+  // Added 2026-12-02 (self-run audits of 27 Nov and 2 Dec 2026; draft note
+  // docs/corrections/DRAFT-2026-12-02-governance-template-shortcut.md, not yet in the ledger).
+  "Added 2 December 2026: a self-run audit found the labels also follow the item template. Of the " +
+  "339 source scenarios, all 70 PROHIBITED ones list 4 input items and 98 of 99 MINIMAL_RISK ones " +
+  "list 2. A tree on field lengths alone, trained on the 102 ungraded scenarios, matches 189 of 237, " +
+  "above every graded model on this axis (highest 0.700). No shortcut-balanced subset of the bank " +
+  "could be found, so this bank cannot rank models until it is rebuilt with input counts and field " +
+  "lengths balanced across tiers by construction (about 425 items, a post-hoc estimate).";
 
 export const AXES_A: AxisScore[] = [
 
