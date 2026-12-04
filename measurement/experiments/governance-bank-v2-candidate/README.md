@@ -47,6 +47,11 @@ same place). In every generated context the four items share byte-identical `rol
 `input_data`, and their `intended_use` has the same word count, so field lengths, item counts and format cues carry no
 label information by construction.
 
+## Candidate v2.1 (4 December 2026)
+
+A rebuild under an amended gate is in [`v2.1/`](v2.1/README.md). It passes G1 to G7 in its first complete run; this v2 candidate
+fails the two added criteria (lexical baselines on unseen families, and pair overlap). Neither has had legal review.
+
 ## Result in one line
 
 The candidate passes the five pre-registered gate criteria and the current bank fails all five under the same code; a bag-of-words
