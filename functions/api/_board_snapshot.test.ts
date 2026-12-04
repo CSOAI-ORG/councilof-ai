@@ -262,7 +262,10 @@ describe("served /api/gspc vs the 2026-09-29 signed freeze (Measure ruling on #3
       // Re-pinned 2026-12-02 (trivial-baseline sweep of 2026-11-25): continuity, machinery-conformity,
       // care, cross-reality, detector-interop and jail now serve `limit` (_gspc_baseline_limits.ts).
       // Only that key was added; no n, score, status, separation, card or root field moved.
-      "governance": "70fc42ddce7d1398d32d406850399a997e5120be2e2b1fcd680e1d1349f17d4b",
+      // Re-pinned 2026-12-02: the same limit (and so the note that carries it word for word) gains
+      // one dated addition, the item-template finding (length-only tree 189 of 237). No n, score,
+      // status, separation, card or root field moved.
+      "governance": "dc0aa774c3d1543c3d2162c9006123ad83f11f2800369e8323e60abcb95417a5",
       "safety": "3649540d31a592c36d3239aeada1c2ad8baffd99a50b3c91656d43b825439fe9",
       "provenance": "264dcfb78d51c74da7cae0d915aa6f98535555e7360a5b38c34e2635170d0f07",
       "continuity": "5abca5918346159d0850c0d9fa1807c940fa72c6b0edccb4a0cf355bf9b62e19",
