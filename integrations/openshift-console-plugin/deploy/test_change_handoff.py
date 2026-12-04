@@ -3,6 +3,22 @@ import unittest
 from copy import deepcopy
 
 from change_handoff import build
+from render_openshift_job import RUNTIME_DIGEST, render
+
+
+class ReplayJobTest(unittest.TestCase):
+    def test_manifest_pins_the_runtime_and_names_the_input_mount(self):
+        inputs = {"reaction.json": "{}", "board.json": "{}"}
+        manifest = render(inputs)
+        self.assertEqual(manifest, render(dict(reversed(list(inputs.items())))))
+        config, job = manifest["items"]
+        pod = job["spec"]["template"]["spec"]
+        self.assertRegex(RUNTIME_DIGEST, r"^[0-9a-f]{64}$")
+        self.assertEqual(pod["containers"][0]["image"], f"registry.access.redhat.com/ubi9/python-312@sha256:{RUNTIME_DIGEST}")
+        self.assertTrue(job["metadata"]["name"].endswith(RUNTIME_DIGEST[:8]))
+        self.assertEqual(pod["volumes"][0]["configMap"]["name"], config["metadata"]["name"])
+        self.assertTrue(config["immutable"])
+        self.assertFalse(pod["automountServiceAccountToken"])
 
 
 class ReviewHandoffTest(unittest.TestCase):

@@ -6,13 +6,16 @@ import json
 from pathlib import Path
 
 OPTIONS = ("board", "reaction", "evals")
+# Red Hat's multi-architecture manifest, resolved on 2026-12-04.
+RUNTIME_DIGEST = "6a56afa30bbafbda620f5c72de6b74272fd55efe7a2790432f6f33c1bf214485"
+RUNTIME_IMAGE = f"registry.access.redhat.com/ubi9/python-312@sha256:{RUNTIME_DIGEST}"
 
 
 def render(inputs):
     if sum(len(v.encode()) for v in inputs.values()) > 900_000:
         raise ValueError("config data exceeds the bounded replay budget")
     key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()[:12]
-    name = "gspc-handoff-" + key
+    name = f"gspc-handoff-{key}-{RUNTIME_DIGEST[:8]}"
     script = (
         "import json,subprocess;"
         "r=json.loads(subprocess.check_output(['python3','/inputs/change_handoff.py',"
@@ -30,7 +33,7 @@ def render(inputs):
                       "securityContext": {"runAsNonRoot": True, "seccompProfile": {"type": "RuntimeDefault"}},
                       "volumes": [{"name": "inputs", "configMap": {"name": name}}],
                       "containers": [{
-                          "name": "replay", "image": "registry.access.redhat.com/ubi9/python-312:latest",
+                          "name": "replay", "image": RUNTIME_IMAGE,
                           "command": ["python3", "-B", "-c", script],
                           "volumeMounts": [{"name": "inputs", "mountPath": "/inputs", "readOnly": True}],
                           "securityContext": {"allowPrivilegeEscalation": False, "readOnlyRootFilesystem": True,
