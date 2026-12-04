@@ -133,6 +133,15 @@ def verify(*, require_live: bool = True, kaggle_wait_seconds: int = 0, poll_seco
     }
 
 
+def kaggle_publish_accepted(report: Path) -> bool:
+    try:
+        results = json.loads(report.read_text(encoding="utf-8"))["results"]
+    except FileNotFoundError:
+        return False
+    return any(row["surface"] == "kaggle" and row["status"] in {"PUBLISHED", "PUBLISHED-UNCONFIRMED"}
+               for row in results)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-stale-live-root", action="store_true",
@@ -140,8 +149,13 @@ def main() -> int:
     parser.add_argument("--report", help="write the verified result as JSON")
     parser.add_argument("--kaggle-wait-seconds", type=int, default=0,
                         help="re-read an older Kaggle archive, including an earlier capture of the same root, for up to this long")
+    parser.add_argument("--publisher-report", type=Path,
+                        help="when supplied, only wait if this spray run reports a Kaggle publication")
     args = parser.parse_args()
-    result = verify(require_live=not args.allow_stale_live_root, kaggle_wait_seconds=args.kaggle_wait_seconds)
+    wait = args.kaggle_wait_seconds
+    if wait and args.publisher_report is not None and not kaggle_publish_accepted(args.publisher_report):
+        wait = 0
+    result = verify(require_live=not args.allow_stale_live_root, kaggle_wait_seconds=wait)
     body = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
     if args.report:
         Path(args.report).write_text(body, encoding="utf-8")

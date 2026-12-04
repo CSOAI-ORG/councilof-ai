@@ -111,6 +111,21 @@ def test_verify_still_fails_when_an_older_capture_does_not_propagate(monkeypatch
     assert slept == [5, 2]
 
 
+@pytest.mark.parametrize(("status", "seconds"), [
+    ("PUBLISHED", 900), ("PUBLISHED-UNCONFIRMED", 900), ("FAILED", 0), (None, 0),
+])
+def test_cli_only_waits_after_an_accepted_kaggle_upload(monkeypatch, tmp_path, status, seconds):
+    report = tmp_path / "spray-report.json"
+    if status is not None:
+        report.write_text(json.dumps({"results": [{"surface": "hf", "status": "PUBLISHED"},
+                                                  {"surface": "kaggle", "status": status}]}))
+    monkeypatch.setattr("sys.argv", ["verify", "--kaggle-wait-seconds", "900", "--publisher-report", str(report)])
+    calls = []
+    monkeypatch.setattr(parity, "verify", lambda **kwargs: calls.append(kwargs) or {})
+    assert parity.main() == 0
+    assert calls == [{"require_live": True, "kaggle_wait_seconds": seconds}]
+
+
 def test_newest_ready_version_ignores_stale_current_pointer_and_pending_version():
     metadata = {
         "currentVersionNumber": 24,
