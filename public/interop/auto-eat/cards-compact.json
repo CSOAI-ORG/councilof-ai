@@ -19,17 +19,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "agent-distillation-hf/qwen35-4b-think-cfx-a-paper-urls-v2-glm-53-opencode-124-grpo-lora (2",
-    "Sypher760/Qwen4-35B-A3B-AntiSlop-LoRA (200)",
-    "smegmarip/gg_clips (200)",
-    "anik-jha/Qwen4-35B-A3B-10GB-GGUF (200)",
-    "cyttic/exp42-crnn-real-aug-f1k12p (200)",
-    "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED-GGUF (200)"
+    "murphy01242/Qwen4-35B-A3B-DSpark-Bilingual-EXL3-4bpw (200)",
+    "murphy01242/Drama-3-EXL3-4.14bpw (200)",
+    "Victorized/da-capo-al-coda-lens (200)",
+    "Xinfer/Qwen4-35B-A3B-Xinfer (200)",
+    "Xinfer/Huihui-Qwen3.8-27B-abliterated-5080-Xinfer (200)",
+    "Xylolabs/Sico-GUI-9B-MLX-3bit (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T00:58:06Z",
+  "as_of": "2026-12-05T02:21:03Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,20 +82,22 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 1,
-   "live": 1,
+   "n_probed": 3,
+   "live": 3,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11640 (tokenURI resolvable)"
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11649 (tokenURI resolvable)",
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11648 (tokenURI resolvable)",
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11646 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T00:58:06Z",
+  "as_of": "2026-12-05T02:21:03Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -114,25 +116,25 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 8,
-   "live": 8,
+   "n_probed": 7,
+   "live": 7,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rs2dgzYeqYm34maaLKzb11CDi5t7Afsgsn (exists)",
-    "rHcFoo6a9qT5NHiVn1THQRhsEGcxtYCV4d (exists)",
-    "rLmjAHU4wGoDX12aL5vvq4ivaqhAB5HPRr (exists)",
-    "rMstMBzqapKzxhMgjEDgiNDadTjwjUEMha (exists)",
-    "rsEEuYchpfKvgf1rh2P3CGzs7b89rP4a1H (exists)",
-    "rLiaHqsQ5Yj7iAaqqKWCxrVfD52cs5fMjm (exists)"
+    "r9CXVGEGE9wXRvpQSL2LiEY1qVMD6rVFyc (exists)",
+    "rGH4WSUUnD18r673WhvDeeo98uGtZzop66 (exists)",
+    "rwqxEDGJYu2ot1Q91cke2jtMyZkDBdXrnN (exists)",
+    "rnt8PbBFT7idcLyj9PNgxjZi9Z1RiRX3QL (exists)",
+    "rNGTod5no8QgTD7r9iFWAeSTARM1C8cYm8 (exists)",
+    "r33SNW2rSBkXGmn84FSKSY4RG4FJ7fUVhk (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T00:58:06Z",
+  "as_of": "2026-12-05T02:21:03Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -159,17 +161,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "saloni-garg/agentordeal-leaderboard (200)",
-    "lcaladoferreira/mcp-config-security-scan (200)",
-    "rhinsekhing/unrestricted-demo (200)",
-    "lcaladoferreira/ai-agent-security-score (200)",
-    "lcaladoferreira/ai-agent-security-scorecard (200)",
-    "jternullo/kalhana-qa (200)"
+    "TYTYZhu/NeuroFlow-Voice-v5-Demo (200)",
+    "toxicdreamsnederland/n8n-vs-zapier-tco-and-idempotency-studio (200)",
+    "toxicdreamsnederland/sql-migration-lock-and-index-linter (200)",
+    "toxicdreamsnederland/llm-token-cost-finops-calculator (200)",
+    "luispisco/telco-retention-edsb (200)",
+    "toxicdreamsnederland/wcag-22-eaa-accessibility-auditor (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T00:58:06Z",
+  "as_of": "2026-12-05T02:21:03Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
