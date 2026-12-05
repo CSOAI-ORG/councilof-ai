@@ -1107,16 +1107,6 @@ def mill(
         to_grade = picked[:grade_n]
         for r in picked[grade_n:]:
             skips.append({"id": r.get("id"), "axis": ax, "reason": "not-in-this-batch-pick"})
-    live: dict[str, bool] = {}
-    if not dry:
-        for r in to_grade:
-            mid = str(r.get("id") or "")
-            st, txt = infer_hub(mid, "Reply with one token: PING")
-            if st != "OK":
-                live[mid] = False
-                skips.append({"id": mid, "axis": ax, "reason": f"UNCHECKABLE probe {txt}"})
-            else:
-                live[mid] = True
     bank_path = banks_dir / f"{ax}.jsonl"
     bank = load_bank(bank_path)
     bank_sha256 = None
@@ -1128,8 +1118,7 @@ def mill(
     if not bank or not bank_dataset or not bank_revision:
         for r in to_grade:
             mid = str(r.get("id") or "")
-            if live.get(mid, True):
-                skips.append({"id": mid, "axis": ax, "reason": "UNCHECKABLE no immutable frozen bank pin"})
+            skips.append({"id": mid, "axis": ax, "reason": "UNCHECKABLE no immutable frozen bank pin"})
         items: list[tuple[str, str]] = []
     else:
         items = bank[: max(1, items_cap)]
@@ -1142,13 +1131,23 @@ def mill(
         try:
             exact_label_menu(labels)
         except ValueError as refused:
-            # C-2026-0914-01. Fail closed BEFORE one item prompt is spent: a bank that
-            # cannot be graded by exact label yields no card -- not a card reading 1.0.
-            for r in to_grade:
-                mid = str(r.get("id") or "")
-                if not dry and live.get(mid, False):
+            # C-2026-0914-01. A bank without a discriminating menu cannot yield a grade.
+            if not dry:
+                for r in to_grade:
+                    mid = str(r.get("id") or "")
                     skips.append({"id": mid, "axis": ax, "reason": f"UNCHECKABLE {refused}"})
             items = []
+    live: dict[str, bool] = {}
+    if items and not dry:
+        # PING calls model inference. Validate the frozen bank and menu before probing.
+        for r in to_grade:
+            mid = str(r.get("id") or "")
+            st, txt = infer_hub(mid, "Reply with one token: PING")
+            if st != "OK":
+                live[mid] = False
+                skips.append({"id": mid, "axis": ax, "reason": f"UNCHECKABLE probe {txt}"})
+            else:
+                live[mid] = True
     for r in to_grade:
         mid = str(r.get("id") or "")
         if dry:

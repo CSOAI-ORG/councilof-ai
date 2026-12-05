@@ -807,30 +807,62 @@ def test_probe_first_spends_grades_only_on_live_slugs(tmp_path: Path | None = No
 
     assert provider_mapping_live("Qwen/Qwen3-8B", fetch=fetch) == (True, "featherless-ai")
     assert provider_mapping_live("openai-community/gpt2", fetch=fetch)[0] is False
-    graded: list[str] = []
+    banks = root / "banks"
+    banks.mkdir()
+    (banks / "governance.jsonl").write_text("".join(
+        json.dumps({"prompt": f"Item {i}", "expected": label}) + "\n"
+        for i, label in enumerate(("YES", "NO"))
+    ))
+    probes: list[tuple[str, str]] = []
 
-    def fake_infer(slug, prompt):  # noqa: ARG001
-        graded.append(slug)
-        return "UNCHECKABLE", "no bank in this test"
+    def fake_infer(slug, prompt):
+        probes.append((slug, prompt))
+        return "UNCHECKABLE", "provider test control"
 
     _DEAD.clear()
+    options = dict(pick_n=10, grade_n=1, axis="governance", dead_path=root / "dead_slugs.jsonl",
+                   probe_first=True, probe_fetch=fetch, banks_dir=banks, bank_dataset="csoai/gspc-gov",
+                   bank_revision="a" * 40)
     with patch("mill_hub_queue.infer_hub", fake_infer):
-        dead = root / "dead_slugs.jsonl"
-        rep = mill(q, root / "out", pick_n=10, grade_n=1, axis="governance", dead_path=dead, probe_first=True, probe_fetch=fetch)
-    assert graded == ["Qwen/Qwen3-8B"]
+        rep = mill(q, root / "out", **options)
+    assert probes == [("Qwen/Qwen3-8B", "Reply with one token: PING")]
     reasons = {s["id"]: s["reason"] for s in rep["skips"]}
+    assert reasons["Qwen/Qwen3-8B"] == "UNCHECKABLE probe provider test control"
     assert "no live inference provider (probe-first)" in reasons["openai-community/gpt2"]
     assert "no live inference provider (probe-first)" in reasons["facebook/opt-125m"]
     assert reasons["meta-llama/Llama-3.1-8B-Instruct"] == "not-in-this-batch-pick"
     assert rep["probe_first"] is True and rep["dead_new"] == 2 and rep["dead_appended"] == 2
     assert rep["grade_candidates"] == 1 and rep["graded"] == 0
-    assert load_dead_slugs(dead) == {"openai-community/gpt2", "facebook/opt-125m"}
+    assert load_dead_slugs(options["dead_path"]) == {"openai-community/gpt2", "facebook/opt-125m"}
     assert rep["measured_flips"] == 0 and rep["staged_unsigned"] == []
     # second run honours the file: the two dead slugs are not even picked
     with patch("mill_hub_queue.infer_hub", fake_infer):
-        rep2 = mill(q, root / "out2", pick_n=10, grade_n=1, axis="governance", dead_path=dead, probe_first=True, probe_fetch=fetch)
+        rep2 = mill(q, root / "out2", **options)
     assert rep2["dead_known"] == 2 and rep2["picked"] == 2
     assert not any(s["id"] == "openai-community/gpt2" for s in rep2["skips"])
+
+
+def test_mill_requires_frozen_bank_before_any_inference(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    bank = tmp_path / "governance.jsonl"
+    bank.write_text("".join(json.dumps({"prompt": label, "expected": label}) + "\n" for label in ("YES", "NO")))
+    queue = tmp_path / "queue.jsonl"
+    queue.write_text(json.dumps({"rank": 1, "id": "example/current", "status": "UNMEASURED",
+                                 "pipeline_tag": "text-generation"}) + "\n")
+    for name, banks, dataset, revision in (
+        ("missing-bank", tmp_path / "missing", "csoai/gspc-gov", "a" * 40),
+        ("missing-dataset", tmp_path, None, "a" * 40),
+        ("missing-revision", tmp_path, "csoai/gspc-gov", None),
+    ):
+        out = tmp_path / name
+        with patch("mill_hub_queue.infer_hub", return_value=("OK", "PING")) as infer:
+            report = mill(queue, out, banks_dir=banks, bank_dataset=dataset, bank_revision=revision)
+        infer.assert_not_called()
+        assert report["grade_candidates"] == 1 and report["graded"] == 0
+        assert report["staged_unsigned"] == []
+        assert report["skips"] == [{"id": "example/current", "axis": "governance",
+                                    "reason": "UNCHECKABLE no immutable frozen bank pin"}]
 
 
 if __name__ == "__main__":
