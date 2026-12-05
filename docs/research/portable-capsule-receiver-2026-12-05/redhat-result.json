@@ -1,0 +1,124 @@
+{
+  "summary": {
+    "schema": "csoai.offline-capsule-receiver-study/0.1",
+    "source_revision": "af92b0471bca77f785177db239062804d351d12b",
+    "index_sha256": "6e70e0d1157f77ac6b1ef300e73dbcf3a3886481810024aa8deae51c543afa7e",
+    "fixture_sha256": "4217d1a07056e0cde5c8a4464bbdc8ee69bfd3fd3128ded901f898ce2237b143",
+    "batch_count": 12,
+    "valid_receipts": 10629,
+    "wrong_position_rejected": 10628,
+    "wrong_count_rejected": 10629,
+    "exact_capsule_bodies_recomputed": 34,
+    "exact_sample_kind_differs_from_batch_category": 3,
+    "controls": {
+      "checkpoint_substitution": "REJECTED",
+      "capsule_identity_substitution": "REJECTED",
+      "bad_batch": "REJECTED",
+      "tampered_sibling": "REJECTED",
+      "trailing_bytes": "REJECTED",
+      "truncated_path": "REJECTED",
+      "wrong_expected_capsule_id": "REJECTED",
+      "untrusted_index_bytes": "REJECTED",
+      "forged_index_signature": "REJECTED"
+    },
+    "binary_receipt": {
+      "min": 80,
+      "median": 528,
+      "max": 528,
+      "total": 5243856
+    },
+    "json_receipt": {
+      "median": 1435,
+      "max": 1435,
+      "total": 14247192
+    },
+    "cold_checkpoint_bytes": 51374,
+    "amortized_checkpoint_bytes_per_receipt": 4.833380374447267,
+    "shared_checkpoint_plus_binary_receipts_bytes": 5295230,
+    "per_receipt_checkpoint_plus_binary_receipts_bytes": 551298102,
+    "sampled_capsule_plus_binary_receipts_bytes": 96364,
+    "batches": [
+      {
+        "slug": "a2a_card",
+        "leaves": 33,
+        "max_binary_receipt_bytes": 272,
+        "aggregate_binary_receipt_bytes": 8816
+      },
+      {
+        "slug": "busabase",
+        "leaves": 8,
+        "max_binary_receipt_bytes": 176,
+        "aggregate_binary_receipt_bytes": 1408
+      },
+      {
+        "slug": "claim_watch",
+        "leaves": 1,
+        "max_binary_receipt_bytes": 80,
+        "aggregate_binary_receipt_bytes": 80
+      },
+      {
+        "slug": "contract_parity",
+        "leaves": 9148,
+        "max_binary_receipt_bytes": 528,
+        "aggregate_binary_receipt_bytes": 4736320
+      },
+      {
+        "slug": "cross_ledger",
+        "leaves": 388,
+        "max_binary_receipt_bytes": 368,
+        "aggregate_binary_receipt_bytes": 142144
+      },
+      {
+        "slug": "meok",
+        "leaves": 3,
+        "max_binary_receipt_bytes": 144,
+        "aggregate_binary_receipt_bytes": 400
+      },
+      {
+        "slug": "mill_cross_runtime-5ae00c1f4c2e",
+        "leaves": 14,
+        "max_binary_receipt_bytes": 208,
+        "aggregate_binary_receipt_bytes": 2848
+      },
+      {
+        "slug": "mill_cross_runtime-78226433e9e4",
+        "leaves": 140,
+        "max_binary_receipt_bytes": 336,
+        "aggregate_binary_receipt_bytes": 45760
+      },
+      {
+        "slug": "operations",
+        "leaves": 106,
+        "max_binary_receipt_bytes": 304,
+        "aggregate_binary_receipt_bytes": 31776
+      },
+      {
+        "slug": "public_signals",
+        "leaves": 122,
+        "max_binary_receipt_bytes": 304,
+        "aggregate_binary_receipt_bytes": 36960
+      },
+      {
+        "slug": "self_parity",
+        "leaves": 170,
+        "max_binary_receipt_bytes": 336,
+        "aggregate_binary_receipt_bytes": 55328
+      },
+      {
+        "slug": "tool_drift",
+        "leaves": 496,
+        "max_binary_receipt_bytes": 368,
+        "aggregate_binary_receipt_bytes": 182016
+      }
+    ],
+    "production_authority": false,
+    "scope": "HISTORICAL_SIGNED_INDEX_MEMBERSHIP_ONLY_NOT_FRESHNESS_OR_SCITT_CONFORMANCE"
+  },
+  "result_sha256": "e3d9176d0ba3fb4b782642998e56e4edd42491b248794ed45cdb7f60308b9383",
+  "runtime": {
+    "node": "v22.23.5",
+    "cold_first_checkpoint_ms": 59.95,
+    "full_proof_and_mutation_loop_ms": 34294,
+    "no_network_calls_in_test": true
+  }
+}
