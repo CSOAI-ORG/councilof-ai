@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import PalAskPanel from "@/components/PalAskPanel";
 import HitlConsole from "@/components/HitlConsole";
+import MeokInboxPanel from "@/components/MeokInboxPanel";
 import { reportedStaffDid, staffStoreState } from "@/lib/staffReadiness";
 import { DESKS, DESK_IDS, deskDisclosure, type DeskId } from "../../../functions/api/_chatDesks";
 
@@ -129,6 +130,7 @@ export default function DashboardStaffPane() {
       {!loaded ? <p className="mt-4 text-xs text-muted-foreground">Reading the registry…</p> : null}
       {open && <PalAskPanel desk={open} onClose={() => setOpen(null)} onEscalation={setChallenge} />}
 
+      <MeokInboxPanel />
       <HitlConsole challenge={challenge} />
     </div>
   );
