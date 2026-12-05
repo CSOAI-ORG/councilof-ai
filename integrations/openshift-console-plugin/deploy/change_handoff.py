@@ -27,6 +27,13 @@ def checked_index(rows, key):
     return result
 
 
+def review_input_digest(route, axis_rows):
+    return digest(stable({
+        "route_revision": route["revision_sha256"],
+        "axis_evidence": {name: axis_rows[name] for name in route["axes"]},
+    }))
+
+
 def build(board, reaction, evaluations, previous=None):
     axes = checked_index(board["axes"], "axis")
     if not axes or len(axes) != board["totals"]["axes"]:
@@ -73,18 +80,38 @@ def build(board, reaction, evaluations, previous=None):
             review_identity = {**route, "source_row_sha256": digest(stable(review_row))}
             route["revision_sha256"] = digest(stable(review_identity))
             routes.append(route)
-    old_routes = checked_index(
-        previous["routes"] + previous.get("retained_global_routes_for_comparison", []), "id"
-    ) if previous else {}
-    deferred = [v for k, v in old_routes.items() if k.startswith("global:")] if global_unavailable else []
-    new_routes = checked_index(routes, "id")
     axis_rows = [
         {"axis": name, "status": row["status"], "kind": row.get("kind"),
          "axis_sha256": digest(stable(row)),
          "sampled_evaluations": sorted(evaluations_by_axis.get(name, []), key=lambda x: x["path"])}
         for name, row in sorted(axes.items())
     ]
+    current_axes = checked_index(axis_rows, "axis")
     old_axes = checked_index(previous["axes"], "axis") if previous else {}
+    old_routes = checked_index(
+        previous["routes"] + previous.get("retained_global_routes_for_comparison", []), "id"
+    ) if previous else {}
+    legacy_retained = {
+        row["id"] for row in previous.get("retained_global_routes_for_comparison", [])
+    } if previous else set()
+    for row in old_routes.values():
+        if "review_input_sha256" not in row:
+            # A legacy outage may have kept routes without their original axis rows.
+            # When a binding cannot be recovered, return that route to review.
+            legacy_deferred = row["id"] in legacy_retained
+            old_binding = None if legacy_deferred else review_input_digest(row, old_axes)
+            old_routes[row["id"]] = {**row, "review_input_sha256": old_binding}
+    deferred = [v for k, v in old_routes.items() if k.startswith("global:")] if global_unavailable else []
+    new_routes = checked_index(routes, "id")
+    reopened = []
+    changed = []
+    for key, route in new_routes.items():
+        previous_route = old_routes.get(key, {})
+        route["review_input_sha256"] = review_input_digest(route, current_axes)
+        if previous_route.get("review_input_sha256") != route["review_input_sha256"]:
+            changed.append(key)
+            if previous_route.get("revision_sha256") == route["revision_sha256"]:
+                reopened.append(key)
     return {
         "schema": SCHEMA,
         "authority": "READ_ONLY_REVIEW_PROPOSALS",
@@ -100,8 +127,8 @@ def build(board, reaction, evaluations, previous=None):
         "axes_new_or_changed": [row["axis"] for row in axis_rows if old_axes.get(row["axis"]) != row],
         "axes_absent_from_current_snapshot": sorted(old_axes.keys() - axes.keys()),
         "routes": routes,
-        "new_or_changed": [k for k, v in new_routes.items() if
-                           old_routes.get(k, {}).get("revision_sha256") != v["revision_sha256"]],
+        "new_or_changed": changed,
+        "review_reopened_for_axis_evidence": reopened,
         "absent_from_current_snapshot": sorted(
             old_routes.keys() - new_routes.keys() - {row["id"] for row in deferred}
         ),
@@ -115,9 +142,12 @@ def main():
     parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
     inputs = {k: getattr(args, k).read_bytes() for k in ("board", "reaction", "evals")}
-    old = json.loads(args.previous.read_bytes()) if args.previous else None
+    previous_bytes = args.previous.read_bytes() if args.previous else None
+    old = json.loads(previous_bytes) if previous_bytes is not None else None
     report = build(*(json.loads(x) for x in inputs.values()), previous=old)
     report["input_sha256"] = {k: digest(v) for k, v in inputs.items()}
+    if old is not None:
+        report["input_sha256"]["previous"] = digest(previous_bytes)
     print(json.dumps(report, indent=2, sort_keys=True))
 
 

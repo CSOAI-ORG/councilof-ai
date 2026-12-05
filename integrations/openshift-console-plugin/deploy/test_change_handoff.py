@@ -91,6 +91,46 @@ class ReviewHandoffTest(unittest.TestCase):
         self.assertEqual(recovered["new_or_changed"], [])
         self.assertEqual(recovered["retained_global_routes_for_comparison"], [])
 
+    def test_changed_axis_reopens_only_related_reviews_on_legacy_migration(self):
+        self.board["axes"].append({"axis": "reliability", "status": "MEASURED"})
+        self.board["totals"]["axes"] = 2
+        self.reaction["review_requests"].append({
+            "request_id": "f2", "provision_id": "law:2", "related_gspc_axes": ["reliability"],
+        })
+        before = build(self.board, self.reaction, self.evaluations)
+        for route in before["routes"]:
+            route.pop("review_input_sha256")
+        stable = build(self.board, self.reaction, self.evaluations, before)
+        self.assertEqual(stable["new_or_changed"], [])
+        self.board["axes"][0]["limit"] = "Revised scope"
+        changed = build(self.board, self.reaction, self.evaluations, before)
+        self.assertEqual(changed["axes_new_or_changed"], ["governance"])
+        self.assertEqual(changed["new_or_changed"], ["frozen:f1", "global:g1"])
+        self.assertEqual(changed["review_reopened_for_axis_evidence"], changed["new_or_changed"])
+        self.assertEqual(changed["routes"][1], stable["routes"][1])
+        repeated = build(self.board, self.reaction, self.evaluations, changed)
+        self.assertEqual(repeated["new_or_changed"], [])
+
+    def test_recovery_compares_axis_evidence_against_retained_binding(self):
+        before = build(self.board, self.reaction, self.evaluations)
+        outage = deepcopy(self.reaction)
+        outage["global_spine"] = {"state": "ROWS_NOT_CONSUMED"}
+        self.board["axes"][0]["limit"] = "Changed during outage"
+        held = build(self.board, outage, self.evaluations, before)
+        self.assertEqual(held["new_or_changed"], ["frozen:f1"])
+        recovered = build(self.board, self.reaction, self.evaluations, held)
+        self.assertEqual(recovered["new_or_changed"], ["global:g1"])
+        self.assertEqual(recovered["review_reopened_for_axis_evidence"], ["global:g1"])
+
+    def test_legacy_outage_without_original_axis_binding_reopens_route(self):
+        before = build(self.board, self.reaction, self.evaluations)
+        outage = deepcopy(self.reaction)
+        outage["global_spine"] = {"state": "ROWS_NOT_CONSUMED"}
+        held = build(self.board, outage, self.evaluations, before)
+        held["retained_global_routes_for_comparison"][0].pop("review_input_sha256")
+        recovered = build(self.board, self.reaction, self.evaluations, held)
+        self.assertEqual(recovered["new_or_changed"], ["global:g1"])
+
     def test_available_snapshot_still_reports_actual_absence(self):
         before = build(self.board, self.reaction, self.evaluations)
         self.reaction["global_spine"]["review_requests"] = []

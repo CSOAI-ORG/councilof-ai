@@ -40,12 +40,15 @@ def render(inputs):
         volume = {"name": "inputs", "projected": {"sources": [
             {"configMap": {"name": item["metadata"]["name"]}} for item in maps
         ]}}
+    compare = "previous.json" in inputs
+    previous_args = ",'--previous','/inputs/previous.json'" if compare else ""
+    delta_fields = "'axes_new_or_changed','new_or_changed','review_reopened_for_axis_evidence'," if compare else ""
     script = (
         "import json,subprocess;"
         "r=json.loads(subprocess.check_output(['python3','/inputs/change_handoff.py',"
-        "'--board','/inputs/board.json','--reaction','/inputs/reaction.json','--evals','/inputs/evals.json']));"
+        f"'--board','/inputs/board.json','--reaction','/inputs/reaction.json','--evals','/inputs/evals.json'{previous_args}]));"
         "print(json.dumps({k:r[k] for k in ('schema','authority','publication_state','board_status_counts',"
-        "'source_observed_at','global_provisions_reported','input_sha256')},sort_keys=True))"
+        f"{delta_fields}'source_observed_at','global_provisions_reported','input_sha256')}},sort_keys=True))"
     )
     return {"apiVersion": "v1", "kind": "List", "items": [
         *maps,
@@ -72,9 +75,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in OPTIONS:
         parser.add_argument(f"--{arg}", type=Path, required=True)
+    parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
     inputs = {f"{k}.json": getattr(args, k).read_bytes().decode() for k in OPTIONS}
     inputs["change_handoff.py"] = Path(__file__).with_name("change_handoff.py").read_text()
+    if args.previous:
+        inputs["previous.json"] = args.previous.read_bytes().decode()
     print(json.dumps(render(inputs), indent=2, sort_keys=True))
 
 
