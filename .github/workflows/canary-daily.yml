@@ -16,6 +16,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # ONE ROLLING PULL REQUEST. Each run used to open its own canary-push/<run> pull
+      # request from master, so unmerged days piled up and no day's rows were on the next
+      # day's branch. The rows queued on canary-push/rolling are appended to the checkout
+      # BEFORE the capture, so the capture appends today's rows after them and the one open
+      # pull request holds every unmerged day, each row once. The capture itself is unchanged.
+      - name: Carry unmerged canary rows forward from the rolling branch
+        env:
+          GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          bash .github/scripts/rolling-pr.sh carry-lines --branch canary-push/rolling \
+            public/interop/silent-route-canary-2026-09/baseline.jsonl \
+            public/interop/silent-route-canary-2026-09/drift-dryrun.jsonl
       - name: Run silent-route canary
         id: capture
         env:
@@ -40,9 +52,13 @@ jobs:
         id: proposal
         if: ${{ success() && steps.capture.outcome == 'success' && steps.retain_capture.outcome == 'success' }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # MEASURED 2026-12-03: pull requests opened with the workflow's own token had their
+          # pull_request runs held at "action_required" and carried zero check runs (#5228).
+          # SNAPSHOT_PR_TOKEN is the token the other snapshot rounds already use.
+          GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }}
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
-          python3 scripts/canary/canary_delivery.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --capture-artifact-id "${{ steps.retain_capture.outputs.artifact-id }}" --receipt "$RUNNER_TEMP/canary-delivery-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          bash .github/scripts/rolling-pr.sh with-push-token python3 scripts/canary/canary_delivery.py --rolling --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --capture-artifact-id "${{ steps.retain_capture.outputs.artifact-id }}" --receipt "$RUNNER_TEMP/canary-delivery-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
       - name: Retain safe delivery status
         if: ${{ always() && steps.proposal.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
