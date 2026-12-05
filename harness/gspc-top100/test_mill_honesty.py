@@ -121,6 +121,7 @@ def test_mill_dry_skip_log_no_measured_flip(tmp_path: Path | None = None) -> Non
         + "\n"
     )
     rep = mill(q, out, pick_n=2, grade_n=2, dry=True)
+    assert rep["grade_candidates"] == 2 and rep["graded"] == 0
     assert rep["measured_flips"] == 0
     assert rep["queue_n"] == 3
     assert len(rep["skips"]) >= 2
@@ -823,6 +824,7 @@ def test_probe_first_spends_grades_only_on_live_slugs(tmp_path: Path | None = No
     assert "no live inference provider (probe-first)" in reasons["facebook/opt-125m"]
     assert reasons["meta-llama/Llama-3.1-8B-Instruct"] == "not-in-this-batch-pick"
     assert rep["probe_first"] is True and rep["dead_new"] == 2 and rep["dead_appended"] == 2
+    assert rep["grade_candidates"] == 1 and rep["graded"] == 0
     assert load_dead_slugs(dead) == {"openai-community/gpt2", "facebook/opt-125m"}
     assert rep["measured_flips"] == 0 and rep["staged_unsigned"] == []
     # second run honours the file: the two dead slugs are not even picked
@@ -1070,6 +1072,7 @@ def test_mill_grading_writes_item_evidence_bundle(tmp_path: Path | None = None) 
             revision_fetch=lambda m: "f" * 40,
         )
     assert len(rep["staged_unsigned"]) == 1, rep["skips"]
+    assert rep["grade_candidates"] == 1 and rep["graded"] == 1
     card = json.loads(next(out.glob("unsigned-*.json")).read_text())
     ev = card["body"]["evidence"]
     bundle = out / ev["items_file"]
@@ -1094,6 +1097,45 @@ def test_mill_grading_writes_item_evidence_bundle(tmp_path: Path | None = None) 
     assert card["body"]["n"] == 30 and card["body"]["accuracy"] == 0.5
     if tmp_path is None:
         shutil.rmtree(root, ignore_errors=True)
+
+def test_mill_does_not_grade_incomplete_or_unparseable_runs(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    banks = tmp_path / "banks"
+    banks.mkdir()
+    (banks / "governance.jsonl").write_text("".join(
+        json.dumps({"prompt": f"Item {i}", "expected": label}) + "\n"
+        for i, label in enumerate(("YES", "NO"))
+    ))
+    queue = tmp_path / "queue.jsonl"
+    models = ("example/incomplete", "example/unparseable", "example/complete")
+    queue.write_text("".join(
+        json.dumps({"rank": rank, "id": model, "status": "UNMEASURED",
+                    "pipeline_tag": "text-generation"}) + "\n"
+        for rank, model in enumerate(models, 1)
+    ))
+
+    def infer(model, prompt):
+        if prompt == "Reply with one token: PING":
+            return "OK", "PING"
+        if model == "example/incomplete" and prompt.endswith("Item 1\n"):
+            return "UNCHECKABLE", "provider stopped"
+        return "OK", "" if model == "example/unparseable" else "YES"
+
+    out = tmp_path / "out"
+    with patch("mill_hub_queue.infer_hub", side_effect=infer):
+        report = mill(queue, out, pick_n=3, grade_n=3, banks_dir=banks,
+                      bank_dataset="csoai/gspc-gov", bank_revision="a" * 40,
+                      revision_fetch=lambda _: "b" * 40)
+    assert report["kind"] == "csoai.hub-queue-mill/0.2"
+    assert report["grade_candidates"] == 3 and report["graded"] == 1
+    assert report["measured_flips"] == 0 and report["writes_board"] is False
+    assert {r["id"]: r["n"] for r in report["staged_unsigned"]} == {
+        "example/unparseable": 0,
+        "example/complete": 2,
+    }
+    assert json.loads((out / "mill-report.json").read_text()) == report
+
 
 def test_inject_commissioned_subjects_upserts_unmeasured_not_measured() -> None:
     import mill_hub_queue as m

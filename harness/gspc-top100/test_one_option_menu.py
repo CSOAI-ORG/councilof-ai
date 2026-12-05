@@ -98,6 +98,7 @@ def test_mill_refuses_to_grade_a_single_label_bank() -> None:
             rep = mill(q, out, pick_n=1, grade_n=1, axis="swarm", banks_dir=banks, items_cap=30,
                        bank_dataset="csoai/gspc-swarm", bank_revision="e" * 40,
                        revision_fetch=lambda m: "f" * 40)
+        assert rep["grade_candidates"] == 1 and rep["graded"] == 0
         assert rep["staged_unsigned"] == [], "a one-option bank must never become a card"
         assert not list(out.glob("unsigned-*.json"))
         assert not list(out.glob("items-*.jsonl"))
