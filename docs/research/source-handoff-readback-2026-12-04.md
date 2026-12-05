@@ -21,4 +21,12 @@ python3 integrations/openshift-console-plugin/deploy/render_openshift_job.py \
 
 The first command emits stable per-request fingerprints, distinct axis deltas, candidates for review and mapping holds. Pass a prior receipt with `--previous` to suppress unchanged requests. A source omission is reported as absence and does not become a revocation. Downstream decisions must still pass the existing charter and authority controls.
 
-The second command renders a namespace-scoped immutable ConfigMap and replay Job with no service-account token and a read-only root filesystem. The Job's Python entrypoint executed successfully outside a cluster against the frozen inputs. Cluster admission, image pull and rollout remain untested.
+The second command renders a namespace-scoped immutable ConfigMap and replay Job with no service-account token and a read-only root filesystem. The Job's Python entrypoint executed successfully outside a cluster against the frozen inputs.
+
+## OpenShift execution on 5 December 2026
+
+Run the rendered manifest with `oc -n <project> create --dry-run=server -f job.json` before using `oc -n <project> create -f job.json` in the intended project. Client-side apply adds a last-applied annotation that exceeded the server limit for this snapshot. Creation accepted the exact manifest without that annotation. The resource names are derived from the inputs and runtime. An existing job for the same names can be inspected with `oc logs job/<name>`.
+
+The sandbox Job started at 01:36:07 UTC and reached Complete at 01:36:12 UTC with one successful pod. The executed Red Hat UBI Python image ID matched the manifest's pinned digest `sha256:6a56afa30bbafbda620f5c72de6b74272fd55efe7a2790432f6f33c1bf214485`. The submitted manifest SHA-256 was `97e0bc468c48dc94207e9bb3c974438e8f90ace9164e00eb29000e8ed90993c5`.
+
+The [retained job stdout](openshift-replay-stdout-2026-12-05.json) matched all seven projected fields against the M4 reference, including GSPC board counts and all three input digests. Its SHA-256 is `c6aa37fa5bc1fed3e4a35027ff3bda52cf1a4fe75dcde66cf7b4257823425cb0`. The run validated replay of the retained inputs. Its 34 measured rows and 8,428 reported provision rows are counts from those inputs. The output is unsigned and authorises review proposals only.
