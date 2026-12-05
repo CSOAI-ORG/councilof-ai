@@ -1,8 +1,8 @@
 {
  "schema": "https://councilof.ai/schema/card-v0.json",
  "surface": "autoeat.xrpl.accounts",
- "subject": "auto-eat xrpl-account: 8 LIVE of 8 probed (read-only, ungraded)",
- "as_of": "2026-12-05T09:03:12Z",
+ "subject": "auto-eat xrpl-account: 5 LIVE of 5 probed (read-only, ungraded)",
+ "as_of": "2026-12-05T17:59:15Z",
  "source_urls": [
   "https://s1.ripple.com:51234"
  ],
@@ -18,25 +18,24 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 8,
-   "live": 8,
+   "n_probed": 5,
+   "live": 5,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rPg17FfJ8YYvrnASVUzeTXqUwBzMffTYFp (exists)",
-    "rawMTWphfwj52apazA9r3fMBxUw2NmM5TN (exists)",
-    "rfastpmKCw1rELAZJ6kwmu7ox64nBW7miH (exists)",
-    "rJ9uHNf9dWAopA3ym8N349fBXcdJie1Sa3 (exists)",
-    "rLDyWWMqcQGFE731nifikRgsQLhyfYr2wt (exists)",
-    "r9BKHnhpKSphgBGVDLJQRxWXqJNPDQnkme (exists)"
+    "rsD9GbwPahe5VLV4gj6UoqY3WM4YpZfuk4 (exists)",
+    "rDrtNsGeAoUWa6Hu12yGBPtLRMESRoyS5W (exists)",
+    "rDAxMzjmaD3meLcg9yDQEKGJyYCGcb2YkG (exists)",
+    "rac5SSVbbcpBXsUB5ydTTC6bEeUU5z2EKs (exists)",
+    "rKBPfb2JHAeLD3uudEkr8M6pdDJoGWV4AQ (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T09:03:12Z",
+  "as_of": "2026-12-05T17:59:15Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
