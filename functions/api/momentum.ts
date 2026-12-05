@@ -17,8 +17,8 @@
 import { SCHEMA, TTL_SECONDS, buildMomentum, type Deps, type Payload } from "./_momentum";
 import { headFromGet } from "./_head";
 
-// Invalidate older wording without changing the public payload schema or the source-read TTL.
-const CACHE_REPRESENTATION = "capsule-anchor-scope-2026-11-29";
+// Invalidate payloads that predate the cumulative registry figures; keep schema and source-read TTL.
+const CACHE_REPRESENTATION = "registry-cumulative-footer-2026-11-30";
 
 let memo: { at: number; payload: Payload } | null = null;
 

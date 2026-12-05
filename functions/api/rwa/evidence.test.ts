@@ -181,7 +181,12 @@ describe("/api/rwa/evidence — doors", () => {
     const card = await r.json();
     expect(r.status, JSON.stringify(card)).toBe(200);
     const encoded = r.headers.get("x-csoai-regulatory-receipt")!;
-    const retained = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const transport = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const encoding = r.headers.get("x-csoai-regulatory-receipt-encoding");
+    expect([null,"gzip"]).toContain(encoding);
+    const retained = encoding === "gzip"
+      ? new Uint8Array(await new Response(new Response(transport).body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())
+      : transport;
     const receipt = JSON.parse(new TextDecoder().decode(retained));
     const receiptHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", retained))].map(b => b.toString(16).padStart(2, "0")).join("");
     expect(card.payload.regulatory_context).toEqual({
@@ -256,9 +261,11 @@ describe("/api/rwa/evidence — pinned MPT preview", () => {
   const entryIndex = "48BC004C31C35F6441F1FA39FF804C249B5A6CFE36BD2C4C6AF93B4E88B0417D";
   const path = `/api/rwa/evidence?preview=1&mpt_issuance_id=${issuanceId}&ledger_hash=${ledgerHash}`;
 
-  function supplyPeers(changes: Array<Record<string, unknown> | null> = [{}, {}, {}]) {
+  function supplyPeers(changes: Array<Record<string, unknown> | Response | null> = [{}, {}, {}]) {
     const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
       const edit = changes[fetcher.mock.calls.length - 1];
+      expect(init?.redirect).toBe("manual");
+      if (edit instanceof Response) return edit;
       if (!edit) return new Response("{}", { status: 503 });
       const { method, params } = JSON.parse(String(init?.body));
       expect(method).toBe("ledger_entry");
@@ -294,6 +301,14 @@ describe("/api/rwa/evidence — pinned MPT preview", () => {
       expect(await res.json()).toMatchObject({ state: "SOURCE_DISAGREEMENT", entry: null });
     });
   }
+
+  it("does not follow redirects from a pinned peer", async () => {
+    const fetcher = supplyPeers([{}, Response.redirect("https://example.test/redirect"), null]);
+    const res = await evidence(ctx(path));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ state: "INSUFFICIENT_SOURCES", entry: null });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
 
   it("returns no entry when fewer than two validated replies are available", async () => {
     supplyPeers([{}, null, null]);

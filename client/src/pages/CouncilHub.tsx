@@ -78,7 +78,7 @@ export default function CouncilHub() {
           ))}
         </div>
         <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
-          <strong>Boundary note:</strong> Council of AI (CSOAI Ltd, UK Companies House 16939677) is the independent AI-behaviour measurement body — published tests, signed measurement cards, and free verification (<a href="/gspc-verify" className="font-semibold underline">/gspc-verify</a>). Consumer character, voice companion, and avatar products are operated separately on <a href="https://meok.ai" className="font-semibold underline" rel="noopener noreferrer">meok.ai</a>.
+          <strong>Boundary note:</strong> Council of AI (CSOAI Ltd, UK Companies House 16939677) is an independent UK company that measures AI behaviour — published tests, signed measurement cards, and free verification (<a href="/gspc-verify" className="font-semibold underline">/gspc-verify</a>). Consumer character, voice companion, and avatar products are operated separately on <a href="https://meok.ai" className="font-semibold underline" rel="noopener noreferrer">meok.ai</a>.
         </div>
       </section>
     </div>

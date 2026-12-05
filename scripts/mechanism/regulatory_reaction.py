@@ -104,7 +104,8 @@ def catalogue_work(report, summary, read_pin):
                 or not isinstance(native, str) or not 0 < len(native) <= 4096 or any(ord(c) < 32 for c in native)
                 or event not in presence or presence[event] != (old is not None, new is not None)
                 or row.get("observation_basis") not in ("PUBLISHER_INDEX_OBSERVATION", "PUBLISHER_VERSION_REPLAY")
-                or row.get("publication_kind") not in ("INSTITUTIONAL_DIRECTORY", "PUBLISHER_INDEX_METADATA", "LEGAL_RESEARCH_GUIDE")
+                or row.get("publication_kind") not in ("INSTITUTIONAL_DIRECTORY", "PUBLISHER_INDEX_METADATA",
+                                                       "LEGAL_RESEARCH_GUIDE", "AI_POLICY_INITIATIVE_METADATA")
                 or any(not isinstance(v, str) or not SHA.fullmatch(v)
                                       for v in (old, new) if v is not None)
                 or row["route"] != "VERIFY_PUBLICATION_STATUS_AND_ASSESS_SCOPE"
@@ -126,6 +127,8 @@ def catalogue_work(report, summary, read_pin):
                             "run_attempt", "receipt_sha256", "route", "publication_kind", "observation_basis", "legal_applicability")}
         if row["publication_kind"] == "LEGAL_RESEARCH_GUIDE":
             requests[key]["scope"] = "RESEARCH_LOCATOR_ONLY"
+        if row["publication_kind"] == "AI_POLICY_INITIATIVE_METADATA":
+            requests[key]["scope"] = "POLICY_INITIATIVE_METADATA_ONLY"
         if "publisher_listed_url" in row:
             listed = urlsplit(row["publisher_listed_url"])
             if listed.scheme not in ("http", "https") or not listed.hostname or listed.username or listed.password:
@@ -343,6 +346,11 @@ def project(raw, root=ROOT, spine_dir=None):
             "routing_source_sha256": sources, "comparison_counts": dict(counts),
             "global_spine": upstream_work(report.get("global_spine"), spine_dir, reviews),
             **({"publisher_collection_reviews": {"ca_federal": canadian_impact(report["publisher_collections"].get("ca_federal"), spine_dir)}} if "publisher_collections" in report else {}),
+            **({"japan_article_review": {"state": report["publisher_collections"]["jp_egov"]["state"],
+                "publication": report["publisher_collections"]["jp_egov"].get("manifest_url"),
+                "index_sha256": report["publisher_collections"]["jp_egov"].get("article_index_sha256"),
+                "action": "REVIEW_NAMED_CLAIM_AND_EDITION", "applicability": "UNASSESSED"}}
+               if "jp_egov" in report.get("publisher_collections", {}) else {}),
             **({"policy_catalogue_reviews": {"oecd_ai": policy_impact(report["policy_catalogues"].get("oecd_ai"), spine_dir)}} if "policy_catalogues" in report else {}),
             "source_recovery_required": missing, "review_requests": reviews,
             "applicability": "REVIEW_REQUIRED", "production_delivery": "UNOBSERVED",

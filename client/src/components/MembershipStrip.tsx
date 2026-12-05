@@ -352,6 +352,12 @@ export default function MembershipStrip({ variant = "home" }: { variant?: "home"
   }
 
   if (variant === "footer") {
+    // Site audit 2026-12-01: the footer on every page lists only entries whose evidence is live.
+    // Pending rows and rows whose evidence no longer resolves (status_note) stay on /memberships,
+    // with their state and reason, instead of printing "(pending)" / "(unavailable)" site-wide.
+    const footerGroups = groups
+      .map((g) => ({ ...g, rows: g.rows.filter((r) => r.state !== "PENDING" && !r.status_note) }))
+      .filter((g) => g.rows.length > 0);
     return (
       <div data-testid="membership-strip-footer" className="border-t border-border pt-6 mb-6 text-center">
         <ul className="mb-3 flex list-none flex-wrap items-center justify-center gap-2 p-0" data-testid="membership-footer-featured">
@@ -373,7 +379,7 @@ export default function MembershipStrip({ variant = "home" }: { variant?: "home"
           <Link href="/memberships" className="font-semibold text-foreground hover:text-primary hover:underline">
             Where we take part →
           </Link>{" "}
-          {groups.map((g, gi) => (
+          {footerGroups.map((g, gi) => (
             <span key={g.id}>
               {gi > 0 && <span aria-hidden="true"> · </span>}
               <span className="uppercase tracking-wider">{g.label}:</span>{" "}
@@ -389,8 +395,6 @@ export default function MembershipStrip({ variant = "home" }: { variant?: "home"
                       {r.short}
                     </Link>
                   )}
-                  {r.state === "PENDING" ? " (pending)" : ""}
-                  {r.status_note ? " (unavailable)" : ""}
                 </span>
               ))}
             </span>

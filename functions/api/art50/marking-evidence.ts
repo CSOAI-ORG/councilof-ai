@@ -423,11 +423,18 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
+  // The free-preview self-link, when one exists: the same measurement, unsigned, for the
+  // same input. A URL input re-measures by that URL; an upload / manifest-only input has
+  // no URL to re-measure by, so the field is omitted rather than pointing at a bare
+  // ?preview=1 (which is a 400 by design — no input to measure).
+  const freePreview = input.url
+    ? `${resourceUrl}?preview=1&url=${encodeURIComponent(input.url)}`
+    : null;
   // No measurable input means no deliverable. Reject it before either the x402 facilitator or
   // invoice-reference path is entered; payment may never precede deliverability validation.
   if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
 
-  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview ? url.searchParams.get("publisher_check") === "1" : hasPaymentHeader(request) || invoice);
+  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview || hasPaymentHeader(request) || invoice);
   const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
   const law = {
     ...await art50LawBlock(), regulatory_context: regulatory.receipt,
@@ -459,7 +466,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     return json({
       schema: KIND, error: "parser_resource_limit", state: "UNCHECKABLE",
       reason: m.detail.signature.reason, payment_taken: false,
-      free_preview: `${resourceUrl}?preview=1`,
+      ...(freePreview ? { free_preview: freePreview } : {}),
     }, 422);
   }
 
@@ -502,7 +509,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
           error: "undeliverable",
           reason: `this output's signed leaf cannot fit the ${PAYLOAD_CAP_BYTES}-byte cap at any trim level, so no payment is asked for or settled; the free preview still measures it`,
           payment_taken: false,
-          free_preview: `${resourceUrl}?preview=1`,
+          ...(freePreview ? { free_preview: freePreview } : {}),
         },
         422,
       );
@@ -525,7 +532,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
           scope: ART50_SCOPE,
           preview: m,
           regulatory_context: regulatory.receipt,
-          free_preview: `${resourceUrl}?preview=1&url=…`,
+          ...(freePreview ? { free_preview: freePreview } : {}),
           invoice_gbp: `${resourceUrl}?commissioned_by=<organisation>&invoice=gbp`,
           rail: railMode(env),
           not_paid_reason: paid.reason,

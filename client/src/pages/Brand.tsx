@@ -13,7 +13,7 @@ import { BadgeCheck, ShieldAlert, Mail } from "lucide-react";
 const SURFACES = [
   { label: "councilof.ai", note: "this site — the board, the evidence, the APIs" },
   { label: "csoai.org", note: "redirects to councilof.ai" },
-  { label: "meok.ai", note: "related MEOK project; assess its ownership and evidence separately from CSOAI Ltd" },
+  { label: "meok.ai", note: "MEOK, another trading name of CSOAI Ltd" },
   { label: "Hugging Face: csoai", note: "published datasets, models and Spaces; each repository carries its own content and update history" },
   { label: "GitHub: CSOAI-ORG", note: "councilof-ai source, gspc-board mirror" },
   { label: "PyPI: csoai", note: "csoai, csoai-gspc, csoai-evidence-fabric and sibling packages" },
@@ -27,8 +27,8 @@ export default function Brand() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Canonical surfaces</h1>
       <p className="mt-2 text-muted-foreground">
-        Council for the Safety of Artificial Intelligence is operated by CSOAI Ltd (UK Companies House 16939677).
-        {" "}These are Council publishing locations and related MEOK channels. Check each asset's publisher and licence before attributing it to a legal entity.
+        Council of AI is the public name of CSOAI Ltd (Companies House 16939677).
+        {" "}MEOK (meok.ai) is another trading name of CSOAI Ltd, the same company that operates Council of AI. These are the publishing locations of both. Check each asset's publisher and licence before relying on it.
       </p>
 
       <Card className="mt-6">
@@ -65,10 +65,10 @@ export default function Brand() {
           <p>
             We measure. We never certify. There is no "CSOAI certification", no
             "CSOAI-Authorised" status, and no "CASA Certification" — npm packages
-            and pages using those names (for example under the <code className="rounded bg-muted px-1">@csgaglobal</code> npm
-            scope) are not operated by us and contradict our published doctrine.
+            and pages using those names, under any npm scope, are not operated by us
+            and contradict our published doctrine.
             We sell signed measurement artifacts whose bytes anyone can verify
-            for free; a certification is the one thing this body could never sell.
+            for free; a certification is the one thing we could never sell.
           </p>
           <p className="mt-3">
             Found a page, package, or person claiming to certify on our behalf?{" "}

@@ -57,7 +57,7 @@ export function HomeLearningJourney() {
     <div className="section-shell">
       <div className="hp-section-heading">
         <div><p className="hp-eyebrow">Academy · games · human review</p><h2 id="home-learning-journey-h">Better evidence.<br /><span>Better-informed people.</span></h2></div>
-        <p className="hp-heading-aside">Council of AI — the Council for the Safety of Artificial Intelligence — connects measurement with learning. Understand a result, practise evaluating it and see where human judgement and permission belong.</p>
+        <p className="hp-heading-aside">Council of AI connects measurement with learning. Understand a result, practise evaluating it and see where human judgement and permission belong.</p>
       </div>
       <JourneyCards journeys={LEARNING_JOURNEYS} />
       <div className="hp-resource-row" aria-label="Games and human-in-the-loop tools">

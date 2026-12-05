@@ -172,7 +172,7 @@ export default function IndustrySolutions() {
       <section className="border-t border-slate-200 bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm leading-relaxed text-slate-600">
-            CSOAI is a measurement body. Every number is a measured run on a published, frozen split;
+            CSOAI measures. Every number is a measured run on a published, frozen split;
             the harness is public and anyone can recompute and challenge it. A “leader” is the highest
             point estimate on the board — a TIE means that lead is not statistically separated, and we
             do not count ties as wins. Nothing here is certification, accreditation or approval.

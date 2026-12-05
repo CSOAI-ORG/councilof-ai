@@ -3,7 +3,7 @@ import { useEffect } from "react";
 // Pressroom - press one-pager + boilerplate for distribution. Quotable facts, the story,
 // and a single CTA. Built for journalists, partners, and demo sharing.
 const FACTS = [
-  { k: "What it is", v: "An independent AI-measurement body. We measure AI systems against statute, sign the result, and publish what cannot be measured." },
+  { k: "What it is", v: "An independent UK AI-measurement company. We measure AI systems against statute, sign the result, and publish what cannot be measured." },
   { k: "The Council", v: "Designed multi-provider review. Live independence is published on the Refutation Ledger — a designed council, not a live claim." },
   { k: "Coverage", v: "Statute-anchored instruments. Slot counts, dates and sample sizes live at GET councilof.ai/api/gspc — we do not type them here." },
   { k: "The lineage", v: "Governance rediscovered from 4,000 years of human history - Athens to Bitcoin to AI." },
@@ -44,7 +44,7 @@ export default function Pressroom() {
           ))}
         </div>
         <h2 className="mt-12 text-xl font-bold text-gray-900">Boilerplate</h2>
-        <p className="mt-2 max-w-3xl text-sm text-gray-700 leading-relaxed">Council of AI (CSOAI Ltd, UK Companies House 16939677) is an independent measurement body for AI behaviour. We run systems against frozen, published tests drawn from statute, sign the result, and publish the parts we could not measure. We do not certify or remediate. A grade is never sold. Verify stays free at councilof.ai/gspc-verify. Live board counts are at GET councilof.ai/api/gspc.</p>
+        <p className="mt-2 max-w-3xl text-sm text-gray-700 leading-relaxed">Council of AI (CSOAI Ltd, UK Companies House 16939677) is an independent UK company that measures AI behaviour. We run systems against frozen, published tests drawn from statute, sign the result, and publish the parts we could not measure. We do not certify or remediate. A grade is never sold. Verify stays free at councilof.ai/gspc-verify. Live board counts are at GET councilof.ai/api/gspc.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="/try" className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">See the Council live -&gt;</a>
           <a href="/lineage" className="rounded-xl border border-emerald-300 px-5 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">The story -&gt;</a>

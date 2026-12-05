@@ -265,7 +265,10 @@ def read_evm(c: base.Client, lcfg: dict, slots: list[tuple[int, str]], ledger: s
         row["identity"] = ident
         sup_a = int(c.rpc(url, "eth_call", [{"to": addr, "data": base.SEL["totalSupply"]}, a_hex])[0], 16)
         if ident["symbol"] != product:
-            base.set_supply(row, sup_a, ident["decimals"])
+            # Retain the raw diagnostic without representing another token's
+            # supply as a balance of the issuer-listed product.
+            row["rejected_observation"] = {"supply_base_units": str(sup_a),
+                                           "decimals": ident["decimals"], "symbol": ident["symbol"]}
             row["height"] = {"kind": "discovery block", "number": int(a_hex, 16), "hash": blk_a["hash"]}
             row["evidence_kind"] = "REJECTED"
             row["notes"].append(f"symbol() returned {ident['symbol']!r}, not {product!r} as the issuer page labels it")
@@ -290,6 +293,21 @@ def read_evm(c: base.Client, lcfg: dict, slots: list[tuple[int, str]], ledger: s
         except Exception as e:
             row["height"]["header_hash_recomputed"] = False
             row["height"]["header_hash_error"] = str(e)[:120]
+        # Identity at discovery cannot qualify a different block, especially
+        # across proxy upgrades. Re-read symbol and units at the reading block.
+        reading_ident = {}
+        for k in ("symbol", "name", "decimals"):
+            r, _ = c.rpc(url, "eth_call", [{"to": addr, "data": base.SEL[k]}, n_hex])
+            reading_ident[k] = int(r, 16) if k == "decimals" else base._abi_str(r)
+        row["identity_at_discovery"] = ident
+        row["identity"] = reading_ident
+        if reading_ident["symbol"] != product:
+            row["evidence_kind"] = "REJECTED"
+            row["notes"].append("reading-block symbol differs from issuer-listed product")
+            return row, None
+        if reading_ident["decimals"] != ident["decimals"]:
+            return base.fail(row, base.ReadError("decimals changed between discovery and reading block", 200), ledger), None
+        ident = reading_ident
         ts_hex, ts_sha = c.rpc(url, "eth_call", [{"to": addr, "data": base.SEL["totalSupply"]}, n_hex])
         supply = int(ts_hex, 16)
         row["response_sha256"] = ts_sha
@@ -350,19 +368,44 @@ def read_evm(c: base.Client, lcfg: dict, slots: list[tuple[int, str]], ledger: s
             row["notes"].append("L2: the header is the L2's own; nothing here checks it against L1 settlement or a fault/validity proof")
         tried = []
         for url2, op2 in ops[1:]:
+            # Distinct configured operators are corroborating API sources, not
+            # proof of independent consensus or organisational independence.
+            if url2 == url or op2 == op:
+                tried.append({"endpoint": url2, "operator": op2, "error": "same configured operator or endpoint"})
+                continue
             try:
+                cid2, _ = c.rpc(url2, "eth_chainId", [])
+                same_chain = int(cid2, 16) == lcfg["chain_id"]
+                if not same_chain:
+                    row["second_read"] = {"endpoint": url2, "operator": op2, "independent": True,
+                                          "same_chain_id": False, "chain_id": int(cid2, 16),
+                                          "failed_before": tried}
+                    row["two_operators_agree"] = "false"
+                    break
                 b2, _ = c.rpc(url2, "eth_getBlockByNumber", [n_hex, False])
-                t2, t2sha = c.rpc(url2, "eth_call", [{"to": addr, "data": base.SEL["totalSupply"]}, n_hex])
                 if b2 is None:
                     raise base.ReadError("block not served", 200)
+                if not isinstance(b2["hash"], str) or not isinstance(b2["stateRoot"], str):
+                    raise base.ReadError("secondary header identity missing or malformed", 200)
+                same_hash = b2["hash"].lower() == bhash.lower()
+                same_root = b2["stateRoot"].lower() == blk["stateRoot"].lower()
+                same_height = int(b2["number"], 16) == int(n_hex, 16)
+                t2, t2sha = c.rpc(url2, "eth_call", [{"to": addr, "data": base.SEL["totalSupply"]}, n_hex])
+                sym2, _ = c.rpc(url2, "eth_call", [{"to": addr, "data": base.SEL["symbol"]}, n_hex])
+                dec2, _ = c.rpc(url2, "eth_call", [{"to": addr, "data": base.SEL["decimals"]}, n_hex])
+                symbol2, decimals2 = base._abi_str(sym2), int(dec2, 16)
+                identity_matches = symbol2 == product and decimals2 == ident["decimals"]
+                supply2 = int(t2, 16)
             except (base.ReadError, KeyError, TypeError, ValueError) as e:
                 tried.append({"endpoint": url2, "operator": op2, "error": str(e)[:160]})
                 continue
-            same_hash = b2["hash"].lower() == bhash.lower()
             row["second_read"] = {"endpoint": url2, "operator": op2, "independent": True, "block_hash": b2["hash"],
-                                  "same_block_hash": same_hash, "state_root_matches": b2["stateRoot"] == blk["stateRoot"],
-                                  "supply_base_units": str(int(t2, 16)), "response_sha256": t2sha, "failed_before": tried}
-            row["two_operators_agree"] = "true" if (same_hash and int(t2, 16) == supply) else "false"
+                                  "same_chain_id": same_chain, "same_block_hash": same_hash,
+                                  "same_block_height": same_height, "state_root_matches": same_root,
+                                  "symbol": symbol2, "decimals": decimals2, "identity_matches": identity_matches,
+                                  "supply_base_units": str(supply2), "response_sha256": t2sha, "failed_before": tried}
+            row["two_operators_agree"] = "true" if (same_chain and same_hash and same_height and same_root
+                                                     and identity_matches and supply2 == supply) else "false"
             break
         else:
             row["second_read"] = {"all_failed": tried}
@@ -577,7 +620,8 @@ def camt053_shape(rows: list[dict], date: str) -> dict:
         },
         "rows": [{"Acct.Id": r["deployment_id"], "Acct.Svcr": r["ledger"], "Bal.Tp": "CLBD", "Bal.Amt": r["supply_decimal"],
                   "Bal.Ccy": None, "Bal.DtTm": r["observed_at"], "ElctrncSeqNb": (r.get("height") or {}).get("number"),
-                  "AddtlStmtInf": f"{r['product']} {r['evidence_kind']}"} for r in rows if r.get("supply_decimal") is not None],
+                  "AddtlStmtInf": f"{r['product']} {r['evidence_kind']}"} for r in rows if r.get("supply_decimal") is not None
+                  and r.get("evidence_kind") in ("OPERATOR_API", "STATE_PROOF_RECORDED", "STATE_PROOF_VERIFIED")],
         "statement_date": date,
     }
 

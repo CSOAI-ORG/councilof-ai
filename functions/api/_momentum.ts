@@ -38,6 +38,8 @@ export const PYPI_FOOTPRINT = `${HF}/datasets/csoai/distribution-footprint/resol
 export const PYPI_FOOTPRINT_PAGE = `${HF}/datasets/csoai/distribution-footprint`;
 /** A daily record older than this is stale and is omitted rather than shown as today's figure. */
 export const PYPI_MAX_AGE_HOURS = 48;
+export const DISTRIBUTION_CENSUS = "/interop/distribution-latest.json";
+export const DISTRIBUTION_MAX_AGE_HOURS = 48;
 /** The board-snapshot CONCEPT record (10.5281/zenodo.22293340), not one version of it. Zenodo's records API answers a
  *  concept id with a 302 to the newest version, so the title, date and DOI shown follow the latest snapshot.
  *  Pinning version 22811459 (2026-09-15) kept a "22 axes measured" snapshot on the strip after the 2026-09-22
@@ -708,7 +710,7 @@ export async function pypiFigures(deps: Deps): Promise<Got<{ figs: Figure[]; omi
   make(
     "pypi_meok_all_time",
     "meok",
-    "PyPI downloads, MEOK AI Labs packages (a separate entity, not CSOAI), all-time",
+    "PyPI downloads, MEOK AI Labs packages (another trading name of CSOAI Ltd, not in the CSOAI figure), all-time",
     " labelled MEOK AI Labs · published from the same PyPI account; never added to the CSOAI figure",
   );
   return { ok: true, value: { figs, omitted } };
@@ -915,6 +917,47 @@ export async function listings(deps: Deps, specs: ListingSpec[] = LISTINGS): Pro
   return { ok, omitted };
 }
 
+/** Cumulative registry events, kept under their own publishing labels and checked against the census rows. */
+export async function registryDownloadFigures(deps: Deps): Promise<Got<{ figs: Figure[]; omitted: Omitted[] }>> {
+  const got = await read(deps, own(deps, DISTRIBUTION_CENSUS));
+  if (!got.ok) return got;
+  const census = got.value;
+  const asOf = census?.as_of;
+  if (census?.schema !== "csoai.distribution/0.1" || !isIsoDate(asOf) || !Array.isArray(census.packages))
+    return { ok: false, reason: "distribution census schema, date or package rows unreadable" };
+  const age = deps.now().getTime() - Date.parse(asOf);
+  if (age < 0 || age > DISTRIBUTION_MAX_AGE_HOURS * 3_600_000)
+    return { ok: false, reason: "distribution census is future-dated or older than 48 hours" };
+  const figs: Figure[] = [];
+  const omitted: Omitted[] = [];
+  for (const [entity, label] of [["csoai", "CSOAI"], ["meok", "MEOK"]]) {
+    const id = `registry_${entity}_all_time`;
+    const row = census.by_entity?.downloads_all_time?.[entity];
+    const packages = census.packages.filter((p: any) => p?.entity === entity);
+    const counted = packages.filter((p: any) => isCount(p.downloads_all_time));
+    const sum = counted.reduce((n: number, p: any) => n + p.downloads_all_time, 0);
+    const complete = row?.state === "READ" && row?.covered === row?.attempted;
+    const partial = row?.state === "PARTIAL" && row?.covered < row?.attempted;
+    if (!row || (!complete && !partial) || row.as_of !== asOf || !isPositive(row.value)
+        || row.covered !== counted.length || row.attempted !== packages.length || row.value !== sum) {
+      omitted.push({ id, reason: `${label} cumulative count does not reconcile with its own dated package rows` });
+      continue;
+    }
+    const compact = floorCompact(row.value);
+    figs.push({
+      id, group: "reach", label: `${label}-labelled registry download events, cumulative`,
+      value: row.value, display: partial ? `≥ ${compact.display.replace(/\+$/, "")}` : compact.display,
+      display_sr: `${partial ? "at least " : ""}${nf.format(row.value)}`,
+      unit: "gross registry download events", as_of: asOf, as_of_basis: "source",
+      source_url: own(deps, DISTRIBUTION_CENSUS),
+      source_label: `Published census · ${row.covered} of ${row.attempted} ${label}-labelled counters answered`,
+      detail: "Includes automated traffic and service reads. Counter methods differ. Publishing labels stay separate; these are not people or customers.",
+      detail_url: "/reach/", lower_bound: partial,
+    });
+  }
+  return { ok: true, value: { figs, omitted } };
+}
+
 // ---------------------------------------------------------------------------------------- build
 
 /**
@@ -970,14 +1013,14 @@ export const RULES = [
   "Rounded figures round down and carry '+'. A partial read says 'at least' and names what answered.",
   "All-time, 30-day and 7-day windows are separate fields and are never added.",
   "Download counts include mirrors and automated traffic; they are not people, users or customers.",
-  "PyPI downloads are two figures that are never added: packages labelled CSOAI, and packages labelled MEOK AI Labs (a separate entity publishing from the same account). Joint and unattributed packages are in neither.",
+  "PyPI downloads are two figures that are never added: packages labelled CSOAI, and packages labelled MEOK AI Labs (MEOK is another trading name of CSOAI Ltd). Joint and unattributed packages are in neither.",
   "Hugging Face downloads are two figures that are never added: the datasets our own services read (named in hf_self_read) and our other public datasets. Our own share inside the second is UNMEASURED.",
   "A third-party listing is shown only if it names us on this read. A listing is not an endorsement.",
 ];
 
 export async function buildMomentum(deps: Deps): Promise<Payload> {
   const omitted: Omitted[] = [];
-  const [board, cards, corr, caps, hf, pypi, tools, doors, paper, snap, lst, rec, models] = await Promise.all([
+  const [board, cards, corr, caps, hf, pypi, tools, doors, paper, snap, lst, rec, models, registryDownloads] = await Promise.all([
     boardFigure(deps),
     signedCardsFigure(deps),
     correctionsFigure(deps),
@@ -991,6 +1034,7 @@ export async function buildMomentum(deps: Deps): Promise<Payload> {
     listings(deps),
     recentFromSources(deps),
     modelsMeasuredFigure(deps),
+    registryDownloadFigures(deps),
   ]);
   const census = hf.ok ? await censusRowsFigure(deps, hf.value.censusIds) : ({ ok: false, reason: "HF dataset list unavailable" } as Got<Figure>);
 
@@ -999,6 +1043,13 @@ export async function buildMomentum(deps: Deps): Promise<Payload> {
   take("board", board);
   take("signed_cards", cards);
   take("models_measured", models);
+  if (registryDownloads.ok) {
+    figures.push(...registryDownloads.value.figs);
+    omitted.push(...registryDownloads.value.omitted);
+  } else {
+    for (const entity of ["csoai", "meok"])
+      omitted.push({ id: `registry_${entity}_all_time`, reason: registryDownloads.reason });
+  }
   if (corr.ok) figures.push(corr.value.fig);
   else omitted.push({ id: "corrections", reason: corr.reason });
   if (caps.ok) figures.push(caps.value.fig);

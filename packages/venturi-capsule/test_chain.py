@@ -48,7 +48,7 @@ class ChainBase(unittest.TestCase):
         chain.PUB_HEX_FOR_ANCHORS[:] = [PUB_HEX]
         self.t = tempfile.TemporaryDirectory(); self.d = pathlib.Path(self.t.name)
         self.batch = self.d / "measurement-capsules-v0.2-2026-09-26-cross_ledger"
-        v.write_batch(self.batch, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {})
+        v.write_batch(self.batch, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}, capture_for_run=None)
         v.sign(ns(out=str(self.batch)))
         self.n = 0
 
@@ -509,7 +509,7 @@ class Publication(ChainBase):
     def test_batch_record_genesis_and_head_say_public_once_approved(self):
         self.approve()
         b = self.d / "measurement-capsules-v0.2-2026-09-27-cross_ledger"
-        rec = v.write_batch(b, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {})
+        rec = v.write_batch(b, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}, capture_for_run=None)
         self.assertNotIn("private_until", rec); self.assertEqual(rec["publication"]["state"], "PUBLIC")
         self.four_days()
         g = json.loads((self.d / chain.GENESIS_NAME).read_bytes())
@@ -548,7 +548,7 @@ class Publication(ChainBase):
         self.approve()
         shutil.rmtree(self.batch)
         self.batch = self.d / "measurement-capsules-v0.2-2026-09-26-cross_ledger"
-        v.write_batch(self.batch, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}); v.sign(ns(out=str(self.batch)))
+        v.write_batch(self.batch, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}, capture_for_run=None); v.sign(ns(out=str(self.batch)))
         self.day(D1, prev="none")
         with self.assertRaises(SystemExit):
             chain.make_publication_erratum(self.d, D1, "2026-09-26", "x", check=False)

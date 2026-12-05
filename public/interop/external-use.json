@@ -1,6 +1,6 @@
 {
   "kind": "csoai.public-external-evidence/0.1",
-  "reviewed_at": "2026-11-30",
+  "reviewed_at": "2026-12-02",
   "source_schema": "csoai.external-use-review/0.1",
   "qualification": "OWNER_REVIEWED_SOURCE_ONLY",
   "not_a_census": true,
@@ -260,6 +260,60 @@
       "source_event_date": "2026-10-26",
       "what_it_enables": "Readers can trace the experiment through another author's dated analysis.",
       "next_gate": "Independent implementation or reproducible downstream use is not yet established by a citation.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "folio-board-reader",
+      "category": "Downstream implementation",
+      "title": "Folio uses the board in a company-research interface",
+      "event": "Source commit: 2026-10-24",
+      "summary": "Folio publishes a server-side board reader and a panel that links measurements to their source.",
+      "detail": "Council replayed the published reader with a frozen December board. Its five-row overview and all 34 individually requested axis names and statuses were reproduced. An unknown axis produced an argument error.",
+      "boundary": "No deployment, customer identity or paid use was verified.",
+      "revision": "551f7db408f5e78f0b9216f9a0b3dc36eb7efa93",
+      "sources": [
+        {
+          "label": "Server implementation",
+          "href": "https://github.com/Shriniwas410/2026-Fall-MSAI-630-Project/blob/551f7db408f5e78f0b9216f9a0b3dc36eb7efa93/server/sources.js"
+        },
+        {
+          "label": "Display panel",
+          "href": "https://github.com/Shriniwas410/2026-Fall-MSAI-630-Project/blob/551f7db408f5e78f0b9216f9a0b3dc36eb7efa93/web/src/components/Panels.jsx"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Published consumer code",
+      "source_event_date": "2026-10-24",
+      "what_it_enables": "Developers can trace a measured axis from its public source to a reader interface.",
+      "next_gate": "An external operator can confirm a dated deployment or report a different result.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "aura-skygrid-board-reader",
+      "category": "Downstream implementation",
+      "title": "Aura-core implements a read-only GSPC route",
+      "event": "Source commit: 2026-09-15",
+      "summary": "The SKYGRID project in MVPuknowme/Aura-core merged a route that checks the board schema and prevents execution.",
+      "detail": "Council replayed the pinned reader against the December board. It accepted the schema and returned no axis rows for the full-board request. A schema-only fixture also passed the reader check.",
+      "boundary": "No affiliation with an aviation company, production traffic or purchase was established.",
+      "revision": "c6b0ee5384970e435067afe4a709fe4957dec3d2",
+      "sources": [
+        {
+          "label": "Implementation and maintainer merge",
+          "href": "https://github.com/MVPuknowme/Aura-core/pull/199"
+        },
+        {
+          "label": "Pinned reader",
+          "href": "https://github.com/MVPuknowme/Aura-core/blob/b8c474970df9b5436f5ece265c999d9d8d0ebbec/api/skygrid/gspc.mjs"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Published consumer code",
+      "source_event_date": "2026-09-15",
+      "what_it_enables": "A consumer can distinguish a successful schema check from preservation of the requested rows.",
+      "next_gate": "An operator can rerun the full-board case and confirm the contents received.",
       "buyer_acceptance": "NOT_ESTABLISHED",
       "repeat_use": "NOT_ESTABLISHED"
     }

@@ -3,6 +3,7 @@
  * Explains the Plan-Do-Check-Act continuous improvement cycle for AI safety
  */
 
+import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { RefreshCw, Target, Play, CheckCircle, TrendingUp, ArrowRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -95,6 +96,8 @@ export default function PDCAFrameworkFeature() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* Hero Section */}
       <section className="relative py-20 px-6 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-orange-500/10" />

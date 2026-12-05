@@ -29,9 +29,28 @@ def read_report():
     return report
 
 
+def validate_japan_collection(value, observed):
+    if value.get('applicability') != 'UNASSESSED':
+        raise ValueError('Unexpected Japanese applicability finding')
+    if value.get('state') == 'UNAVAILABLE' and set(value) == {'state','reason','applicability'}:
+        return
+    quantities = ('laws','editions','article_edition_rows','future_flag_editions','without_article_elements','official_archive_bytes')
+    hashes = ('manifest_sha256','indexed_archive_sha256','official_archive_sha256','article_index_sha256')
+    if (not re.fullmatch(r'https://raw\.githubusercontent\.com/CSOAI-ORG/corpus-watch/[a-f0-9]{40}/manifest\.json',value['manifest_url'])
+            or not all(rc.HEX.fullmatch(value[k]) for k in hashes) or rc.utc_time(value['checked_at']) > observed
+            or value['state'] != ('OFFICIAL_ARCHIVE_SHA256_MATCH' if value['indexed_archive_sha256'] == value['official_archive_sha256'] else 'ARCHIVE_CHANGED_REINDEX_REQUIRED')
+            or any(type(value[k]) is not int or value[k] < 0 for k in quantities) or not 0 < value['laws'] <= value['editions']
+            or value['article_edition_rows'] < 1 or max(value['future_flag_editions'],value['without_article_elements']) > value['editions']
+            or not re.fullmatch(r'\d{8}',value['latest_package_date'])
+            or any(k not in {'MATCHED','TEXT_DIFFERED','ADDED_LOCATOR','ABSENT_LOCATOR'} or type(n) is not int or n < 0 for k,n in value['edition_pair_comparisons'].items())):
+        raise ValueError('Invalid Japanese publisher index')
+
+
 def validate_publisher_collections(collections, observed):
-    if not isinstance(collections, dict) or set(collections) != {'ca_federal'}:
+    if not isinstance(collections, dict) or set(collections) not in ({'ca_federal'}, {'ca_federal','jp_egov'}):
         raise ValueError('Unknown publisher collection')
+    if 'jp_egov' in collections:
+        validate_japan_collection(collections['jp_egov'], observed)
     ca = collections['ca_federal']
     if ca.get('applicability') != 'UNASSESSED':
         raise ValueError('Unexpected Canadian legal claim')

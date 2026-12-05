@@ -5,10 +5,13 @@ No network. Replays fixture pages from scripts/adapters/fixtures/xrpl-impersonat
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -40,6 +43,65 @@ def check(cond: bool, label: str) -> None:
     if not cond:
         raise AssertionError(label)
     print(f"  ok - {label}")
+
+
+def check_publication_preflight() -> None:
+    clean = json.dumps([{"code": "RLUSD", "issuer": xi.VERIFIED["RLUSD"]}]).encode()
+    synthetic_contact = "fixture.claimant" + chr(64) + "xrpl-adapter-fixture.org"
+    blocked = json.dumps(
+        [{"code": "RLUSD", "issuer": xi.VERIFIED["RLUSD"], "contact": synthetic_contact}]
+    ).encode()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        retained = {
+            xi.SNAPSHOT_REL: b"retained snapshot",
+            xi.MANIFEST_REL: b"retained manifest",
+            xi.MIRRORS_REL / "xrpscan-tokens-0.json": b"retained mirror",
+            xi.MIRRORS_REL / "xrpscan-tokens-0.json.meta.json": b"retained sidecar",
+        }
+        for rel, content in retained.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(content)
+
+        def fetch_live(url: str) -> bytes:
+            return blocked if "offset=100" in url else clean
+
+        with patch.object(xi, "_default_fetch", fetch_live), patch.dict("os.environ", {"THIRD_PARTY_GUARD_IDS": ""}):
+            held = xi.collect(root, scan_limit=200)
+        check(held["sidecar"] == {
+            "status": xi.PRIVACY_HOLD, "pack": xi.PACK, "reason": "PUBLICATION_PRIVACY_FINDING",
+        } and held["leaves"] == [], "late finding yields a diagnostic-only hold")
+        check(
+            {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()} == retained,
+            "the entire batch leaves existing mirrors, snapshot and manifest byte-identical",
+        )
+
+        with patch.object(xi, "_default_fetch", return_value=clean), patch.object(
+            xi, "_preflight_mirrors", side_effect=OSError
+        ):
+            uncheckable = xi.collect(root, scan_limit=100)
+        check(
+            uncheckable["sidecar"]["reason"] == "PUBLICATION_PREFLIGHT_UNCHECKABLE"
+            and not uncheckable["leaves"]
+            and {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()} == retained,
+            "unavailable scanner also holds without writes",
+        )
+
+        with patch.object(xi, "_default_fetch", return_value=clean), patch.dict(
+            "os.environ", {"THIRD_PARTY_GUARD_IDS": ""}
+        ):
+            accepted = xi.collect(root, scan_limit=100)
+        mirror = root / xi.MIRRORS_REL / "xrpscan-tokens-0.json"
+        snapshot = json.loads((root / xi.SNAPSHOT_REL).read_bytes())
+        digest = snapshot["scan_coverage"]["page_digests"][0]
+        check(
+            accepted["sidecar"]["status"] == "PROBED"
+            and mirror.read_bytes() == clean
+            and digest["sha256"] == hashlib.sha256(clean).hexdigest()
+            and digest["raw_archive"] == "mirrors/xrpscan-tokens-0.json",
+            "clean input retains its original bytes, digest and public archive reference",
+        )
 
 
 def main() -> None:
@@ -126,7 +188,6 @@ def main() -> None:
     def dark_fetch(url: str) -> bytes:
         raise OSError("network dark")
 
-    import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         dark = xi.collect(root=tmp, fetch=dark_fetch, scan_limit=200)
         check(dark["leaves"] == [] and dark["sidecar"]["status"] == "ABSENT", "dark + no snapshot -> ABSENT")
@@ -157,6 +218,8 @@ def main() -> None:
         check(not hits, f"no forbidden words in leaf {leaf['payload']['kind']}: {hits}")
         check(not VERDICT_WORDS.search(blob), f"no fake/scam/fraud in leaf {leaf['payload']['kind']}")
 
+    print("publication privacy:")
+    check_publication_preflight()
     print("\nALL CHECKS PASSED")
 
 

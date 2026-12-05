@@ -4,6 +4,7 @@
  * and see 33-Seat Council recommendations at each phase
  */
 
+import { Helmet } from "react-helmet-async";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -239,6 +240,8 @@ export default function PDCASimulator() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-12">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-12">

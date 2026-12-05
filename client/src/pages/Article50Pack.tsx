@@ -311,7 +311,7 @@ python3 sign.py --verify provbench.json</pre>
             credential-trust statements, or legal interpretations.
           </p>
           <p>
-            CSOAI is an independent measurement body. This pack records specific content-marking
+            CSOAI is an independent UK company. This pack records specific content-marking
             checks, not an assessment of all Article 50 obligations or a certificate of conformity.
             It is evidence for review, not legal advice.
           </p>

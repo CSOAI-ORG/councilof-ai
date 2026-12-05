@@ -1,4 +1,5 @@
 """Reproduce the cross-format example. Downloads two version-pinned public documents."""
+import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -61,10 +62,25 @@ def exercise(twin, transfer, reference):
     return controls
 
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-inputs", type=Path, metavar="NEW_DIRECTORY",
+                        help="Write the exact fetched twin.json and transfer.json to a new directory")
+    args = parser.parse_args()
+    if args.write_inputs and args.write_inputs.exists():
+        parser.error("Choose a new input directory; existing files are never replaced")
     twin, transfer = example("twin"), example("transfer")
     reference = Path(__file__).with_name("example-reference.json").read_bytes()
     result = exercise(twin, transfer, reference)
+    if args.write_inputs:
+        args.write_inputs.mkdir(exist_ok=False)
+        (args.write_inputs / "twin.json").write_bytes(twin)
+        (args.write_inputs / "transfer.json").write_bytes(transfer)
     print(json.dumps({"scope":"Public documentation examples and a synthetic cross-reference.",
                       "twin_sha256":digest(twin),"transfer_sha256":digest(transfer),
                       "controls":result}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
+

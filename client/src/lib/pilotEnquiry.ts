@@ -67,7 +67,9 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
     };
   }
   if (arm === 'pilot') {
-    if (params.get('source') !== 'traction') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+    const source = params.get('source');
+    if (source !== 'traction' && source !== 'standards') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+    const entryPage = source === 'standards' ? 'Council of AI standards and references' : 'Council of AI public evidence';
     return {
       subject: PILOT_SUBJECT,
       message: [
@@ -78,7 +80,7 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
         'What would count as an acceptable result?',
         '',
         'Please reply with a written scope before any order. Keep sensitive records out of this initial enquiry.',
-        'Entry page: Council of AI public evidence.',
+        `Entry page: ${entryPage}.`,
       ].join('\n'),
     };
   }

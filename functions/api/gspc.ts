@@ -2,6 +2,9 @@
 // Restored from signed board / pre-PR#425 blob b4b3ab1788ec044156da0d4962189fe5f4dd975f.
 // Scores are verbatim — nothing invented. Split into private modules for deploy only.
 
+import { frozenComparisonReceipt, type AssetBinding } from "../_lib/frozenComparisonReceipt";
+import { observed_at as regulatoryCaptureAt } from "../../public/mechanism/frozen-live-comparison.json";
+import { mapBindingsFor } from "../_lib/provisionBinding";
 import type { AxisScore } from "./_gspc_types";
 import { axisCountLine } from "./_boardCounts";
 import { METHODOLOGY_LIVE_URL, zenodoDoiStatus } from "../_lib/zenodoStatus";
@@ -15,6 +18,7 @@ import { MEASURED_IN_LANE } from "./_gspc_lane";
 import { buildCite, citeUrl, sha256Hex } from "./_gspc_cite";
 import { FINANCIAL_FACTS_AS_OF, financialFamilyBlock } from "./_gspc_fin_as_of";
 import { ROWS_SEPARATION } from "./_gspc_rows_separation";
+import { RULE_V2 } from "./_gspc_rows_rule_v2";
 import { MDE_STATES, UNDERPOWERED_STATE, applyUnderpowered, measuredOnModel, withPower } from "./_gspc_power";
 import { withMeasurementTime } from "./_gspc_measurement_time";
 import { headFromGet } from "./_head";
@@ -145,11 +149,7 @@ const excludeOwnLeader = (a: AxisScore): PublicAxis => {
   } = a;
   return {
     ...rest,
-    // leader key OMITTED, never set to undefined: canonical() (site_attestation signer) emits
-    // an own undefined property as the literal `"leader":undefined`, while JSON.stringify drops
-    // the key — a payload signed that way can never verify from its served bytes
-    // (RECON-2026-0920-01). Omitting keeps served bytes identical and the preimage
-    // reconstructable.
+    // Keep the excluded leader absent from the public representation (RECON-2026-0920-01).
     // No separation determination stands on the public board once the tested leader is
     // removed. UNTESTED (not SEPARATED/TIE) keeps this axis out of the separated/tie/mean
     // tallies below, which is the honest count of what the public board can still assert.
@@ -341,6 +341,26 @@ type RowsAxis = PublicAxis & {
   own_model_exclusion_note?: string;
 };
 
+// Separation rule v2 (owner ruling 2026-12-02; scripts/gspc_separation_rule_v2.py, generated module
+// _gspc_rows_rule_v2.ts). It is the board's definition of "separated a leader": leader and runner-up
+// chosen on a dev split, a held-out exact McNemar test passing Holm across axes, and a margin of more
+// than 0.05 over the best no-model baseline. No model-comparison row may read SEPARATED unless rule v2
+// says so; a row that would is shown as TIE (v2 tested) or UNTESTED (no v2 test) and says why.
+type RuleV2Axis = { verdict: string; separated?: boolean; reason?: string };
+export const RULE_V2_AXES = RULE_V2.axes as unknown as Record<string, RuleV2Axis>;
+export const applyRuleV2 = <T extends { axis: string; kind?: string; separation?: string }>(a: T): T => {
+  if (a.kind !== "model-comparison" || a.separation !== "SEPARATED") return a;
+  const v = RULE_V2_AXES[a.axis];
+  if (v && v.separated === true) return a;
+  return {
+    ...a,
+    separation: v && v.verdict !== "UNTESTED" ? "TIE" : "UNTESTED",
+    separation_rule_v2_note:
+      `Separation rule v2 (adopted ${RULE_V2.adopted}) does not support a separated leader on this axis: ` +
+      (v ? (v.reason ?? v.verdict) : "no rule v2 test exists for this axis") + ".",
+  } as T;
+};
+
 const applyRowsSeparation = (a: PublicAxis): RowsAxis => {
   if (a.kind !== "model-comparison") return a;
   const r = ROWS_AXES[a.axis];
@@ -453,7 +473,7 @@ const applyRowsSeparation = (a: PublicAxis): RowsAxis => {
  * used by both.
  */
 export const publicView = (axes: typeof AXES) =>
-  axes.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation);
+  axes.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(applyRuleV2);
 
 // One formatter for the board and every catalogue that quotes it. The source is
 // the public view, so an excluded own-model leader never reappears in a lid.
@@ -556,7 +576,8 @@ export const onRequestGet: PagesFunction = async (context) => {
   // max-age=300 was always the declared intent; this makes it true.
   const cache = (caches as unknown as { default: Cache }).default;
   const cacheKey = new Request(url.toString(), { method: "GET" });
-  const cached = await cache.match(cacheKey);
+  const liveScreen = url.searchParams.get("regulatory_check") === "live";
+  const cached = liveScreen ? undefined : await cache.match(cacheKey);
   if (cached) return cached;
 
   // The PUBLIC view: our own models removed from every leader slot. Everything downstream
@@ -565,7 +586,7 @@ export const onRequestGet: PagesFunction = async (context) => {
   const finFacts = FINANCIAL_FACTS_AS_OF.axes as Record<string, { as_of?: string; status?: string }>;
   // withPower adds distinct_items + the MDE of the separation test (board honesty, 2026-09-28);
   // applyUnderpowered is the owner-gated UNDERPOWERED state — an identity while it is HELD (OFF).
-  const selected = selectedRaw.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(withPower).map((a) => applyUnderpowered(a)).map((a) => {
+  const selected = selectedRaw.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(applyRuleV2).map(withPower).map((a) => applyUnderpowered(a)).map((a) => {
     if (a.family !== "financial") return a;
     const row = finFacts[a.axis];
     if (!row || typeof row.as_of !== "string") return a;
@@ -978,6 +999,24 @@ export const onRequestGet: PagesFunction = async (context) => {
         "leaders_without_a_signed_card_for_this_run. The rows back the number; no signed per-model card " +
         "of this run does, and none is fabricated.",
       objections: ROWS_SEPARATION.objections,
+      // The board's definition of "separated a leader" since the owner ruling of 2026-12-02.
+      separation_rule_v2: {
+        rule_id: RULE_V2.rule_id,
+        adopted: RULE_V2.adopted,
+        rule: RULE_V2.rule,
+        preregistration: RULE_V2.preregistration,
+        producer: "scripts/gspc_separation_rule_v2.py",
+        module: "functions/api/_gspc_rows_rule_v2.ts",
+        peritem_sha256: RULE_V2.peritem_sha256,
+        split: RULE_V2.split,
+        alpha: RULE_V2.alpha,
+        multiplicity: RULE_V2.multiplicity,
+        delta: RULE_V2.delta,
+        interval: RULE_V2.interval,
+        axes_tested: RULE_V2.axes_tested,
+        axes_separated: RULE_V2.axes_separated,
+        per_axis: Object.entries(RULE_V2_AXES).map(([axis, v]) => ({ axis, verdict: v.verdict, reason: v.reason ?? null })),
+      },
     },
     bank_host: BANK_HOST,
     // Counted from the axis array immediately above, never typed. The previous wording
@@ -1064,9 +1103,26 @@ export const onRequestGet: PagesFunction = async (context) => {
   // CSOAI-owned model identifiers. When the edge signer is available the signature covers these
   // exact redacted bytes.
   const ownModelIdentifiers = collectOwnModelIdentifiers([AXES, MEASURED_ON, MEASURED_IN_LANE, body]);
+  // Board and citation reads replay the bundled dated capture. An explicit new screen
+  // probes publishers at issuance while preserving the original time of every axis.
+  const bindings = mapBindingsFor(null, "csoai.gspc-board/1");
+  const assets = (context.env as { ASSETS?: AssetBinding })?.ASSETS;
+  const regulatory = await frozenComparisonReceipt(liveScreen ? assets : undefined,
+    liveScreen ? new Date().toISOString() : regulatoryCaptureAt, bindings, liveScreen);
+  const screenUrl = new URL("/api/gspc", url.origin);
+  if (axis) screenUrl.searchParams.set("axis", axis);
+  screenUrl.searchParams.set("regulatory_check", "live");
   let publicBody: Record<string, unknown> | null = null;
   const makePublicBody = (): Record<string, unknown> => {
     const projected = redactOwnModelIdentifiers(body, ownModelIdentifiers) as Record<string, unknown>;
+    projected.regulatory_context = regulatory.receipt;
+    projected.regulatory_receipt_sha256 = regulatory.sha256;
+    projected.regulatory_screen = {
+      scope: "BOARD_PUBLICATION",
+      mode: liveScreen ? "PUBLISHER_CHECK_AT_ISSUANCE" : "DATED_RELEASE_CAPTURE",
+      live_url: screenUrl.toString(),
+      original_axis_measurements_rerun: false,
+    };
     projected.public_model_identifier_policy =
       "CSOAI-owned model names use deterministic numbered aliases in this response; source measurement cards and signed records are unchanged.";
     return projected;
@@ -1085,9 +1141,11 @@ export const onRequestGet: PagesFunction = async (context) => {
     try {
       const canonical = (o: unknown): string => {
         if (o === null || typeof o !== "object") return JSON.stringify(o);
-        if (Array.isArray(o)) return "[" + o.map(canonical).join(",") + "]";
+        if (Array.isArray(o)) return "[" + o.map((v) => v === undefined ? "null" : canonical(v)).join(",") + "]";
         const r = o as Record<string, unknown>;
-        return "{" + Object.keys(r).sort().map((k) => JSON.stringify(k) + ":" + canonical(r[k])).join(",") + "}";
+        // The public JSON omits undefined object values, including measured_in_lane on a filtered board.
+        const keys = Object.keys(r).filter((k) => r[k] !== undefined).sort();
+        return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonical(r[k])).join(",") + "}";
       };
       const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
       const der = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -1107,7 +1165,7 @@ export const onRequestGet: PagesFunction = async (context) => {
         // with no signed card.
         // withPower/applyUnderpowered: the same chain as the served axes, so the stamp's separation is
         // the served one (identical to before while UNDERPOWERED is HELD; only these fields are signed).
-        axes: AXES.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(withPower).map((a) => applyUnderpowered(a)).map((a) => ({
+        axes: AXES.map(excludeOwnLeader).map(dropUncardedLeader).map(applyRowsSeparation).map(applyRuleV2).map(withPower).map((a) => applyUnderpowered(a)).map((a) => ({
           axis: a.axis,
           family: a.family,
           kind: a.kind,
@@ -1203,12 +1261,12 @@ export const onRequestGet: PagesFunction = async (context) => {
   const response = new Response(JSON.stringify(publicBody, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, max-age=300",
+      "cache-control": liveScreen ? "no-store" : "public, max-age=300",
       "access-control-allow-origin": "*",
     },
   });
   // Populate the edge cache without making the caller wait for it.
-  context.waitUntil(cache.put(cacheKey, response.clone()));
+  if (!liveScreen) context.waitUntil(cache.put(cacheKey, response.clone()));
   return response;
 };
 

@@ -161,7 +161,7 @@ class Batch(unittest.TestCase):
                 self.assertEqual(v.non_digest_sources(c["sources"]), [])
                 self.assertEqual(v.authority_violations(c), [])
             out = pathlib.Path(d) / "out"
-            v.write_batch(out, td.NAME, td.KIND, iter(caps), lambda: td.meta(None, stats))
+            v.write_batch(out, td.NAME, td.KIND, iter(caps), lambda: td.meta(None, stats), capture_for_run=None)
             res, rec, _ = v.verify_batch(out, check_signature=False)
             self.assertEqual(res["capsules"], 2)
             # must-fail control: one altered byte in a capsule breaks verification
