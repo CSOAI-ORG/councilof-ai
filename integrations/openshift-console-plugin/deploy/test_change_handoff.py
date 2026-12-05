@@ -3,7 +3,7 @@ import unittest
 from copy import deepcopy
 
 from change_handoff import build
-from render_openshift_job import RUNTIME_DIGEST, render
+from render_openshift_job import CONFIG_MAP_BUDGET, RUNTIME_DIGEST, render
 
 
 class ReplayJobTest(unittest.TestCase):
@@ -19,6 +19,30 @@ class ReplayJobTest(unittest.TestCase):
         self.assertEqual(pod["volumes"][0]["configMap"]["name"], config["metadata"]["name"])
         self.assertTrue(config["immutable"])
         self.assertFalse(pod["automountServiceAccountToken"])
+
+    def test_large_replays_project_all_inputs_without_altering_bytes(self):
+        inputs = {"board.json": "b" * 184_293, "reaction.json": "r" * 669_445,
+                  "evals.json": "é" * 28_000, "change_handoff.py": "s" * 5_974}
+        manifest = render(inputs)
+        self.assertEqual(manifest, render(dict(reversed(list(inputs.items())))))
+        *maps, job = manifest["items"]
+        self.assertEqual(len(maps), 2)
+        self.assertTrue(all(item["immutable"] for item in maps))
+        self.assertEqual({k: v for item in maps for k, v in item["data"].items()}, inputs)
+        self.assertTrue(all(
+            sum(len(k.encode()) + len(v.encode()) for k, v in item["data"].items()) <= CONFIG_MAP_BUDGET
+            for item in maps
+        ))
+        volume = job["spec"]["template"]["spec"]["volumes"][0]
+        self.assertEqual(volume["projected"]["sources"], [
+            {"configMap": {"name": item["metadata"]["name"]}} for item in maps
+        ])
+
+    def test_replay_rejects_oversized_inputs_and_totals(self):
+        with self.assertRaisesRegex(ValueError, "input exceeds"):
+            render({"reaction.json": "é" * (CONFIG_MAP_BUDGET // 2)})
+        with self.assertRaisesRegex(ValueError, "bounded replay budget"):
+            render({f"{i}.json": "x" * 650_000 for i in range(3)})
 
 
 class ReviewHandoffTest(unittest.TestCase):

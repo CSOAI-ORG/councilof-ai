@@ -30,3 +30,9 @@ Run the rendered manifest with `oc -n <project> create --dry-run=server -f job.j
 The sandbox Job started at 01:36:07 UTC and reached Complete at 01:36:12 UTC with one successful pod. The executed Red Hat UBI Python image ID matched the manifest's pinned digest `sha256:6a56afa30bbafbda620f5c72de6b74272fd55efe7a2790432f6f33c1bf214485`. The submitted manifest SHA-256 was `97e0bc468c48dc94207e9bb3c974438e8f90ace9164e00eb29000e8ed90993c5`.
 
 The [retained job stdout](openshift-replay-stdout-2026-12-05.json) matched all seven projected fields against the M4 reference, including GSPC board counts and all three input digests. Its SHA-256 is `c6aa37fa5bc1fed3e4a35027ff3bda52cf1a4fe75dcde66cf7b4257823425cb0`. The run validated replay of the retained inputs. Its 34 measured rows and 8,428 reported provision rows are counts from those inputs. The output is unsigned and authorises review proposals only.
+
+## Larger proposed-source replay
+
+The proposed reaction snapshot from PR #5278 at `87248e70a31b7de95e64261317ce4f97cbd5ac78` was larger than the original aggregate ConfigMap budget. The renderer now places complete files in separate immutable ConfigMaps when required and projects them into the same input directory. It checks the per-ConfigMap budget and an overall replay budget before building the manifest.
+
+The exact updated renderer produced two ConfigMaps. The OpenShift sandbox admitted both and the Job in a server-side dry run, then completed the replay from 01:46:33 to 01:46:36 UTC on 5 December. The manifest SHA-256 was `e464bcbb32a93c332fa5b24089403ec6e7ccf947e789dd1f1d30e10a7f60399b`. All seven summary fields matched the prior sandbox result for those inputs, including the board, evaluation and reaction digests. The [retained stdout](openshift-projected-replay-stdout-2026-12-05.json) hashes to `57b62e5ec222b4bf081bdc259a496588be8494a231224be938fb200d318b0a98`. This is an unsigned replay of proposed source bytes.
