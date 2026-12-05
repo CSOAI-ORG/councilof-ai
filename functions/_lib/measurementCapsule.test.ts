@@ -16,6 +16,10 @@ import { indexVersion,
   DOCTRINE,
   merkle,
   rootFromProof,
+  rootFromInclusion,
+  sidesFor,
+  verifyInclusionReceipt,
+  INCLUSION_RULE,
   parseLexical,
   recomputeCapsuleId,
   normaliseEndpoint,
@@ -318,4 +322,151 @@ describe.skipIf(!LAYOUT)("MEASUREMENT_LAYOUT_DIR: the real layout recomputes in 
     expect(n).toBeGreaterThan(0);
     expect(bad, `${bad} of ${n} shard lines do not recompute`).toBe(0);
   }, 1_800_000);
+});
+
+/**
+ * Receipt ambiguity raised on the SCITT list (Merkle receipts, tree size and repeated entries): an
+ * audit path folded by its own L/R labels says nothing about WHERE the leaf sits or HOW BIG the tree
+ * is. RFC 9162 section 2.1.3.2 derives every direction from (leaf_index, tree_size), and a root
+ * commits to a size only through the signed statement that names both, here the index's n_capsules.
+ */
+describe("inclusion receipts bind leaf_index and tree_size (RFC 9162 section 2.1.3.2)", () => {
+  const ids24 = async () => (await Promise.all(Array.from({ length: 24 }, (_, i) => sha256HexOf(`receipt-vector-${i}`)))).sort();
+
+  for (const [name, ver] of [["v02", "0.2"], ["v01", "0.1"]] as const) {
+    const set = (VECTORS as Record<string, { ids: string[]; roots_by_size: Record<string, string> }>)[name];
+    it(`${name}: every (leaf_index, tree_size) receipt folds to the reference root, and its labels are the ones RFC 9162 implies`, async () => {
+      for (const [n, root] of Object.entries(set.roots_by_size)) {
+        const ids = set.ids.slice(0, Number(n));
+        const sorted = [...ids].sort();
+        for (const id of ids) {
+          const m = await merkle(ver as RuleVersion, ids, id);
+          expect(m.index).toBe(sorted.indexOf(id));
+          expect(m.path.map((s) => s.side)).toEqual(sidesFor(m.index, ids.length));
+          expect(await rootFromInclusion(ver as RuleVersion, id, m.index, ids.length, m.path.map((s) => s.hash))).toBe(root);
+          const r = await verifyInclusionReceipt(ver as RuleVersion, id, { leaf_index: m.index, tree_size: ids.length, path: m.path }, { merkle_root: root, n_capsules: ids.length });
+          expect(r.state, r.reason).toBe("VERIFIES");
+        }
+      }
+    });
+  }
+
+  it("sidesFor refuses positions outside the tree", () => {
+    expect(sidesFor(0, 1)).toEqual([]);
+    expect(sidesFor(1, 1)).toBeNull();
+    expect(sidesFor(-1, 4)).toBeNull();
+    expect(sidesFor(0, 0)).toBeNull();
+    expect(sidesFor(1.5, 4)).toBeNull();
+  });
+
+  it("the 24-vs-17 case: one path folds to the same root under both sizes, so only the signed size can tell them apart", async () => {
+    const ids = await ids24();
+    const m = await merkle("0.2", ids, ids[0]);
+    const hashes = m.path.map((s) => s.hash);
+    // Label-only folding carries no size at all ...
+    expect(await rootFromProof("0.2", ids[0], m.path)).toBe(m.root);
+    // ... and the hashes alone fit a 17-leaf reading too: this is the ambiguity, reproduced.
+    expect(await rootFromInclusion("0.2", ids[0], 0, 17, hashes)).toBe(m.root);
+    // Bound to the size the signed index names, the 17-leaf reading is refused.
+    const ok = await verifyInclusionReceipt("0.2", ids[0], { leaf_index: 0, tree_size: 24, path: m.path }, { merkle_root: m.root, n_capsules: 24 });
+    expect(ok.state).toBe("VERIFIES");
+    const as17 = await verifyInclusionReceipt("0.2", ids[0], { leaf_index: 0, tree_size: 17, path: m.path }, { merkle_root: m.root, n_capsules: 24 });
+    expect(as17.state).toBe("FAILS");
+    expect(as17.reason).toMatch(/tree_size 17 .*n_capsules 24/);
+  });
+
+  it("a receipt relabelled to any other position in the same tree is refused", async () => {
+    const ids = await ids24();
+    for (let i = 0; i < ids.length; i++) {
+      const m = await merkle("0.2", ids, ids[i]);
+      for (let j = 0; j < ids.length; j++) {
+        if (j === i) continue;
+        const r = await verifyInclusionReceipt("0.2", ids[i], { leaf_index: j, tree_size: 24, path: m.path }, { merkle_root: m.root, n_capsules: 24 });
+        expect(r.state, `leaf ${i} relabelled to ${j}`).toBe("FAILS");
+      }
+    }
+  });
+
+  it("malformed receipts are refused with a reason, never folded", async () => {
+    const ids = await ids24();
+    const m = await merkle("0.2", ids, ids[5]);
+    const cp = { merkle_root: m.root, n_capsules: 24 };
+    const bad = [
+      { leaf_index: 24, tree_size: 24, path: m.path },
+      { leaf_index: -1, tree_size: 24, path: m.path },
+      { leaf_index: "5", tree_size: 24, path: m.path },
+      { leaf_index: 5, tree_size: 24, path: m.path.slice(1) },
+      { leaf_index: 5, tree_size: 24, path: [...m.path, m.path[0]] },
+      { leaf_index: 5, tree_size: 24, path: m.path.map((s, k) => (k === 0 ? { ...s, side: s.side === "L" ? "R" : "L" } : s)) },
+      { leaf_index: 5, tree_size: 24, path: m.path.map((s, k) => (k === 1 ? { ...s, hash: "00".repeat(32) } : s)) },
+    ];
+    for (const receipt of bad) {
+      const r = await verifyInclusionReceipt("0.2", ids[5], receipt as never, cp);
+      expect(r.state, JSON.stringify(receipt).slice(0, 80)).toBe("FAILS");
+      expect(r.reason).toBeTruthy();
+    }
+    expect((await verifyInclusionReceipt("0.2", ids[5], { leaf_index: 5, tree_size: 24, path: m.path }, { merkle_root: m.root, n_capsules: 0 })).state).toBe("FAILS");
+  });
+
+  it("a repeated leaf makes one label-only path valid at two positions", async () => {
+    // Mark Atwood's repeated-entry case: identical siblings fold the same either way round.
+    const [a] = await ids24();
+    const m = await merkle("0.2", [a, a], a);
+    const flipped = m.path.map((s) => ({ ...s, side: (s.side === "L" ? "R" : "L") as "L" | "R" }));
+    expect(await rootFromProof("0.2", a, m.path)).toBe(m.root);
+    expect(await rootFromProof("0.2", a, flipped)).toBe(m.root);
+  });
+
+  describe("verify_capsule over a served batch", () => {
+    const v02 = (VECTORS as { v02: { lines: string[]; root: string } }).v02;
+    const INDEX = "/measurement-capsules/v0.2/index.json";
+    const LEAVES = "/measurement-capsules/v0.2/contract_parity/leaves.json";
+    const patched = async (leaves: string[], nCapsules: number) => {
+      const idx = JSON.parse(FILES[INDEX]) as { batches: Array<Record<string, unknown>> };
+      const root = (await merkle("0.2", leaves)).root;
+      for (const b of idx.batches) if (b.adapter === "contract_parity") Object.assign(b, { merkle_root: root, n_capsules: nCapsules });
+      const lv = JSON.parse(FILES[LEAVES]) as Record<string, unknown>;
+      return { ...FILES, [INDEX]: JSON.stringify(idx), [LEAVES]: JSON.stringify({ ...lv, leaves }) };
+    };
+    const leavesOf = () => (JSON.parse(FILES[LEAVES]) as { leaves: string[] }).leaves;
+
+    it("the receipt it returns verifies under the stated rule, and fails when relabelled", async () => {
+      serve(FILES);
+      const r = await verifyCapsule(ORIGIN, v02.lines[0]);
+      expect(r.state).toBe("INCLUDED");
+      const inc = r.inclusion as { leaf_index: number; tree_size: number; path: Array<{ side: "L" | "R"; hash: string }>; verify_rule: string };
+      expect(inc.verify_rule).toBe(INCLUSION_RULE);
+      const id = (r.capsule_id as { recomputed: string }).recomputed;
+      const cp = { merkle_root: v02.root, n_capsules: inc.tree_size };
+      expect((await verifyInclusionReceipt("0.2", id, inc, cp)).state).toBe("VERIFIES");
+      const other = (inc.leaf_index + 1) % inc.tree_size;
+      expect((await verifyInclusionReceipt("0.2", id, { ...inc, leaf_index: other }, cp)).state).toBe("FAILS");
+    });
+
+    it("a batch whose leaves repeat an id is UNCHECKABLE: a position in it would be ambiguous", async () => {
+      const ls = leavesOf();
+      const dup = [...ls, ls[ls.length - 1]].sort();
+      serve(await patched(dup, dup.length));
+      const r = await verifyCapsule(ORIGIN, v02.lines[0]);
+      expect(r.state).toBe("UNCHECKABLE");
+      expect(String(r.reason)).toMatch(/strictly ascending/);
+    });
+
+    it("a batch whose leaves are out of order is UNCHECKABLE, even though sorting them would recompute the root", async () => {
+      const ls = leavesOf();
+      const shuffled = [ls[1], ls[0], ...ls.slice(2)];
+      serve(await patched(shuffled, shuffled.length));
+      const r = await verifyCapsule(ORIGIN, v02.lines[0]);
+      expect(r.state).toBe("UNCHECKABLE");
+      expect(String(r.reason)).toMatch(/strictly ascending/);
+    });
+
+    it("a batch whose leaf count differs from the n_capsules the index names is UNCHECKABLE", async () => {
+      const ls = leavesOf();
+      serve(await patched(ls, ls.length - 1));
+      const r = await verifyCapsule(ORIGIN, v02.lines[0]);
+      expect(r.state).toBe("UNCHECKABLE");
+      expect(String(r.reason)).toMatch(/n_capsules/);
+    });
+  });
 });
