@@ -1,0 +1,117 @@
+{
+ "schema": "csoai.signed-run/0.1",
+ "payload": {
+  "schema": "csoai.signed-artifact/0.1",
+  "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master)",
+  "not_a_grade": "The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the capsules' own instruments measured.",
+  "artifact": {
+   "path": "measurement-capsules/v0.2/index/2026-12-04.json",
+   "sha256": "6e70e0d1157f77ac6b1ef300e73dbcf3a3886481810024aa8deae51c543afa7e",
+   "schema": "csoai.measurement-capsule-index/0.3",
+   "as_of": "2026-12-04T16:52:04Z"
+  },
+  "index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+  "root_over_batch_merkle_roots": "9f02f2a1f14c5af6df15fea61e85c6f0379bc13c9cebe29122eaa010d78e862f",
+  "n_batches": 12,
+  "n_capsules_total": 10629,
+  "batches": [
+   [
+    "a2a_card",
+    33,
+    "bf12f4ad340a11a14ecbd359ba90b3aaebb36bb75bcf9e11f433148441bae436",
+    "180a16f838f33372e1e6345fb272d7b3427a55dacee5571c34a6947a116cc6b6"
+   ],
+   [
+    "busabase",
+    8,
+    "b3d273e6cb723d22274a4632482db21206955040c27737dfdd803b3ad8d64ad5",
+    "c9dfb7b3a7bb33bd4a6feb068b82ce362cf539d1c99b24026491d9dfba85bd22"
+   ],
+   [
+    "claim_watch",
+    1,
+    "5309370a2877655b5a8372c6e48cee47004d10ed11dfa9bd932dec8edcad6ef7",
+    "e29a804a9473ff279056e7c8b0e0828f974de41585023a0d0d27ae4d7517d3b4"
+   ],
+   [
+    "contract_parity",
+    9148,
+    "70403984d857b7b167d0010608f79c5407bc8642435eb72e7644c83918b1a788",
+    "1b9186699b27ac5bc13c4b211f7a5f1317aee96e0c85c27668ac21b9214af357"
+   ],
+   [
+    "cross_ledger",
+    388,
+    "1185a9245626e0240f2ed689ea736f662e7be31b1849ae91bdd4622a07f7750f",
+    "56175163b5a5957ca6e584229597c9a0ee655897ee7b30c736f05123e013498e"
+   ],
+   [
+    "meok",
+    3,
+    "79f0afd38cae2c6bdb18ea95a77e95bfc46e336f9f439c407bb9548ac7f30124",
+    "7440da0251bdb956497067e4f5822b8cb4c05b244c526f50a64701c38aa37421"
+   ],
+   [
+    "mill_cross_runtime",
+    14,
+    "5ae00c1f4c2ed290fb91206f29372d0df3e61478c568d4797855502e751ebff6",
+    "32ece857c94062f41a03aad9e269532cdbe5dc0a576ed20110edc4ecacb0468d"
+   ],
+   [
+    "mill_cross_runtime",
+    140,
+    "78226433e9e433b311e067ee56fcbaf415f6dc57301254f3bb4922a0b8053cf6",
+    "422fa6377b274bab095e8e875f67d087a275417c14c90a4c4e4cedb56ca9a5ff"
+   ],
+   [
+    "operations",
+    106,
+    "1ab9ce6ad69896966f0d52560ae340086aab1f3de6b4050606d8f4108bdbb58e",
+    "47dbd4dd842822e17b14ca9375e1f419791995c28adffdfc5d3ce3dbe27d1b23"
+   ],
+   [
+    "public_signals",
+    122,
+    "6786dd40b7bc0a4dda78d90cb04f08b61446c0b31f33fcc1ffdbf5a264106dbb",
+    "4d037cbbedbfa3ca7bc971d99e9deea6fb271c2a818328e1c0605a61747a4ccb"
+   ],
+   [
+    "self_parity",
+    170,
+    "9d49eccd500733a464f5ca003b3332bf8ba659e6d6c6ddfa9054d32a290ea69d",
+    "c2eaa667467e929ebfa7edb2493ed53a3801f97c6bbf59423c676a3a3bb617e2"
+   ],
+   [
+    "tool_drift",
+    496,
+    "3d9b8698ead5611d1b8246f76d4b53655ae8919b7a8993acb01bdba3b98a8f7e",
+    "5074ec35d880d5c927cc3c07df5e968c6858ad1ac2f1702e5cefa501ee353b0b"
+   ]
+  ],
+  "chain": {
+   "date": "2026-12-04",
+   "chain_seq": 40,
+   "prev_date": "2026-12-03",
+   "prev_index_sha256": "8d4ee068490d774d24898d90cab5daa7bbd5de6a01e78b472155a1c6bf596827",
+   "prev_index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+   "gap_days": 0,
+   "supersedes_sha256": null
+  }
+ },
+ "signature": {
+  "did": "did:web:csoai.org#board-attestation-1",
+  "alg": "Ed25519",
+  "sig_ed25519": "beade918a9096ca610ebda60209fe0cc83c7d3bf23c1de9c605c8c82f9be432c21fa5ee0726654b5c2cf41aeeca900be5079e01895a170e3127e01fb1cc9380a",
+  "payload_sha256": "c883ad6802ea7829908b4a0a60e5714f0535eebf9552feec5af912de9ad1be13",
+  "signed_at": "2026-12-04T16:52:04.996Z"
+ },
+ "local_verification": {
+  "result": "VERIFIES",
+  "altered_preimage_controls": {
+   "trailing byte": "rejected (control holds)",
+   "record sha altered": "rejected (control holds)",
+   "index root altered": "rejected (control holds)",
+   "prev index sha altered": "rejected (control holds)"
+  }
+ }
+}
