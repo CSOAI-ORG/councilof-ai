@@ -152,8 +152,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 scripts/privacy/test_outside_email_addresses.py -v
       - name: Publication gate proves it catches planted personal data, and every Hugging Face / Kaggle upload runs it first
         run: python3 scripts/privacy/test_publication_gate.py -v
@@ -690,7 +688,9 @@ jobs:
         # applies, and an ANONYMOUS fetch was answering 429 at random and failing this build
         # (and so every push and deploy). See scripts/surface/hub-fetch.mjs.
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          # Read-only token (owner adds the HF_READ_TOKEN secret). This step runs PR code, so it must
+          # never receive the write-role HF_TOKEN; unset, the hub fetch is anonymous.
+          HF_TOKEN: ${{ secrets.HF_READ_TOKEN }}
         run: npm run build:client
 
       - name: Verify same-build Coliseum artifact
