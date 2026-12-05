@@ -68,6 +68,21 @@ function x402ReceiptState() {
     : "PUBLISHED-NOT-EMITTED";
 }
 
+/**
+ * a2a-x402 (the x402 payments extension for A2A). The door serves it only when a request activates
+ * it, and only for a metered skill's unpaid challenge. That is read from the door's source, like
+ * the two states above: the URI must be one the handler accepts, and the handler must build the
+ * Task. If either goes, the card stops saying the flow is served instead of going on saying it.
+ */
+const A2A_X402_URI = "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.2";
+function a2aX402State() {
+  const list = /export const A2A_X402_EXTENSION_URIS[^=]*=\s*\[([\s\S]*?)\];/.exec(a2a)?.[1] ?? "";
+  const acceptsUri = list.includes(`"${A2A_X402_URI}"`);
+  const buildsTask = /function x402TaskReply\s*\(/.test(a2a) && /TASK_STATE_INPUT_REQUIRED/.test(a2a);
+  const readsPayload = /x402\.payment\.payload/.test(a2a);
+  return acceptsUri && buildsTask && readsPayload ? "SERVED-ON-REQUEST" : "PUBLISHED-NOT-EMITTED";
+}
+
 const EXTENSIONS = [
   {
     slug: "signed-receipts",
@@ -152,12 +167,40 @@ const EXTENSIONS = [
       website: "https://councilof.ai",
     },
   },
+  {
+    // ADDED 2026-12-05. POST /api/a2a has answered an x402 A2A client with a Task since #4658
+    // (22 Nov 2026), and GET /api/a2a describes it since #4806. The card did not declare the
+    // extension, so a client that discovers us through the card, as the a2a-x402 specification
+    // tells it to, never learned the flow exists and never sent the header that activates it.
+    // required:false is the truth: a client that does not activate it gets the Message it always got.
+    slug: "a2a-x402",
+    uri: A2A_X402_URI,
+    required: false,
+    lead: (state) =>
+      state === "SERVED-ON-REQUEST"
+        ? "a2a-x402 payments extension (v0.2) — SERVED WHEN A REQUEST ACTIVATES IT, on POST /api/a2a."
+        : "a2a-x402 payments extension (v0.2) — PUBLISHED, NOT SERVED: the door does not currently build"
+          + " the payment Task, so treat the paragraph below as the intended shape rather than what this"
+          + " agent does today.",
+    tail:
+      "Activate it with the X-A2A-Extensions (or A2A-Extensions) header naming this URI; the two v0.1 URIs "
+      + "are accepted as well. Then a metered skill's unpaid call is answered with a Task in state "
+      + "input-required whose status message carries x402.payment.required, and nothing is charged. Pay by "
+      + "sending a Message that names that taskId with the PaymentPayload object in "
+      + "metadata[\"x402.payment.payload\"]; the reply is the same Task, completed with x402.payment.receipts "
+      + "when the route reports a settlement, or failed with x402.payment.error and the route's reason. "
+      + "The Task is not stored: its id carries the request, GetTask answers TaskNotFound, and only the "
+      + "paying or rejecting Message is answered. Without the header every reply is a Message, as before. "
+      + "Free skills are never gated and verification stays free. Declaring this is not a claim that "
+      + "anyone has paid: a Task proves this agent answered, and a receipt is a claim to check against the chain.",
+  },
 ];
 
 const published = existsSync(EXT_DIR) ? readdirSync(EXT_DIR) : [];
 const out = EXTENSIONS.map((e) => {
   const state = e.slug === "signed-receipts" ? stateOf(e.slug)
     : e.slug === "offer-and-receipt" ? x402ReceiptState()
+    : e.slug === "a2a-x402" ? a2aX402State()
     : "EMITTED";
   const ext = { uri: e.uri, required: e.required, description: `${e.lead(state)} ${e.tail}`.replace(/\s+/g, " ").trim() };
   // AgentExtension.params (proto field 4) is written only for an entry that declares it.

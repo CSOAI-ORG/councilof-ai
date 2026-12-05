@@ -101,6 +101,11 @@
                   "registryUrl": "https://find-and-update.company-information.service.gov.uk/company/16939677",
                   "website": "https://councilof.ai"
                 }
+              },
+              {
+                "uri": "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.2",
+                "required": false,
+                "description": "a2a-x402 payments extension (v0.2) — SERVED WHEN A REQUEST ACTIVATES IT, on POST /api/a2a. Activate it with the X-A2A-Extensions (or A2A-Extensions) header naming this URI; the two v0.1 URIs are accepted as well. Then a metered skill's unpaid call is answered with a Task in state input-required whose status message carries x402.payment.required, and nothing is charged. Pay by sending a Message that names that taskId with the PaymentPayload object in metadata[\"x402.payment.payload\"]; the reply is the same Task, completed with x402.payment.receipts when the route reports a settlement, or failed with x402.payment.error and the route's reason. The Task is not stored: its id carries the request, GetTask answers TaskNotFound, and only the paying or rejecting Message is answered. Without the header every reply is a Message, as before. Free skills are never gated and verification stays free. Declaring this is not a claim that anyone has paid: a Task proves this agent answered, and a receipt is a claim to check against the chain."
               }
             ]
           },
