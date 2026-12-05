@@ -1,0 +1,62 @@
+# CSOAI: verified cross-cloud evidence readiness and defensibility
+**5 December 2026, UTC · Research-only external-readback audit · DRAFT**
+
+## Result, not a launch claim
+Cloudflare Pages serves Council public endpoints, and Red Hat OpenShift Developer Sandbox runs real 15-minute GSPC research work, model checks and capsule reverification. However, continuous computation is **not** continuous freshness or real financial/legal assurance.
+
+The Council's existing publishing guard (scripts/publish-freshness.mjs, scheduled by drift-guard) passed its 12 offline self-tests but its **live check failed 2 existing thresholds**. The public root is 315.05 hours old against a maximum of 72 hours; the latest feed item is 39.93 days old against a maximum of 21 days. These are the highest-priority publisher repairs. Renew only with actual new eligible evidence, qualified signer and independently verified root/witness; never fake a newer date.
+
+## Actual independent execution across infrastructure
+- Local M2, Node 22: six bounded HTTPS GETs, all source SHA-256 calculated, 12 source/authority unit tests plus 3 reproducible OpenShift Job-generator tests passed.
+- Red Hat OpenShift: a **single manual restricted Job**, name csoai-public-proof-readback-20261205, completed 1/1 in an authorised developer namespace at 02:14 UTC. It used an immutable UBI9 Node 22 image, no service-account token, no writable volumes, 0 retries, 120s active deadline, one-hour TTL and capped CPU/memory. It did not affect Council deployments, financial transactions, people or roots.
+- Both venues fetched exactly the same **six Cloudflare-served public source byte hashes**: /root.json, /api/feed.xml, /measurement-capsules/v0.2/index.json, /api/gspc, /api/regulation and /api/hitl. Pinned byte-set fingerprint: 0a6918c18f47a2b6b8dcb164ff38166635369b8e7baab048ec0aa68bab0eae08. This is an unsigned plain digest, **not** an RFC8785 signed capsule, Merkle root, SCITT receipt or independent issuer signature.
+- Both outputs correctly state **HOLD_PUBLICATION_FRESHNESS_OR_SOURCE_SCOPE**, even though the Kubernetes Job itself completed successfully. That separation is essential for every Council release/claim.
+
+## Public source-state inventory
+| Public source | Actual observed evidence | Correct limitation |
+| --- | --- | --- |
+| /root.json | 452 card hashes, as-of 21 Nov, 315.05 h old; publisher max 72 h | **STALE**, cryptographic signature not independently reverified by this probe |
+| /api/feed.xml | Latest dated public item 26 Oct, 39.93 d old; publisher max 21 d | **STALE**; do not invent new stories |
+| /measurement-capsules/v0.2/index.json | Index dated 30 Nov, 10,629 capsules, 12 batches, 4.21 d old | HTTP/integrity PASS ≠ current source measurements; per-adapter NOT_UPDATED dates require owner triage |
+| /api/gspc | 34 logical axes reported | Axes exist; not proof every axis has independently re-measured all models/data |
+| /api/regulation | Verified as of 12 Sep, 84.09 d old | Dated scoped deadlines, not currently applicable global law |
+| /api/hitl | Public state readable, execution authority not verified | No actual qualified institution human or witnessed effect from HTTP 200 alone |
+
+### Additional Red Hat findings
+- Existing gspc-continuous-research CronJob runs every 15 minutes; a recent output reported 48 read-only review ledger records and a HOLD for interoperability. These are not 48 qualified human decisions.
+- Existing capsule-reverify completed 94 of 94 consistency tests and recomputed 10,629 IDs while referencing the 4.21-day-old index. Integrity is not freshness.
+- Last inspected gspc-model-measure run: 24/24 attempted/measured, **8 correct (33.3%)**, confidence interval absent with sample fewer than 30. Do not claim 34-axis frontier model assurance from this.
+- Existing OpenShift facts jobs cover financial and effect-binding domains, but CronJob registrations are not issuer or regulator approvals. The global-provision count in a source-handoff log was 8,428 **reported entries**, not verified article-by-article applicability.
+- M2 free disk about 1.2 GiB; M4 about 103 MiB, so large local builds are currently unsafe.
+
+### Actual Cloudflare readback
+Wrangler authenticated; Pages production project councilof-ai exists and was deployed roughly three hours before the inventory. R2 buckets csoai-gspc-evidence, gspc-layer0 and csoai-m4-archives exist. This verifies service inventory, not ongoing backup consistency or settled commercial deliveries. No direct Pages deploy is permitted: DEPLOY-LOCK.md makes the protected GitHub Action on master the sole production writer.
+
+## The global moat
+1. **Portable evidence contract:** exact subject, publisher, immutable version, time-as-observed and legal effective-time, methodology, evidence/differential and explicit UNCHECKABLE; original Council Evidence Fabric and Measurement Capsules, never a competing incompatible schema.
+2. **Independent receivers and refusal tests:** a university, bank, insurer or standard-group member can rerun exact bytes and a negative control without relying on the Council's UI. A Cloudflare-hosted source read on OpenShift is independent **execution**, not independent publishing truth. External acceptance is still required.
+3. **Trust boundaries:** source digest, Ed25519 signer, RFC6962 batch proof, SCITT transparency receipt, Bitcoin timestamp, human mandate and observed financial effect must be separately verified. Do not treat one as interchangeable with another.
+4. **Dependency-aware correction:** routine block/HTML churn should not queue thousands of humans; meaningful changes to source/legal provision, model, method or contract trigger deduplicated qualified review, preserving frozen history.
+5. **Qualified human network and source rights:** independent professional enrolment, authority, competence, conflicts, expiry, revocation and recipient witness. Academy learners may reproduce public experiments but cannot approve bank collateral or sign a regulator certificate.
+6. **Commercial evidence service:** free open verification, paid institution-authorised source comparison and correction SLAs with a real accepted delivery and settled fee. Current x402 challenges and downloads do not establish paying customers.
+7. **Standards alignment:** FINOS CDM tokenised asset/settlement models, IETF SCITT and W3C Trust KR reference mappings with specific revisions and accepted external review; no endorsement until confirmed.
+8. **Provider independence and resilience:** Cloudflare publishes, authenticates users and stores versioned R2 data; OpenShift runs bounded/GitOps model/evidence jobs; a truly independent third-party runs its own receiver; claims survive either infrastructure failure, and fail visibly when source age or independent proof degrades.
+
+## 80/20 closure order and acceptance gates
+| Priority | Owner work required for a true finish | Evidence-based go/no-go |
+| --- | --- | --- |
+| P0 | Restore qualified signed public root and legitimate feed publishing via existing signing/publishing owners | Existing publish-freshness live check has **0** breaches; independent root/witness validation of new bytes |
+| P0 | Repair per-adapter NOT_UPDATED source production and preserve actual method/source dates; do not merely re-index old capsules | New independently reproducible input and a correctly versioned capsule; source gaps explicitly HOLD |
+| P0 | Ensure H.I.M. queue cannot suppress an unverified human task and change-review is deduplicated | Owner-approved PRs #5211 and #5261 pass protected tests; actual signed human effect still separately proven |
+| P1 | Improve actual 34-axis model-evaluation coverage and statistical reliability; use real held-out tasks, independent referees | Actual task denominator, uncertainty, contamination checks and externally reproducible decisions rather than n=24 |
+| P1 | Standardise publication-to-independent-receiver receipts across OpenShift and Cloudflare, with no authority conflation | Exactly matching source/method/container version pins, signed receipt only with authorised real signer |
+| P1 | Establish secure institutional scope: Cloudflare Access, strong login, Turnstile/WAF/rate controls, privacy and retention, Red Hat workload tenancy | Owner reviews actual live config and verifies a safe submit → review → effect → correction workflow |
+| P1 | Win one independent external receiver and one paid institutional evidence case | Written source rights and scope; outside replay, actual time saved, accepted deliverable and payment |
+| P2 | Submit source-bound test vectors to FINOS, IETF, W3C under their review/IPR rules | Externally accepted change or independent critique, no assumed group or regulator endorsement |
+
+## Operational treatment
+Use the existing 30-minute publishing freshness guard; **do not create another recurring scheduled watcher**. This cross-venue receiver is manual, read-only, and requires no secrets. The generated OpenShift Job manifest is a reproducible sample only. Both provider logs and the aggregate report explicitly say Job success is not publisher acceptance. Cloudflare Workers Queues and Workflows can operate later only with idempotent event keys, credential isolation, actually adopted H.I.M. gates and approved production release. Red Hat's OpenShift AI EvalHub/TrustyAI are supported by the vendor but **were not verified installed** in this dev namespace.
+
+**No production release, website edit, root signing, payment, financial transfer, institutional human approval or external contact occurred in this research.**
+
+References: Council's original scripts/publish-freshness.mjs and DEPLOY-LOCK.md; the six fixed public URLs; Cloudflare Workers best practices https://developers.cloudflare.com/workers/best-practices/ and R2/Workflows documentation; Red Hat OpenShift AI GitOps https://developers.redhat.com/articles/2026/08/26/automating-red-hat-openshift-ai-installations-with-helm-and-gitops .
