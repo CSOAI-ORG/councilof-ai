@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness" / "gspc-top100"))
 sys.path.insert(0, str(ROOT / "packages/venturi-capsule"))
 import card_regulatory_screen
+from mill_hub_queue import mill_report_counts  # noqa: E402
 from verify_card import canonical_body_bytes  # noqa: E402
 from verify_hub_mill_evidence import EvidenceError, admit, validate_signed_admission, write_immutable  # noqa: E402
 
@@ -444,10 +445,13 @@ def pr_body(rep: dict, mill_report: dict | None, run_id: str) -> str:
             lines.append(f"- `{r['file']}` — {r['reason']}")
     if mill_report:
         hist = Counter(str(s.get("reason", ""))[:80] for s in mill_report.get("skips", []))
+        grade_candidates, graded = mill_report_counts(mill_report)
         lines += [
             "",
             f"Mill run: queue_n={mill_report.get('queue_n')} picked={mill_report.get('picked')} "
-            f"graded={mill_report.get('graded')} staged_unsigned={len(mill_report.get('staged_unsigned') or [])}",
+            f"grade_candidates={grade_candidates if grade_candidates is not None else 'unknown'} "
+            f"graded={graded if graded is not None else 'unknown'} "
+            f"staged_unsigned={len(mill_report.get('staged_unsigned') or [])}",
             "",
             "Skip histogram:",
         ]

@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 
 
+MILL_REPORT_KINDS = ('csoai.hub-queue-mill/0.1', 'csoai.hub-queue-mill/0.2')
+
+
 def feed_available(feed):
     return (
         isinstance(feed, dict)
@@ -40,7 +43,7 @@ def health(feed, axis, priority_status, subject_count, priority_source):
 def build(feed, report, directory):
     if not feed_available(feed):
         raise ValueError('commission feed unavailable')
-    if report.get('kind') != 'csoai.hub-queue-mill/0.1':
+    if report.get('kind') not in MILL_REPORT_KINDS:
         raise ValueError('unexpected mill report')
     axis = report['axis']
     result = []
@@ -76,7 +79,7 @@ def build(feed, report, directory):
 
 
 def build_or_unavailable(feed, report, directory):
-    if report.get('kind') != 'csoai.hub-queue-mill/0.1':
+    if report.get('kind') not in MILL_REPORT_KINDS:
         raise ValueError('unexpected mill report')
     if feed_available(feed):
         return build(feed, report, directory)
