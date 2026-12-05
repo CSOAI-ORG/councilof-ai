@@ -16,6 +16,10 @@ Policy schema `csoai.him-reviewer-policy/1` contains `max_age_seconds` and a `re
 
 A separate authorised signer creates a decision with a `payload` and base64url `signature`. The Ed25519 signature covers the existing H.I.M. canonical JSON bytes of the payload. Payload fields are `schema` (`csoai.him-release-review/1`), `route_id`, `review_input_sha256`, `artifact_sha256`, `policy_sha256`, `reviewer_key_sha256`, `reviewed_at` (UTC ISO-8601 with milliseconds), `intent` and `disposition` (`SIGNED`). A legacy task-only decision cannot satisfy the check.
 
+## Relation to the SAFE profile
+
+The existing [SAFE approval dependency check](../standards/osaia-safe-reverification/test_approval_dependency_binding.py) verifies equality of approval record bytes and the recorded digest. The [authority/effect reference](../standards/osaia-safe-reverification/test_hitl_authority_effect_v0_2.py) checks the timing and scope of a current external authority record. This H.I.M. preflight adds signature and artifact binding for one concrete GSPC operation. The protected caller still owns live authority, currentness and effect enforcement.
+
 ## Executed replay
 
 The signed control used an ephemeral test key and the exact earlier and corrected governance handoff snapshots used in #5261. The corrected artifact was the captured OpenShift stdout. Across two dependent routes and three intents, the prior signature verified only against its historical evidence and artifact. Changing the evidence alone or artifact alone returned HOLD in each case. The current snapshot without a human decision returned HOLD. The current snapshot with a current scoped test signature verified. The [captured matrix](gspc-him-release-preflight-2026-12-05.json) records 30 checks. No production reviewer credentials or release effect were used.
