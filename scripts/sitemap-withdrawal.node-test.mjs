@@ -13,6 +13,7 @@ test('only the reviewed slugs are published', () => {
     'gspc-g2-comparison-group-2026-10-14',
     'how-to-verify-an-ai-measurement',
     'keeping-ai-claims-current',
+    'measurement-capsules-checking-a-corrected-source',
     // 1 Nov measurement series, restored 2026-11-02 (PR #3766).
     'owasp-asi-ten-of-ten',
     'the-leaderboard-illusion-is-real',

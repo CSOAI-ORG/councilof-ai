@@ -5,21 +5,23 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  * /api/art50/marking-evidence — the Article 50 marking-evidence pack.
  *
  * ONE QUESTION, MEASURED BY BYTES: does this generative output carry a machine-readable mark that
- * the named methods can DETECT, right now? The answer is a point-in-time measurement, signed
- * (Ed25519, did:web:csoai.org#board-attestation-1) and timestamped, beside the verbatim Article
- * 50(2) text (hash + EUR-Lex URL) and the dates it turns on, each with its verbatim basis (no fine
- * ceiling since 2026-09-30 — see functions/_lib/art50Law.ts). It is an independently
- * signed, timestamped measurement. It is not a conformity opinion, not a guarantee, and it is
- * never described as legal evidence — a self-signed card is admissible but carries no presumption.
+ * the named methods can DETECT, right now? The answer reports point-in-time observations and
+ * fetched_at, beside the verbatim Article 50(2) text (hash + EUR-Lex URL) and the dates it turns
+ * on, each with its verbatim basis (see functions/_lib/art50Law.ts). A record is Ed25519-signed
+ * under did:web:csoai.org#board-attestation-1 when signing succeeds with the Pages key; inspect
+ * signed and unsigned_reason, then verify any signature. Neither a reported time nor a signature establishes
+ * independent observation, signer identity, root inclusion or an independently verified timestamp.
+ * This is not a conformity opinion, a guarantee or a certificate.
  *
  *   GET  ?url=<https://…>                      fetch the bytes (≤ 20 MiB), measure
  *   POST <raw bytes>                           buyer-supplied bytes (any non-JSON content-type)
  *   POST {"url"|"bytes_b64"|"manifest_b64"}    JSON form; manifest_b64 = manifest-only mode
  *
+ *   &preview=1&publisher_check=1               FREE: explicitly check the official publisher validators at use
  *   &preview=1                                 FREE: the same measurement, unsigned, no card sha
  *   (no flag)                                  x402 rail: 402 challenge (price lives only there)
- *                                              → paid: signed card-v0 leaf
- *   &commissioned_by=<org>&invoice=gbp         invoice rail: signed pack now, payment
+ *                                              → paid: card-v0 leaf; inspect signature state
+ *   &commissioned_by=<org>&invoice=gbp         invoice rail: pack now, payment
  *                                              {mode:"invoice-gbp", reference:"CSOAI-A50-<id>"} —
  *                                              the owner invoices in GBP; no price stated here.
  *
@@ -51,10 +53,17 @@ import { ART50_SOURCES, ART50_DATES, art50LawBlock, art50TextSha256 } from "../.
 import { invoiceHandoff, INVOICE_CONTACT } from "../_invoice_handoff";
 import { ART50_MARKING_EVIDENCE_DESCRIPTION } from "../_x402_descriptions";
 import { ART50_SCOPE, ART50_SCOPE_SIGNED } from "../../_lib/art50Scope";
+import { mapBindingsFor, BINDING_NOTE } from "../../_lib/provisionBinding";
 
-type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
+import { frozenComparisonReceipt, type AssetBinding } from "../../_lib/frozenComparisonReceipt";
+
+type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
 
 export const KIND = "csoai.art50.marking-evidence/0.1";
+/** The route mapping is pinned by the corpus. Issued leaves commit to the complete comparison
+ * receipt by digest; the pack's law block retains the receipt without exhausting the 3 KiB leaf. */
+export const PROVISIONS = mapBindingsFor(null, KIND);
+const provisionsBlock = { provisions: PROVISIONS, provisions_note: BINDING_NOTE };
 export const SURFACE = "art50.marking-evidence";
 const SKU = "art50_marking_evidence";
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -278,9 +287,11 @@ export async function fitLeafPayload(
   fetched_at: string,
   payment: Record<string, unknown> | null,
   cap: number = PAYLOAD_CAP_BYTES,
+  regulatoryReceiptSha256?: string,
 ): Promise<{ payload: Record<string, unknown>; level: number; bytes: number } | null> {
   for (let level = 0; level < LEAF_TRIM_LEVELS.length; level++) {
     const payload = await leafPayload(m, fetched_at, payment, level);
+    if (regulatoryReceiptSha256) payload.regulatory_context = { sha256: regulatoryReceiptSha256, current_law_claim_state: "REVIEW_REQUIRED" };
     const bytes = canonicalBytes(payload).byteLength;
     if (bytes <= cap) return { payload, level, bytes };
   }
@@ -292,7 +303,7 @@ async function leafPayload(m: Measurement, fetched_at: string, payment: Record<s
   const t = LEAF_TRIM_LEVELS[level];
   return {
     kind: KIND,
-    attests: "point-in-time detection of a machine-readable mark by the methods listed in checked[]; independently signed, timestamped measurement — not a conformity opinion, not a guarantee",
+    attests: "point-in-time observations by methods in checked[] at the reported fetched_at; signature and root inclusion require separate checks — not a conformity opinion, not a guarantee",
     subject: { sha256: m.subject.sha256, bytes: m.subject.bytes, container: m.subject.container, source: m.subject.source },
     fetched_at,
     checked: m.checked.map((c) => (c.note && t.note > 0 ? { method: c.method, result: c.result, note: c.note.slice(0, t.note) } : { method: c.method, result: c.result })),
@@ -412,22 +423,36 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
   }
   const fetched_at = new Date().toISOString();
   const m = await measure(input);
-  const law = await art50LawBlock();
-  const description = ART50_MARKING_EVIDENCE_DESCRIPTION;
-
+  // The free-preview self-link, when one exists: the same measurement, unsigned, for the
+  // same input. A URL input re-measures by that URL; an upload / manifest-only input has
+  // no URL to re-measure by, so the field is omitted rather than pointing at a bare
+  // ?preview=1 (which is a 400 by design — no input to measure).
+  const freePreview = input.url
+    ? `${resourceUrl}?preview=1&url=${encodeURIComponent(input.url)}`
+    : null;
   // No measurable input means no deliverable. Reject it before either the x402 facilitator or
   // invoice-reference path is entered; payment may never precede deliverability validation.
   if (!m) return json({ schema: KIND, error: "bad_request", reason: "supply url=<https://…> or POST the bytes / a manifest to measure" }, 400);
+
+  const checkPublisher = !m.detail?.parser_budget_exceeded && (preview || hasPaymentHeader(request) || invoice);
+  const regulatory = await frozenComparisonReceipt(env.ASSETS, new Date().toISOString(), PROVISIONS, checkPublisher);
+  const law = {
+    ...await art50LawBlock(), regulatory_context: regulatory.receipt,
+    receipt_verification: "POST the complete pack to /api/verify to check the receipt digest alongside the card signature.",
+  };
+  const description = ART50_MARKING_EVIDENCE_DESCRIPTION;
 
   // FREE preview — the full measurement, unsigned. Nothing withheld but the signature.
   if (preview) {
     return json({
       schema: KIND,
       mode: "preview",
+      publisher_check: "Add publisher_check=1 to this preview to request fresh checks of the named EU publisher representations.",
       signed: false,
       fetched_at,
       scope: ART50_SCOPE,
       measurement: m,
+      ...provisionsBlock,
       law,
       how_to_commission: {
         x402: `${resourceUrl} (same request without preview=1 — the 402 carries the price)`,
@@ -441,7 +466,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     return json({
       schema: KIND, error: "parser_resource_limit", state: "UNCHECKABLE",
       reason: m.detail.signature.reason, payment_taken: false,
-      free_preview: `${resourceUrl}?preview=1`,
+      ...(freePreview ? { free_preview: freePreview } : {}),
     }, 422);
   }
 
@@ -477,14 +502,14 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     // big to sign after that is a buyer charged for nothing. The measurement is already known here,
     // so fit it now with the widest payment block a settle can add, and refuse before settling if
     // even the shortest level cannot fit.
-    if (!(await fitLeafPayload(m, fetched_at, PAYMENT_BLOCK_WORST_CASE))) {
+    if (!(await fitLeafPayload(m, fetched_at, PAYMENT_BLOCK_WORST_CASE, PAYLOAD_CAP_BYTES, regulatory.sha256))) {
       return json(
         {
           schema: KIND,
           error: "undeliverable",
           reason: `this output's signed leaf cannot fit the ${PAYLOAD_CAP_BYTES}-byte cap at any trim level, so no payment is asked for or settled; the free preview still measures it`,
           payment_taken: false,
-          free_preview: `${resourceUrl}?preview=1`,
+          ...(freePreview ? { free_preview: freePreview } : {}),
         },
         422,
       );
@@ -506,7 +531,8 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
           deliverable: "one card-v0 leaf, surface art50.marking-evidence, ≤3KB payload, Ed25519-signed when the Pages key is present",
           scope: ART50_SCOPE,
           preview: m,
-          free_preview: `${resourceUrl}?preview=1&url=…`,
+          regulatory_context: regulatory.receipt,
+          ...(freePreview ? { free_preview: freePreview } : {}),
           invoice_gbp: `${resourceUrl}?commissioned_by=<organisation>&invoice=gbp`,
           rail: railMode(env),
           not_paid_reason: paid.reason,
@@ -565,7 +591,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     );
   };
 
-  const fitted = await fitLeafPayload(m, fetched_at, payment);
+  const fitted = await fitLeafPayload(m, fetched_at, payment, PAYLOAD_CAP_BYTES, regulatory.sha256);
   if (!fitted) return paidNotSigned(`payload exceeds the ${PAYLOAD_CAP_BYTES}-byte cap at every trim level`);
   const payload = fitted.payload;
   let leaf;
@@ -631,7 +657,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
         : {}),
       verify: `${origin}/gspc-verify`,
       verify_how: "paste `card` into the free checker at /gspc-verify, or POST it to /api/verify; both read card-v0 leaves under the pinned did:web:csoai.org#board-attestation-1 key",
-      note: "Independently signed, timestamped measurement of mark detection at fetched_at, by C2PA and IPTC metadata methods only (see scope). Not a conformity opinion, not a guarantee, not a certificate. Root inclusion follows the public-root workflow.",
+      note: "Point-in-time C2PA and IPTC metadata observations at the reported fetched_at (see scope). The signed field reports whether this record carries a signature; verify it under the stated key. A signature or reported time does not establish independent observation, signer identity, or an independently verified timestamp. Root inclusion requires separate evidence. Not a conformity opinion, not a guarantee, not a certificate.",
     },
     200,
     paymentResponseHeader ? { "x-payment-response": paymentResponseHeader } : {},

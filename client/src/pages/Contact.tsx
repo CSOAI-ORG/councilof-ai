@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Mail, MapPin, Clock, Send } from 'lucide-react';
 import PlainEmail, { CONTACT_MAILBOX } from '@/components/PlainEmail';
+import RegionalContact from '@/components/RegionalContact';
 import { enquiryPreset, prepareContactEmail } from '@/lib/pilotEnquiry';
 import { BUYING_LINES } from '@/lib/buying';
 
@@ -16,6 +17,8 @@ export default function Contact() {
   });
   const [copyFeedback, setCopyFeedback] = useState("");
   const copyRevision = useRef(0);
+  const copyDetails = useRef<HTMLDetailsElement>(null);
+  const copyDraft = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     document.title = 'Contact — Council of AI';
@@ -34,9 +37,19 @@ export default function Contact() {
   };
 
   const emailDraft = prepareContactEmail(formData);
+  const selectCopyDraft = () => {
+    const details = copyDetails.current;
+    const draft = copyDraft.current;
+    if (!details || !draft) return;
+    details.open = true;
+    draft.focus();
+    draft.select();
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (emailDraft.mailto) window.location.href = emailDraft.mailto;
+    else selectCopyDraft();
   };
 
   const copyEnquiry = async () => {
@@ -47,7 +60,8 @@ export default function Contact() {
       setCopyFeedback("Enquiry copied. Paste it into an email to contact@csoai.org. Nothing has been sent.");
     } catch {
       if (revision !== copyRevision.current) return;
-      setCopyFeedback("Clipboard access is unavailable. Use the selectable enquiry text below to copy manually.");
+      selectCopyDraft();
+      setCopyFeedback("Clipboard access is unavailable. Copy the selected enquiry text into your email app.");
     }
   };
 
@@ -124,6 +138,8 @@ export default function Contact() {
               </div>
             ))}
           </div>
+
+          <RegionalContact />
 
           {/* How to buy — the one statement (lib/buying.ts), the same words as /faq/#buying. */}
           <section aria-labelledby="contact-buying-h" className="mb-20 rounded-2xl border border-gray-200 bg-white p-6" data-testid="contact-buying">
@@ -203,7 +219,7 @@ export default function Contact() {
                 </div>
                 <Button type="submit" size="lg" className="w-full bg-primary hover:bg-brand-institutional" data-testid="contact-submit-button">
                   <Send className="h-4 w-4 mr-2" />
-                  {emailDraft.mailto ? "Open email draft" : "Copy draft below"}
+                  {emailDraft.mailto ? "Open email draft" : "Select draft to copy"}
                 </Button>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button type="button" variant="outline" onClick={() => void copyEnquiry()} data-testid="contact-copy-button">
@@ -215,10 +231,10 @@ export default function Contact() {
                   This form opens your email client when the draft fits safely in an email link. There is no silent backend, and nothing you type here is stored by this site.
                 </p>
                 {!emailDraft.mailto && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">This draft is too long or cannot be encoded safely for an email link. Copy the full text below into your email app.</p>}
-                <details open={!emailDraft.mailto} className="rounded-lg border border-border bg-card p-4">
+                <details ref={copyDetails} open={!emailDraft.mailto} className="rounded-lg border border-border bg-card p-4">
                   <summary className="min-h-11 cursor-pointer py-2 font-semibold text-primary">Copy enquiry instead</summary>
                   <label htmlFor="contact-copy-draft" className="mt-3 block text-sm font-medium">Email draft to copy</label>
-                  <textarea id="contact-copy-draft" readOnly value={emailDraft.copyText} rows={8} data-testid="contact-copy-draft" className="mt-2 w-full rounded-lg border border-input bg-background p-3 text-sm leading-6 text-foreground" />
+                  <textarea ref={copyDraft} id="contact-copy-draft" readOnly value={emailDraft.copyText} rows={8} data-testid="contact-copy-draft" className="mt-2 w-full rounded-lg border border-input bg-background p-3 text-sm leading-6 text-foreground" />
                   <p className="mt-2 text-sm text-muted-foreground">This copy area stays in this page. Copying does not save, send, book or pay for work.</p>
                 </details>
               </form>

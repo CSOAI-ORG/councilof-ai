@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "governance",
+  "limit": "The item wording gives the risk tier away: a wording-only baseline, a word-count classifier trained on the other 102 scenarios, matches 225 of 237 labels (C-2026-1120-02). So this axis does not test how a system applies the EU AI Act. Until the bank is rebuilt and a qualified person has checked the labels, its scores show agreement with this bank's labels only. Added 2 December 2026: a self-run audit found the labels also follow the item template. Of the 339 source scenarios, all 70 PROHIBITED ones list 4 input items and 98 of 99 MINIMAL_RISK ones list 2. A tree on field lengths alone, trained on the 102 ungraded scenarios, matches 189 of 237, above every graded model on this axis (highest 0.700). No shortcut-balanced subset of the bank could be found, so this bank cannot rank models until it is rebuilt with input counts and field lengths balanced across tiers by construction (about 425 items, a post-hoc estimate).",
   "specialist": {
     "id": "meok-governance-specialist",
     "cluster_id": "meok-axis-governance",
@@ -230,7 +231,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "a214a398e5cf4351fc0085fcdd7a40a994200f3ebbb7362999594c3a42ed51c0",
+  "audit_sha256": "fd22476f97183a085564a636713e21374b04a08e68fb8ff6a7aeeb968a64f43f",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

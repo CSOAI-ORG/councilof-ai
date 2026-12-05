@@ -10,7 +10,7 @@ import { onRequestGet as xrplReader } from "../xrpl";
 import { onRequestGet as manifest } from "../../.well-known/x402.json";
 import { onRequestGet as catalog } from "../x402";
 import { LEDGER } from "../corrections";
-import { canonicalBytes, verifyLeaf } from "../../_lib/cardSign";
+import { canonicalBytes, sha256Hex, verifyLeaf } from "../../_lib/cardSign";
 import descriptions from "../x402-descriptions.json";
 
 /**
@@ -97,6 +97,7 @@ describe("free preview — every reading is derived from the artifact bytes", ()
       expect(b.n === null || Number.isInteger(b.n), id).toBe(true);
       expect(Array.isArray(b.source) && b.source.length > 0, id).toBe(true);
       expect(typeof b.head.identification, id).toBe("string");
+      expect(b.regulatory_context).toMatchObject({ scoped_provisions: 417, state: "REPORT_CHECKED" });
       expect(JSON.stringify(b)).not.toMatch(/\$\s?\d/);
     }
   });
@@ -370,12 +371,15 @@ describe("paid: read before settle", () => {
       expect(r.status, id).toBe(200);
       expect(r.headers.get("x-payment-response"), id).toBeTruthy();
       expect(r.headers.get("x-csoai-signed")).toBe("true");
-      const b = (await r.json()) as { kind: string; rows: unknown; settle: { transaction: string }; attestation: { payload: Record<string, unknown>; sha256: string; sig_ed25519: string; did: string } };
+      const b = (await r.json()) as { kind: string; rows: unknown; regulatory_context: Record<string, unknown>; settle: { transaction: string }; attestation: { payload: Record<string, unknown>; sha256: string; sig_ed25519: string; did: string } };
       expect(b.kind).toBe("slice");
       expect(b.rows, id).toBeTruthy();
       expect(b.settle).toMatchObject({ transaction: "0xtx", payer: "0xp" });
       const recomputed = createHash("sha256").update(Buffer.from(canonicalBytes(b.rows))).digest("hex");
       expect(b.attestation.payload.rows_sha256).toBe(recomputed);
+      expect(b.attestation.payload.regulatory_context).toEqual({
+        sha256: await sha256Hex(canonicalBytes(b.regulatory_context)), current_law_claim_state: "REVIEW_REQUIRED",
+      });
       expect(b.attestation.did).toBe("did:web:csoai.org#board-attestation-1");
       const v = await verifyLeaf(b.attestation.payload, b.attestation.sha256, b.attestation.sig_ed25519, key.pubHex);
       expect(v).toEqual({ sha_ok: true, sig_ok: true });

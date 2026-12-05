@@ -1,4 +1,5 @@
 import { quotableWire, type WireAxis, type WireBoard } from "./boardWire";
+import { heldLimit } from "@/lib/axisCells";
 
 /**
  * evidenceIndex — the Evidence-pack pane's artefact, as a PURE function.
@@ -50,6 +51,9 @@ function evidenceRow(a: WireAxis): Record<string, unknown> {
   if (a.n_note) row.n_note = a.n_note;
   if (typeof a.separation_p === "number") row.separation_p = a.separation_p;
   if (a.separation_basis) row.separation_basis = a.separation_basis;
+  // A held row (#4680) keeps its stated limit beside any figure it carries.
+  const limit = heldLimit(a);
+  if (limit) row.limit = limit;
 
   // ── invariant 1 ─────────────────────────────────────────────────────────
   if (quotableWire(a)) {
@@ -96,7 +100,7 @@ export function composeEvidenceIndex(input: EvidenceInput): Record<string, unkno
       "published key at /gspc-verify without contacting us.",
     what_this_is_not:
       "Not a certification, not a conformity assessment, not an accreditation, and not legal " +
-      "advice. Council of AI is a measurement body. A determination of compliance stays with " +
+      "advice. Council of AI measures. A determination of compliance stays with " +
       "the authorities.",
     compiled_on: now,
     compiled_on_note: "This device's clock. The measurement dates are the board's, below.",

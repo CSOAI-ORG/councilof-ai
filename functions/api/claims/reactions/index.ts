@@ -23,11 +23,19 @@ export const onRequestGet: PagesFunction = async (ctx) => {
 
     const lines = splitLines(verified.feed) ?? [];
     const reactions = deriveClaimReactions(lines, since);
+    const head = verified.verdict.head;
+    const headFeed = (head?.feed ?? {}) as Record<string, unknown>;
     return Response.json(
       {
         schema: REACTION_SCHEMA,
         source: "/api/claims/events",
         source_verification: "VERIFIES",
+        source_head: {
+          url: "/api/claims/events/head",
+          feed_sha256: headFeed.bytes_sha256,
+          feed_n_lines: verified.verdict.n_lines,
+          date: head?.date,
+        },
         authority_state:
           "NONE: read-only projection; no recheck, correction, payment, signing or publication is executed here",
         since_exclusive: since,

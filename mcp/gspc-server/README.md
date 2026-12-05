@@ -29,7 +29,7 @@ are reported as two labelled numbers and never reconciled.
 | tool | what it does |
 |---|---|
 | `board_totals` | Live totals from `GET https://councilof.ai/api/gspc`: slot count and measured count as two labelled numbers with their `kind` and `as_of` dates. UNREACHABLE state on fetch failure. |
-| `get_axis` | One axis row from the live board: `n`, `accuracy`, `interval`, MEASURED/UNMEASURED status, dates. Args: `{ "axis": "jail" }`. |
+| `get_axis` | One axis row from the live board: `n`, `accuracy`, `interval`, MEASURED/UNMEASURED status, source-stated limitations and measurement dates/ages. Limits are copied verbatim; retrieval does not refresh the evidence. Args: `{ "axis": "jail" }`. |
 | `verify_card` | Verify a signed `gspc.measurement-card` under the published rule — recompute the id from the canonical body, check the Ed25519 signature under the **pinned** key `did:web:csoai.org#card-attestation-1`. A card signed with its own freshly-made key is INVALID, not valid. Args: `{ "card": <object | JSON string | councilof.ai URL> }`. |
 | `list_cards` | What the published index (`/signed/card_index.json`) declares next to what the card store endpoint (`/api/cards`) reports — two labelled numbers, never reconciled. Optional `axis`, `limit`. |
 | `get_root` | GET `https://councilof.ai/root.json`. Three states: VALID / UNREACHABLE / UNCHECKABLE. Separate from GSPC. Never a certificate. |
@@ -66,6 +66,12 @@ forwards your `x_payment` verbatim as the `X-PAYMENT` header on one request to `
 authenticates, signs or invents a receipt; it only classifies the opaque response's receipt shape.
 Settlement is the route's job, fail-closed.
 
+A client that follows the x402 MCP transport (`specs/transports-v2/mcp.md`) may instead send its
+PaymentPayload **object** in `_meta["x402/payment"]` of the `tools/call`, as the HTTP door accepts it.
+The server base64s that object into the same `X-PAYMENT` header. Use one channel per call: both at
+once, or a value that is not an object, is refused before any request is made. A settlement the route
+reports is also returned in the result's `_meta["x402/payment-response"]`.
+
 Top-level statuses describe delivery, not settlement:
 
 - **`PAYMENT_REQUIRED`** — the route answered 402. Following the x402 MCP transport
@@ -74,9 +80,9 @@ Top-level statuses describe delivery, not settlement:
   alongside this wrapper's fields (`status`, `settlement_state`, …), and `content[0].text` is that same
   object as JSON; the human summary is `content[1].text`. With no `x_payment`, nothing was charged by that
   request. If an authorization was presented, settlement remains `UNCONFIRMED`; inspect before signing or
-  retrying. `isError` marks "not delivered yet" — it is a payment challenge, not a fault. Payment is still
-  read from the `x_payment` argument; `_meta["x402/payment"]` is not read yet, so a client that sends only
-  that gets the same challenge back and is charged nothing.
+  retrying. `isError` marks "not delivered yet" — it is a payment challenge, not a fault. Payment is
+  read from the `x_payment` argument or from `_meta["x402/payment"]`, so a client that retries the
+  challenged call as the x402 MCP transport describes is not challenged again for want of a field.
 - **`DELIVERED`** — the route answered 2xx and returned a deliverable. Inspect `delivery_kind`:
   `PREVIEW_OR_FREE`, `DELIVERED_SETTLEMENT_UNCONFIRMED`, `DELIVERED_RECEIPT_GAP`, or
   `DELIVERED_WITH_ROUTE_RECEIPT`. `receipt_state: PRESENT_UNVERIFIED` means a JWS-shaped receipt was

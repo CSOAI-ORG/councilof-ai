@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { Crown, Users, Vote, Gift, Clock, Shield, Scale, Briefcase, CheckCircle, Star, Globe, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +37,8 @@ const regions = [
 export default function FoundingCouncilAgreement() {
   return (
     <div className="min-h-screen bg-background">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* Hero Section */}
       <section className="relative py-20 bg-gradient-to-br from-amber-500/10 via-background to-primary/10">
         <div className="container mx-auto px-4">
@@ -53,7 +56,7 @@ export default function FoundingCouncilAgreement() {
               Founding Council Agreement
             </h1>
             <p className="text-xl text-muted-foreground mb-4">
-              Council Safety of Artificial Intelligence (CSOAI)
+              {`CSOAI Ltd, a company registered in England and Wales (company number 16939677), registered office 3rd Floor, 86–90 Paul Street, London EC2A 4NE, trading as Council of AI ("we", "us").`}
             </p>
             <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
               <span>Version 1.0</span>
@@ -78,7 +81,7 @@ export default function FoundingCouncilAgreement() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-muted-foreground">
-                  This Agreement confirms the appointment of the undersigned as a <strong>Founding Council Member</strong> of the Council Safety of Artificial Intelligence (CSOAI).
+                  This Agreement confirms the appointment of the undersigned as a <strong>Founding Council Member</strong> of Council of AI. The other party to this Agreement is {`CSOAI Ltd, a company registered in England and Wales (company number 16939677), registered office 3rd Floor, 86–90 Paul Street, London EC2A 4NE, trading as Council of AI ("we", "us").`}
                 </p>
                 <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
                   <p className="text-center text-lg font-medium">
@@ -483,7 +486,7 @@ export default function FoundingCouncilAgreement() {
 
           {/* Footer */}
           <div className="text-center text-sm text-muted-foreground pt-8 border-t">
-            <p>© 2026 Council Safety of Artificial Intelligence. All Rights Reserved.</p>
+            <p>© 2026 CSOAI Ltd. Registered in England & Wales No. 16939677.</p>
           </div>
         </div>
       </div>

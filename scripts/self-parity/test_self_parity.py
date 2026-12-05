@@ -312,5 +312,69 @@ class ConditionalGet(unittest.TestCase):
             self.assertNotIn("if-none-match", seen[-1]); self.assertNotIn("if-modified-since", seen[-1])
 
 
+
+
+class McpPaginationBoundary(unittest.TestCase):
+    """Constructed transport controls only, not empirical server observations."""
+    class Http:
+        def __init__(self, pages):
+            self.pages = iter(pages)
+        def post_json(self, url, obj, headers=None, note=None):
+            if obj["method"] == "initialize":
+                result = {"protocolVersion": obj["params"]["protocolVersion"],
+                          "serverInfo": {"name": "fixture", "version": "1"}}
+                response = {"jsonrpc": "2.0", "id": obj["id"], "result": result}
+            else:
+                page = next(self.pages)
+                response = {"jsonrpc": "2.0", "id": obj["id"], "result": page}
+                if "_wrong_id" in page:
+                    response["id"] = -1
+            body = json.dumps(response).encode()
+            return sp.Resp(status=200, body=body, content_type="application/json",
+                           sha256=sp.sha(body), fetched_at="fixture", error=None)
+
+    def test_complete_two_pages(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "nextCursor": "1"},
+                                     {"tools": [{"name": "b"}]}]))
+        self.assertEqual(got["live_state"], "LIVE")
+        self.assertEqual(got["facts"]["tools"], ["a", "b"])
+
+    def test_cap_with_continuation_is_held(self):
+        pages = [{"tools": [{"name": str(i)}], "nextCursor": str(i)} for i in range(10)]
+        got = sp.read_mcp(self.Http(pages))
+        self.assertNotEqual(got["live_state"], "LIVE")
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_exact_cap_without_continuation_is_complete(self):
+        pages = [{"tools": [{"name": str(i)}], "nextCursor": str(i)} for i in range(9)]
+        pages.append({"tools": [{"name": "9"}]})
+        got = sp.read_mcp(self.Http(pages))
+        self.assertEqual(got["facts"]["n_tools"], 10)
+
+    def test_repeated_cursor_is_held(self):
+        pages = [{"tools": [{"name": "a"}], "nextCursor": "same"},
+                 {"tools": [{"name": "b"}], "nextCursor": "same"},
+                 {"tools": [{"name": "c"}]}]
+        got = sp.read_mcp(self.Http(pages))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_duplicate_tools_are_held(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "nextCursor": "1"},
+                                     {"tools": [{"name": "a"}]}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_wrong_rpc_id_is_held(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "_wrong_id": True}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_missing_tools_is_held(self):
+        got = sp.read_mcp(self.Http([{"unexpected": True}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_invalid_cursor_is_held(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "nextCursor": 0}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+
 if __name__ == "__main__":
     unittest.main()

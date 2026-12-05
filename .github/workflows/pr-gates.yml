@@ -155,6 +155,8 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 scripts/privacy/test_outside_email_addresses.py -v
+      - name: Publication gate proves it catches planted personal data, and every Hugging Face / Kaggle upload runs it first
+        run: python3 scripts/privacy/test_publication_gate.py -v
 
   # 7 Nov 2026: .github/workflows/runpod-intake.yml called
   # scripts/resolve_runpod_trusted_bank.py with flags the script never had ("--index-out"
@@ -329,6 +331,12 @@ jobs:
         if: steps.scope.outputs.gated == 'true'
         with: { node-version: 20 }
 
+      # Exercise the same read-only public behaviour sentinel with synthetic fixtures
+      # before merge. The live counterpart runs only after a gated deployment.
+      - name: Live behaviour release guard — offline failure controls
+        if: steps.scope.outputs.gated == 'true'
+        run: node scripts/live-behaviour-guard.mjs --selftest
+
       - name: Release follow-on trigger contract and negative controls
         if: steps.scope.outputs.gated == 'true'
         run: |
@@ -336,6 +344,12 @@ jobs:
           node --test scripts/deploy-dispatch-followers.node-test.mjs
           node --test scripts/post-deploy-verification.node-test.mjs
           node scripts/workflow-trigger-coupling.mjs
+
+      # The globe probe's deadline, with a fake page (no browser). sov-stack-e2e runs only after a
+      # deploy, so its intermittent "Timeout 1ms exceeded" was never caught on a pull request.
+      - name: Globe probe deadline — offline controls
+        if: steps.scope.outputs.gated == 'true'
+        run: node --test scripts/sov-stack-globe-spy-deadline.node-test.mjs
 
       - name: Outward claims — offline manifest contract selftest
         if: steps.scope.outputs.gated == 'true'
@@ -568,6 +582,17 @@ jobs:
           node scripts/node-engine-floor-gate.mjs --selftest
           node scripts/node-engine-floor-gate.mjs
 
+      # Site audit 2026-12-01 (P0-5): three published posts linked twelve paths on a developer's laptop
+      # (href="/Users/..."). This checks the page sources at review time; deploy.yml checks the built pages.
+      # It runs here rather than inside build:client so package.json (and the stamped SBOM pinned to it)
+      # does not change.
+      - name: Local-path link gate — no href/src to /Users/… or file:// in page sources
+        if: steps.scope.outputs.gated == 'true'
+        run: |
+          node scripts/local-path-link-gate.mjs --selftest
+          node scripts/local-path-link-gate.mjs client/src
+          node scripts/local-path-link-gate.mjs --html public
+
       # `scripts` joined this line on 2026-09-06. It was absent, and EIGHT test files under
       # scripts/ had therefore never run in CI - 1007 assertions, including the vocabulary gate
       # over docs/PROVABLE-ARCHIVE-METHOD.md and the outreach drafts, the EAS attestation
@@ -778,14 +803,48 @@ jobs:
           node scripts/brand-gate.mjs --selftest
           node scripts/brand-gate.mjs dist/client
 
+      # 22 Nov 2026: /investors rendered a standalone "$0.06" from the live revenue
+      # response. All PR checks were green, but the deploy-only price gate stopped
+      # every production release. The PR's one-route prerender never included
+      # /investors, so scanning dist without first rendering that route was false
+      # reassurance. scripts/dashboard-shell-routes.txt now includes /investors.
+      # This uses the same existing price gate as deploy (no exemptions or relaxed
+      # rules); a missing snapshot fails rather than reporting an empty pass.
+      - name: Price gate — prerendered investor and published source assets
+        if: steps.scope.outputs.gated == 'true'
+        run: |
+          test -s dist/client/investors/index.html || {
+            echo "::error::/investors was not prerendered; refusing an empty price-gate pass"
+            exit 1
+          }
+          grep -q 'data-testid="investors-page"' dist/client/investors/index.html || {
+            echo "::error::/investors did not render its actual React page; refusing an SPA-shell pass"
+            exit 1
+          }
+          node scripts/price-gate.mjs --selftest
+          node scripts/price-gate.mjs dist/client
+
       # Defect #14 (attack plan F-21): deploy.yml runs facts-gate on the prerendered output,
       # but pr-gates only ran brand-gate. A PR could introduce a typed fact that passes
       # brand-gate (which checks display strings) but contradicts facts.json. Running it
       # here catches the contradiction at PR time instead of at deploy time.
       # The selftest proves the gate can fail before it is trusted on our bytes.
+      # The 22 Nov 2026 production deploy failed on two bare axis counts in
+      # /methodology while every PR check had passed: PR prerender omitted this
+      # route. A missing/SPA-only methodology snapshot is a failed gate, never
+      # a pass over an empty directory. The unchanged facts-gate remains the
+      # source of truth for comparison with the render-bound 34-axis board.
       - name: Facts gate — no claim may contradict facts.json
         if: steps.scope.outputs.gated == 'true'
         run: |
+          test -s dist/client/methodology/index.html || {
+            echo "::error::/methodology was not prerendered; refusing an empty facts-gate pass"
+            exit 1
+          }
+          grep -q 'data-testid="methodology-decision-rule"' dist/client/methodology/index.html || {
+            echo "::error::/methodology rendered an SPA shell, not its measurement-method page"
+            exit 1
+          }
           node scripts/facts-gate.mjs --selftest
           node scripts/facts-gate.mjs dist/client --board-reference prerender-board-reference.json
 
@@ -1067,10 +1126,12 @@ jobs:
           # proves the per-directory commit plan: an over-cap directory fails alone and is named with the
           # count that broke it, while the directories that fit still publish.
           python3 -m pytest -q scripts/test_evidence_sync_per_directory.py
+          python3 -m pytest -q scripts/test_evidence_sync_publication_preflight.py
           # Canary privacy, safe capture retention and verified PR proposal (offline only).
           python3 -B scripts/canary/test_canary.py
           python3 -B scripts/canary/test_canary_delivery.py
           python3 -m pytest -q scripts/spray/test_gspc_parity.py scripts/spray/test_gspc_spray_skip.py scripts/spray/test_gspc_spray_surfaces.py scripts/spray/test_gspc_spray_github.py
+          (cd scripts/spray/pypi/csoai-gspc && python3 -m unittest discover -s tests -p test_offline.py)
           python3 -m pytest -q scripts/surface/test_lm_eval_parity.py
           python3 -m pytest -q scripts/hf/test_product_cards.py scripts/hf/test_polish_frontdoors.py scripts/hf/test_catalogue_publication.py harness/bench/test_comparison_integrity.py harness/bench/test_paired_comparison.py harness/bench/test_run_bench.py
           # Source custody and the derived learning-review report stay distinct from learner outcomes.
@@ -1079,6 +1140,7 @@ jobs:
           node --test scripts/academy/*.node-test.mjs
           node scripts/academy/module-inventory.mjs --check
           python3 -m pytest -q scripts/test_public_root.py -k kinds_index
+          python3 -B scripts/test_xrpl_impersonation_adapter.py
           python3 -m pytest -q harness/gspc-top100/test_priority_pick.py harness/gspc-top100/test_inflight_cells.py
           # The pre-send mail check: no address but the one being checked may ever be put to a mail server.
           python3 -m pytest -q scripts/outward-gate/test_contact_reachability.py
@@ -1119,6 +1181,10 @@ jobs:
           # throwaway git repo: only the two data directories are read from a branch, signed
           # outputs go to that branch and never to master, and the three landers dispatch that way.
           python3 -m pytest -q scripts/test_sign_land_branch.py
+          # HF-Jobs OIDC signing failed 16/2952 transient 503/504 operations on
+          # 22 Nov 2026. This regression is offline and fails closed on 403,
+          # digest errors and retry exhaustion; run it in the protected gate.
+          python3 -m pytest -q scripts/test_sign_mill_oidc_retry.py
           python3 scripts/watch/test_provider_watch.py
           python3 scripts/watch/test_provider_watch_promotion.py
 

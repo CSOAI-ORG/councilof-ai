@@ -24,6 +24,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // every PR. They are named one by one, not globbed, and pr-gates.yml runs exactly this list under
 // `node --test` in its own step, so excluding them here removes no coverage.
 export const NODE_TEST_FILES = [
+  'client/src/lib/paired-forecast-revision.node-test.mjs',
   'scripts/build-external-use-feed.test.mjs',
   'scripts/build-daily-signal.node-test.mjs',
   'scripts/daily-maintenance-metadata.node-test.mjs',
@@ -96,6 +97,10 @@ export const NODE_TEST_FILES = [
   'harness/hitl/approval-effect-demo.test.mjs',
   // Separate synthetic process capsule uses node:test, not the Vitest collector.
   'scripts/hitl/oversight-measurement-capsule.test.mjs',
+  'scripts/measurements/gspc-repeat-integrity.node-test.mjs',
+  'scripts/experiments/gspc-dataset-mutation-probe.node-test.mjs',
+  'scripts/measurements/gspc-evidence-engine-index.node-test.mjs',
+  'scripts/measurements/gspc-trusted-run.node-test.mjs',
   // Versioned receipt-gap controls use node:test and are excluded from Vitest.
   'scripts/hitl/receipt-gap-bank-v2.test.mjs',
   // Claim-bounded proof cards use the same standalone node:test runner.
@@ -119,6 +124,22 @@ export const NODE_TEST_FILES = [
   'actions/verify-card/run.test.mjs',
   'actions/verify-card/workflow.test.mjs',
   'scripts/derive-fin-run-attestation.test.mjs',
+  // New source-bound real observed model and host-effect tests run under node --test,
+  // never the Vitest collector. Central registry also drives pr-gates execution.
+  'scripts/research/project_turkish_reaction.test.mjs',
+  'scripts/research/project_actual_host_reaction.test.mjs',
+  'scripts/research/turkish_councilos_import.test.mjs',
+  // Reaction-bridge engine node:test files. measurement/experiments is outside every vitest run path
+  // and was not listed here, so until 2026-11-24 its 59 tests ran in no CI job (engine audit).
+  'measurement/experiments/reaction-bridge/councilos-integration.test.mjs',
+  'measurement/experiments/reaction-bridge/hitl-candidate-canonical-fixture.test.mjs',
+  'measurement/experiments/reaction-bridge/hitl-candidate-projection.test.mjs',
+  'measurement/experiments/reaction-bridge/operating-view.test.mjs',
+  'measurement/experiments/reaction-bridge/preview.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-bridge.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-review-cli.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-engine-negative-controls.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-engine-object-integrity.test.mjs',
 ];
 
 export default defineConfig({

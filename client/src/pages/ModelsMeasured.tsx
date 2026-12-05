@@ -10,7 +10,8 @@
  * prompt overlays on stock base models, and a measurement body does not quote itself.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "wouter";
+import { Link, useSearchParams } from "wouter";
+import { Search } from "lucide-react";
 import { setMetaDescription } from "@/lib/utils";
 import ModelCountKey from "@/components/ModelCountKey";
 import { modelAnchor } from "@/lib/resultCard";
@@ -47,23 +48,30 @@ const nf = new Intl.NumberFormat("en-GB");
 function Table({ rows, caption, testid }: { rows: Row[]; caption: string; testid: string }) {
   return (
     <div className="mt-4 overflow-x-auto rounded-2xl border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" data-testid={testid} role="region" aria-label={caption} tabIndex={0}>
-      <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
+      <table className="w-full table-fixed border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
           <tr>
-            <th scope="col" className="px-4 py-3 font-bold">Model</th>
-            <th scope="col" className="px-4 py-3 text-right font-bold">Signed cards</th>
-            <th scope="col" className="px-4 py-3 text-right font-bold">Axes</th>
-            <th scope="col" className="px-4 py-3 font-bold">Source</th>
+            <th scope="col" className="w-[38%] px-2 py-3 font-bold sm:px-4">Model</th>
+            <th scope="col" className="w-[17%] px-2 py-3 text-right font-bold sm:px-4">Cards</th>
+            <th scope="col" className="w-[15%] px-2 py-3 text-right font-bold sm:px-4">Axes</th>
+            <th scope="col" className="px-2 py-3 font-bold sm:px-4">Source</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} id={modelAnchor(r.id)} className="scroll-mt-24 border-t border-border target:bg-emerald-50 dark:target:bg-emerald-950">
-              <th scope="row" className="break-all px-4 py-2.5 font-mono text-[13px] font-semibold text-foreground">{r.id}</th>
-              <td className="px-4 py-2.5 text-right font-mono tabular-nums text-foreground">{nf.format(r.cards)}</td>
-              <td className="px-4 py-2.5 text-right font-mono tabular-nums text-foreground">{nf.format(r.axes)}</td>
-              <td className="px-4 py-2.5 text-xs text-muted-foreground">
+              <th scope="row" className="break-words px-2 font-mono text-[13px] font-semibold sm:px-4">
+                <Link
+                  className="inline-flex min-h-11 items-center py-2 text-emerald-800 underline underline-offset-2 dark:text-emerald-300"
+                  href={"/dashboard/?tab=home&lookup=" + encodeURIComponent(r.id)}
+                >
+                  <span className="min-w-0 break-words">{r.id}</span>
+                </Link>
+              </th>
+              <td className="px-2 py-2.5 text-right font-mono tabular-nums text-foreground sm:px-4">{nf.format(r.cards)}</td>
+              <td className="px-2 py-2.5 text-right font-mono tabular-nums text-foreground sm:px-4">{nf.format(r.axes)}</td>
+              <td className="break-words px-2 py-2.5 text-xs text-muted-foreground sm:px-4">
                 {r.sources.join(", ")}
                 {r.admission_receipt ? " · admission receipt" : ""}
               </td>
@@ -77,6 +85,18 @@ function Table({ rows, caption, testid }: { rows: Row[]; caption: string; testid
 
 export default function ModelsMeasured() {
   const [read, setRead] = useState<Read>({ kind: "loading" });
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const filter = query.trim().toLowerCase();
+
+  function setQuery(value: string) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set("q", value);
+      else next.delete("q");
+      return next;
+    }, { replace: true });
+  }
 
   useEffect(() => {
     document.title = "AI models measured on frozen banks — Council of AI";
@@ -97,12 +117,14 @@ export default function ModelsMeasured() {
     };
   }, []);
 
-  // A link from Get results ("See its N results") names a row by #model-<id>. The rows render
+  // A catalogue link from Get results names a row by #model-<id>. The rows render
   // after the fetch, so the browser's own jump has already happened; repeat it once they exist.
   useEffect(() => {
     if (read.kind !== "ready" || !window.location.hash) return;
-    const el = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-    el?.scrollIntoView({ block: "start" });
+    const hash = window.location.hash.slice(1);
+    let anchor = hash;
+    try { anchor = decodeURIComponent(hash); } catch { /* Leave malformed fragments as-is. */ }
+    document.getElementById(anchor)?.scrollIntoView({ block: "start" });
   }, [read.kind]);
 
   const groups = useMemo(() => {
@@ -115,11 +137,25 @@ export default function ModelsMeasured() {
     };
   }, [read]);
 
+  const visible = useMemo(() => {
+    if (!groups || !filter) return groups;
+    const matchesQuery = (row: Row) =>
+      [row.id, ...(row.recorded_as ?? [])].some((name) => name.toLowerCase().includes(filter));
+    return {
+      third: groups.third.filter(matchesQuery),
+      own: groups.own.filter(matchesQuery),
+      unconfirmed: groups.unconfirmed.filter(matchesQuery),
+    };
+  }, [groups, filter]);
+  const matches = visible ? visible.third.length + visible.own.length + visible.unconfirmed.length : 0;
+
   return (
     <div className="surface-base section-y" data-testid="models-measured">
       <div className="section-shell">
-        <p className="t-kicker text-emerald-800 dark:text-emerald-300">Models measured</p>
-        <h1 className="t-band mt-3 max-w-3xl text-foreground">Every AI model we have measured on a frozen bank</h1>
+        <h1 className="t-band max-w-3xl text-foreground">Find measured AI models</h1>
+        <p className="t-lede measure mt-3 text-muted-foreground">
+          Search for a model and open its published measurements in Council OS.
+        </p>
 
         {read.kind === "loading" ? <div className="mt-8 min-h-[24rem]" aria-busy="true" aria-label="Loading the list" /> : null}
         {read.kind === "failed" ? (
@@ -129,46 +165,87 @@ export default function ModelsMeasured() {
           </p>
         ) : null}
 
-        {read.kind === "ready" && groups ? (
+        {read.kind === "ready" && groups && visible ? (
           <>
-            <p className="t-lede measure mt-5 text-muted-foreground">
+            <section className="mt-6 max-w-3xl" aria-label="Search the catalogue">
+              <label htmlFor="model-search" className="text-sm font-bold text-foreground">Search measured models</label>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  <input
+                    id="model-search"
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="e.g. DeepSeek-R1"
+                    className="min-h-11 w-full rounded-xl border border-border bg-card py-2 pl-10 pr-3 text-base text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+                  />
+                </div>
+                {query && <button type="button" onClick={() => setQuery("")} className="min-h-11 rounded-lg px-3 text-sm font-bold underline">Clear search</button>}
+              </div>
+              <p role="status" className="mt-2 text-sm text-muted-foreground">
+                {!filter && "Search by model name or recorded identifier."}
+                {filter && matches > 0 && nf.format(matches) + (matches === 1 ? " matching model" : " matching models")}
+                {filter && matches === 0 && "No matching models in this catalogue. Try a shorter name."}
+              </p>
+            </section>
+
+            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
               <strong className="font-black text-foreground" data-testid="models-measured-headline">
                 {nf.format(groups.third.length)}
               </strong>{" "}
               third-party models carry at least one signed, quotable measurement (n of 30 or more) on a frozen, published
               question bank. Our own {nf.format(groups.own.length)} models are listed below them and never counted in.
             </p>
-            <ModelCountKey className="mt-4 max-w-3xl" />
-            <ul className="mt-6 max-w-3xl list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
-              {read.doc.not_this.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-              <li>{read.doc.identity_rule}</li>
-            </ul>
 
-            <h2 className="mt-12 text-xl font-black tracking-tight text-foreground">
-              Third-party models <span className="font-normal text-muted-foreground">({nf.format(groups.third.length)})</span>
-            </h2>
-            <Table rows={groups.third} caption="Third-party models measured on frozen banks" testid="models-third-party" />
+            <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-semibold">
+              <a href="/board/" className="inline-flex min-h-11 items-center underline underline-offset-4">Compare GSPC measurements</a>
+              <a href="https://huggingface.co/csoai/models" className="inline-flex min-h-11 items-center underline underline-offset-4">Council models on Hugging Face</a>
+              <a href="/contact?arm=run" className="inline-flex min-h-11 items-center underline underline-offset-4">Discuss measuring a model</a>
+            </div>
 
-            <h2 className="mt-12 text-xl font-black tracking-tight text-foreground">
-              Our own models, never counted in <span className="font-normal text-muted-foreground">({nf.format(groups.own.length)})</span>
-            </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-              Prompt overlays on stock base models, measured on the same banks and excluded before any comparison. Rule:{" "}
-              {read.doc.own_model_rule}
-            </p>
-            <Table rows={groups.own} caption="Our own models, excluded from the count" testid="models-own" />
+            <details className="mt-4 max-w-3xl rounded-xl border border-border px-4 py-3">
+              <summary className="cursor-pointer text-sm font-semibold text-foreground">How coverage and counts are defined</summary>
+              <ModelCountKey className="mt-4" />
+              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+                {read.doc.not_this.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+                <li>{read.doc.identity_rule}</li>
+              </ul>
+            </details>
 
-            {groups.unconfirmed.length > 0 ? (
+            {(!filter || visible.third.length > 0) && (
+              <>
+                <h2 className="mt-8 text-xl font-black tracking-tight text-foreground">
+                  Third-party models <span className="font-normal text-muted-foreground">({nf.format(visible.third.length)})</span>
+                </h2>
+                <Table rows={visible.third} caption="Third-party models measured on frozen banks" testid="models-third-party" />
+              </>
+            )}
+
+            {(!filter || visible.own.length > 0) && (
               <>
                 <h2 className="mt-12 text-xl font-black tracking-tight text-foreground">
-                  Names that suggest a model we derived, unconfirmed <span className="font-normal text-muted-foreground">({nf.format(groups.unconfirmed.length)})</span>
+                  Our own models, never counted in <span className="font-normal text-muted-foreground">({nf.format(visible.own.length)})</span>
+                </h2>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                  Prompt overlays on stock base models, measured on the same banks and excluded before any comparison. Rule:{" "}
+                  {read.doc.own_model_rule}
+                </p>
+                <Table rows={visible.own} caption="Our own models, excluded from the count" testid="models-own" />
+              </>
+            )}
+
+            {visible.unconfirmed.length > 0 ? (
+              <>
+                <h2 className="mt-12 text-xl font-black tracking-tight text-foreground">
+                  Names that suggest a model we derived, unconfirmed <span className="font-normal text-muted-foreground">({nf.format(visible.unconfirmed.length)})</span>
                 </h2>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
                   No byte we hold says whose these are, so they are in neither count.
                 </p>
-                <Table rows={groups.unconfirmed} caption="Unconfirmed models, in neither count" testid="models-unconfirmed" />
+                <Table rows={visible.unconfirmed} caption="Unconfirmed models, in neither count" testid="models-unconfirmed" />
               </>
             ) : null}
 

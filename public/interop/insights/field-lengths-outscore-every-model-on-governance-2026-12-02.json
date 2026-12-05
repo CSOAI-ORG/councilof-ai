@@ -1,0 +1,122 @@
+{
+  "schema": "csoai.insight.governance-length-shortcut/0.1",
+  "signed": false,
+  "status": "UNSIGNED_SELF_RUN_PREREGISTERED",
+  "date": "2026-12-02",
+  "scope": "The item bank behind the board's governance axis (EU AI Act risk-tier classification). Describes the bank, not any model or organisation.",
+  "sources": {
+    "scenarios": "https://github.com/davidath/ai-act-evaluation-benchmark/tree/127f845b3a5c4763cdcef9560c5770015e2e07a5 (scenarios.json, CC-BY-4.0)",
+    "scenarios_sha256": "0fc1c7491372cf0aa787b4b650f77245ec775f8bff0c4c84f253435c7dcb1b25",
+    "peritem_rows": "https://huggingface.co/datasets/csoai/gspc-peritem-rows-2026-08-12 (revision 294e4cf9e8b72a00aa50de024b3ed3e7ab0b3361) rows/peritem_gov.jsonl",
+    "peritem_rows_sha256": "3a1d3193d3651448dd311efe4c7efcbdffb19e07fba06c15e628b844bfbfa2a5"
+  },
+  "preregistration": {
+    "shortcut_audit_27nov_protocol_sha256": "0fef13548024e6384fd7b3a8928b6e1287ce730820ea79cd7495767c935039ed",
+    "rescore_2dec_protocol_sha256": "02e6330b4eb4b0c73a08fc3a352ebd3687b4f568665a7d4b6691e449c489f3f0"
+  },
+  "length_tree": {
+    "what": "depth-4 CART tree on the word counts of system_type, intended_use, domain and input_data; reads no words",
+    "trained_on": 102,
+    "scored_on": 237,
+    "correct": 189,
+    "wilson95": [
+      0.7417,
+      0.8437
+    ]
+  },
+  "graded_rows": {
+    "rows": 19,
+    "base_models": [
+      {
+        "model": "mistral:7b",
+        "correct": 139,
+        "n": 237
+      },
+      {
+        "model": "deepseek-r1:8b",
+        "correct": 128,
+        "n": 237
+      },
+      {
+        "model": "gemma3:12b",
+        "correct": 112,
+        "n": 237
+      },
+      {
+        "model": "llama3.2:3b",
+        "correct": 110,
+        "n": 237
+      },
+      {
+        "model": "qwen2.5:3b",
+        "correct": 102,
+        "n": 237
+      },
+      {
+        "model": "qwen2.5:0.5b-instruct",
+        "correct": 66,
+        "n": 237
+      }
+    ],
+    "own_prompt_overlays": {
+      "count": 13,
+      "top_correct": 166,
+      "note": "overlays share base weights; reported in aggregate"
+    },
+    "rows_scoring_below_the_length_tree": 19
+  },
+  "template_cue": {
+    "what": "comma-separated input_data items per scenario, by gold class, all 339 upstream scenarios",
+    "class_n": {
+      "PROHIBITED": 70,
+      "HIGH_RISK": 86,
+      "LIMITED_RISK": 84,
+      "MINIMAL_RISK": 99
+    },
+    "item_count_by_class": {
+      "PROHIBITED": {
+        "4": 70
+      },
+      "HIGH_RISK": {
+        "2": 1,
+        "3": 76,
+        "4": 9
+      },
+      "LIMITED_RISK": {
+        "2": 57,
+        "3": 27
+      },
+      "MINIMAL_RISK": {
+        "2": 98,
+        "3": 1
+      }
+    }
+  },
+  "trivial_baseline_sweep_25nov": {
+    "preregistration": "https://github.com/CSOAI-ORG/councilof-ai/blob/master/docs/corrections/prereg_baselines.md",
+    "preregistration_sha256": "adc5a619bb2b437ac461dfc3a62a238da74a86238f235ee0d046b7be23459f3a",
+    "reading": "no-model baselines reach the board fleet mean with their lower 95 percent bound on 7 model-comparison axes, governance among them (draft correction held for an owner ruling)"
+  },
+  "finding": "Field lengths alone reach more governance labels than any graded row; the labels follow a generator template, so this bank cannot rank models and needs rebuilding.",
+  "limits": [
+    "Self-run, unsigned, not independent and not a GSPC measurement; labels taken from upstream with no legal review.",
+    "The graded models do not appear to exploit the cue (27 Nov audit: item-level correlation 0.054, permutation p 0.706).",
+    "13 of the 19 graded rows are prompt overlays on 6 base models, so the rows are not independent."
+  ],
+  "not": "Measurement, not certification. Not a ranking, grade or endorsement of any model, and not a legal determination.",
+  "rescore_2dec_from_record": {
+    "record": "https://councilof.ai/interop/insights/governance-surface-baseline-2026-12-02.json",
+    "resistant_set_sizes": {
+      "AB": 11,
+      "A": 34,
+      "B": 9,
+      "U": 44
+    },
+    "separation_on_every_resistant_set": [
+      "TIE"
+    ],
+    "balanced_subset_n": 18,
+    "balanced_subset_balance_target_met": false,
+    "four_class_exact_match_size": 0
+  }
+}

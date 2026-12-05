@@ -3,6 +3,7 @@
  * Comprehensive documentation of the Safety Oversight AI - Plan-Do-Check-Act methodology
  */
 
+import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -52,6 +53,8 @@ export default function SOAIPDCAFramework() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-green-900 to-emerald-800 text-white py-20">
         <div className="container mx-auto px-6">

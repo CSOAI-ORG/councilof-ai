@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestGet as get, onRequestPost as post, KIND, SURFACE } from "./marking-evidence";
 import { ART50_2_TEXT, ART111_4_TEXT } from "../../_lib/art50Law";
-import { verifyLeaf } from "../../_lib/cardSign";
+import { canonicalBytes, sha256Hex, verifyLeaf } from "../../_lib/cardSign";
 import { ESTATE_PAY_TO } from "../_x402_config";
 import { ART50_SCOPE, ART50_SCOPE_SIGNED } from "../../_lib/art50Scope";
 import { verifyCardV0 } from "../../_lib/cardV0Verify";
@@ -21,6 +21,28 @@ const ctx = (path: string, env: Record<string, unknown> = {}, init: RequestInit 
 
 /** The binding wording rule: results are "detected / not detected by method"; these words never appear. */
 const FORBIDDEN = /\b(non-?compliant|compliant|certified|certif(?:y|ies|ication)|absent|unsafe|safe|legal evidence|guarantee[sd]? that)\b/i;
+
+// The publisher's numeric ABSENT counter counts policies removed from its index.
+// It is part of the source receipt. Every statement about a subject still passes the wording check.
+type PolicyCountsInPack = { law?: { regulatory_context?: { policy_catalogues?: {
+  oecd_ai?: { comparison_counts?: Record<string, unknown> }
+} } } };
+function packWording<T extends PolicyCountsInPack>(pack: T) {
+  const counts = pack.law?.regulatory_context?.policy_catalogues?.oecd_ai?.comparison_counts;
+  return JSON.stringify(pack, function (key, value) {
+    if (this === counts && key === "ABSENT" && Number.isSafeInteger(value) && value >= 0) return undefined;
+    return value;
+  });
+}
+
+it("distinguishes a missing policy index entry from an unsupported marking verdict", () => {
+  const counters = (value: unknown) => ({ law: { regulatory_context: {
+    policy_catalogues: { oecd_ai: { comparison_counts: { ABSENT: value } } }
+  } } });
+  expect(packWording(counters(9))).not.toMatch(FORBIDDEN);
+  expect(packWording(counters("absent"))).toMatch(FORBIDDEN);
+  expect(packWording({ ...counters(9), measurement: { statement: "watermark absent" } })).toMatch(FORBIDDEN);
+});
 
 function stubFetch(facilitator?: (p: string) => Response) {
   vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => {
@@ -61,7 +83,16 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(b.measurement.gaps["watermark.synthid"]).toMatch(/synthid-text/);
     expect(b.measurement.statements[0]).toBe("marking detected by method c2pa.manifest-store");
     expect(b.card).toBeUndefined();
-    expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
+    expect(packWording(b)).not.toMatch(FORBIDDEN);
+  });
+
+  it("checks the publisher on ordinary and explicitly requested free previews and records unconfirmed reads", async () => {
+    stubFetch();
+    const read = async (extra: string) => (await get(ctx(`${EP}?preview=1${extra}&url=https://cdn.example/plain.png`))).json();
+    const ordinary = await read("");
+    expect(ordinary.law.regulatory_context.official_at_use.current_source_claim).toBe("HOLD_UNCONFIRMED");
+    const checked = await read("&publisher_check=1");
+    expect(checked).toMatchObject({ mode: "preview", signed: false, law: { regulatory_context: { official_at_use: { current_source_claim: "HOLD_UNCONFIRMED" } } } });
   });
 
   it("carries the verbatim Article 50(2) text, its sha256, the EUR-Lex URLs and the dates with their verbatim basis — and no fine ceiling", async () => {
@@ -97,7 +128,7 @@ describe("free preview (?preview=1) — the full measurement, unsigned", () => {
     expect(b.measurement.statements).toContain("marking not detected by method c2pa.manifest-store");
     expect(b.measurement.statements).toContain("marking not detected by method iptc.digitalSourceType");
     expect(b.measurement.checked.find((c: { method: string }) => c.method === "c2pa.claim-signature")).toBeUndefined();
-    expect(JSON.stringify(b)).not.toMatch(FORBIDDEN);
+    expect(packWording(b)).not.toMatch(FORBIDDEN);
   });
 
   it("manifest-only mode (JSON manifest_b64) verifies the claim and declares the hard binding UNCHECKABLE", async () => {
@@ -140,6 +171,40 @@ describe("x402 rail — price only inside the 402", () => {
     expect(preview.status).toBe(400);
     expect((await preview.json()).measurement).toBeUndefined();
   });
+
+describe("free_preview self-links carry url= — never a bare ?preview=1", () => {
+  it("the 402 names a working preview URL for the same input, and that URL measures it free", async () => {
+    stubFetch();
+    const r = await get(ctx(`${EP}?url=https://cdn.example/plain.png`));
+    expect(r.status).toBe(402);
+    const b = await r.json();
+    expect(b.csoai.free_preview).toBe(
+      `${ORIGIN}${EP}?preview=1&url=${encodeURIComponent("https://cdn.example/plain.png")}`,
+    );
+    // Round-trip: the link itself is a working free preview, not a 400.
+    const u = new URL(b.csoai.free_preview);
+    const preview = await get(ctx(`${u.pathname}${u.search}`));
+    expect(preview.status).toBe(200);
+    const pv = await preview.json();
+    expect(pv).toMatchObject({ mode: "preview", signed: false });
+    expect(pv.measurement.subject).toMatchObject({ source: "url", url: "https://cdn.example/plain.png" });
+  });
+
+  it("an upload has no URL to re-measure by, so the 402 omits free_preview instead of a bare link", async () => {
+    stubFetch();
+    const r = await post(ctx(`${EP}`, {}, { method: "POST", headers: { "content-type": "image/png" }, body: PLAIN_PNG }));
+    expect(r.status).toBe(402);
+    const b = await r.json();
+    expect(b.csoai.free_preview).toBeUndefined();
+  });
+
+  it("bare ?preview=1 is still a 400 by design — no input to measure", async () => {
+    stubFetch();
+    const r = await get(ctx(`${EP}?preview=1`));
+    expect(r.status).toBe(400);
+    expect((await r.json()).measurement).toBeUndefined();
+  });
+});
 
   it("rejects empty or malformed base64 before x402 settlement or invoice issuance", async () => {
     const fetchSpy = vi.fn(async () => new Response("unexpected network call", { status: 500 }));
@@ -250,7 +315,7 @@ describe("invoice rail — ?commissioned_by=<org>&invoice=gbp", () => {
     expect(b.card.payload.law.pre_existing_basis).toMatch(/Art 111\(4\)/);
     expect(b.bytes).toBeLessThanOrEqual(3072);
     const s = JSON.stringify(b);
-    expect(s).not.toMatch(FORBIDDEN);
+    expect(packWording(b)).not.toMatch(FORBIDDEN);
     expect(s).not.toMatch(/USD|\$\s?\d|£\s?\d|price/i);
   });
 
@@ -268,6 +333,13 @@ describe("invoice rail — ?commissioned_by=<org>&invoice=gbp", () => {
     expect(b.signed).toBe(true);
     expect(b.card.did).toBe("did:web:csoai.org#board-attestation-1");
     expect(b.card.unmeasured).not.toContain("sig_ed25519");
+    const regulatory = b.law.regulatory_context;
+    expect(regulatory).toMatchObject({ state: "REPORT_CHECKED", scoped_provisions: 417, global_coverage: "UNESTABLISHED" });
+    expect(b.card.payload.regulatory_context).toEqual({
+      sha256: await sha256Hex(canonicalBytes(regulatory)), current_law_claim_state: "REVIEW_REQUIRED",
+    });
+    expect(await sha256Hex(canonicalBytes({ ...regulatory, global_coverage: "ESTABLISHED" })))
+      .not.toBe(b.card.payload.regulatory_context.sha256);
     const v = await verifyLeaf(b.card.payload, b.card.sha256, b.card.sig_ed25519, pubHex);
     expect(v).toEqual({ sha_ok: true, sig_ok: true });
     expect(b.card.payload.fetched_at).toBe(b.card.as_of);

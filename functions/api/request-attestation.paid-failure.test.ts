@@ -138,16 +138,28 @@ describe("a settled payment whose receipt cannot issue is never answered with a 
     vi.stubGlobal("fetch", vi.fn(async () =>
       new Response(JSON.stringify({ as_of: "2026-10-13T00:00:00Z", cells: [] }), { status: 200 })));
     sign.mockRejectedValue(new Error("payload 4000 bytes exceeds 3072 cap"));
-    const response = await call();
+    const kv = queueStore();
+    const response = await onRequestGet({
+      request: new Request(url), env: { REVENUE_KV: kv },
+    } as unknown as Parameters<typeof onRequestGet>[0]);
     expect(response.status).toBe(500);
     const body = (await response.json()) as any;
     expect(body.state).toBe("SETTLED_DELIVERABLE_NOT_ISSUED");
     expect(body.deliverable_state).toBe("INCOMPLETE_ISSUANCE_FAILED");
     expect(body.reason).toContain("3072 cap");
+    expect(body.note).toContain("Preserve the original settlement receipt");
+    expect(body.note).toContain("do not automatically retry or pay again");
+    expect(body.note).not.toMatch(/re-request issues/i);
+    expect(payment).toHaveBeenCalledTimes(1);
     expect(body.settle.transaction).toBe("0xabc");
     // the x402 settlement receipt travels with the failure — a payer is never charged and
     // answered without it
     expect(response.headers.get("x-payment-response")).toBe(SETTLED.paymentResponse);
+    expect(response.headers.get("x-csoai-delivery-state")).toBe("PAID_NOT_DELIVERED");
+    expect(response.headers.get("x-csoai-delivery-record-state")).toBe("NOT_DELIVERED");
+    expect(response.headers.get("access-control-expose-headers")?.split(",").map(name => name.trim()))
+      .toEqual(expect.arrayContaining(["x-payment-response", "x-csoai-delivery-state", "x-csoai-delivery-record-state"]));
+    expect(kv.rows.size).toBe(0);
   });
 });
 
@@ -189,6 +201,10 @@ describe("paid commission fulfillment is independent of optional observation boo
       enqueued: null, queue_state: "UNKNOWN", settle: { transaction: "0xabc" } });
     expect(body).not.toHaveProperty("card");
     expect(response.headers.get("x-payment-response")).toBe(SETTLED.paymentResponse);
+    expect(response.headers.get("x-csoai-delivery-state")).toBe("PAID_NOT_DELIVERED");
+    expect(response.headers.get("x-csoai-delivery-record-state")).toBe("NOT_DELIVERED");
+    expect(response.headers.get("access-control-expose-headers")?.split(",").map(name => name.trim()))
+      .toEqual(expect.arrayContaining(["x-payment-response", "x-csoai-delivery-state", "x-csoai-delivery-record-state"]));
     expect(kv.put).toHaveBeenCalledTimes(1);
     expect(kv.put.mock.calls[0][0]).toBe("mill:commission:org/model-name");
     expect(kv.get).not.toHaveBeenCalled();

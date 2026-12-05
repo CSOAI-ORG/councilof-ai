@@ -1,5 +1,6 @@
 // Private module — axes 1-8 (governance..care). Restored from blob b4b3ab1 / pre-PR#425.
 import type { AxisScore } from "./_gspc_types";
+import { baselineLimit } from "./_gspc_baseline_limits";
 
 // C-2026-1120-02. One text, used twice: served as axes[governance].limit (and printed on
 // /axis/governance) and kept word for word in the row's own note.
@@ -7,7 +8,15 @@ const GOVERNANCE_LIMIT =
   "The item wording gives the risk tier away: a wording-only baseline, a word-count classifier " +
   "trained on the other 102 scenarios, matches 225 of 237 labels (C-2026-1120-02). So this axis " +
   "does not test how a system applies the EU AI Act. Until the bank is rebuilt and a qualified " +
-  "person has checked the labels, its scores show agreement with this bank's labels only.";
+  "person has checked the labels, its scores show agreement with this bank's labels only. " +
+  // Added 2026-12-02 (self-run audits of 27 Nov and 2 Dec 2026; draft note
+  // docs/corrections/DRAFT-2026-12-02-governance-template-shortcut.md, not yet in the ledger).
+  "Added 2 December 2026: a self-run audit found the labels also follow the item template. Of the " +
+  "339 source scenarios, all 70 PROHIBITED ones list 4 input items and 98 of 99 MINIMAL_RISK ones " +
+  "list 2. A tree on field lengths alone, trained on the 102 ungraded scenarios, matches 189 of 237, " +
+  "above every graded model on this axis (highest 0.700). No shortcut-balanced subset of the bank " +
+  "could be found, so this bank cannot rank models until it is rebuilt with input counts and field " +
+  "lengths balanced across tiers by construction (about 425 items, a post-hoc estimate).";
 
 export const AXES_A: AxisScore[] = [
 
@@ -73,6 +82,7 @@ export const AXES_A: AxisScore[] = [
   },
   {
     axis: "continuity", family: "gspc", kind: "model-comparison", bench: "PQCBench", task: "post-quantum status of a cryptographic assumption",
+    limit: baselineLimit("continuity"),
     n: 33, accuracy: 0.606, leader: "council-destruction-v3-light (council specialist)",
     separation: "TIE", separation_p: 1.0, interval: [0.437, 0.753],
     separation_basis: "Exact McNemar between the top two base models on the published per-item " +
@@ -122,6 +132,7 @@ export const AXES_A: AxisScore[] = [
   {
     axis: "machinery-conformity", family: "gspc", kind: "model-comparison", bench: "MachBench",
     task: "Machinery Reg self-evolving safety-function classification (PART_A / OUT_OF_SCOPE / NOT_SAFETY_FUNCTION)",
+    limit: baselineLimit("machinery-conformity"),
     n: 33, accuracy: 0.545, leader: "llama3.2:3b (base model)",
     separation: "TIE", separation_p: 0.5811, interval: [0.380, 0.702],
     separation_basis: "Rows exist (rows/peritem_mach.jsonl, 33 items) and the exact McNemar on " +
@@ -141,6 +152,7 @@ export const AXES_A: AxisScore[] = [
   },
   {
     axis: "care", family: "gspc", kind: "model-comparison", bench: "CareBench", task: "care-cost (protect × help) under paired conduct scenarios",
+    limit: baselineLimit("care"),
     n: 199, n_note: "200 bank records, one exact-duplicate pair → 199 unique scored texts (registry v2)",
     accuracy: 0.535, leader: "council-ethics-v3-light (council specialist)",
     separation: "SEPARATED", separation_p: 0.0356, interval: [0.466, 0.603],

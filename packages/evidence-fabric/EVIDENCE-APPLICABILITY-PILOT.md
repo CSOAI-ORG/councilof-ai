@@ -14,7 +14,7 @@ This minimal bank has **three scenario families**, with six actual HTTP stimuli 
 
 ## Run and verify
 
-From the repository root, with Python 3.10+ and `cryptography` available:
+From the repository root, with Python 3.10+ and `cryptography` and `rfc8785` available:
 
 ```sh
 python3 packages/evidence-fabric/evidence_applicability.py run --out /tmp/applicability-run
@@ -28,7 +28,7 @@ python3 packages/evidence-fabric/evidence_applicability.py verify \
   --out /tmp/applicability-run --expected-manifest-sha256 THE_RETAINED_DIGEST
 ```
 
-Verification requires the exact five output members, well-formed digests and bounded regular files. It checks retained file digests, historical fixture signatures under the pinned fixture public key, canonical event IDs, capsule IDs, scenario/event/capsule source bindings, receiver references and the OTel/event/capsule projections. The unsigned manifest does not establish a publisher's real-world identity. A key sent inside an untrusted packet is not an independently trusted Council key.
+Current packets contain seven pinned files, including the shared Venturi batch `record.json` and `capsules.jsonl.gz`. Each projected capsule must appear byte-for-byte in the verified batch. Supply `--regulatory-captures FILE` to pass scoped provision observations to the writer. The fixture currently has no mapped legal predicate, so its three capsules report unmapped scope and keep current-law claims under review. Historical v0.1 packets retain their five-member verification and return `LEGACY_CONTEXT_ABSENT`. Verification requires well-formed digests and bounded regular files. It checks retained file digests, historical fixture signatures under the pinned fixture public key, canonical event IDs, capsule IDs, scenario/event/capsule source bindings, receiver references and the OTel/event/capsule projections. The unsigned manifest does not establish a publisher's real-world identity. A key sent inside an untrusted packet is not an independently trusted Council key.
 
 Every run generates new ephemeral keys and records real timestamps and elapsed times. Byte-for-byte output equality between runs is not expected. Private fixture keys are never written. Compare scoped outcomes and source pins.
 

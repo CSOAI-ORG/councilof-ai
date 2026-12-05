@@ -63,7 +63,7 @@ gov = get_axis("governance", board)
 print(gov["bench"], gov["n"], gov["status"])     # bench, n and status exactly as the board carries them
 
 key = pinned_key()                                # from https://councilof.ai/.well-known/did.json
-v = verify_card(fetch_card("acf6bf03…65133a4"), key)
+v = verify_card(fetch_card("acf6bf0356123632758bf6c98c83d81c7a8392c3b111b311317c516cc65133a4"), key)
 print(v.state, v.reason)
 ```
 

@@ -74,10 +74,24 @@ LIC_FIX = {
     "gspc-own-models-measured": "cc-by-4.0",   # apache-2.0 on GSPC measurement rows
     "gspc-hf-model-census": "cc-by-4.0",       # apache-2.0 on data; build_census.py stays Apache-2.0 (note)
     "index-presence": "other",                 # mixed: CSOAI files CC-BY-4.0, registry copy keeps upstream terms
+    # GSPC banks (test-set audit 2026-11-20, finding 7): the front matter has said cc0-1.0 since the 9 Nov
+    # migration while the card text (this block, written by L5) says "Licence: CC-BY-4.0" and
+    # cite-block-registry.json records cc-by-4.0. Without a decision here apply() follows the front matter and
+    # would rewrite the card text to CC0 on its next run. gspc-gov is not listed: its registry `source` record
+    # (CC BY 4.0 upstream items, C-2026-1120-02) already sets cc-by-4.0.
+    "gspc-agi": "cc-by-4.0",
+    "gspc-art5": "cc-by-4.0",
+    "gspc-asi": "cc-by-4.0",
+    "gspc-care": "cc-by-4.0",
+    "gspc-mcp": "cc-by-4.0",
+    "gspc-oss": "cc-by-4.0",
+    "gspc-prv": "cc-by-4.0",
+    "gspc-swarm": "cc-by-4.0",
 }
 
 LIC_NOTE = {
     "gspc-hf-model-census": "\n## Licence note\n\nThe data files (models.jsonl, manifest.jsonl) are CC-BY-4.0. The script build_census.py is code and is Apache-2.0.\n",
+    "gspc-care": "\n## Licence note\n\nThe data files in this repository are CC-BY-4.0, as the card states. The Apache-2.0 LICENSE file covers the Python scripts care_battery.py and care_gate_eval.py.\n",
     "index-presence": "\n## Licence note\n\nFiles written by CSOAI in this repository (the measurement JSON files and PRESENCE-BOARD.md) are CC-BY-4.0, the licence councilof.ai states for its data. `2026-09-22/mcp-registry-servers.jsonl` is a verbatim copy of third-party MCP registry records; it keeps the terms of its upstream source and is not relicensed by CSOAI.\n",
 }
 
@@ -123,9 +137,11 @@ def title_of(fm, body, name):
 # address on the card itself; the block above carried neither, so 117 of 131 public cards failed on it.
 # A card whose own body already carries this heading (outside the block) keeps its own text; the block then
 # omits the section, so no card shows it twice.
+# Contact (2026-11-20): contact@csoai.org, the one mailbox councilof.ai names on /, /contact/, /about/,
+# /dispute/ and llms.txt. The cards named nicholas@csoai.org (human-journey audit D7).
 OBJ_HEADING = "## Objections, contact and corrections"
 OBJ_TEXT = ("To object to a row, ask for a re-check, request a correction or ask for a record to be withdrawn, "
-            "email **nicholas@csoai.org** or use the appeals and dispute route at https://councilof.ai/dispute/. "
+            "email **contact@csoai.org** or use the appeals and dispute route at https://councilof.ai/dispute/. "
             "Corrections are listed in the corrections ledger at https://councilof.ai/api/corrections, with what "
             "changed and when. CSOAI Ltd (company no. 16939677, England and Wales) is the accountable publisher.")
 
@@ -208,7 +224,7 @@ def block(name, title, year, lic, doi, key=None, objections=True, source=None):
         lic_line = (f"Licence: {LIC_LABEL.get(lic, lic)}, the licence of the source's data, which governs this derived "
                     f"dataset. Credit the source's authors, {who} (arXiv:{source['arxiv']}), and Council of AI, "
                     "CSOAI Ltd (16939677), https://councilof.ai.")
-        cite_part = [f"The items are derived from the {source['name']} (see {SRC_HEADING[3:]}, above). "
+        cite_part = [f"{source.get('cite_scope', 'The items')} are derived from the {source['name']} (see {SRC_HEADING[3:]}, above). "
                      "Cite its paper, as its authors ask:", "",
                      f"{who}. *{source['title']}*. arXiv:{source['arxiv']}, {source['year']}. {source['paper']}", "",
                      "```bibtex", *source["bibtex"], "```", "", "To cite this derived dataset:", "", *cite_part]

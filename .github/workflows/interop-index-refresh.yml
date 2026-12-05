@@ -72,32 +72,44 @@ jobs:
       # comparing them would report a change when nothing about the corpus moved, and the estate
       # would publish a pull request that changed nothing.
 
-      - name: Has the measurement moved?
+      - name: Has the board or corpus moved?
         id: moved
         run: |
-          # GitHub runs a `run:` block with `bash -e`, so a non-zero exit ABORTS the step.
-          # The measurement's exit code IS its result — 0 aligned, 1 drifted, 2 unmeasurable —
-          # so it must be CAPTURED, not fatal. (This workflow failed its own first run for
-          # exactly this reason, which is the estate's own lesson applied to its own gate.)
-          set -uo pipefail
-          set +e
-          python3 scripts/build-interop-file-index.py --check public/interop public/interop/file-index.json scripts/deploy-exclusions.json
-          rc=$?
-          set -e
-          if [ "$rc" -eq 2 ]; then
-            echo "::error::the interop index could not be measured at all (the corpus or the exclusions file is unreadable). The index is not being kept current."
-            exit 1
-          fi
-          echo "changed=$rc" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          # The board citation producer binds the exact commit response, not only
+          # its counts. Refresh it before measuring the corpus it changes.
+          cite_rc=0
+          node scripts/surface/rebind-board-cites.mjs --check || cite_rc=$?
+          case "$cite_rc" in
+            0) ;;
+            1) node scripts/surface/rebind-board-cites.mjs ;;
+            *) echo "::error::Board citations could not be checked ($cite_rc)"; exit 1 ;;
+          esac
+          # A source-tree measurement must not pick up an old served build.
+          served_root="$RUNNER_TEMP/interop-index-no-build"
+          test ! -e "$served_root"
+          index_rc=0
+          python3 scripts/build-interop-file-index.py --check public/interop public/interop/file-index.json scripts/deploy-exclusions.json --served-root "$served_root" || index_rc=$?
+          case "$index_rc" in
+            0|1) ;;
+            *) echo "::error::Interop corpus could not be checked ($index_rc)"; exit 1 ;;
+          esac
+          changed=0
+          if [ "$cite_rc" -eq 1 ] || [ "$index_rc" -eq 1 ]; then changed=1; fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Re-measure the corpus and the llms views that quote it
         if: steps.moved.outputs.changed == '1'
         run: |
           set -euo pipefail
-          python3 scripts/build-interop-file-index.py public/interop public/interop/file-index.json scripts/deploy-exclusions.json "$GITHUB_SHA"
-          # The llms views quote the index's as_of, so they are regenerated with it. They are a PAIR:
-          # a moved index with a stale llms view would publish an as_of that no file holds.
+          served_root="$RUNNER_TEMP/interop-index-no-build"
+          test ! -e "$served_root"
+          python3 scripts/build-interop-file-index.py public/interop public/interop/file-index.json scripts/deploy-exclusions.json "$(git rev-parse HEAD)" --served-root "$served_root"
           node scripts/llms-txt.mjs
+          # The citations, index and derived views must agree before staging.
+          node scripts/surface/rebind-board-cites.mjs --check
+          python3 scripts/build-interop-file-index.py --check public/interop public/interop/file-index.json scripts/deploy-exclusions.json --served-root "$served_root"
+          node scripts/llms-txt.mjs --check
 
       - name: land the measurement (via PR — master is GH006-protected)
         if: steps.moved.outputs.changed == '1'
@@ -108,6 +120,7 @@ jobs:
           git config user.name "csoai-interop-index"
           git config user.email "index@csoai.org"
           git add public/interop/file-index.json public/llms.txt public/llms-full.txt
+          git add public/interop/gspc-one.json public/publisher-health.json public/owm/v0.1/latest.json
           if git diff --cached --quiet; then
             echo "no measurement change — nothing to land"
             exit 0

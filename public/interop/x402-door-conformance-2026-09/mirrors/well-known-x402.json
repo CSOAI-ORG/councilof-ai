@@ -546,7 +546,7 @@
       "method": "GET",
       "url": "https://councilof.ai/api/rwa/evidence?asset=RLUSD",
       "paid_for": "issuance",
-      "free_preview": "https://councilof.ai/api/rwa/evidence?asset=<symbol>&preview=1",
+      "free_preview": "https://councilof.ai/api/rwa/evidence?asset=RLUSD&preview=1",
       "description": "RWA asset evidence: one signed card of one XRPL issued asset's on-ledger state, read live per request. Reads the AccountRoot flags, Domain, the two-way xrp-ledger.toml check and the gateway obligation, each raw fetch hashed. States: PROBED, UNCHECKABLE (an unreachable source is never a failure) or UNMEASURED. Free unsigned preview; verification is free.",
       "accepts": [
         {
@@ -602,7 +602,7 @@
       "method": "GET",
       "url": "https://councilof.ai/api/wrapper?id=usdc.e:arbitrum",
       "paid_for": "issuance",
-      "free_preview": "https://councilof.ai/api/wrapper?id=<wrapped-symbol:chain>&preview=1",
+      "free_preview": "https://councilof.ai/api/wrapper?id=usdc.e:arbitrum&preview=1",
       "description": "Wrapped-asset parity evidence: one signed card of one bridged or wrapped token pair, read live from public RPC. Reads the wrapped totalSupply and the origin-chain bridge-escrow balance at finalized blocks whose hash a second RPC operator confirmed, raw reads hashed. States: ESCROW_PARITY_READ, UNCHECKABLE_NATIVE_ISSUANCE, INDEXED_CUSTODIAL or UNMEASURED. UNMEASURED answers 200 preview-only and is never sold. Free preview; verification is free.",
       "accepts": [
         {
@@ -942,7 +942,7 @@
       "url": "https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png",
       "paid_for": "assembly",
       "free_preview": "https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png&preview=1",
-      "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+      "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
       "accepts": [
         {
           "scheme": "exact",
@@ -970,7 +970,7 @@
             "fresh_compute_excluded": true
           },
           "resource": "https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png",
-          "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+          "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
           "mimeType": "application/json"
         }
       ],
@@ -980,7 +980,7 @@
           "network": "base",
           "maxAmountRequired": "20000",
           "resource": "https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png",
-          "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+          "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
           "mimeType": "application/json",
           "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
           "maxTimeoutSeconds": 300,
@@ -3458,6 +3458,56 @@
               "object",
               "null"
             ]
+          },
+          "freshness": {
+            "type": "object",
+            "description": "Signed census timestamp age at evaluated_at, separate from signature validity or current delivery. Responses may be cached for 300 seconds; consumers needing current age re-evaluate as_of. The 27-hour display budget follows the existing daily job health window.",
+            "required": [
+              "state",
+              "evaluated_at",
+              "as_of",
+              "age_seconds",
+              "max_age_seconds",
+              "scope",
+              "current_delivery_proven"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "WITHIN_READBACK_BUDGET",
+                  "STALE",
+                  "UNCHECKABLE"
+                ]
+              },
+              "evaluated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "as_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "age_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "max_age_seconds": {
+                "const": 97200
+              },
+              "scope": {
+                "const": "SIGNED_CENSUS_TIMESTAMP_ONLY"
+              },
+              "current_delivery_proven": {
+                "const": false
+              }
+            }
           },
           "latest_unsigned_run": {
             "type": [

@@ -26,11 +26,13 @@
  * State: reg-watch-state.json (committed — the memory between runs)
  */
 
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
 import { assessFingerprint, fetchOk, EMPTY_SHA256 } from "./reg-watch-policy.mjs";
 
-// The watchlist: instrument id → { url, note }. ELI/permanent URLs only.
+// Existing instrument sources retain their ids, URLs and fingerprint history.
 const WATCH = {
   "eu-ai-act-2024-1689": {
     url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
@@ -54,6 +56,23 @@ const WATCH = {
   },
 };
 
+// Every instrument represented by the frozen anchor manifest gets a separate
+// official Cellar relationship check. The original Official Journal URLs stay intact.
+const manifest = JSON.parse(readFileSync(new URL("../public/interop/frozen-provision-hashes.json", import.meta.url), "utf8"));
+const anchorIds = Object.keys(manifest.anchors);
+if (!anchorIds.length || anchorIds.length !== manifest.provisions) {
+  throw new Error("Invalid frozen provision manifest");
+}
+const celexIds = [...new Set(anchorIds.map(id => id.split(":", 1)[0]))].sort();
+for (const celex of celexIds) {
+  if (!/^3\d{4}[A-Z]\d{4}$/.test(celex)) throw new Error("Invalid frozen instrument identifier");
+  WATCH[`cellar-celex-${celex.toLowerCase()}`] = {
+    url: `https://publications.europa.eu/resource/celex/${celex}`,
+    note: "Cellar metadata for amendments, corrections, consolidations and repeals",
+    celex,
+  };
+}
+
 const STATE_FILE = new URL("../reg-watch-state.json", import.meta.url).pathname;
 const EVENTS_DIR = new URL("../reg-watch-events/", import.meta.url).pathname;
 const INIT = process.argv.includes("--init");
@@ -61,10 +80,47 @@ const INIT = process.argv.includes("--init");
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
 /** Fingerprint = stable headers if present, else body hash with volatile bits stripped. */
-async function fingerprint(url) {
+const CELLAR_PARSER = fileURLToPath(new URL("./reg-watch-cellar.py", import.meta.url));
+
+async function cellarFingerprint(url, celex) {
+  const options = { headers: { accept: "application/rdf+xml" },
+    redirect: "manual", signal: AbortSignal.timeout(30000) };
+  let response = await fetch(url, options);
+  if (response.status === 303 || response.status === 302 || response.status === 301) {
+    const location = new URL(response.headers.get("location") ?? "", url);
+    if (location.hostname !== "publications.europa.eu" || !location.pathname.startsWith("/resource/cellar/"))
+      throw new Error("Unexpected Cellar redirect");
+    location.protocol = "https:";
+    response = await fetch(location, options);
+  }
+  if (response.status !== 200 || !response.body) throw new Error(`Cellar HTTP ${response.status}`);
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of response.body) {
+    size += chunk.length;
+    if (size > 96 * 1024 * 1024) throw new Error("Cellar notice exceeds limit");
+    chunks.push(chunk);
+  }
+  if (!size) throw new Error("Empty Cellar notice");
+  const output = execFileSync("python3", [CELLAR_PARSER, celex], {
+    input: Buffer.concat(chunks), encoding: "utf8", timeout: 5000, stdio: ["pipe", "pipe", "ignore"]
+  });
+  const relations = JSON.parse(output);
+  return { method: "cellar-relations", last_modified: "", etag: "",
+    body_sha256: sha(JSON.stringify(relations)), relations };
+}
+
+function newReferences(previous, current) {
+  const existing = new Set(previous.map(row => JSON.stringify(row)));
+  return current.filter(row => !existing.has(JSON.stringify(row)));
+}
+
+async function fingerprint({ url, celex }) {
+  if (celex) return cellarFingerprint(url, celex);
   const res = await fetch(url, {
     headers: { "user-agent": "csoai-reg-watch/0.1 (+https://councilof.ai; measurement body change-detector)" },
     redirect: "follow",
+    signal: AbortSignal.timeout(15000),
   });
   const lastMod = res.headers.get("last-modified") || "";
   const etag = res.headers.get("etag") || "";
@@ -95,13 +151,14 @@ const events = [];
 let unreachable = 0;
 let unconfirmed = 0;
 
-for (const [id, { url, note }] of Object.entries(WATCH)) {
+for (const [id, source] of Object.entries(WATCH)) {
+  const { url, note, celex } = source;
   process.stdout.write(`checking ${id} ... `);
   try {
-    const fp = await fingerprint(url);
+    const fp = await fingerprint(source);
     const prev = state.instruments[id];
-    if (!prev || INIT) {
-      state.instruments[id] = { url, note, ...fp, first_seen: prev?.first_seen ?? now, checked: now };
+    if (!prev?.body_sha256 || INIT) {
+      state.instruments[id] = { url, note, ...(celex ? { celex } : {}), ...fp, first_seen: prev?.first_seen ?? now, checked: now };
       console.log(INIT ? "initialised" : "first-seen (baseline recorded)");
       continue;
     }
@@ -110,6 +167,11 @@ for (const [id, { url, note }] of Object.entries(WATCH)) {
       const event = {
         schema: "csoai.provision-change-event/0.1",
         instrument: id,
+        ...(celex ? {
+          celex, scope: "CELLAR_RELATIONS",
+          added_references: newReferences(prev.relations ?? [], fp.relations),
+          removed_references: newReferences(fp.relations, prev.relations ?? []),
+        } : {}),
         url,
         note,
         detected_at: now,
@@ -119,8 +181,7 @@ for (const [id, { url, note }] of Object.entries(WATCH)) {
         confirmations: assessment.confirmations,
         register:
           "A detected change in the published source of a legal instrument. Detection only — " +
-          "not a legal interpretation of what changed. Later stages map the change to affected " +
-          "provisions and flip dependent state records to EXPIRED-REGULATION-CHANGED.",
+          "Review the official version and any affected provisions before changing downstream claims.",
       };
       events.push(event);
       console.log("CHANGED");
@@ -137,7 +198,8 @@ for (const [id, { url, note }] of Object.entries(WATCH)) {
   } catch (e) {
     unreachable++;
     console.log(`FETCH_FAILED (${e.message}) — state kept, not treated as a change`);
-    if (state.instruments[id]) state.instruments[id].last_error = `${now}: ${e.message}`;
+    state.instruments[id] ??= { url, note, ...(celex ? { celex } : {}) };
+    state.instruments[id].last_error = `${now}: ${e.message.split("\n", 1)[0]}`;
   }
 }
 
@@ -151,6 +213,7 @@ if (events.length) {
     console.log(`event written: ${p}`);
   }
   console.log(`\nREG-WATCH: ${events.length} provision-change event(s) detected.`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "confirmed_changes=true\n");
   process.exit(2);
 }
 console.log(`\nREG-WATCH: no changes (${unreachable} FETCH_FAILED, ${unconfirmed} UNCONFIRMED).`);

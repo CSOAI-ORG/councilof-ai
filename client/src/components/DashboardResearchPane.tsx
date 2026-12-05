@@ -1,8 +1,11 @@
+import EatResearchCommonsPanel from "./EatResearchCommonsPanel";
+import ResearchExperimentDraft from "./ResearchExperimentDraft";
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Search, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import { PaneHead } from "@/components/lobby/paneKit";
 import { researchSourceMetadata, type ResearchSourceMetadata } from "../../../scripts/research/source-metadata.mjs";
+import quotationPolicy from "../../../scripts/daily-report/holds.json";
 
 export function researchPlanUrl(hostname?: string): string {
   return hostname === "localhost" || hostname === "127.0.0.1"
@@ -50,7 +53,7 @@ type ResearchSource = {
   title: string;
   url: string;
 } & ResearchSourceMetadata;
-type ResearchPlan = {
+export type ResearchPlan = {
   axis: string;
   research_state: string;
   candidate_state: string;
@@ -122,6 +125,68 @@ export function ResearchSourceList({ sources }: { sources: ResearchSource[] }) {
   );
 }
 
+export function ResearchWatchStatus({ watch, loading, error }: {
+  watch?: ResearchReply["watch"];
+  loading: boolean;
+  error: boolean;
+}) {
+  const candidate: unknown = watch?.candidate_submission;
+  const submission = error ? "UNCHECKABLE" : loading ? "Loading…"
+    : candidate === undefined ? "not reported"
+    : typeof candidate === "string" ? candidate.trim() || "not reported" : "UNCHECKABLE";
+  return <p className="mt-1 text-[13px] leading-relaxed text-emerald-950/80" aria-live="polite">
+    {watch?.confirmation ?? "A change needs two successful observations before review."}
+    {" "}Candidate submission in this response: {submission}. A source change is not a measurement or legal conclusion.
+  </p>;
+}
+
+export function ResearchPlanCard({ plan }: { plan: ResearchPlan }) {
+  const correction = (quotationPolicy.axes as Record<string, string>)[plan.axis];
+  const hold = correction
+    ? (quotationPolicy.entries as Record<string, { why: string; limit?: string }>)[correction]
+    : undefined;
+  return (
+    <article className="rounded-2xl border border-slate-900/10 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h4 className="font-mono text-base font-semibold text-slate-950">{plan.axis}</h4>
+          <p className="mt-1 max-w-3xl text-[13px] text-slate-600">{plan.measurement.task}</p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-900">{plan.measurement.status}</span>
+          {correction && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-950">Quotation held</span>}
+          {!correction && plan.measurement.separation && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">separation {plan.measurement.separation}</span>}
+        </div>
+      </div>
+      {correction && <section aria-label={`${plan.axis} quotation hold`} className="mt-3 rounded-xl border border-amber-700/25 bg-amber-50 p-3 text-[12px] leading-relaxed text-amber-950">
+        <p className="font-semibold">Published measurement status does not clear a quotation hold.</p>
+        <p className="mt-1">Daily-report quotation policy dated {quotationPolicy.as_of}: {hold?.why ?? `Figures withheld under correction ${correction}.`}</p>
+        {hold?.limit && <p className="mt-1">{hold.limit}</p>}
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <a href="/api/corrections" className="font-semibold underline underline-offset-4">Read correction {correction}</a>
+          <a href={`/api/gspc?axis=${encodeURIComponent(plan.axis)}`} className="underline underline-offset-4">Read the published measurement record</a>
+        </p>
+      </section>}
+      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-slate-600">
+        <div><dt className="inline font-semibold">Rows: </dt><dd className="inline">{correction ? "withheld from quotation" : plan.measurement.n ?? "not reported"}</dd></div>
+        <div><dt className="inline font-semibold">Measured: </dt><dd className="inline">{measuredWhen(plan.measurement.measurement_time)}</dd></div>
+        <div><dt className="inline font-semibold">Kind: </dt><dd className="inline">{plan.measurement.kind}</dd></div>
+      </dl>
+      <p className="mt-4 text-sm font-medium leading-relaxed text-slate-900">{plan.continuous_question}</p>
+      <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${plan.axis} compound semantics`}>
+        {plan.compound_semantics.map((semantic) => <li key={semantic} className="rounded-md bg-slate-100 px-2 py-1 text-[11px] text-slate-700">{semantic}</li>)}
+      </ul>
+      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <section className="rounded-xl bg-slate-50 p-3"><h5 className="text-xs font-semibold text-slate-900">{correction ? "Implementation under correction" : "Already implemented"}</h5><p className="mt-1 text-[12px] leading-relaxed text-slate-700">{correction ? "The implementation summary is held from quotation. Review the published record and correction for its scope and limitations." : plan.implementation.present}</p></section>
+        <section className="rounded-xl bg-amber-50 p-3"><h5 className="text-xs font-semibold text-amber-950">Still needed</h5><p className="mt-1 text-[12px] leading-relaxed text-amber-950/85">{plan.implementation.missing}</p></section>
+        <section className="rounded-xl bg-emerald-50 p-3"><h5 className="text-xs font-semibold text-emerald-950">Safe autonomous action</h5><p className="mt-1 text-[12px] leading-relaxed text-emerald-950/85">{plan.safe_autonomous_action}</p></section>
+        <section className="rounded-xl border border-slate-200 p-3"><h5 className="text-xs font-semibold text-slate-900">Required human gate</h5><p className="mt-1 text-[12px] leading-relaxed text-slate-700">{plan.human_gate}</p></section>
+      </div>
+      <ResearchSourceList sources={plan.sources} />
+    </article>
+  );
+}
+
 export default function DashboardResearchPane() {
   const [reply, setReply] = useState<ResearchReply | null>(null);
   const [error, setError] = useState("");
@@ -189,10 +254,7 @@ export default function DashboardResearchPane() {
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-800" aria-hidden="true" />
           <div>
             <h3 className="text-sm font-semibold text-emerald-950">Monitoring stops at an unsigned review request</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-emerald-950/80">
-              {reply?.watch?.confirmation ?? "A change needs two successful observations before review."}
-              {" "}Candidate submission: {reply?.watch?.candidate_submission ?? "NONE"}. A source change is not a measurement or legal conclusion.
-            </p>
+            <ResearchWatchStatus watch={reply?.watch} loading={!reply && !error} error={!!error} />
           </div>
         </div>
         <ol className="mt-4 grid gap-2 text-[12px] text-slate-700 sm:grid-cols-5">
@@ -201,6 +263,11 @@ export default function DashboardResearchPane() {
           ))}
         </ol>
       </section>
+
+      <div className="mt-6 rounded-2xl bg-emerald-950">
+        <EatResearchCommonsPanel />
+      </div>
+      <ResearchExperimentDraft />
 
       <section aria-label="Public incident source coverage" className="mt-6 rounded-2xl border border-slate-900/10 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -257,7 +324,7 @@ export default function DashboardResearchPane() {
         <div>
           <h3 className="text-lg font-semibold text-slate-950">Measured-axis research registry</h3>
           <p className="mt-1 text-[12px] text-slate-600" aria-live="polite">
-            {reply ? `${reply.measured_axis_count ?? reply.plans?.length ?? 0} measured axes · semantics ${reply.semantics_version ?? "unversioned"} · showing ${plans.length}` : "Reading the live research plan…"}
+            {reply ? `${reply.measured_axis_count ?? reply.plans?.length ?? 0} measured axes · semantics ${reply.semantics_version ?? "unversioned"} · showing ${plans.length}` : error ? "Research plan unavailable" : "Reading the live research plan…"}
           </p>
         </div>
         <label className="relative block w-full max-w-sm">
@@ -271,36 +338,7 @@ export default function DashboardResearchPane() {
       {!reply && !error && <p role="status" className="mt-5 rounded-xl border bg-white p-4 text-sm text-slate-600">Reading <code>GET /api/research-plan</code>…</p>}
 
       <div className="mt-5 space-y-4">
-        {plans.map((plan) => (
-          <article key={plan.axis} className="rounded-2xl border border-slate-900/10 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h4 className="font-mono text-base font-semibold text-slate-950">{plan.axis}</h4>
-                <p className="mt-1 max-w-3xl text-[13px] text-slate-600">{plan.measurement.task}</p>
-              </div>
-              <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-900">{plan.measurement.status}</span>
-                {plan.measurement.separation && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">separation {plan.measurement.separation}</span>}
-              </div>
-            </div>
-            <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-slate-600">
-              <div><dt className="inline font-semibold">Rows: </dt><dd className="inline">{plan.measurement.n ?? "not applicable"}</dd></div>
-              <div><dt className="inline font-semibold">Measured: </dt><dd className="inline">{measuredWhen(plan.measurement.measurement_time)}</dd></div>
-              <div><dt className="inline font-semibold">Kind: </dt><dd className="inline">{plan.measurement.kind}</dd></div>
-            </dl>
-            <p className="mt-4 text-sm font-medium leading-relaxed text-slate-900">{plan.continuous_question}</p>
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${plan.axis} compound semantics`}>
-              {plan.compound_semantics.map((semantic) => <li key={semantic} className="rounded-md bg-slate-100 px-2 py-1 text-[11px] text-slate-700">{semantic}</li>)}
-            </ul>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <section className="rounded-xl bg-slate-50 p-3"><h5 className="text-xs font-semibold text-slate-900">Already implemented</h5><p className="mt-1 text-[12px] leading-relaxed text-slate-700">{plan.implementation.present}</p></section>
-              <section className="rounded-xl bg-amber-50 p-3"><h5 className="text-xs font-semibold text-amber-950">Still needed</h5><p className="mt-1 text-[12px] leading-relaxed text-amber-950/85">{plan.implementation.missing}</p></section>
-              <section className="rounded-xl bg-emerald-50 p-3"><h5 className="text-xs font-semibold text-emerald-950">Safe autonomous action</h5><p className="mt-1 text-[12px] leading-relaxed text-emerald-950/85">{plan.safe_autonomous_action}</p></section>
-              <section className="rounded-xl border border-slate-200 p-3"><h5 className="text-xs font-semibold text-slate-900">Required human gate</h5><p className="mt-1 text-[12px] leading-relaxed text-slate-700">{plan.human_gate}</p></section>
-            </div>
-            <ResearchSourceList sources={plan.sources} />
-          </article>
-        ))}
+        {plans.map((plan) => <ResearchPlanCard key={plan.axis} plan={plan} />)}
       </div>
       {reply && plans.length === 0 && <p className="mt-5 rounded-xl border bg-white p-5 text-sm text-slate-600">No measured research axis matches this filter.</p>}
       <nav aria-label="Research context" className="mt-6 flex flex-wrap gap-4 text-sm">

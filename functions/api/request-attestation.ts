@@ -1,5 +1,5 @@
 import { bookkeepingBudget, postSettlementStore, postObservationState } from "./_bookkeeping_budget";
-import { recordPaidResponse } from "./_x402_delivery_record";
+import { markPaidUndeliveredResponse, recordPaidResponse } from "./_x402_delivery_record";
 /**
  * GET /api/request-attestation — Tier 1: commission a signed card for a subject (× optional axis).
  *
@@ -506,7 +506,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // the settlement receipt the x402 spec says to echo. The failure is now an explicit state and
     // the payment receipt travels with it, so a settled-but-undelivered request is a recorded,
     // checkable outcome — never a silent partial.
-    return json(
+    return markPaidUndeliveredResponse(json(
       {
         schema: "csoai.request-attestation/0.2",
         error: "uncheckable",
@@ -515,11 +515,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         settle: { network: payment.settlement?.network || null, transaction: tx, payer: payment.settlement?.payer || null },
         reserve_state: reserve.read ? "READ" : "UNCHECKABLE",
         deliverable_state: "INCOMPLETE_ISSUANCE_FAILED",
-        note: "Payment settled; the commission receipt could not be issued. The x-payment-response header carries the settlement receipt. Re-request issues the commission; measurement never depends on a payment.",
+        note: "Payment settled; the commission receipt could not be issued. The x-payment-response header carries the settlement receipt. Preserve the original settlement receipt and reconcile the transaction with CSOAI before any reissue; do not automatically retry or pay again. Measurement never depends on a payment.",
       },
       500,
-      payment.paymentResponse ? { "x-payment-response": payment.paymentResponse } : {},
-    );
+    ), true, payment.paymentResponse);
   }
   const card = cardV0({
     surface: "ras.commission",
@@ -558,7 +557,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       }
     } catch {
       // A failed/timed-out put may still commit. Do not serve an enqueued:true card or pay again.
-      return json({
+      return markPaidUndeliveredResponse(json({
         schema: "csoai.request-attestation/0.2", state: "SETTLED_COMMISSION_ENQUEUE_UNCONFIRMED",
         error: "commission enqueue could not be confirmed", enqueued: env.REVENUE_KV ? null : false,
         queue_state: env.REVENUE_KV ? "UNKNOWN" : "UNAVAILABLE", queue_ref,
@@ -566,7 +565,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         settle: { network: payment.settlement?.network || null, transaction: tx, payer: payment.settlement?.payer || null },
         deliverable_state: "INCOMPLETE_QUEUE_UNCONFIRMED",
         note: "Payment settled. The queue write is unconfirmed and may commit later. Check the original payment and commission queue before any further action; do not repeat payment.",
-      }, 500, payment.paymentResponse ? { "x-payment-response": payment.paymentResponse } : {});
+      }, 500), true, payment.paymentResponse);
     } finally {
       enqueueBudget.clear();
     }

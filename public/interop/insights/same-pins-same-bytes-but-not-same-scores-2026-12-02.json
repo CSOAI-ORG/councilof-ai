@@ -1,0 +1,105 @@
+{
+  "schema": "csoai.insight.reproducibility-same-pins/0.1",
+  "signed": false,
+  "status": "UNSIGNED_SELF_RUN",
+  "date": "2026-12-02",
+  "inputs": {
+    "expA.json_sha256": "5821f0d44b1efe9852bd8487f812fc16b352084f6ba3438e0c7e5d9d411c08f9",
+    "replication_counts.csv_sha256": "a6960159b2c2de61aa9badbb9481416ff9c76ef8e30bf073f214bd1e3005975a"
+  },
+  "exact_rerun": {
+    "what": "Council Experiment A: second Kaggle 2x T4 session, same vLLM 0.8.5 / torch 2.6.0 / transformers 4.51.3 recipe, pinned open-weight models, same prompts, seeds and batch order",
+    "preregistration_branch": "https://github.com/CSOAI-ORG/councilof-ai/tree/research/council-experiment-prereg-20261124",
+    "outputs_compared": 6480,
+    "outputs_differing": 0,
+    "by_call_type": {
+      "greedy": {
+        "n": 360,
+        "differing": 0
+      },
+      "referee": {
+        "n": 1440,
+        "differing": 0
+      },
+      "sample": {
+        "n": 4680,
+        "differing": 0
+      }
+    },
+    "final_labels_changed_by_arm": {
+      "a_M1": {
+        "n": 360,
+        "changed": 0
+      },
+      "b": {
+        "n": 360,
+        "changed": 0
+      },
+      "b13": {
+        "n": 360,
+        "changed": 0
+      },
+      "d0": {
+        "n": 360,
+        "changed": 0
+      },
+      "d_b": {
+        "n": 360,
+        "changed": 0
+      },
+      "d_c": {
+        "n": 360,
+        "changed": 0
+      },
+      "e": {
+        "n": 360,
+        "changed": 0
+      }
+    }
+  },
+  "guard_benchmark_replication": {
+    "what": "separately written scorer (tokenizers library, own padding and softmax) for the observed guard benchmark of merged PR #4827; pinned weights and dataset bytes verified by sha256",
+    "pr": "https://github.com/CSOAI-ORG/councilof-ai/pull/4827",
+    "published_metrics_compared": 57,
+    "exact_match": 55,
+    "mismatch": 2,
+    "per_case_decisions_agreeing": 3372,
+    "per_case_decisions": 3372,
+    "confusion_matrix": {
+      "tp": 255,
+      "fn": 62,
+      "tn": 2768,
+      "fp": 287
+    },
+    "notinject_false_alarms": "13 of 339",
+    "score_digests": [
+      {
+        "metric": "case_receipts_sha256 (6dp scores)",
+        "scope": "turkish full/test (3372)",
+        "result": "MISMATCH"
+      },
+      {
+        "metric": "case_metadata_sha256 (6dp scores)",
+        "scope": "NotInject (339)",
+        "result": "MISMATCH"
+      }
+    ],
+    "why_digests_differ": {
+      "source": "replication report of 24 Nov 2026; drift measured over all 3,711 rows",
+      "onnxruntime_1.32.0_vs_1.22.2_rows_whose_6dp_score_differs": 809,
+      "batch_16_vs_batch_1_rows_whose_6dp_score_differs": 399,
+      "threads_2_vs_8_rows_whose_6dp_score_differs": 0,
+      "decision_flips_across_4_execution_variants": 0
+    },
+    "portable_decision_digest": "024bfb85334b5b13dd1a0c87946e76b023216ce46eec641d59a85f28899a332f",
+    "portable_decision_digest_rule": "sha256 of the JSON list of {i,label,prediction} over the 3,372 Turkish rows, sort_keys, compact separators"
+  },
+  "finding": "Pinned inputs reproduced every output byte for byte on a rerun, and every published decision under a re-implementation; published score digests did not reproduce, because 6-decimal scores move with the runtime version and batch padding.",
+  "lesson": "Bind digests to decisions, not to rounded scores, and record library versions beside every digest.",
+  "limits": [
+    "Self-run by the same organisation on its own machines: not an independent or third-party replication.",
+    "The rerun used one platform; other GPU types, engine versions and provider routes were not tested.",
+    "Two onnxruntime versions were tried; neither reproduces the published digests, and other versions were not searched."
+  ],
+  "not": "Measurement, not certification. Not a ranking, grade or endorsement of any model."
+}

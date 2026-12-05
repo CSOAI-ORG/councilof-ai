@@ -20,12 +20,14 @@ beforeEach(() => { Object.values(widgets).forEach((spy) => spy.mockClear()); });
 
 describe("site chrome is the same on the home page as on every other route", () => {
   // Owner, 2026-11-16: the home page carries the same footer as /about/ and every other public page.
-  // Until then "/" rendered a shorter footer: three essentials groups, the directory folded into a
-  // <details>, and none of the evidence rows or the trust row.
+  // Owner, 30 Nov 2026: keep the footer shared, but make the figures compact and fold the long public records.
   it("renders the home page footer exactly as on every other public page", () => {
     const home = renderAt("/", <Footer />);
     expect(home).toBe(renderAt("/methodology/", <Footer />));
-    expect(home).not.toContain("<details");
+    expect(home).toContain('data-testid="footer-public-records"');
+    expect(home).toContain("Registrations, participation and public records");
+    expect(home.indexOf('data-footer-widget="stats"')).toBeLessThan(home.indexOf("<details"));
+    expect(home.indexOf('data-testid="footer-trust-row"')).toBeGreaterThan(home.indexOf("</details>"));
     expect(home).toContain("Reference frameworks");
     expect(home).toContain('data-testid="footer-trust-row"');
     for (const href of ["/root.json", "/feeds/records.xml", "/.well-known/did.json", "/corrections/", "/.well-known/security.txt", "/terms-of-service/"]) {
@@ -45,7 +47,8 @@ describe("site chrome is the same on the home page as on every other route", () 
 
   it("preserves the existing footer widgets and directory on other public pages", () => {
     const html = renderAt("/methodology/", <Footer />);
-    expect(html).not.toContain("<details");
+    expect(html).toContain('data-testid="footer-public-records"');
+    expect(html).toContain("Registrations, participation and public records");
     Object.values(widgets).forEach((spy) => expect(spy).toHaveBeenCalledOnce());
     expect(html).toContain("Reference frameworks");
     expect(html).toContain('href="/terms-of-service/"');
@@ -60,14 +63,14 @@ describe("site chrome is the same on the home page as on every other route", () 
     expect(html).toContain('data-testid="ask-launcher"');
     expect(html).toContain('data-testid="palette-launcher"');
     expect(html).toContain('data-testid="header-council-os"');
-    expect(html.match(/data-testid="header-book-measurement"/g)).toHaveLength(1);
-    expect(html).toMatch(/<a[^>]*href="\/assess\/"[^>]*data-testid="header-book-measurement"/);
+    expect(html.match(/data-testid="header-discuss-measurement"/g)).toHaveLength(1);
+    expect(html).toMatch(/<a[^>]*href="\/contact\/\?arm=run"[^>]*data-testid="header-discuss-measurement"/);
   });
 
   it("keeps the established dropdown navigation and measurement enquiry on other routes", () => {
     const html = renderAt("/methodology/", <Header />);
     expect(html).toContain("data-nav-trigger=");
-    expect(html).toContain('data-testid="header-book-measurement"');
+    expect(html).toContain('data-testid="header-discuss-measurement"');
     expect(html).not.toContain('href="/#how-it-works"');
   });
 });

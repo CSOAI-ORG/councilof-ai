@@ -61,8 +61,8 @@ const CHECKLIST: {
     art: "good practice",
     t: "Evidence-keeping",
     law: "Article 50 does not spell out an evidence duty, but enforcement will ask one question: prove the disclosure was in place on a given date. A claim without an artefact is half a compliance story.",
-    us: "The surface registry lives in source control, every change to it is a commit, and a guard in the release gate fails the build if a surface starts calling a model without being registered and noticed. The public decision chain is recomputable in your browser.",
-    link: { href: "/gspc-verify", label: "Recompute the chain →" },
+    us: "The surface registry lives in source control, every change to it is a commit, and a guard in the release gate fails the build if a surface starts calling a model without being registered and noticed. The signed-record verifier checks record integrity and signatures. It does not establish decision-chain replay, current board admission or a fresh measurement.",
+    link: { href: "/gspc-verify", label: "Verify a signed record →" },
   },
 ];
 
@@ -167,7 +167,7 @@ export default function Article50() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href="/ai-transparency" className="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-black text-[#03110b] hover:bg-emerald-400">Our Article 50 self-conformance record →</a>
-            <a href="/gspc-verify" className="rounded-xl border border-emerald-500/30 px-5 py-2.5 text-sm font-semibold text-emerald-100 hover:bg-white/5">Recompute our chain →</a>
+            <a href="/gspc-verify" className="rounded-xl border border-emerald-500/30 px-5 py-2.5 text-sm font-semibold text-emerald-100 hover:bg-white/5">Verify a signed record →</a>
           </div>
         </div>
 

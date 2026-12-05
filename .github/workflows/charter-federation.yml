@@ -9,6 +9,9 @@ on:
       - "council-os/working-group-tracker.json"
       - "public/.well-known/constitutional-harness.json"
       - "public/interop/frozen-provision-hashes.json"
+      - "public/interop/frozen-provision-sources-v1.jsonl"
+      - "scripts/mechanism/verify_frozen_sources.py"
+      - "scripts/mechanism/normaliser_v1.py"
       - "public/mechanism/coverage.json"
       - ".github/workflows/charter-federation.yml"
   push:
@@ -20,6 +23,9 @@ on:
       - "council-os/working-group-tracker.json"
       - "public/.well-known/constitutional-harness.json"
       - "public/interop/frozen-provision-hashes.json"
+      - "public/interop/frozen-provision-sources-v1.jsonl"
+      - "scripts/mechanism/verify_frozen_sources.py"
+      - "scripts/mechanism/normaliser_v1.py"
       - "public/mechanism/coverage.json"
       - ".github/workflows/charter-federation.yml"
   workflow_dispatch:

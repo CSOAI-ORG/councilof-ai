@@ -327,6 +327,7 @@ const Glossary = lazy(() => import("./pages/Glossary"));
 const ReadinessAssessment = lazy(() => import("./pages/ReadinessAssessment"));
 const IndustrySolutions = lazy(() => import("./pages/IndustrySolutions"));
 const Traction = lazy(() => import("./pages/Traction"));
+const Investors = lazy(() => import("./pages/Investors"));
 const ComparisonPage = lazy(() => import("./pages/ComparisonPage"));
 const ROICalculator = lazy(() => import("./pages/ROICalculator"));
 const Integrations = lazy(() => import("./pages/Integrations"));
@@ -902,6 +903,7 @@ function AppShell() {
                   <Route path="/blog/we-attack-ourselves-every-night">{() => <BlogPost slug="we-attack-ourselves-every-night" />}</Route>
                   <Route path="/blog/owasp-asi-ten-of-ten">{() => <BlogPost slug="owasp-asi-ten-of-ten" />}</Route>
                   <Route path="/blog/the-leaderboard-illusion-is-real">{() => <BlogPost slug="the-leaderboard-illusion-is-real" />}</Route>
+                  <Route path="/blog/measurement-capsules-checking-a-corrected-source">{() => <BlogPost slug="measurement-capsules-checking-a-corrected-source" />}</Route>
                   <Route path="/blog/:slug" component={ContentReviewNotice} />
                   <Route path="/models" component={ModelRegistry} />
                   <Route path="/framework-catalog" component={FrameworkCatalog} />
@@ -1167,6 +1169,7 @@ function AppShell() {
                   <Route path="/trust-center" component={ContentReviewNotice} />
                   <Route path="/security" component={ContentReviewNotice} />
                   <Route path="/traction" component={Traction} />
+                  <Route path="/investors" component={Investors} />
                   <Route path="/comparison" component={ComparisonPage} />
                   <Route path="/roi-calculator" component={ROICalculator} />
                   <Route path="/roi" component={ROICalculator} />

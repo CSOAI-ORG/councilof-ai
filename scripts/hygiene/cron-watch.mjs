@@ -11,7 +11,7 @@
  *
  * For each repo it knows about, it lists the registered workflows, takes the ones that
  * declare a `schedule:`, and reads each workflow's most recent run whose event was
- * `schedule`. Any scheduled workflow whose last scheduled run is older than the staleness
+ * `schedule`. Any scheduled workflow whose last scheduled run is older than its staleness
  * budget is reported. One issue holds the current offenders (title-searched, so it
  * updates instead of spamming); when the list is empty it does nothing.
  *
@@ -20,7 +20,7 @@
  *        [--selftest] (offline; proves both directions of the watch, no network)
  */
 import { execFileSync } from "node:child_process";
-import { classifyRuns, sweepIsClear, selftest } from "./cron-watch-plan.mjs";
+import { classifyRuns, scheduleBudgetHours, sweepIsClear, selftest } from "./cron-watch-plan.mjs";
 
 const args = process.argv.slice(2);
 const val = (flag, dflt) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : dflt; };
@@ -84,7 +84,7 @@ for (const repo of REPOS) {
       unknown.push({ repo, workflow: wf.name, path: wf.path, detail: `could not read runs: ${runsError}` });
       continue;
     }
-    const verdict = classifyRuns(runs, budgetHours);
+    const verdict = classifyRuns(runs, scheduleBudgetHours(yaml, budgetHours));
     if (verdict.offender) {
       offenders.push({ repo, workflow: wf.name, path: wf.path, last_scheduled: verdict.last_scheduled, detail: verdict.detail });
     }
@@ -99,7 +99,8 @@ if (apply) {
   const existing = JSON.parse(gh(["issue", "list", "--repo", ISSUE_REPO, "--state", "open", "--search", "in:title cron-watch silently stopped", "--json", "number,title"]));
   const body =
     `Automated cron-health sweep (${new Date().toISOString()}). Scheduled workflows whose last\n` +
-    `schedule-event run exceeds ${budgetHours}h, or that have a schedule but have never fired it.\n` +
+    `schedule-event run exceeds their budget, or that have never fired on schedule.\n` +
+    `The default is ${budgetHours}h, with a longer budget for fixed weekly schedules.\n` +
     `GitHub cron silently drops under load (known since 2026-09-13); this issue is the signal.\n\n` +
     (offenders.length
       ? offenders.map((o) => `- **${o.repo}** — ${o.workflow} (\`${o.path}\`): ${o.detail}`).join("\n")

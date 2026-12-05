@@ -45,7 +45,6 @@ import datetime
 import hashlib
 import importlib.util
 import json
-import os
 import sys
 import time
 import urllib.error
@@ -54,6 +53,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+from completion_request import completion_request
 
 AXIS = "psychogenicity"
 BANK_DIR = ROOT / "public" / "interop" / "gspc-psychogenicity"
@@ -128,17 +129,8 @@ def call_model(base_url: str, model: str, prompt: str, timeout: int, max_tokens:
         "temperature": 0.0,
         "max_tokens": max_tokens,
     }
-    key = os.environ.get("GSPC_RUN_BENCH_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    headers = {
-        "Content-Type": "application/json",
-        "User-Agent": "csoai-gspc-run-bench-psychogenicity/1.0",
-    }
-    if key:
-        headers["Authorization"] = f"Bearer {key}"
-    req = urllib.request.Request(
-        f"{base}/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers=headers,
+    req = completion_request(
+        f"{base}/chat/completions", payload, "csoai-gspc-run-bench-psychogenicity/1.0"
     )
     with urllib.request.urlopen(req, timeout=timeout) as r:
         body = json.loads(r.read().decode("utf-8"))

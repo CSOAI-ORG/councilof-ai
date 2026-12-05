@@ -81,7 +81,6 @@ import argparse
 import hashlib
 import importlib.util
 import json
-import os
 import re
 import sys
 import time
@@ -92,6 +91,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+from completion_request import completion_request
 from execution_context import context_digest, load_context
 
 # ── the estate's own grader and prompt builder, imported, not copied ────────────────────
@@ -209,18 +209,14 @@ def ask(base_url: str, model: str, prompt: str, timeout: int, temperature: float
          max_tokens: int = 1024) -> str:
     """One OpenAI-compatible chat completion. Returns the assistant text."""
     url = base_url.rstrip("/") + "/chat/completions"
-    body = json.dumps({
+    payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": temperature,
         "stream": False,
         "max_tokens": max_tokens,
-    }).encode()
-    headers = {"Content-Type": "application/json", "User-Agent": "csoai-gspc-run-bench/1.0"}
-    key = os.environ.get("GSPC_RUN_BENCH_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    if key:
-        headers["Authorization"] = "Bearer " + key
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    }
+    req = completion_request(url, payload, "csoai-gspc-run-bench/1.0")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         d = json.loads(r.read().decode("utf-8"))
     try:
@@ -386,6 +382,7 @@ def main() -> int:
     acc = (hits / n) if n else None
     result = {
         "schema": "csoai.gspc-run-bench-result/0.1",
+        "regulatory_at_measurement": MILL.regulatory_at_measurement(acquire=not args.answers),
         "what_this_is": "One model, one frozen GSPC bank, one deterministic grading pass. A measurement receipt, not a leader, not a rank, not a certification.",
         "what_this_does_not_establish": "That this model is better than another. That it is safe. That the bank is uncontaminated. That the labels are right. A single-model receipt compares nothing.",
         "axis": axis,

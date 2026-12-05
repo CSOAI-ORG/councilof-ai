@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence Replay Pilot | Council of AI</title>
+  <meta name="description" content="Replay a change in a policy source, benchmark or digital-asset record. Inspect the inputs and request a scoped evidence pilot.">
+  <link rel="canonical" href="https://councilof.ai/research/evidence-replay/">
+  <style>
+    :root{color-scheme:light;--ink:#132820;--muted:#415b50;--dark:#07543b;--line:#cbded5;--pale:#eef7f1}
+    *{box-sizing:border-box} body{margin:0;background:#fff;color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+    main,header,footer{width:min(100% - 2rem,69rem);margin:auto}
+    header,footer{padding:1.25rem 0} header{border-bottom:1px solid var(--line)}
+    a{color:var(--dark);text-underline-offset:.18em} a:focus-visible{outline:3px solid #006d48;outline-offset:4px}
+    h1,h2,h3{line-height:1.12;margin:0} h1{font-size:clamp(2.4rem,6vw,4.8rem);max-width:15ch;letter-spacing:-.05em}
+    h2{font-size:clamp(1.65rem,3vw,2.4rem);letter-spacing:-.03em} h3{font-size:1.14rem}
+    p{margin:.75rem 0;color:var(--muted)} section{padding:clamp(1.6rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+    .lede{max-width:60ch;font-size:1.15rem}.links{display:flex;gap:.8rem 1.2rem;flex-wrap:wrap;align-items:center;margin-top:1.15rem}
+    .button{background:var(--dark);color:white;padding:.65rem 1rem;border-radius:.45rem;font-weight:650;text-decoration:none}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-top:1rem}
+    article{background:var(--pale);border:1px solid var(--line);border-radius:.65rem;padding:1.15rem}
+    .note{max-width:72ch}.metric{display:block;margin-bottom:.35rem;color:var(--dark);font-size:1.85rem;font-weight:700}
+  </style>
+</head>
+<body>
+  <header><a href="/">Council of AI</a></header>
+  <main>
+    <section aria-labelledby="intro">
+      <h1 id="intro">See what changed. Replay the evidence.</h1>
+      <p class="lede">Trace a change in a policy source, benchmark or digital-asset record. See which inputs changed, what the check found, and what needs a human decision.</p>
+      <div class="links">
+        <a class="button" href="/contact/?arm=pilot">Request a scoped pilot</a>
+        <a href="#evidence">Inspect the 4 December results</a>
+      </div>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Three checks you can inspect</h2>
+      <div class="grid">
+        <article>
+          <h3><span class="metric">80</span>Duplicate review triggers removed</h3>
+          <p>Across two regulatory captures, 80 requests had a new fetch time and unchanged review evidence. A separate control still queued review when an evidence digest changed.</p>
+          <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/6f7dc401067b125c471bc213e58885e15d48eef5/docs/research/source-handoff-readback-2026-12-04.md">Read the method and limitations</a>
+        </article>
+        <article>
+          <h3><span class="metric">66 / 66</span>Published aggregates reproduced</h3>
+          <p>The replay reproduced the aggregate arithmetic over 4,509 item results across 13 GSPC axes in the Council contribution to Every Eval Ever.</p>
+          <a href="https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/6f7dc401067b125c471bc213e58885e15d48eef5/docs/research/evaleval-council-aggregate-replay-2026-12-04.json">Download the per-record results</a>
+        </article>
+        <article>
+          <h3><span class="metric">2</span>XRPL sources agreed</h3>
+          <p>Two public XRP Ledger endpoints agreed on a pinned ledger header. The published delta records the network-level observation and its source hashes.</p>
+          <a href="https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/aabc436ae1ac126119f1f7c41cc735b81837f16f/docs/research/xrpl-network-header-delta-2026-12-04.json">Download the ledger delta</a>
+        </article>
+      </div>
+      <p class="note">These are scoped research results. The aggregate replay checks historical arithmetic. The ledger replay covers a public network header. The regulatory handoff proposes review work and leaves unresolved mappings on hold.</p>
+    </section>
+
+    <section aria-labelledby="pilot-title">
+      <h2 id="pilot-title">Bring one change to replay</h2>
+      <p class="note">Pick a benchmark result, public policy change or ledger observation. We can discuss a fixed-scope evidence pack with pinned inputs, a reproducible result, exceptions and a clear handoff for your reviewer.</p>
+      <div class="links">
+        <a class="button" href="/contact/?arm=pilot">Request a scoped pilot</a>
+        <a href="https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/6f7dc401067b125c471bc213e58885e15d48eef5/docs/research/source-handoff-readback-2026-12-04.json">Download the evidence summary</a>
+      </div>
+    </section>
+  </main>
+  <footer>Measurement, not certification. <a href="/gspc-verify/">Verify a published record</a>.</footer>
+</body>
+</html>

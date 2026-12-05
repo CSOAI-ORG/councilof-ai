@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 
 import build_stablecoin_promotion_queue as queue
+import build_stablecoin_readiness as readiness
+from lib.estate_sign import canonical_bytes
 
 REPO = Path(__file__).resolve().parents[1]
 INDEX_BLOB = "25a5353e58678e36595135d5eb30b0adcf29dbe6"
@@ -170,12 +172,26 @@ class StablecoinRetainedInputsTest(unittest.TestCase):
                 self.assertEqual("STAGE_REPLAYED_MEASUREMENT", row["next_action"])
 
     def test_eurq_remains_the_historical_partial_xrpl_observation(self):
+        path = REPO / readiness.CARDS_REL / "2a81dd2211a12685.json"
+        card = readiness.card_body(readiness.load(path))
+        body = {key: value for key, value in card.items() if key not in {"sha256", "sig_ed25519"}}
+        digest = hashlib.sha256(canonical_bytes(body)).hexdigest()
+        self.assertEqual("2a81dd2211a1268516fa08269e5a64dd98a10b1274f450af23c5e8ae884f36ab", digest)
+        self.assertEqual(digest, card["sha256"])
+        self.assertEqual("2026-08-28T09:06:28.399Z", card["as_of"])
+        self.assertEqual("xrpl.asset.state", card["surface"])
+        self.assertEqual("EURQ", card["payload"]["symbol"])
+
+    def test_eurq_projection_matches_the_current_qualified_xrpl_observation(self):
+        root = readiness.load(REPO / readiness.ROOT_REL)
+        rooted = readiness.rooted_xrpl_asset_measurements(REPO, set(root["card_sha256"]), list(self.index.values()))
+        path, card = rooted["274"]
         measurement = self.ready["274"]["measurement"]
-        self.assertEqual("2026-08-28T09:06:28.399Z", measurement["as_of"])
+        self.assertEqual(card["as_of"], measurement["as_of"])
         self.assertEqual("PARTIAL_ONE_CHAIN_XRPL", measurement["depth"])
         self.assertEqual(["XRPL"], measurement["measured_chains"])
         self.assertEqual("AS_OF_RECORDED_CARD", measurement["freshness"])
-        self.assertEqual(["https://councilof.ai/cards/2a81dd2211a12685.json"], measurement["evidence_urls"])
+        self.assertEqual([f"https://councilof.ai/cards/{path.name}"], measurement["evidence_urls"])
         self.assertEqual("WITHHELD_UNVERIFIED_SOURCE_LABEL", measurement["reported_fields"]["holders_state"])
         self.assertTrue(measurement["unmeasured_scope"])
         # Building a queue must not rewrite the retained source observation.

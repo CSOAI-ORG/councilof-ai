@@ -1249,7 +1249,7 @@
       "path": "/api/art50/marking-evidence",
       "method": "GET",
       "name": "Art50 marking evidence",
-      "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+      "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -3846,6 +3846,33 @@
       "source": "functions/api/include.ts"
     },
     {
+      "id": "api-institutions",
+      "kind": "http",
+      "path": "/api/institutions",
+      "method": "GET",
+      "name": "Institutions register",
+      "description": "GET /api/institutions — the dated institutions register, derived in-process from the committed artifact public/interop/institutions-register.json (schema csoai.institutions-register/0.1). Totals count the register's own rows by kind, labelled catalogued; rows are observations, never a count of customers.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.institutions/0.1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/institutions",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/institutions.ts"
+    },
+    {
       "id": "api-interop-bulk",
       "kind": "http",
       "path": "/api/interop-bulk",
@@ -5852,6 +5879,34 @@
         "unsafe_reason": "POST would write; the daily loop reads only"
       },
       "source": "functions/api/request-attestation.ts"
+    },
+    {
+      "id": "api-research-commons",
+      "kind": "http",
+      "path": "/api/research-commons",
+      "method": "GET",
+      "name": "Research commons",
+      "description": "GET /api/research-commons — read-only CouncilOS/H.I.M. consumer of the isolated EAT feed's daily source metadata.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.auto-eat.research-commons/0.1",
+        "csoai.councilos-eat-research-commons/0.1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/research-commons",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/research-commons.ts"
     },
     {
       "id": "api-research-plan",

@@ -1,0 +1,108 @@
+[
+  {
+    "jurisdiction": "EU",
+    "source": "https://eur-lex.europa.eu/content/help/search/predefined-rss.html",
+    "scope": "Official Journal discovery; resolve an official edition and provision through ELI or Cellar.",
+    "observed_at": "2026-11-30T01:49:29+00:00",
+    "http": "202",
+    "marker": "RSS",
+    "bytes_observed": 0,
+    "state": "UNCHECKABLE",
+    "sample_sha256": null,
+    "statutory_article_coverage": "UNMEASURED",
+    "alternate_observation": {
+      "source": "https://publications.europa.eu/resource/cellar/b459c07f-86fb-11f1-bf5e-01aa75ed71a1",
+      "state": "OFFICIAL_AMENDMENT_RELATION_READ",
+      "observed_at": "2026-11-30T01:50:03+00:00",
+      "observed_work": "32026R1744",
+      "amends": "32024R1689",
+      "sha256": "fc6f9171adf5513839cdf7d0bef8f0b02147660a449ad3e631a61207b3fa1dff",
+      "bytes": 403994,
+      "scope": "One outbound work relation. Text, applicability and full discovery are separate."
+    }
+  },
+  {
+    "jurisdiction": "UK",
+    "source": "https://www.legislation.gov.uk/openapi",
+    "scope": "Official effects and document API. Keep amendments, effects and revised versions separate.",
+    "observed_at": "2026-11-30T01:49:29+00:00",
+    "http": "200",
+    "marker": "Legislation Effects",
+    "bytes_observed": 13491,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "4fdaacbdedf5f96e1d5a30dd2de962171ff3a9a83b38e0f877d55911a60932c3",
+    "statutory_article_coverage": "UNMEASURED"
+  },
+  {
+    "jurisdiction": "Canada",
+    "source": "https://laws-lois.justice.gc.ca/eng/faq/",
+    "scope": "Federal consolidated law and prior versions. Separate Gazette publication and in-force status.",
+    "observed_at": "2026-11-30T01:49:30+00:00",
+    "http": "200",
+    "marker": "Justice Laws",
+    "bytes_observed": 37441,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "17d2b8900b83ed10f57a492e4566dc1586b7f54edf9b301e083dffdd1987f87d",
+    "statutory_article_coverage": "UNMEASURED"
+  },
+  {
+    "jurisdiction": "US",
+    "source": "https://www.federalregister.gov/developers/documentation/api/v1",
+    "scope": "Federal discovery and agency metadata. Resolve official publication separately through GovInfo.",
+    "observed_at": "2026-11-30T01:49:30+00:00",
+    "http": "200",
+    "marker": "Federal Register",
+    "bytes_observed": 10596,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "cf8f448dc49b0995431eaea2b6d06cc990127ef5209b9110859495f5036215d8",
+    "statutory_article_coverage": "UNMEASURED"
+  },
+  {
+    "jurisdiction": "Japan",
+    "source": "https://laws.e-gov.go.jp/api/2/swagger-ui/lawapi-v2.yaml",
+    "scope": "Versioned national-law API specification.",
+    "observed_at": "2026-11-30T01:49:30+00:00",
+    "http": "200",
+    "marker": "law_revision",
+    "bytes_observed": 125750,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "342e2760ffcafc6b43f966e4a2b1e31dc148ea85e7f0290306237d48eabc6fdc",
+    "statutory_article_coverage": "UNMEASURED"
+  },
+  {
+    "jurisdiction": "Australia",
+    "source": "https://api.prod.legislation.gov.au/swagger/v1/swagger.json",
+    "scope": "Federal register API. Keep authorised versions distinct from draft instruments.",
+    "observed_at": "2026-11-30T01:49:32+00:00",
+    "http": "200",
+    "marker": "openapi",
+    "bytes_observed": 618181,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "b8c4013123787354965f794176b18e8002d81016c6db2bfb8a4e25bda14da42b",
+    "statutory_article_coverage": "UNMEASURED"
+  },
+  {
+    "jurisdiction": "Brazil",
+    "source": "https://www.lexml.gov.br/",
+    "scope": "Discovery catalogue. Confirm exact federal enactment and edition with the issuer before use.",
+    "observed_at": "2026-11-30T01:49:32+00:00",
+    "http": "200",
+    "marker": "LexML",
+    "bytes_observed": 3968,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "7927935e5f66945ea971fedc7e74af83dd73581cb24c8ac354296add559d4a10",
+    "statutory_article_coverage": "UNMEASURED"
+  },
+  {
+    "jurisdiction": "South Africa",
+    "source": "https://www.gov.za/documents/notices",
+    "scope": "Official national notices discovery. Resolve gazette document and applicability separately.",
+    "observed_at": "2026-11-30T01:49:32+00:00",
+    "http": "200",
+    "marker": "notices",
+    "bytes_observed": 79155,
+    "state": "DISCOVERY_SURFACE_READ",
+    "sample_sha256": "bb4c8f5bfc01bc75aa9673ca5b332941b1f1ec2ef10bb43fb7e74a8e4a79efdd",
+    "statutory_article_coverage": "UNMEASURED"
+  }
+]

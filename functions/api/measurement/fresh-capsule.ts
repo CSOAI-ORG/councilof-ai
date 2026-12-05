@@ -13,7 +13,7 @@ import { recordPaidResponse } from "../_x402_delivery_record";
  *               UNCHECKABLE (with the reason) when fewer than two did. Never a verdict.
  * Nothing beyond the discovery boundary is ever sent: no tools/call, no credentials, no payment.
  *
- *   ?preview=1   free — the same measurement, unsigned and without source digests.
+ *   ?preview=1   free — the same measurement with public regulatory provenance, unsigned and without target read digests.
  *   (no header)  402 — the challenge. Priced like every per-request door (SKU request_attestation /
  *                per_request, the /api/wrapper pattern); the amount lives only in the challenge.
  *   X-PAYMENT    READ BEFORE SETTLE: the endpoint is read first; if the live read failed or fewer
@@ -41,9 +41,11 @@ import {
 import { railMode } from "../_x402_config";
 import { signPayload, canonicalBytes, sha256Hex } from "../../_lib/cardSign";
 import { DOCTRINE, normaliseEndpoint } from "../../_lib/measurementCapsule";
+import { frozenComparisonReceipt, type AssetBinding } from "../../_lib/frozenComparisonReceipt";
+import { mapBindingsFor } from "../../_lib/provisionBinding";
 import { FRESH_CAPSULE_DESCRIPTION } from "../_x402_descriptions";
 
-type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string };
+type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string };
 type Json = Record<string, unknown>;
 
 export const PATH = "/api/measurement/fresh-capsule";
@@ -63,7 +65,6 @@ const LIMITS = [
   "discovery boundary only (initialize + tools/list); tools/call, credentials and payments were never sent",
   "INCONSISTENT says two public statements disagree, not which one is true",
   "on-demand single read from one network location; not part of any signed batch until a later batch includes it",
-  "declared surfaces read: the endpoint origin's /.well-known/mcp/server-card.json and /.well-known/mcp.json only",
 ];
 // Canonical text: functions/api/x402-descriptions.json (fresh_capsule) — the one source every surface reads.
 const DESCRIPTION = FRESH_CAPSULE_DESCRIPTION;
@@ -164,10 +165,26 @@ function declares(doc: unknown): Record<Dimension, unknown> {
   };
 }
 
-export async function measure(endpoint: string, dimension: Dimension) {
+// These two first-party endpoints have separate tool declarations. Never use the
+// full-service domain card as a fallback for a tier-specific measurement.
+const COUNCIL_TIER_ENDPOINTS = new Set(["https://councilof.ai/mcp", "https://councilof.ai/mcp/free"]);
+function scopedToolsCard(doc: unknown, endpoint: string): string[] | null {
+  const card = rec(doc);
+  if (!card || !Array.isArray(card.remotes) || !card.remotes.some(r => rec(r)?.url === endpoint)) return null;
+  const advisory = rec(rec(rec(card._meta)?.["ai.councilof/server-card"])?.tools_snapshot);
+  const names = advisory?.names;
+  if (!Array.isArray(names) || !names.length || !names.every(name => typeof name === "string" && name.trim().length > 0)) return null;
+  return toolNames(names);
+}
+
+export async function measure(endpoint: string, dimension: Dimension, assets?: AssetBinding, checkOfficialAtUse = false) {
   const origin = new URL(endpoint).origin;
   const observedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-  const docs = await Promise.all([`${origin}/.well-known/mcp/server-card.json`, `${origin}/.well-known/mcp.json`].map((u) => boundedRead(u, { headers: { accept: "application/json" } })));
+  const councilTierTools = dimension === "TOOLS" && COUNCIL_TIER_ENDPOINTS.has(endpoint);
+  const declaringUrls = councilTierTools
+    ? [`${endpoint}/server-card`]
+    : [`${origin}/.well-known/mcp/server-card.json`, `${origin}/.well-known/mcp.json`];
+  const docs = await Promise.all(declaringUrls.map((u) => boundedRead(u, { headers: { accept: "application/json" } })));
   const headers = { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "csoai-fresh-capsule/0.2 (+https://councilof.ai/api/x402)" };
   const init = await boundedRead(endpoint, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: PROTOCOL_REQUESTED, capabilities: {}, clientInfo: { name: "csoai-fresh-capsule", version: "0.2" } } }) });
   const initResult = rec(rec(init.json)?.result);
@@ -185,7 +202,11 @@ export async function measure(endpoint: string, dimension: Dimension) {
   };
   const declared = docs
     .filter((r) => r.ok && r.json !== null)
-    .map((r) => ({ surface: r.url.endsWith("server-card.json") ? "server_card" : "mcp_json", url: r.url, value: declares(r.json)[dimension] }))
+    .map((r) => ({
+      surface: councilTierTools ? "endpoint_card_advisory" : r.url.endsWith("server-card.json") ? "server_card" : "mcp_json",
+      url: r.url,
+      value: councilTierTools ? scopedToolsCard(r.json, endpoint) : declares(r.json)[dimension],
+    }))
     .filter((d) => d.value !== null && !(Array.isArray(d.value) && d.value.length === 0 && dimension === "PROTOCOL"));
   const liveValue = live[dimension];
   const speaking = [...declared.map((d) => d.surface), ...(liveValue !== null ? ["live"] : [])];
@@ -209,6 +230,9 @@ export async function measure(endpoint: string, dimension: Dimension) {
     state = allAgree ? "CONSISTENT" : "INCONSISTENT";
   }
   const reads = [...docs, init, ...(list ? [list] : [])];
+  const regulatory = await frozenComparisonReceipt(
+    assets, new Date().toISOString(), mapBindingsFor("contract_parity", KIND), checkOfficialAtUse && state !== "UNCHECKABLE",
+  );
   const capsule: Json = {
     schema: SCHEMA,
     kind: KIND,
@@ -217,16 +241,25 @@ export async function measure(endpoint: string, dimension: Dimension) {
     declared: { declared },
     observed: {
       observed: liveValue,
+      regulatory_context: regulatory.receipt,
       live_read: { protocol_version_requested: PROTOCOL_REQUESTED, protocol_version: live.PROTOCOL, server_version: live.VERSION, n_tools: Array.isArray(live.TOOLS) ? (live.TOOLS as string[]).length : null, initialize_status: init.status, tools_list_status: list?.status ?? null },
     },
     differential: { surfaces_speaking: speaking, ...(reason ? { reason } : {}) },
-    sources: Object.fromEntries(reads.filter((r) => r.sha256).map((r, i) => [`read_${i}_sha256`, r.sha256])),
+    sources: {
+      ...Object.fromEntries(reads.filter((r) => r.sha256).map((r, i) => [`read_${i}_sha256`, r.sha256])),
+      regulatory_context_sha256: regulatory.sha256,
+    },
     measurement_state: state,
     authority_state: AUTHORITY,
     effect_reference: null,
     observed_at: observedAt,
     correction_pointer: null,
-    limitations: LIMITS,
+    limitations: [
+      ...LIMITS,
+      councilTierTools
+        ? "Declared surface: the exact endpoint card's publisher advisory; not independent evidence or permission to invoke a tool"
+        : "declared surfaces read: the endpoint origin's /.well-known/mcp/server-card.json and /.well-known/mcp.json only",
+    ],
   };
   capsule.capsule_id = await sha256Hex(canonicalBytes(capsule));
   return { capsule, reads: reads.map((r) => ({ url: r.url, status: r.status, sha256: r.sha256, ...(r.error ? { error: r.error } : {}) })) };
@@ -260,11 +293,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   }
   if (why) return bad();
 
-  const { capsule, reads } = await measure(endpoint!, dimension);
+  const { capsule, reads } = await measure(endpoint!, dimension, env.ASSETS, true);
   const state = capsule.measurement_state as string;
   if (preview) {
     const { sources: _s, ...shown } = capsule;
-    return json({ schema: SCHEMA, kind: "preview", doctrine: DOCTRINE, capsule: { ...shown, preview: true, preview_note: "unsigned preview — no source digests, no signature. The paid capsule carries both; its capsule_id covers the digests, so this preview's id is withheld.", capsule_id: null }, buy: { resource: resourceUrl, how: "GET the resource → 402 → pay accepts[] (x402) → retry with X-PAYMENT", catalog: `${origin}/api/x402` }, rail: railMode(env) });
+    return json({ schema: SCHEMA, kind: "preview", doctrine: DOCTRINE, capsule: { ...shown, preview: true, preview_note: "unsigned preview with public regulatory provenance; target read digests and capsule id are supplied in the full measurement.", capsule_id: null }, buy: { resource: resourceUrl, how: "GET the resource → 402 → pay accepts[] (x402) → retry with X-PAYMENT", catalog: `${origin}/api/x402` }, rail: railMode(env) });
   }
   // READ BEFORE SETTLE: charge only for a measurement where two or more surfaces spoke.
   if (state === "UNCHECKABLE") {

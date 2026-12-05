@@ -5,8 +5,10 @@
     maintenance_due.py run   --data DIR --tools DIR [--register URL|FILE] [--no-upload] [--confirm-gap S]
     maintenance_due.py selftest
 
-WHERE IT RUNS. Inside the existing daily claim-watch job on the always-on Oracle host (cron 50 7 * * *,
-~/lanes/claim-watch-20260928/run.sh), after the pulse-verity watch. Before 2026-09-29 published
+WHERE IT RUNS. From 2026-11-22: .github/workflows/claim-maintenance-rechecks.yml (cron 50 7 * * *), which
+restores the published ledger first and stops if it cannot. Until 2026-10-25 (the last run, 08:00:22Z) it ran
+inside the daily claim-watch job on the always-on Oracle host (~/lanes/claim-watch-20260928/run.sh), after
+the pulse-verity watch; that host stopped running it and the day-30 check due 2026-10-28 was not run. Before 2026-09-29 published
 registries were re-read by a second job, scripts/pod-loops/claim-watch-measure.sh, on the 3090
 pod's scheduler (weekly, Mondays 09:20Z). That scheduler was stopped on 28 Sep, so the reads the
 register still lists as SCHEDULED for 2026-09-28T09:20Z did not happen. One scheduler now owns
@@ -234,10 +236,21 @@ def build_latest(rows: list[dict], outcomes: list[dict], today: str, run_at: str
     last = latest_outcomes(outcomes)
     checks = []
     for r in rows:
-        o = last.get(key(r)) or {}
+        o = last.get(key(r), {})
+        correction_status = o.get("correction_status", "NONE")
+        claim_work = None
+        if o:
+            candidate_prefix, _, candidate_ids = (correction_status or "").partition(" ")
+            claim_work = {
+                "confirmed_source_changes": len(o.get("claims_changed") or []),
+                "failed_reads_to_retry": len(o.get("claims_fetch_failed") or []),
+                "unconfirmed_reads_to_retry": len(o.get("claims_unconfirmed") or []),
+                "review_candidate_ids": list(dict.fromkeys(candidate_ids.split())) if candidate_prefix == "CANDIDATE" else [],
+            }
         checks.append({"registry_id": r["registry_id"], "check": r["check"], "due": r["due"],
                        "outcome": state_of(r, last, today), "producer_outcome": o.get("outcome"), "checked_at": o.get("checked_at"),
-                       "row_sha256": o.get("row_sha256"), "correction_status": o.get("correction_status", "NONE")})
+                       "row_sha256": o.get("row_sha256"), "correction_status": correction_status,
+                       "claim_work": claim_work})
     counts: dict[str, int] = {}
     for c in checks:
         counts[c["outcome"]] = counts.get(c["outcome"], 0) + 1

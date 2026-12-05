@@ -140,6 +140,9 @@ art["comparison_with_parent"] = {
                   "note": "SELF rows are never in n and never added to third-party counts."},
 }
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "packages", "venturi-capsule"))
+import card_regulatory_screen
+art["regulatory_at_artifact_build"] = card_regulatory_screen.new_observation()
 apath = os.path.join(RUN, NAME + ".json")
 with open(apath, "w") as fh:
     json.dump(art, fh, indent=1, sort_keys=False)
