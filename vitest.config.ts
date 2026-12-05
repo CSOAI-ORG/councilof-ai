@@ -101,6 +101,8 @@ export const NODE_TEST_FILES = [
   'scripts/experiments/gspc-dataset-mutation-probe.node-test.mjs',
   'scripts/measurements/gspc-evidence-engine-index.node-test.mjs',
   'scripts/measurements/gspc-trusted-run.node-test.mjs',
+  // Versioned receipt-gap controls use node:test and are excluded from Vitest.
+  'scripts/hitl/receipt-gap-bank-v2.test.mjs',
   // Claim-bounded proof cards use the same standalone node:test runner.
   'scripts/pilot/render-approval-proof-card.test.mjs',
   // 2026-11-02: seven more node:test files that no gate ran. mcp/gspc-server/wired-tools was
