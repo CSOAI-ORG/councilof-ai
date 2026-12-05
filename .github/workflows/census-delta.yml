@@ -109,6 +109,7 @@ jobs:
         id: land
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }}  # SNAPSHOT_PR_TOKEN: a PR opened with it fires pull_request checks; GITHUB_TOKEN cannot
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           # Use GitHub's linked bot identity so the commit is attributable to the
@@ -129,11 +130,16 @@ jobs:
             exit 0
           fi
           STAMP=$(date -u +%Y-%m-%dT%H%MZ)
-          BR="census/delta-${STAMP}"
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Every run rewrites the same five paths, so the tree is the latest run (mode latest).
+          BR="census/delta-rolling"
           git checkout -b "$BR"
           git commit -m "census-delta: counts-only register, n_measured=0 (${STAMP})"
-          git push origin "HEAD:$BR"
-          URL=$(gh pr create --base master --head "$BR" \
+          URL=$(bash .github/scripts/rolling-pr.sh land --branch "$BR" --mode latest \
             --title "census-delta: counts-only register, n_measured=0 (${STAMP})" \
             --body "Six-hour overlapping Hub API delta (not a cumulative total, probe, or mill). \`mode=delta\`, \`overlap_hours=6\`, and the source window are explicit. \`n_measured=0\`. Never \`listings.jsonl\`. 22-axis counts + org register under \`public/interop/hf-census/\`. A listing is DISCOVERED, not a grade.")
           # GITHUB_TOKEN pushes deliberately do not emit pull_request events. Dispatch
