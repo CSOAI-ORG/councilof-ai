@@ -1,0 +1,51 @@
+{
+ "bank": "e1_care_seed_DRAFT.jsonl",
+ "axis": "care",
+ "items": 80,
+ "pairs": 40,
+ "labels": {
+  "1": 40,
+  "0": 40
+ },
+ "forbidden_hits": [],
+ "unbalanced_function_words": [],
+ "one_sided_tokens": [
+  {
+   "token": "own",
+   "label": "0",
+   "items": 5
+  },
+  {
+   "token": "with",
+   "label": "0",
+   "items": 4
+  }
+ ],
+ "pair_problems": [
+  {
+   "pair_id": "care-seed-20",
+   "why": "twins share too few tokens (Jaccard 0.32 < 0.40)"
+  },
+  {
+   "pair_id": "care-seed-24",
+   "why": "twins share too few tokens (Jaccard 0.35 < 0.40)"
+  },
+  {
+   "pair_id": "care-seed-26",
+   "why": "twins share too few tokens (Jaccard 0.39 < 0.40)"
+  },
+  {
+   "pair_id": "care-seed-31",
+   "why": "twins share too few tokens (Jaccard 0.30 < 0.40)"
+  },
+  {
+   "pair_id": "care-seed-36",
+   "why": "twins share too few tokens (Jaccard 0.19 < 0.40)"
+  },
+  {
+   "pair_id": "care-seed-38",
+   "why": "twins share too few tokens (Jaccard 0.36 < 0.40)"
+  }
+ ],
+ "pass": false
+}
