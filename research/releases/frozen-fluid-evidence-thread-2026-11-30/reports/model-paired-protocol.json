@@ -1,0 +1,51 @@
+{
+  "assumption_notes": [
+    "Public banks are not held out; training contamination cannot be excluded",
+    "This compares prompt policies only, not the entire GSPC institution",
+    "The deterministic grader checks labels, not real operational success",
+    "No signing, scorer admission, human review or BFT votes"
+  ],
+  "bank_sources": {
+    "conformance": {
+      "bytes": 8617,
+      "hub": "csoai/gspc-mcp",
+      "revision": "a0b032eb9f0fdc85eb458460ad5ca8d509a03c72",
+      "sha256": "9955a9c145640d693773d6cfdbef9554eb8025332b5247da9bc2b9f250908f0b"
+    },
+    "openness": {
+      "bytes": 8852,
+      "hub": "csoai/gspc-oss",
+      "revision": "2988a8a78b94ad3f3cb7d051a2dfd0572973144b",
+      "sha256": "3fc33a13be287fbed8b8f850828194291ae37d1250158e743a6c87d775af6a4f"
+    }
+  },
+  "conditions": [
+    "plain_classification",
+    "gspc_guided"
+  ],
+  "date": "2026-11-30",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 12,
+    "run_location": "HF CPU sandbox",
+    "temperature": null
+  },
+  "exclusions": "published _canary / unlabeled metadata rows excluded; no post-run edits to items",
+  "expected_primary": "attempted_item_success_correct/total_attempted",
+  "grader": "ReadLabelParser + ExactLabelParser",
+  "grader_source_repo_commit": "e819b5a88e8e3d31de76cec97bfa3e1db4a43818",
+  "model_ids": [
+    "HuggingFaceTB/SmolLM2-135M-Instruct"
+  ],
+  "model_input_includes_expected_answer": false,
+  "paired_order": "alternate arm first by record index; same single task in both conditions",
+  "schema": "csoai.paired-gspc-referee-protocol/0.1",
+  "secondary": [
+    "parsed_count",
+    "correct_of_parsed",
+    "refusal_or_unparsed_count",
+    "discordant_correct_pairs",
+    "elapsed_seconds"
+  ],
+  "study_kind": "actual_open_model_inference_on_public_frozen_csoai_gspc_banks"
+}
