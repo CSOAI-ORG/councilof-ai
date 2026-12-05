@@ -1,6 +1,6 @@
 {
   "kind": "csoai.public-external-evidence/0.1",
-  "reviewed_at": "2026-12-02",
+  "reviewed_at": "2026-12-05",
   "source_schema": "csoai.external-use-review/0.1",
   "qualification": "OWNER_REVIEWED_SOURCE_ONLY",
   "not_a_census": true,
@@ -269,7 +269,7 @@
       "title": "Folio uses the board in a company-research interface",
       "event": "Source commit: 2026-10-24",
       "summary": "Folio publishes a server-side board reader and a panel that links measurements to their source.",
-      "detail": "Council replayed the published reader with a frozen December board. Its five-row overview and all 34 individually requested axis names and statuses were reproduced. An unknown axis produced an argument error.",
+      "detail": "Council replayed the published reader with a frozen December board. Its five-row overview and all 34 individually requested axis names and statuses were reproduced. An unknown axis produced an argument error. On 5 December the Council replay preserved the board source URL for all 34 requests. The structured rows omitted all 22 available dataset URLs and all 18 available limitations.",
       "boundary": "No deployment, customer identity or paid use was verified.",
       "revision": "551f7db408f5e78f0b9216f9a0b3dc36eb7efa93",
       "sources": [
@@ -280,6 +280,10 @@
         {
           "label": "Display panel",
           "href": "https://github.com/Shriniwas410/2026-Fall-MSAI-630-Project/blob/551f7db408f5e78f0b9216f9a0b3dc36eb7efa93/web/src/components/Panels.jsx"
+        },
+        {
+          "label": "Inspect the 5 December field comparison",
+          "href": "https://github.com/CSOAI-ORG/councilof-ai/tree/d7f7426ca83beccd32ac16263c452dbd414a51b9/docs/standards/osaia-safe-reverification/managed-receiver-20261205"
         }
       ],
       "stage": "EXTERNAL_IMPLEMENTATION",
@@ -296,7 +300,7 @@
       "title": "Aura-core implements a read-only GSPC route",
       "event": "Source commit: 2026-09-15",
       "summary": "The SKYGRID project in MVPuknowme/Aura-core merged a route that checks the board schema and prevents execution.",
-      "detail": "Council replayed the pinned reader against the December board. It accepted the schema and returned no axis rows for the full-board request. A schema-only fixture also passed the reader check.",
+      "detail": "Council replayed the pinned reader against the December board. It accepted the schema and returned no axis rows for the full-board request. A schema-only fixture also passed the reader check. On 5 December all 34 individual responses from the Council included the requested row. The reader marked each read verified and returned zero axis objects. Its projection expects a singular axis field while the upstream response carries an axes array.",
       "boundary": "No affiliation with an aviation company, production traffic or purchase was established.",
       "revision": "c6b0ee5384970e435067afe4a709fe4957dec3d2",
       "sources": [
@@ -307,6 +311,10 @@
         {
           "label": "Pinned reader",
           "href": "https://github.com/MVPuknowme/Aura-core/blob/b8c474970df9b5436f5ece265c999d9d8d0ebbec/api/skygrid/gspc.mjs"
+        },
+        {
+          "label": "Inspect the 5 December field comparison",
+          "href": "https://github.com/CSOAI-ORG/councilof-ai/tree/d7f7426ca83beccd32ac16263c452dbd414a51b9/docs/standards/osaia-safe-reverification/managed-receiver-20261205"
         }
       ],
       "stage": "EXTERNAL_IMPLEMENTATION",
