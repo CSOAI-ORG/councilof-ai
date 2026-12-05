@@ -1,5 +1,27 @@
 # @csoai/x402
 
+## Compare two captures before relying on a new offer
+
+Use a copy of this package that includes the comparator. Run the command against two retained JSON files, ordered from earlier to later.
+
+```sh
+csoai-x402-compare before.json after.json
+```
+
+From the package checkout, `node bin/compare-captures.mjs before.json after.json` runs the same command. Each file contains one object with these fields.
+
+| Field | Saved value |
+| --- | --- |
+| `url` | Exact request URL. Both captures must name the same URL. |
+| `observedAt` | Acquisition time in UTC, ending in `Z`, with optional milliseconds. The second capture must be later. |
+| `status` | Integer HTTP status or null if the request produced no response. |
+| `paymentRequired` | Raw Base64 `PAYMENT-REQUIRED` header string, or null. |
+| `body` | Raw response body text, or null. Use null for both response fields when status is null. |
+
+The command prints JSON. `SAME_CORE_TERMS` and `CORE_TERMS_CHANGED` exit with code 0. Changes list exact prior and current values by option index and field path. `REVIEW_REQUIRED` exits with code 2 and gives reasons, including incomparable URLs or times, unavailable challenges and conflicts between a header and its body. An invalid input file or invocation exits with code 1. A valid header-only offer can be compared. The result records missing body corroboration separately.
+
+Applications can import `compareSavedChallenges(before, after)` from `@csoai/x402/compare-challenges`. The comparison covers the six required header terms in advertised order at the two supplied observation times. Attribution of the capture time, optional extensions, subsequent changes, fulfillment and receipts each require separate evidence.
+
 ## Read a saved payment challenge
 
 `@csoai/x402/challenge-observation` reads a captured HTTP exchange and returns a `csoai.x402-challenge-observation/0.1` record. The module performs its work locally using standard ES modules, `atob` and `TextDecoder`.
