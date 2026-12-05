@@ -1,0 +1,97 @@
+{
+  "all_global_regulation_covered": false,
+  "as_of": "2026-12-02",
+  "covered_jurisdictions": [
+    "UK",
+    "US-FEDERAL",
+    "US-NY"
+  ],
+  "individual_issuer_applicability_established": false,
+  "legal_compliance_issued": false,
+  "live_http_capture": {
+    "as_of": "2026-12-02",
+    "final_rule_applicability": "NOT_DETERMINED",
+    "global_compliance_established": false,
+    "qualified_source_count": 1,
+    "schema": "csoai.rwa-regulatory-source-readback/0.1",
+    "sources": [
+      {
+        "bytes": 52934,
+        "http_status": 200,
+        "id": "nydfs-usd-stablecoin-guidance-2022",
+        "observed_sha256": "68f1a75804e0af0d5b29b0186701bbe5f4ff0b29e83cbeda73a529b04976acd2",
+        "state": "SOURCE_DRIFT_REVIEW_REQUIRED"
+      },
+      {
+        "http_status": 403,
+        "id": "nydfs-part-202-proposal-2026",
+        "state": "UNCHECKABLE_OFFICIAL_SOURCE_RESPONSE"
+      },
+      {
+        "bytes": 1530078,
+        "http_status": 200,
+        "id": "occ-final-genius-2026",
+        "observed_sha256": "d067c2a5231b64fea56a1c0917e20ffe0b878bcaeb3d4dd7e09a64e82de1da6f",
+        "state": "PINNED_SOURCE_BYTES_EQUAL"
+      },
+      {
+        "bytes": 192055,
+        "http_status": 200,
+        "id": "fca-crypto-regime-2027",
+        "observed_sha256": "f623595f2f2c56591a2a94e7e86cebefe0c3744786c0abc8b1d92a706986ed8c",
+        "state": "SOURCE_DRIFT_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  "no_automatic_corrections": true,
+  "nydfs_proposal_source_qualified": false,
+  "owner_review_required": true,
+  "schema": "csoai.rwa-regulatory-status-asof/0.1",
+  "source_count": 4,
+  "source_rows": [
+    {
+      "captured_http_status": 200,
+      "id": "nydfs-usd-stablecoin-guidance-2022",
+      "jurisdiction": "US-NY",
+      "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+      "publication_date": "2022-06-08",
+      "reported_effective_date": null,
+      "source_sha256": "be68811207608f32fb40f27302ccc77b9b72c2895e1efc87d0a309dd0d1ca5b0",
+      "source_type": "ISSUED_AGENCY_GUIDANCE",
+      "state": "ISSUED_GUIDANCE_CURRENT_APPLICABILITY_NEEDS_LEGAL_REVIEW"
+    },
+    {
+      "captured_http_status": 403,
+      "id": "nydfs-part-202-proposal-2026",
+      "jurisdiction": "US-NY",
+      "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+      "publication_date": "2026-06-09",
+      "reported_effective_date": null,
+      "source_sha256": null,
+      "source_type": "PROPOSED_RULE",
+      "state": "UNAVAILABLE_PROPOSAL_NOT_A_CURRENT_RULE"
+    },
+    {
+      "captured_http_status": 200,
+      "id": "occ-final-genius-2026",
+      "jurisdiction": "US-FEDERAL",
+      "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+      "publication_date": "2026-10-23",
+      "reported_effective_date": "2027-01-18",
+      "source_sha256": "d067c2a5231b64fea56a1c0917e20ffe0b878bcaeb3d4dd7e09a64e82de1da6f",
+      "source_type": "PUBLISHED_FINAL_RULE_FUTURE_EFFECTIVE",
+      "state": "PUBLISHED_FUTURE_EFFECTIVE_NOT_CURRENT"
+    },
+    {
+      "captured_http_status": 200,
+      "id": "fca-crypto-regime-2027",
+      "jurisdiction": "UK",
+      "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+      "publication_date": null,
+      "reported_effective_date": "2027-10-25",
+      "source_sha256": "7619362a7acf7c46d28abea7ad61ff1731fd356f9a8bf59de2b84fe8dcf261fe",
+      "source_type": "OFFICIAL_PUBLISHED_FUTURE_REGULATORY_REGIME",
+      "state": "PUBLISHED_FUTURE_EFFECTIVE_NOT_CURRENT"
+    }
+  ]
+}
