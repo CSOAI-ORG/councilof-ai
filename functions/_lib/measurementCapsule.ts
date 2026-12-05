@@ -596,7 +596,10 @@ export async function verifyCapsule(origin: string, input: unknown): Promise<Jso
   if (!index) return { ...base, ...notAvailable(m2!, `the v${v} index could not be read`) };
   // One kind may span several batches (two mill_cross_runtime batches on 2026-09-26): try each, in
   // index order, and answer for the one whose published leaves hold this id.
-  const candidates = index.batches.filter((b) => b.kind === kind);
+  // Historical operations batches group four different exact capsule kinds.
+  const historicalOperationKinds = new Set(["operations.anchor", "operations.deploy", "operations.landing", "operations.publication"]);
+  const candidates = index.batches.filter((b) => b.kind === kind ||
+    (b.adapter === "operations" && b.kind === "operations" && typeof kind === "string" && historicalOperationKinds.has(kind)));
   if (!candidates.length) return { ...base, state: "NOT_INCLUDED", reason: `no published v${v} batch carries kind ${String(kind)}`, index_signature: index.signature };
   const target = recomputed;
   let found: { batch: Json; slug: string; leaves: string[]; url: string; m: { root: string; index: number; path: ProofStep[] } } | null = null;
