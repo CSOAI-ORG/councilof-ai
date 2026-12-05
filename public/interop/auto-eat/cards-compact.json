@@ -19,17 +19,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "murphy01242/Qwen4-35B-A3B-DSpark-Bilingual-EXL3-4bpw (200)",
-    "murphy01242/Drama-3-EXL3-4.14bpw (200)",
-    "Victorized/da-capo-al-coda-lens (200)",
-    "Xinfer/Qwen4-35B-A3B-Xinfer (200)",
-    "Xinfer/Huihui-Qwen3.8-27B-abliterated-5080-Xinfer (200)",
-    "Xylolabs/Sico-GUI-9B-MLX-3bit (200)"
+    "cyttic/optionb-crnn-lc-augpre-hhdft-aug-human10bi-llmgen-50k-n1000-s43 (200)",
+    "cn-hezhu/sg15976-1205n (200)",
+    "mycometg3/Qwen4-35B-A3B-oQ8h-mtp (200)",
+    "ryaluous/silentheart1 (200)",
+    "mradermacher/Qwen4-35B-A3B-heretic-uncensored-GGUF (200)",
+    "pgodlews/uk-traffic-lights-yolo11 (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T02:21:03Z",
+  "as_of": "2026-12-05T09:03:12Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,22 +82,25 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 3,
-   "live": 3,
+   "n_probed": 10,
+   "live": 6,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "uncheckable": 4,
+   "live_fraction_of_probed": 0.6,
    "live_examples": [
-    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11649 (tokenURI resolvable)",
-    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11648 (tokenURI resolvable)",
-    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11646 (tokenURI resolvable)"
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11705 (tokenURI resolvable)",
+    "42220:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:10265 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11066 (tokenURI resolvable)",
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11662 (tokenURI resolvable)",
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11661 (tokenURI resolvable)",
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:11659 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T02:21:03Z",
+  "as_of": "2026-12-05T09:03:12Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -116,25 +119,25 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 7,
-   "live": 7,
+   "n_probed": 8,
+   "live": 8,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "r9CXVGEGE9wXRvpQSL2LiEY1qVMD6rVFyc (exists)",
-    "rGH4WSUUnD18r673WhvDeeo98uGtZzop66 (exists)",
-    "rwqxEDGJYu2ot1Q91cke2jtMyZkDBdXrnN (exists)",
-    "rnt8PbBFT7idcLyj9PNgxjZi9Z1RiRX3QL (exists)",
-    "rNGTod5no8QgTD7r9iFWAeSTARM1C8cYm8 (exists)",
-    "r33SNW2rSBkXGmn84FSKSY4RG4FJ7fUVhk (exists)"
+    "rPg17FfJ8YYvrnASVUzeTXqUwBzMffTYFp (exists)",
+    "rawMTWphfwj52apazA9r3fMBxUw2NmM5TN (exists)",
+    "rfastpmKCw1rELAZJ6kwmu7ox64nBW7miH (exists)",
+    "rJ9uHNf9dWAopA3ym8N349fBXcdJie1Sa3 (exists)",
+    "rLDyWWMqcQGFE731nifikRgsQLhyfYr2wt (exists)",
+    "r9BKHnhpKSphgBGVDLJQRxWXqJNPDQnkme (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T02:21:03Z",
+  "as_of": "2026-12-05T09:03:12Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -161,17 +164,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "TYTYZhu/NeuroFlow-Voice-v5-Demo (200)",
-    "toxicdreamsnederland/n8n-vs-zapier-tco-and-idempotency-studio (200)",
-    "toxicdreamsnederland/sql-migration-lock-and-index-linter (200)",
-    "toxicdreamsnederland/llm-token-cost-finops-calculator (200)",
-    "luispisco/telco-retention-edsb (200)",
-    "toxicdreamsnederland/wcag-22-eaa-accessibility-auditor (200)"
+    "roskosmos19/sentiment-radar (200)",
+    "prom-server/prom-server (200)",
+    "Abdisayimov/comment-analytics-multilabel (200)",
+    "utech-hcmus/studylens (200)",
+    "Nawaz24/TokenizerStudio (200)",
+    "iambatinusak/qwen-27b-api (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-05T02:21:03Z",
+  "as_of": "2026-12-05T09:03:12Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
