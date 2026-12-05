@@ -31,6 +31,9 @@ describe("traction public-truth contract", () => {
   it("connects public evidence to a runnable example and a scoped pilot draft", () => {
     const html = renderToStaticMarkup(createElement(Router, { ssrPath: "/traction", children: createElement(Traction) }));
     expect(html).toContain("independent-verifier-trial.md#recompute-a-capsule-batch-offline");
+    expect(html).toContain('id="receiver-replay"');
+    expect(html).toContain('href="/interop/receiver-replay-2026-12-05.zip"');
+    expect(html).toContain('discussions/5230#discussioncomment-20152022');
     expect(html).toContain('href="/pilots/agent-authority/membership/"');
     expect(html).toContain('href="/contact/?arm=pilot&amp;source=traction"');
 
