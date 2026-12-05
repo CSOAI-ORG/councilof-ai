@@ -125,6 +125,8 @@ jobs:
           node-version: "20"
       - name: Regulatory corpus watch selftest (offline)
         run: node --test scripts/reg-watch-coverage.node-test.mjs scripts/reg-watch-impact.node-test.mjs
+      - name: Regulation transport selftest (offline)
+        run: node --test scripts/reg-watch-fetch.node-test.mjs
       - name: Run the detector
         id: watch
         run: |

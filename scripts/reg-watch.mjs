@@ -30,7 +30,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
-import { assessFingerprint, fetchOk, EMPTY_SHA256 } from "./reg-watch-policy.mjs";
+import { assessFingerprint, fetchOk, EMPTY_SHA256, boundedRegulationRead } from "./reg-watch-policy.mjs";
 
 // Existing instrument sources retain their ids, URLs and fingerprint history.
 const WATCH = {
@@ -117,18 +117,12 @@ function newReferences(previous, current) {
 
 async function fingerprint({ url, celex }) {
   if (celex) return cellarFingerprint(url, celex);
-  const res = await fetch(url, {
-    headers: { "user-agent": "csoai-reg-watch/0.1 (+https://councilof.ai; measurement body change-detector)" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(15000),
-  });
-  const lastMod = res.headers.get("last-modified") || "";
-  const etag = res.headers.get("etag") || "";
-  let body = await res.text();
+  const { status, lastMod, etag, body: responseBody } = await boundedRegulationRead(url);
+  let body = responseBody;
   // fetch_ok gate (harness-router winner): 2xx AND a non-empty body whose sha256 is not the empty-string hash.
   const rawSha = sha(body);
-  if (!fetchOk({ status: res.status, bodyLength: body.length, bodySha256: rawSha })) {
-    throw new Error(`FETCH_FAILED (HTTP ${res.status}, ${body.length} bytes${rawSha === EMPTY_SHA256 ? ", empty-body hash" : ""})`);
+  if (!fetchOk({ status, bodyLength: body.length, bodySha256: rawSha })) {
+    throw new Error(`FETCH_FAILED (HTTP ${status}, ${body.length} bytes${rawSha === EMPTY_SHA256 ? ", empty-body hash" : ""})`);
   }
   // Strip volatile chrome: session tokens, dates-now, nonces (best-effort, conservative).
   body = body
