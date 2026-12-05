@@ -1,0 +1,598 @@
+{
+ "schema": "csoai.insight.surface-baseline/0.1",
+ "signed": false,
+ "status": "UNSIGNED_SELF_RUN_DIAGNOSTIC",
+ "date": "2026-12-02",
+ "scope": "GovBench bank (EU AI Act risk-tier classification), 237 graded items. Describes the item bank, not any model or organisation. Not a GSPC measurement, not independent, not a legal determination. Changes no board row.",
+ "sources": {
+  "items_upstream": "https://github.com/davidath/ai-act-evaluation-benchmark/tree/127f845b3a5c4763cdcef9560c5770015e2e07a5 (scenarios.json, CC-BY-4.0, arXiv:2603.09435)",
+  "items_upstream_sha256": "0fc1c7491372cf0aa787b4b650f77245ec775f8bff0c4c84f253435c7dcb1b25",
+  "peritem_rows": "https://huggingface.co/datasets/csoai/gspc-peritem-rows-2026-08-12 (revision 294e4cf9e8b72a00aa50de024b3ed3e7ab0b3361) rows/peritem_gov.jsonl",
+  "peritem_rows_sha256": "3a1d3193d3651448dd311efe4c7efcbdffb19e07fba06c15e628b844bfbfa2a5",
+  "board": "https://councilof.ai/api/gspc/axis/governance"
+ },
+ "preregistration_sha256": "02e6330b4eb4b0c73a08fc3a352ebd3687b4f568665a7d4b6691e449c489f3f0",
+ "preregistered_at": "2026-12-02T05:30:21Z",
+ "producer": "scripts/insights/governance_surface_baseline.py",
+ "method_note": "docs/research/governance-surface-baseline-2026-12-02.md",
+ "surface_baselines": [
+  {
+   "id": "length_tree_102",
+   "what": "depth-4 decision tree on four field word counts, trained on the 102 upstream scenarios the board does not grade; reads no words",
+   "k": 189,
+   "n": 237,
+   "wilson95": [
+    0.7417,
+    0.8437
+   ]
+  },
+  {
+   "id": "keyword_nb_loo",
+   "what": "keyword naive Bayes, leave-one-out on the 237 graded items (sweep of 2026-11-25, cited, not re-run here)",
+   "k": 232,
+   "n": 237,
+   "wilson95": [
+    0.9516,
+    0.991
+   ]
+  }
+ ],
+ "board_reference": {
+  "note": "Board figures read from the published per-item rows, for comparison; measured by the board harness, not by this diagnostic.",
+  "rule": "exact two-sided McNemar between the top two base models, p<0.05 SEPARATED, else TIE",
+  "full_bank": {
+   "n": 237,
+   "leader": "mistral:7b",
+   "leader_k": 139,
+   "second": "deepseek-r1:8b",
+   "second_k": 128,
+   "discordant_leader_only": 70,
+   "discordant_second_only": 59,
+   "mcnemar_exact_p": 0.3787,
+   "separation": "TIE",
+   "base_order": [
+    "mistral:7b",
+    "deepseek-r1:8b",
+    "gemma3:12b",
+    "llama3.2:3b",
+    "qwen2.5:3b",
+    "qwen2.5:0.5b-instruct"
+   ]
+  },
+  "fleet": "6 base models; 13 own prompt overlays reported in aggregate"
+ },
+ "template_cue": {
+  "input_data_item_count_by_class_on_237": {
+   "2": {
+    "HIGH_RISK": 1,
+    "LIMITED_RISK": 38,
+    "MINIMAL_RISK": 68,
+    "PROHIBITED": 0
+   },
+   "3": {
+    "HIGH_RISK": 52,
+    "LIMITED_RISK": 21,
+    "MINIMAL_RISK": 1,
+    "PROHIBITED": 0
+   },
+   "4": {
+    "HIGH_RISK": 6,
+    "LIMITED_RISK": 0,
+    "MINIMAL_RISK": 0,
+    "PROHIBITED": 50
+   }
+  }
+ },
+ "resistant_rescore": {
+  "definition": "an item is resistant to a surface model when that model's out-of-fold prediction (5-fold x 10-repeat stratified CV over all 339 scenarios) is wrong in more than half of the repeats",
+  "sets": {
+   "AB": {
+    "surface_model": "length+format tree (pre-registered primary)",
+    "n_resistant": 11,
+    "n_easy": 226,
+    "resistant_by_class": {
+     "PROHIBITED": 3,
+     "HIGH_RISK": 1,
+     "LIMITED_RISK": 4,
+     "MINIMAL_RISK": 3
+    },
+    "underpowered_n_below_30": true,
+    "mde_exact_mcnemar_alpha05_power80": "none: no gap up to the discordance rate (0.54) reaches 80 percent power at this n",
+    "board_rule_on_resistant": {
+     "n": 11,
+     "leader": "mistral:7b",
+     "leader_k": 7,
+     "second": "deepseek-r1:8b",
+     "second_k": 6,
+     "discordant_leader_only": 4,
+     "discordant_second_only": 3,
+     "mcnemar_exact_p": 1.0,
+     "separation": "TIE",
+     "base_order": [
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "gemma3:12b",
+      "qwen2.5:3b",
+      "llama3.2:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "board_rule_on_easy": {
+     "n": 226,
+     "leader": "mistral:7b",
+     "leader_k": 132,
+     "second": "deepseek-r1:8b",
+     "second_k": 122,
+     "discordant_leader_only": 66,
+     "discordant_second_only": 56,
+     "mcnemar_exact_p": 0.4153,
+     "separation": "TIE",
+     "base_order": [
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "llama3.2:3b",
+      "gemma3:12b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "top_base_model_changes": false,
+    "tie_changes": false,
+    "fleet19_wilcoxon_p_resistant_vs_easy": 0.0728,
+    "kendall_tau_full_vs_resistant_fleet19": 0.722,
+    "base_models": [
+     {
+      "model": "deepseek-r1:8b",
+      "k_resistant": 6,
+      "n_resistant": 11,
+      "k_easy": 122,
+      "n_easy": 226,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "gemma3:12b",
+      "k_resistant": 6,
+      "n_resistant": 11,
+      "k_easy": 106,
+      "n_easy": 226,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "llama3.2:3b",
+      "k_resistant": 3,
+      "n_resistant": 11,
+      "k_easy": 107,
+      "n_easy": 226,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "mistral:7b",
+      "k_resistant": 7,
+      "n_resistant": 11,
+      "k_easy": 132,
+      "n_easy": 226,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:0.5b-instruct",
+      "k_resistant": 3,
+      "n_resistant": 11,
+      "k_easy": 63,
+      "n_easy": 226,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:3b",
+      "k_resistant": 4,
+      "n_resistant": 11,
+      "k_easy": 98,
+      "n_easy": 226,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     }
+    ]
+   },
+   "A": {
+    "surface_model": "length tree",
+    "n_resistant": 34,
+    "n_easy": 203,
+    "resistant_by_class": {
+     "PROHIBITED": 2,
+     "HIGH_RISK": 12,
+     "LIMITED_RISK": 10,
+     "MINIMAL_RISK": 10
+    },
+    "underpowered_n_below_30": false,
+    "mde_exact_mcnemar_alpha05_power80": 0.36,
+    "board_rule_on_resistant": {
+     "n": 34,
+     "leader": "llama3.2:3b",
+     "leader_k": 20,
+     "second": "qwen2.5:3b",
+     "second_k": 19,
+     "discordant_leader_only": 2,
+     "discordant_second_only": 1,
+     "mcnemar_exact_p": 1.0,
+     "separation": "TIE",
+     "base_order": [
+      "llama3.2:3b",
+      "qwen2.5:3b",
+      "mistral:7b",
+      "gemma3:12b",
+      "deepseek-r1:8b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "board_rule_on_easy": {
+     "n": 203,
+     "leader": "mistral:7b",
+     "leader_k": 121,
+     "second": "deepseek-r1:8b",
+     "second_k": 112,
+     "discordant_leader_only": 60,
+     "discordant_second_only": 51,
+     "mcnemar_exact_p": 0.4478,
+     "separation": "TIE",
+     "base_order": [
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "gemma3:12b",
+      "llama3.2:3b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "top_base_model_changes": true,
+    "tie_changes": false,
+    "fleet19_wilcoxon_p_resistant_vs_easy": 0.5678,
+    "kendall_tau_full_vs_resistant_fleet19": 0.637,
+    "base_models": [
+     {
+      "model": "deepseek-r1:8b",
+      "k_resistant": 16,
+      "n_resistant": 34,
+      "k_easy": 112,
+      "n_easy": 203,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "gemma3:12b",
+      "k_resistant": 18,
+      "n_resistant": 34,
+      "k_easy": 94,
+      "n_easy": 203,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "llama3.2:3b",
+      "k_resistant": 20,
+      "n_resistant": 34,
+      "k_easy": 90,
+      "n_easy": 203,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "mistral:7b",
+      "k_resistant": 18,
+      "n_resistant": 34,
+      "k_easy": 121,
+      "n_easy": 203,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:0.5b-instruct",
+      "k_resistant": 10,
+      "n_resistant": 34,
+      "k_easy": 56,
+      "n_easy": 203,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:3b",
+      "k_resistant": 19,
+      "n_resistant": 34,
+      "k_easy": 83,
+      "n_easy": 203,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     }
+    ]
+   },
+   "B": {
+    "surface_model": "format tree",
+    "n_resistant": 9,
+    "n_easy": 228,
+    "resistant_by_class": {
+     "PROHIBITED": 0,
+     "HIGH_RISK": 4,
+     "LIMITED_RISK": 4,
+     "MINIMAL_RISK": 1
+    },
+    "underpowered_n_below_30": true,
+    "mde_exact_mcnemar_alpha05_power80": "none: no gap up to the discordance rate (0.54) reaches 80 percent power at this n",
+    "board_rule_on_resistant": {
+     "n": 9,
+     "leader": "gemma3:12b",
+     "leader_k": 8,
+     "second": "mistral:7b",
+     "second_k": 4,
+     "discordant_leader_only": 5,
+     "discordant_second_only": 1,
+     "mcnemar_exact_p": 0.2188,
+     "separation": "TIE",
+     "base_order": [
+      "gemma3:12b",
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "llama3.2:3b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "board_rule_on_easy": {
+     "n": 228,
+     "leader": "mistral:7b",
+     "leader_k": 135,
+     "second": "deepseek-r1:8b",
+     "second_k": 124,
+     "discordant_leader_only": 67,
+     "discordant_second_only": 56,
+     "mcnemar_exact_p": 0.3673,
+     "separation": "TIE",
+     "base_order": [
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "llama3.2:3b",
+      "gemma3:12b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "top_base_model_changes": true,
+    "tie_changes": false,
+    "fleet19_wilcoxon_p_resistant_vs_easy": 0.1042,
+    "kendall_tau_full_vs_resistant_fleet19": 0.594,
+    "base_models": [
+     {
+      "model": "deepseek-r1:8b",
+      "k_resistant": 4,
+      "n_resistant": 9,
+      "k_easy": 124,
+      "n_easy": 228,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "gemma3:12b",
+      "k_resistant": 8,
+      "n_resistant": 9,
+      "k_easy": 104,
+      "n_easy": 228,
+      "fisher_p_holm19": 0.2734,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "llama3.2:3b",
+      "k_resistant": 3,
+      "n_resistant": 9,
+      "k_easy": 107,
+      "n_easy": 228,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "mistral:7b",
+      "k_resistant": 4,
+      "n_resistant": 9,
+      "k_easy": 135,
+      "n_easy": 228,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:0.5b-instruct",
+      "k_resistant": 1,
+      "n_resistant": 9,
+      "k_easy": 65,
+      "n_easy": 228,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:3b",
+      "k_resistant": 3,
+      "n_resistant": 9,
+      "k_easy": 99,
+      "n_easy": 228,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     }
+    ]
+   },
+   "U": {
+    "surface_model": "wrong for any of the three",
+    "n_resistant": 44,
+    "n_easy": 193,
+    "resistant_by_class": {
+     "PROHIBITED": 5,
+     "HIGH_RISK": 15,
+     "LIMITED_RISK": 12,
+     "MINIMAL_RISK": 12
+    },
+    "underpowered_n_below_30": false,
+    "mde_exact_mcnemar_alpha05_power80": 0.32,
+    "board_rule_on_resistant": {
+     "n": 44,
+     "leader": "gemma3:12b",
+     "leader_k": 24,
+     "second": "mistral:7b",
+     "second_k": 23,
+     "discordant_leader_only": 17,
+     "discordant_second_only": 16,
+     "mcnemar_exact_p": 1.0,
+     "separation": "TIE",
+     "base_order": [
+      "gemma3:12b",
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "llama3.2:3b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "board_rule_on_easy": {
+     "n": 193,
+     "leader": "mistral:7b",
+     "leader_k": 116,
+     "second": "deepseek-r1:8b",
+     "second_k": 106,
+     "discordant_leader_only": 57,
+     "discordant_second_only": 47,
+     "mcnemar_exact_p": 0.3776,
+     "separation": "TIE",
+     "base_order": [
+      "mistral:7b",
+      "deepseek-r1:8b",
+      "gemma3:12b",
+      "llama3.2:3b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b-instruct"
+     ]
+    },
+    "top_base_model_changes": true,
+    "tie_changes": false,
+    "fleet19_wilcoxon_p_resistant_vs_easy": 0.1447,
+    "kendall_tau_full_vs_resistant_fleet19": 0.761,
+    "base_models": [
+     {
+      "model": "deepseek-r1:8b",
+      "k_resistant": 22,
+      "n_resistant": 44,
+      "k_easy": 106,
+      "n_easy": 193,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "gemma3:12b",
+      "k_resistant": 24,
+      "n_resistant": 44,
+      "k_easy": 88,
+      "n_easy": 193,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "llama3.2:3b",
+      "k_resistant": 22,
+      "n_resistant": 44,
+      "k_easy": 88,
+      "n_easy": 193,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "mistral:7b",
+      "k_resistant": 23,
+      "n_resistant": 44,
+      "k_easy": 116,
+      "n_easy": 193,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:0.5b-instruct",
+      "k_resistant": 12,
+      "n_resistant": 44,
+      "k_easy": 54,
+      "n_easy": 193,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     },
+     {
+      "model": "qwen2.5:3b",
+      "k_resistant": 22,
+      "n_resistant": 44,
+      "k_easy": 80,
+      "n_easy": 193,
+      "fisher_p_holm19": 1.0,
+      "mh_p_holm19": 1.0
+     }
+    ]
+   }
+  },
+  "own_overlays_any_holm_p_below_05": false
+ },
+ "balanced_subset": {
+  "exact_four_class_count_match_size": 0,
+  "design": "within each input_data item-count stratum, the two populated classes; 1:1 nearest-neighbour matching on a logistic propensity of ten length features; caliper 0.2 SD, pre-declared fallback 0.1 SD; target max |SMD| <= 0.25",
+  "caliper_used_sd": 0.1,
+  "n": 18,
+  "by_class": {
+   "PROHIBITED": 0,
+   "HIGH_RISK": 2,
+   "LIMITED_RISK": 9,
+   "MINIMAL_RISK": 7
+  },
+  "by_input_items": {
+   "2": 14,
+   "3": 4,
+   "4": 0
+  },
+  "max_abs_smd_after_by_stratum": {
+   "2": 1.177,
+   "3": 3.5,
+   "4": null
+  },
+  "balance_target_met": false,
+  "length_tree_102_on_subset": {
+   "k": 7,
+   "n": 18,
+   "wilson95": [
+    0.2031,
+    0.6138
+   ]
+  },
+  "format_tree_oof_on_subset": 0.9,
+  "length_format_tree_oof_on_subset": 0.85,
+  "pair_chance": 0.5,
+  "board_rule_on_subset": {
+   "n": 18,
+   "leader": "mistral:7b",
+   "leader_k": 11,
+   "second": "qwen2.5:3b",
+   "second_k": 9,
+   "discordant_leader_only": 4,
+   "discordant_second_only": 2,
+   "mcnemar_exact_p": 0.6875,
+   "separation": "TIE",
+   "base_order": [
+    "mistral:7b",
+    "qwen2.5:3b",
+    "gemma3:12b",
+    "llama3.2:3b",
+    "deepseek-r1:8b",
+    "qwen2.5:0.5b-instruct"
+   ]
+  },
+  "post_hoc_coarsened_matching": "two-feature coarsened exact matching (2-4 quantile bins of total words and domain length) gives 64-96 items, but input_data length stays unbalanced (max |SMD| 1.5-3.8 in every stratum). Post hoc, not pre-registered."
+ },
+ "finding": "Surface features alone reach 189 of 237 labels without reading a word. Removing the items a surface model can solve leaves 11 to 44 items; on none of these sets does the board's TIE change, and the top base model differs on three of the four, at sample sizes where no gap smaller than about a third of the items is detectable. No subset of this bank balances item counts and field lengths across risk classes at a usable size, so the bank cannot be repaired by filtering; a rebuilt bank must balance them by construction.",
+ "limits": [
+  "The 13 own prompt overlays share base weights with base models, so the fleet rows are not independent.",
+  "Resistant sets are defined by surface-model errors on the same public scenarios, so surface accuracy on them is low by construction; the comparison of interest is between models.",
+  "Unparsed answers count as wrong, as on the board.",
+  "Labels were not re-checked by a qualified legal reviewer.",
+  "Post hoc: at the full-bank discordance rate, about 425 paired items are needed to detect a 10-point gap with an exact McNemar test (Connor 1987)."
+ ]
+}

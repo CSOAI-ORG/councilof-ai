@@ -101,6 +101,56 @@
           "free": {
             "const": true
           },
+          "freshness": {
+            "description": "Signed census timestamp age at evaluated_at, separate from signature validity or current delivery. Responses may be cached for 300 seconds; consumers needing current age re-evaluate as_of. The 27-hour display budget follows the existing daily job health window.",
+            "properties": {
+              "age_seconds": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "as_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "current_delivery_proven": {
+                "const": false
+              },
+              "evaluated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "max_age_seconds": {
+                "const": 97200
+              },
+              "scope": {
+                "const": "SIGNED_CENSUS_TIMESTAMP_ONLY"
+              },
+              "state": {
+                "enum": [
+                  "WITHIN_READBACK_BUDGET",
+                  "STALE",
+                  "UNCHECKABLE"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "evaluated_at",
+              "as_of",
+              "age_seconds",
+              "max_age_seconds",
+              "scope",
+              "current_delivery_proven"
+            ],
+            "type": "object"
+          },
           "index": {
             "type": [
               "object",
@@ -1145,7 +1195,7 @@
             "sku_id": "art50_marking_evidence",
             "starts_at": "2026-09-11T00:00:00Z"
           },
-          "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+          "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
           "extra": {
             "decimals": 6,
             "name": "USD Coin",
@@ -1164,7 +1214,7 @@
       "accepts_v1": [
         {
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-          "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+          "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
           "extra": {
             "name": "USD Coin",
             "version": "2"
@@ -1181,7 +1231,7 @@
           "scheme": "exact"
         }
       ],
-      "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+      "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
       "free_preview": "https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/og-image.png&preview=1",
       "method": "GET",
       "paid_for": "assembly",

@@ -1,14 +1,15 @@
 {
   "schema_version": "2026-07-28",
   "name": "csoai",
-  "description": "Council of AI measurement tools exposed over MCP. Independent AI-governance measurement body — not certification, not accreditation. Live board: GET /api/gspc (quote totals.public_count).",
+  "description": "Council of AI measurement tools exposed over MCP. Independent UK AI-measurement company — not certification, not accreditation. Live board: GET /api/gspc (quote totals.public_count).",
   "servers": [
     {
       "name": "csoai-gspc-mcp",
       "display_name": "GSPC Measurement Tools",
       "url": "https://councilof.ai/mcp",
       "version": "1.5.0",
-      "stdio": "npx -y csoai-gspc-mcp@0.2.8",
+      "stdio": null,
+      "stdio_note": "npm csoai-gspc-mcp: the latest published release is 0.2.8 (published 2026-11-12T03:39:35.351Z, measured 2026-11-21) and is not marked deprecated on npm; it carries the same 54 tool names the door serves. No stdio pin is advertised: the prepared release 0.2.9 is not on npm yet (npm's latest published release is 0.2.8). Use the free door https://councilof.ai/mcp/free",
       "auth_required": false,
       "registry": {
         "name": "ai.councilof/gspc",

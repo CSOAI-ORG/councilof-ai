@@ -317,6 +317,10 @@ BIB_DOI = re.compile(r"^(\s*)doi(\s*)= \{" + re.escape(DOI) + r"\},\s*$")
 
 
 def scrub_legacy(text: str, lid: str | None, mcp_n: int | None, as_of: str) -> tuple[str, list[str]]:
+    # Undated live-board axis counts: one rule set shared with kaggle_product_cards.py (owner ruling 27 Nov 2026).
+    # Imported here, not at module top, because offline tests exec this function on its own.
+    from axis_count_scrub import DatedBlocks, scrub_line as live_count_scrub
+    dated = DatedBlocks()
     out, changes, lines = [], [], text.split("\n")
     for i, line in enumerate(lines):
         new = line
@@ -327,6 +331,11 @@ def scrub_legacy(text: str, lid: str | None, mcp_n: int | None, as_of: str) -> t
         # lid, mcp_n and as_of are kept in the signature for callers; no number is written back (see above).
         if new is line and TYPED_LID.match(line):
             new = LID_POINTER
+        in_dated_block = dated.inside(line)
+        if new is line and not in_dated_block:
+            scrubbed = live_count_scrub(line)
+            if scrubbed != line:
+                new = scrubbed
         if new is line and TYPED_MCP_ROW.match(line):
             new = MCP_POINTER
         if new is line:

@@ -41,3 +41,53 @@ def test_scrub_is_idempotent_and_never_invents_numbers():
     unread, _ = hoc.scrub_legacy(CARD, None, None, "t")
     assert unread == once  # the result never depends on a live value: nothing numeric is written
     assert "22 axes measured" not in unread and "12 tools" not in unread
+
+
+# Live-board count variants found on public Hub cards (public-surface audit PS-13/PS-14, 25 Nov 2026).
+LIVE_VARIANTS = """Live board: GET https://councilof.ai/api/gspc → 23 axes · 23 measured (23·23·0)
+Live board: GET https://councilof.ai/api/gspc → 23 axes · 23 measured
+Live board: GET https://councilof.ai/api/gspc → 22 axis · 22 measured
+- `GET https://councilof.ai/api/gspc` → 23 axes · 23 measured
+Lid: 22 axes measured · 14 model fleets · 3 public leader scores · 8 fact runs · TIE is TIE · not a certificate.
+Living board: 23 axes · 23 measured. Jail is a measured floor (TIE), not a 16th pane.
+Living board: **23 axes · 23 measured.** Jail is a measured floor (TIE), not a 16th pane.
+Living board: GET https://councilof.ai/api/gspc — 23 axes · 23 measured. Do not freeze a table here.
+Numbers come from GET https://councilof.ai/api/gspc — 23 axes · 23 measured (23·23·0).
+> **Authority:** [`GET https://councilof.ai/api/gspc`](https://councilof.ai/api/gspc) → **22 axis · 22 measured** / 22·22·0.
+Display **axis**. 23 axes · 23 measured = 14 model scores + 8 fact cards. Quote live `totals.public_count`. UNMEASURED stays empty.
+The live 33-axis AI-governance board, free for humans and agents."""
+DATED = """CSOAI board (`GET https://councilof.ai/api/gspc`, read 7 Oct 2026: 23 axes · 23 measured) lists none
+`23 axis · 23 measured` · built 2026-09-27T10:05:38Z from repo commit `1f61fc707` ·"""
+
+
+def test_scrub_replaces_undated_live_counts_with_the_canonical_pair():
+    out, changes = hoc.scrub_legacy(LIVE_VARIANTS, None, None, "t")
+    assert len(changes) == len(LIVE_VARIANTS.split("\n"))
+    import re
+    assert not re.search(r"\b(22|23|33)[ -]ax(is|es)\b|\d+·\d+·\d+|\d+ axes measured", out)
+    assert out.count("`totals.separation_public_count`") == 10
+    assert "Jail is a measured floor (TIE), not a 16th pane." in out and "Do not freeze a table here." in out
+    assert "The live AI-governance board, free for humans and agents." in out
+    again, more = hoc.scrub_legacy(out, None, None, "t")
+    assert again == out and more == []
+
+
+def test_scrub_leaves_dated_history_alone():
+    out, changes = hoc.scrub_legacy(DATED, None, None, "t")
+    assert out == DATED and changes == []
+
+
+def test_kaggle_descriptions_use_the_same_rule_set():
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent))
+    from axis_count_scrub import scrub_text
+    scrubbed, _ = hoc.scrub_legacy(LIVE_VARIANTS, None, None, "t")
+    assert scrub_text(LIVE_VARIANTS) == scrubbed
+    assert scrub_text(DATED) == DATED
+
+
+def test_scrub_keeps_dated_archive_blocks():
+    block = "<!-- csoai-archive-by-axis:start 2026-10-06 -->\n- `GET https://councilof.ai/api/gspc` → 23 axes · 23 measured\n<!-- csoai-archive-by-axis:end 2026-10-06 -->"
+    text = block + "\nLive board: GET https://councilof.ai/api/gspc → 23 axes · 23 measured"
+    out, _ = hoc.scrub_legacy(text, None, None, "t")
+    assert out.startswith(block + "\n") and "`totals.separation_public_count`" in out.split("\n")[-1]

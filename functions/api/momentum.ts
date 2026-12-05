@@ -4,7 +4,7 @@
  * this file is the Pages handler and its cache.
  *
  * CACHE. The payload is assembled from ~30 upstream reads run in parallel, each with its own
- * 8 s timeout, so it is cached for TTL_SECONDS (1 h) in the Cloudflare Cache API, keyed by schema,
+ * 8 s timeout, so it is cached for TTL_SECONDS (1 h) in the Cloudflare Cache API, keyed by schema and representation,
  * with a module-level copy as a second tier when the Cache API is unavailable (local runs, tests).
  * `generated_at` is the moment the reads ran; every figure also carries its own `as_of`. A cached
  * copy never outlives its TTL, and a source that failed on the read is absent from it, not zeroed.
@@ -16,6 +16,9 @@
  */
 import { SCHEMA, TTL_SECONDS, buildMomentum, type Deps, type Payload } from "./_momentum";
 import { headFromGet } from "./_head";
+
+// Invalidate payloads that predate the cumulative registry figures; keep schema and source-read TTL.
+const CACHE_REPRESENTATION = "registry-cumulative-footer-2026-11-30";
 
 let memo: { at: number; payload: Payload } | null = null;
 
@@ -44,7 +47,7 @@ export async function getMomentum(deps: Deps, nowMs = Date.now()): Promise<{ pay
 
 export const onRequestGet: PagesFunction = async ({ request, waitUntil }) => {
   const url = new URL(request.url);
-  const key = new Request(`${url.origin}/api/momentum?schema=${encodeURIComponent(SCHEMA)}`, { method: "GET" });
+  const key = new Request(`${url.origin}/api/momentum?schema=${encodeURIComponent(SCHEMA)}&representation=${CACHE_REPRESENTATION}`, { method: "GET" });
   const edge: Cache | null = typeof caches !== "undefined" && (caches as any).default ? (caches as any).default : null;
   if (edge) {
     try {
@@ -72,3 +75,4 @@ export const onRequestGet: PagesFunction = async ({ request, waitUntil }) => {
 };
 
 export const onRequestHead = headFromGet(onRequestGet);
+

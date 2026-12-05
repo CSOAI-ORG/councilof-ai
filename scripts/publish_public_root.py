@@ -992,6 +992,12 @@ def main() -> int:
         action="store_true",
         help="only verify the committed tree + split check",
     )
+    ap.add_argument(
+        "--xrpl-metrics-capture-dir",
+        type=Path,
+        default=None,
+        help="opt in to a local metrics capture in a NEW non-served, non-synced directory outside Git checkouts; no upload",
+    )
     ap.add_argument("--data-v1-snapshot", action="store_true",
                     help="only snapshot the committed public/root.json into public/data/v1 (no adapters, no signing)")
     ap.add_argument("--check-data-v1-changelog", metavar="REF", default=None,
@@ -1024,11 +1030,22 @@ def main() -> int:
     if args.validate_committed:
         return EXIT_OK
 
-    xrpl_out = xrpl.collect()
+    if args.xrpl_metrics_capture_dir is None:
+        xrpl_out = xrpl.collect()
+    else:
+        xrpl_out = xrpl.collect(capture_dir=args.xrpl_metrics_capture_dir)
     notices_out = swift_notices.collect()
     benji_out = benji.collect()
     fin7_out = fin7_coverage.collect()
     genai_mil_out = genai_mil_notices.collect()
+
+    # The readers above do not publish. Check the proposed XRPSCAN mirrors
+    # before collecting outputs from adapters that write public artefacts.
+    xrpl_impersonation_out = xrpl_impersonation.collect(ROOT)
+    if xrpl_impersonation_out["sidecar"]["status"] == xrpl_impersonation.PRIVACY_HOLD:
+        print("HALT: XRPSCAN mirror publication held by privacy preflight", file=sys.stderr)
+        return EXIT_BAD
+
     staged_out = staged_leaves.collect(ROOT)
     provider_diff_out = provider_diff.collect(ROOT)
     stablecoin_universe_out = stablecoin_universe.collect(ROOT)
@@ -1044,12 +1061,6 @@ def main() -> int:
     # and docs/PROVABLE-ARCHIVE-METHOD.md.
     evm_out = evm_permissions.collect()
     evm_events_out = evm_permission_events.collect(ROOT)
-    # TUI-3 measurement lane (V3, 2026-09-12). XRPL impersonation scan fetches
-    # XRPSCAN token ranking live (never raises; dark network -> committed
-    # snapshot/ABSENT). The other three are pure file readers of committed,
-    # archived-source packs under public/interop/. Facts, not grades; every
-    # number carries archived bytes + sha256 + retrieval metadata.
-    xrpl_impersonation_out = xrpl_impersonation.collect(ROOT)
     # XRPL 16-identity per-field state matrix (TUI-3, 2026-09-13): primary
     # account_info evidence at the validated ledger + xrpl.fi metrics; emits
     # leaves ONLY on change vs the committed matrix (signed deltas, no churn).

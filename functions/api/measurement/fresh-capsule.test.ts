@@ -7,11 +7,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestGet, measure, PATH } from "./fresh-capsule";
 import { onRequestGet as x402Json } from "../../.well-known/x402.json";
 import { toLegacyNetwork } from "../_x402_config";
+import * as payments from "../_x402";
+import { canonicalBytes, sha256Hex, verifyLeaf } from "../../_lib/cardSign";
+import frozen from "../../../public/interop/frozen-provision-hashes.json";
+import { REPORT_PATH } from "../../_lib/frozenComparisonReceipt";
 import { parseLexical, recomputeCapsuleId } from "../../_lib/measurementCapsule";
 
 vi.setConfig({ testTimeout: 60_000 });
 const ORIGIN = "https://councilof.ai";
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const call = async (qs = "", headers: Record<string, string> = {}) => {
@@ -96,6 +100,28 @@ describe("the measurement", () => {
     expect(JSON.stringify(capsule)).not.toMatch(/"(verdict|score|rating|grade|decision|allow|approve)"/i);
   });
 
+  it("commits to all expected frozen rows in the actual capsule id even when the measured claim has no mapped provision", async () => {
+    fakeServer({ card: { tools: ["a"] }, tools: ["a"] });
+    const by_provision = Object.fromEntries(Object.entries(frozen.anchors).map(([id, hash]) =>
+      [id, { frozen_sha256: hash, comparison: "COMPARABLE_CAPTURE_UNAVAILABLE", capture: null }]));
+    const report = { schema: "csoai.frozen-live-comparison/1", corpus_root: frozen.corpus_root,
+      normaliser_version: frozen.normaliser_version, observed_at: "2026-01-01T00:00:00Z", by_provision, documents: {} };
+    const assets = { fetch: vi.fn(async (req: Request) => {
+      expect(req.url).toBe("https://councilof.ai" + REPORT_PATH);
+      return Response.json(report);
+    }) };
+    const { capsule } = await measure("https://svc.example/mcp", "TOOLS", assets);
+    const observation = (capsule.observed as Any).regulatory_context;
+    expect(observation).toMatchObject({ state: "REPORT_CHECKED", counts: { unavailable: 417 },
+      bindings: [], global_coverage: "UNESTABLISHED", current_law_claim_state: "REVIEW_REQUIRED" });
+    expect((capsule.sources as Any).regulatory_context_sha256).toBe(await sha256Hex(canonicalBytes(observation)));
+    const original = capsule.capsule_id;
+    expect(await recomputeCapsuleId(parseLexical(JSON.stringify(capsule)))).toBe(original);
+    observation.counts.unavailable = 0;
+    expect(await recomputeCapsuleId(parseLexical(JSON.stringify(capsule)))).not.toBe(original);
+    expect(assets.fetch).toHaveBeenCalledOnce();
+  });
+
   it("INCONSISTENT when they differ — it says the statements disagree, not which is true", async () => {
     fakeServer({ card: { tools: ["a", "b", "c"] }, tools: ["a", "b"] });
     const { capsule } = await measure("https://svc.example/mcp", "TOOLS");
@@ -111,6 +137,51 @@ describe("the measurement", () => {
   });
 });
 
+describe("Council tool claims are endpoint-scoped", () => {
+  const free = ORIGIN + "/mcp/free";
+  const full = ORIGIN + "/mcp";
+  const card = (endpoint: string, names: string[]) => ({
+    remotes: [{ url: endpoint }],
+    _meta: { "ai.councilof/server-card": { tools_snapshot: { names } } },
+  });
+  function councilServer(endpoint: string, publishing: Any | null, names: string[]) {
+    const reads: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      reads.push(url);
+      if (url === endpoint + "/server-card")
+        return publishing ? Response.json(publishing) : new Response(null, { status: 404 });
+      if (url !== endpoint) throw new Error("unexpected source: " + url);
+      const method = JSON.parse(String(init?.body)).method;
+      if (method === "initialize") return Response.json({result:{protocolVersion:"2025-06-18",serverInfo:{version:"1.5.0"}}});
+      if (method === "tools/list") return Response.json({result:{tools:names.map(name=>({name}))}});
+      if (method === "notifications/initialized") return new Response(null,{status:202});
+      throw new Error("unexpected MCP method: " + method);
+    }));
+    return reads;
+  }
+  it.each([free, full])("uses only the matching tier card for %s", async (endpoint) => {
+    const names = endpoint === free ? ["verify_capsule"] : ["verify_capsule", "evidence_bundle"];
+    const calls = councilServer(endpoint, card(endpoint,names), names);
+    const { capsule }=await measure(endpoint,"TOOLS");
+    expect(capsule.measurement_state).toBe("CONSISTENT");
+    expect(capsule.declared).toMatchObject({declared:[{surface:"endpoint_card_advisory",url:endpoint+"/server-card"}]});
+    expect(calls).not.toContain(ORIGIN + "/.well-known/mcp/server-card.json");
+  });
+  it("does not compare the free runtime to a full scope declaration", async () => {
+    councilServer(free,card(full,["verify_capsule","evidence_bundle"]),["verify_capsule"]);
+    expect((await measure(free,"TOOLS")).capsule.measurement_state).toBe("UNCHECKABLE");
+  });
+  it("does not silently substitute a domain card if the scoped card is missing", async () => {
+    councilServer(free,null,["verify_capsule"]);
+    expect((await measure(free,"TOOLS")).capsule.measurement_state).toBe("UNCHECKABLE");
+  });
+  it("still flags a real difference within the same scope", async () => {
+    councilServer(free,card(free,["verify_capsule","server_evidence"]),["verify_capsule"]);
+    expect((await measure(free,"TOOLS")).capsule.measurement_state).toBe("INCONSISTENT");
+  });
+});
+
 describe("the door", () => {
   it("preview is free: the state, unsigned, no source digests", async () => {
     fakeServer({ card: { tools: ["a"] }, tools: ["a"] });
@@ -118,8 +189,38 @@ describe("the door", () => {
     expect(res.status).toBe(200);
     expect(body.capsule.measurement_state).toBe("CONSISTENT");
     expect(body.capsule.sources).toBeUndefined();
+    expect(body.capsule.observed.regulatory_context).toMatchObject({
+      state: "REPORT_CHECKED", scoped_provisions: 417, current_law_claim_state: "REVIEW_REQUIRED",
+      official_at_use: { expected: 12, current_source_claim: "HOLD_UNCONFIRMED" },
+    });
     expect(body.capsule.capsule_id).toBeNull();
     expect(body.doctrine).toBe("measurement, not endorsement");
+  });
+
+  it("the signed delivered capsule binds the receipt before a fixture settlement", async () => {
+    fakeServer({ card: { tools: ["a"] }, tools: ["a"] });
+    const fixtureKeys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
+    const secret = new Uint8Array(await crypto.subtle.exportKey("pkcs8", fixtureKeys.privateKey));
+    const publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", fixtureKeys.publicKey));
+    const verifyPayment = vi.spyOn(payments, "verifyX402Payment").mockResolvedValue({
+      ok: true, mode: "x402", reason: "local fixture",
+    } as Awaited<ReturnType<typeof payments.verifyX402Payment>>);
+    const request = new Request(`${ORIGIN}${PATH}?endpoint=https://svc.example/mcp&dimension=TOOLS`, {
+      headers: { "X-PAYMENT": "fixture" },
+    });
+    const res = await onRequestGet({ request, env: {
+      BOARD_SIGN_KEY_PKCS8_B64: btoa(String.fromCharCode(...secret)),
+    } } as never);
+    expect(res.status).toBe(200);
+    expect(verifyPayment).toHaveBeenCalledOnce();
+    const { capsule, signature } = await res.json() as Any;
+    const receipt = capsule.observed.regulatory_context;
+    expect(await sha256Hex(canonicalBytes(receipt))).toBe(capsule.sources.regulatory_context_sha256);
+    expect(receipt.state).toBe("REPORT_CHECKED");
+    expect(signature.payload.artifact.capsule_id).toBe(await recomputeCapsuleId(parseLexical(JSON.stringify(capsule))));
+    const publicHex = [...publicKey].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    expect(await verifyLeaf(signature.payload, signature.sha256, signature.sig_ed25519, publicHex))
+      .toEqual({ sha_ok: true, sig_ok: true });
   });
 
   it("read before settle: an UNCHECKABLE read answers 402 again and never reaches a facilitator", async () => {

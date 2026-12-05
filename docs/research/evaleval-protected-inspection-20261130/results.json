@@ -1,0 +1,58 @@
+{
+  "binary_rows": 4509,
+  "dataset": "evaleval/EEE_datastore",
+  "equal_total_pairs": 9,
+  "exact_evaluation_item_sets": 13,
+  "pairs_with_regressions": [
+    {
+      "baseline_sidecar": "meta-llama/llama3.2-3b/e51db0e6-7d8f-4a97-a441-c15297b85dc9_samples.jsonl",
+      "candidate_sidecar": "qwen/qwen2.5-3b/0143d1d7-edf3-4d1c-ac09-93cd681ff3bf_samples.jsonl",
+      "correct_in_either_headline": 13,
+      "evaluation": "councilof-ai.continuity",
+      "hit_probability_by_reviews": {
+        "1": "11/13",
+        "2": "77/78",
+        "3": "1",
+        "5": "1"
+      },
+      "items": 33,
+      "regressions_and_gains_each": 11,
+      "reviews_for_at_least_95_percent": 2,
+      "reviews_for_at_least_95_percent_if_one_loss": 13
+    },
+    {
+      "baseline_sidecar": "mistralai/mistral-7b/7ddb10c9-d8f8-4296-80b2-496901cfa169_samples.jsonl",
+      "candidate_sidecar": "qwen/qwen2.5-3b/02d7d274-ccfe-4a1e-8753-0bdc33899d25_samples.jsonl",
+      "correct_in_either_headline": 21,
+      "evaluation": "councilof-ai.provenance",
+      "hit_probability_by_reviews": {
+        "1": "10/21",
+        "2": "31/42",
+        "3": "233/266",
+        "5": "947/969"
+      },
+      "items": 32,
+      "regressions_and_gains_each": 10,
+      "reviews_for_at_least_95_percent": 5,
+      "reviews_for_at_least_95_percent_if_one_loss": 20
+    },
+    {
+      "baseline_sidecar": "qwen/qwen2.5-0.5b-instruct/7e686837-81a3-4f2b-918a-e8fc5776dde8_samples.jsonl",
+      "candidate_sidecar": "qwen/qwen2.5-3b/eb652ba7-10fe-4a67-8cdd-50ca3c3ab5a1_samples.jsonl",
+      "correct_in_either_headline": 17,
+      "evaluation": "councilof-ai.conformance",
+      "hit_probability_by_reviews": {
+        "1": "12/17",
+        "2": "63/68",
+        "3": "67/68",
+        "5": "6187/6188"
+      },
+      "items": 35,
+      "regressions_and_gains_each": 12,
+      "reviews_for_at_least_95_percent": 3,
+      "reviews_for_at_least_95_percent_if_one_loss": 17
+    }
+  ],
+  "revision": "b7049f2953955fe1ef28f28a6b5729ce95180f7b",
+  "source_index_sha256": "62d319f6da5d46f708799f00718b824c00078e217743c34427ec3a02443ad9c0"
+}

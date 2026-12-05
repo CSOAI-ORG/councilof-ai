@@ -358,7 +358,11 @@ export const onRequestPost: PagesFunction = async ({ request }) => {
 
   const b = (body ?? {}) as Record<string, unknown>;
   if (typeof b.record_url === "string") return verifyRecordUrl(b.record_url.trim(), origin);
-  const raw = b.card ?? b.record ?? b.json ?? b.url ?? b.input ?? body;
+  const rasPack = typeof b.schema === "string" &&
+    ["csoai.ras.mcp-probe/0.1", "csoai.ras.x402-check/0.1", "csoai.ras.supply/0.1"].includes(b.schema) && b.kind === "receipt";
+  const populationPack = b.schema === "csoai.population-door/0.1" && b.kind === "slice";
+  const packedCard = rasPack ? b.receipt : populationPack ? b.attestation : undefined;
+  const raw = b.card ?? packedCard ?? b.record ?? b.json ?? b.url ?? b.input ?? body;
   const { card, error } = await coerceCard(raw);
   if (error) {
     return json({
@@ -398,11 +402,29 @@ export const onRequestPost: PagesFunction = async ({ request }) => {
   // Derive the three-state verdict from the shared module's own rule (or the card-v0 rule), so
   // this endpoint cannot paint "could not check" as INVALID.
   const v = await verdictFor(card, typeof raw === "string" ? raw : rawText, origin);
-  const state = v.state;
+  let state = v.state;
+  let receiptBinding: string | undefined;
+  const articlePack = b.schema === "csoai.art50.marking-evidence/0.1";
+  const rwaPack = b.card && "regulatory_context" in b && isCardV0(card) && card.payload.kind === "csoai.eater.xrpl-issuer/0.1";
+  if ((articlePack || rasPack || populationPack || rwaPack) && isCardV0(card) && card.payload.regulatory_context) {
+    const expected = (card.payload.regulatory_context as Record<string, unknown>).sha256;
+    const receipt = articlePack ? (b.law as Record<string, unknown> | null)?.regulatory_context : b.regulatory_context;
+    const actual = receipt && typeof receipt === "object" && !Array.isArray(receipt) ? await sha256Hex(canonicalBytes(receipt)) : null;
+    receiptBinding = actual === null ? "MISSING" : actual === expected ? "MATCHED" : "MISMATCH";
+    const ok = actual === null ? null : actual === expected;
+    const code = "regulatory_receipt_" + receiptBinding.toLowerCase();
+    v.checks.push({ check: "Regulatory receipt digest", ok, code, detail: "Comparison of the submitted receipt against the digest in the card payload." });
+    if (ok !== true) {
+      v.reasons.push(code);
+      if (ok === false) state = "INVALID";
+      else if (state === "VALID") state = "UNCHECKABLE";
+    }
+  }
   return json({
     schema: "csoai.verify/0.1",
     state,
     cryptographic_state: v.cryptographic_state,
+    ...(receiptBinding ? { regulatory_receipt_binding: receiptBinding } : {}),
     status: v.status,
     id: v.id ?? null,
     family: v.family ?? null,

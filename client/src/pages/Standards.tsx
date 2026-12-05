@@ -127,7 +127,15 @@ export default function Standards() {
             Tell us the system, claim or decision you need to examine. We can agree the relevant
             sources, method, deliverable and limits within the existing measurement service.
           </p>
-          <Button className="mt-5" asChild><Link href="/contact/">Request a scoped measurement</Link></Button>
+          <p className="mt-4"><a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5124" className="font-semibold text-emerald-800 underline">Try the synthetic collateral evidence replay</a></p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button variant="outline" asChild>
+              <Link href="/blog/measurement-capsules-checking-a-corrected-source/">Replay a corrected source</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/contact/?arm=pilot&source=standards">Request a scoped measurement</Link>
+            </Button>
+          </div>
         </section>
       </div>
     </div>

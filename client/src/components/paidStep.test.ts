@@ -21,11 +21,9 @@ describe("paid-step pointer (shipped Footer + catalog doors)", () => {
     expect(PAID_STEP_LINE).not.toMatch(/\$/);
   });
 
-  it("Footer.tsx renders the shipped line and links the catalog", () => {
+  it("the global footer no longer carries the paid-step line (site audit 2026-12-01, P0-6)", () => {
     const src = readFileSync(join(here, "Footer.tsx"), "utf8");
-    expect(src).toMatch(/from ['\"]\.\/paidStep['\"]/);
-    expect(src).toMatch(/PAID_STEP_LINE/);
-    expect(src).toMatch(/PAID_STEP_HREF/);
-    expect(src).toMatch(/data-paid-step/);
+    expect(src).not.toMatch(/from ['\"]\.\/paidStep['\"]/);
+    expect(src).not.toMatch(/data-paid-step/);
   });
 });

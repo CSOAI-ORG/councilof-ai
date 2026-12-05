@@ -24,6 +24,7 @@
 //
 // Measurement only. Never a certification, a rank, or a grade.
 
+import { cardRegulatoryScreen } from "../mechanism/card-regulatory-screen.mjs";
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -190,6 +191,7 @@ if (!SELF_TEST.ok) { console.error(JSON.stringify(SELF_TEST, null, 2)); process.
 
 const methodSha256 = sha256hex(readFileSync(new URL(import.meta.url)));
 const observedAt = new Date().toISOString();
+const regulatoryAtMeasurement = cardRegulatoryScreen(true);
 
 // ---------------------------------------------------------------- PART A
 // Claim-maintenance wave 2: re-read the 77 claim URLs of wave 1 twice (or preserve existing wave-2 baseline).
@@ -266,6 +268,7 @@ async function partA() {
   };
 
   const out = {
+    regulatory_at_measurement: regulatoryAtMeasurement,
     schema: 'csoai.claim-maintenance-wave/1.1',
     axis: 'claim-maintenance',
     wave: 2,
@@ -429,7 +432,8 @@ async function partB() {
     }
 
     const bank = {
-      schema: 'csoai.subject-axis-bank/1.1',
+      regulatory_at_measurement: regulatoryAtMeasurement,
+    schema: 'csoai.subject-axis-bank/1.1',
       axis_id: g.axis,
       family: 'subject',
       subject_class: grid.subject_class ?? null,
@@ -487,7 +491,8 @@ const wave2 = await partA();
 const banks = await partB();
 
 const summary = {
-  schema: 'csoai.subject-axis-live-run/1.0',
+  regulatory_at_measurement: regulatoryAtMeasurement,
+    schema: 'csoai.subject-axis-live-run/1.0',
   run_id: RUN_ID,
   observed_at: observedAt,
   method_sha256: methodSha256,
@@ -495,6 +500,8 @@ const summary = {
   signed: false,
   writes_board: false,
   claim_maintenance_wave2: {
+    source_observed_at: wave2.observed_at ?? null,
+    source_regulatory_screen: wave2.regulatory_at_measurement ?? null,
     n_subjects: wave2.n_subjects, n_valid: wave2.n_valid, meets_n30_gate: wave2.meets_n30_gate,
     counts: wave2.counts, negative_control: wave2.negative_control.result,
   },

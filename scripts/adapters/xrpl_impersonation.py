@@ -17,11 +17,13 @@ Honesty spine (do not soften):
   * Issuance below the ranking window is not enumerated: the long tail is
     UNMEASURED and stays listed, never zero-filled.
   * Every live page is digest-pinned. Pages containing watched-code hits are
-    also archived as raw bytes + sha256 + retrieval metadata. Absence claims
+    archived as raw bytes + sha256 + retrieval metadata after all such pages
+    pass the publication privacy check. Absence claims
     on digest-only pages are publisher observations, not independently
     replayable from this repository.
   * collect() NEVER raises. Network dark -> leaves rebuilt from the committed
     last-scan snapshot if present, else an ABSENT sidecar with no leaves.
+    A privacy hold emits no new leaves and leaves all published bytes alone.
 
 All leaves are surface public.notice, the same envelope the other adapters
 emit, so the existing public-root signer folds them into /root.json.
@@ -45,6 +47,7 @@ API = "https://api.xrpscan.com/api/v1/tokens"
 PAGE_LIMIT = 100
 USER_AGENT = "councilof-ai-watch/0.1"
 TIMEOUT_S = 20
+PRIVACY_HOLD = "PRIVACY_HOLD"
 
 WATCHED_CODES = ("RLUSD", "XSGD", "USDC", "AUDD")
 
@@ -135,6 +138,28 @@ def _archive_mirror(
         return meta
     except Exception:
         return None
+
+
+def _preflight_mirrors(mirrors: list[tuple[str, str, bytes]]) -> str | None:
+    """Check the exact proposed public bytes without creating an archive."""
+    from privacy import publication_gate
+
+    allow, _, bad = publication_gate.det.load_allowlist()
+    if bad:
+        return "PUBLICATION_PREFLIGHT_UNCHECKABLE"
+    result = publication_gate.Result(
+        publication_gate.det.load_tlds(),
+        allow,
+        publication_gate.load_ids("THIRD_PARTY_GUARD_IDS"),
+        (),
+    )
+    for name, _, body in mirrors:
+        publication_gate.scan_text(result, name, body)
+    if result.findings:
+        return "PUBLICATION_PRIVACY_FINDING"
+    if result.unchecked:
+        return "PUBLICATION_PREFLIGHT_UNCHECKABLE"
+    return None
 
 
 def _classify(code: str, issuer: str) -> str:
@@ -333,7 +358,7 @@ def collect(
         page_digests: list[dict[str, Any]] = []
         uncheckable_pages: list[int] = []
         hits: list[dict[str, Any]] = []
-        metas: list[dict[str, Any]] = []
+        pending_mirrors: list[tuple[str, str, bytes]] = []
         generated_at = _now_z()
 
         for offset in range(0, scan_limit, PAGE_LIMIT):
@@ -367,16 +392,7 @@ def collect(
             )
             if page_hits:
                 if live:
-                    meta = _archive_mirror(
-                        root_path,
-                        f"xrpscan-tokens-{offset}.json",
-                        "token-ranking-page-with-hits",
-                        url,
-                        body,
-                        generated_at,
-                    )
-                    if meta:
-                        metas.append(meta)
+                    pending_mirrors.append((f"xrpscan-tokens-{offset}.json", url, body))
                 for row in page_hits:
                     hits.append(_row_hit(row, f"offset-{offset}"))
 
@@ -436,6 +452,23 @@ def collect(
         }
 
         if live:
+            metas: list[dict[str, Any]] = []
+            if pending_mirrors:
+                try:
+                    privacy_issue = _preflight_mirrors(pending_mirrors)
+                except Exception:
+                    privacy_issue = "PUBLICATION_PREFLIGHT_UNCHECKABLE"
+                if privacy_issue:
+                    return {
+                        "leaves": [],
+                        "sidecar": {"status": PRIVACY_HOLD, "pack": PACK, "reason": privacy_issue},
+                    }
+                for name, url, body in pending_mirrors:
+                    meta = _archive_mirror(
+                        root_path, name, "token-ranking-page-with-hits", url, body, generated_at
+                    )
+                    if meta:
+                        metas.append(meta)
             try:
                 _write_bytes(
                     root_path / SNAPSHOT_REL,
@@ -497,6 +530,11 @@ def collect(
 
 
 if __name__ == "__main__":
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     result = collect()
     print(json.dumps(result["sidecar"], indent=2, sort_keys=True))
     print(f"leaves: {len(result['leaves'])}")
+    if result["sidecar"]["status"] == PRIVACY_HOLD:
+        raise SystemExit(1)

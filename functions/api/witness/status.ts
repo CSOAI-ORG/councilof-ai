@@ -6,13 +6,13 @@
  *   witnessed  200  the root as_of + merkle root that first carried it, the leaf's card sha256,
  *                   the /api/proof inclusion path, the RFC-3161 reply, and the ONE root's anchors
  *                   (Rekor logIndex / OTS path) from interop/root-witness-latest.json when that
- *                   sidecar is for the same root — plus a live check that the card sha is in the
- *                   root served right now (bytes adjudicate, never the queue's word alone).
+ *                   sidecar binds the exact served root bytes and that root lists the card.
  *   NOT_YET    503  WITNESS_KV not bound
  *
  * Existence of a digest only. Never the bytes, never the URL, never a verdict.
  */
 import { ENTRY_SCHEMA, PRESUMPTION, SHA_RE, WITNESS_SCHEMA, json, kvKey, publicView, type WitnessEntry } from "../_witness";
+import { sha256Hex } from "../../_lib/cardSign";
 import { headFromGet } from "../_head";
 
 type Env = { WITNESS_KV?: KVNamespace };
@@ -22,6 +22,21 @@ type RootWitness = {
   artifact?: { merkle_root?: string; sha256?: string; as_of?: string };
   witnesses?: { rekor?: Record<string, unknown>; ots?: Record<string, unknown>; eas_base?: Record<string, unknown> };
 };
+
+type LiveRoot = { as_of?: string; merkle_root?: string; card_sha256?: string[] };
+
+async function readLiveRoot(url: string): Promise<{ root: LiveRoot; sha256: string } | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const root = JSON.parse(new TextDecoder().decode(bytes)) as LiveRoot | null;
+    if (!root || typeof root !== "object" || Array.isArray(root)) return null;
+    return { root, sha256: await sha256Hex(bytes) };
+  } catch {
+    return null;
+  }
+}
 
 async function readJson<T>(url: string): Promise<T | null> {
   try {
@@ -66,18 +81,25 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ...base, next_root: "hourly (public-root workflow, minute 7); the writer signs the leaf and marks this entry with the root's as_of + merkle root" });
   }
 
-  // Bytes adjudicate: is the leaf's card sha in the root served right now?
   const w = entry.witnessed;
-  const root = await readJson<{ as_of?: string; merkle_root?: string; card_sha256?: string[] }>(`${origin}/root.json`);
-  const inLiveRoot = root ? (root.card_sha256 || []).includes(w.card_sha256) : null;
-  const side = await readJson<RootWitness>(`${origin}/interop/root-witness-latest.json`);
-  const sideMerkle = side?.artifact?.merkle_root || null;
+  const sidecarUrl = `${origin}/interop/root-witness-latest.json`;
+  const [live, side] = await Promise.all([readLiveRoot(`${origin}/root.json`), readJson<RootWitness>(sidecarUrl)]);
+  const root = live?.root;
+  const leaves = root?.card_sha256;
+  const inLiveRoot = Array.isArray(leaves) && leaves.every((leaf) => typeof leaf === "string" && SHA_RE.test(leaf))
+    ? leaves.includes(w.card_sha256)
+    : null;
+  const attachesToLiveRoot = live && side?.artifact && inLiveRoot === true &&
+    side.artifact.sha256 === live.sha256 &&
+    typeof root?.merkle_root === "string" && SHA_RE.test(root.merkle_root) && side.artifact.merkle_root === root.merkle_root &&
+    typeof root.as_of === "string" && root.as_of.length > 0 && side.artifact.as_of === root.as_of;
+  const ots = side?.witnesses?.ots;
   const anchors =
     w.anchors && Object.keys(w.anchors).length
       ? { source: "recorded at first inclusion", ...w.anchors }
-      : side && sideMerkle && root && sideMerkle === root.merkle_root
-        ? { source: `${origin}/interop/root-witness-latest.json (current root)`, merkle_root: sideMerkle, rekor: side.witnesses?.rekor || null, ots: side.witnesses?.ots || null, eas_base: side.witnesses?.eas_base || null }
-        : { status: "PENDING", reason: "the root-witness sidecar is for another root; anchors are recorded when the writer marks the entry", pointer: `${origin}/interop/root-witness-pointer.json` };
+      : attachesToLiveRoot
+        ? { source: `${sidecarUrl} (current root)`, merkle_root: root.merkle_root, root_sha256: live.sha256, rekor: side.witnesses?.rekor ?? null, ots: ots?.subject_sha256 === live.sha256 ? ots : null, eas_base: side.witnesses?.eas_base ?? null }
+        : { status: "PENDING", reason: "The current root and sidecar did not establish byte-bound anchors for this card.", pointer: `${origin}/interop/root-witness-pointer.json` };
 
   return json({
     ...base,

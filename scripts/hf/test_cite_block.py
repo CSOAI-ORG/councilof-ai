@@ -69,6 +69,7 @@ PRODUCERS = {
     "fleet/publish_fleet_status.py": "wired",
     "scripts/pubbus/publish-fleet-status.py": "wired",
     "scripts/hf/hf-org-card.py": "wired",
+    "scripts/daily-report/publish.py": "wired",
     "scripts/pod-loops/hf_upload.py": "wired",
     "scripts/pod-loops/census-capture.py": "via-uploader",   # README.md job to hf_upload.py
     "scripts/pod-loops/gspc-estate-spray.sh": "via-uploader",  # hf_upload.py --folder
@@ -87,6 +88,7 @@ PRODUCERS = {
     "scripts/claims/maintenance_due.py": "not-a-card",       # README below the claim-maintenance archive subfolder
     "scripts/hf/publish_evidence_adaptation.py": "template", # dedicated source-reviewed research product, not census card
     "scripts/hf/publish_evidence_adaptation.py": "template", # reviewed original research card, protected-master release with privacy and byte-replay gates
+    "scripts/daily-report/publish.py": "template",             # signed daily report viewer uses its reviewed dataset-card.md
     "scripts/measurements/publish-fact-table.py": "template", # dedicated fact-table product card
     "scripts/surface/publish-hf-evaluation.py": "template",   # pinned evaluation pack/results cards and Space template
     "scripts/hf/hf-scrub-daily.py": "edits-live",        # hf-org-card.py scrub_legacy line-edits, commit against the revision read
@@ -278,6 +280,17 @@ class TheBlock(unittest.TestCase):
         self.assertLess(blk.index("@article{Davvetas2026,"), blk.index("@misc{csoai_gspc_gov,"))
         self.assertNotRegex((sec + blk).lower(), r"certif")
 
+    def test_a_partly_derived_dataset_names_its_derived_share_in_the_citation(self):
+        # gspc-gov-counter-v1: 50 of its 60 items reword gspc-gov items and 10 are ours, so its
+        # citation line must not say that all of its items are derived. gspc-gov keeps "The items".
+        card = "---\nlicense: cc-by-4.0\n---\n\n# Held-out governance counter-bank v1\n\nBody.\n"
+        out = cb.apply(card, "csoai/gspc-gov-counter-v1")
+        self.assertIn("50 of the 60 items are derived from the AI Act Evaluation Benchmark", out)
+        self.assertNotIn("The items are derived", out)
+        self.assertEqual(cb.apply(out, "csoai/gspc-gov-counter-v1"), out)
+        gov = cb.apply(card.replace("counter-bank v1", "bank"), "csoai/gspc-gov")
+        self.assertIn("The items are derived from the AI Act Evaluation Benchmark", gov)
+
     def test_the_source_section_follows_the_title_outside_code_and_is_never_doubled(self):
         fenced = "---\nlicense: cc0-1.0\n---\n```python\n# not a title\n```\n\n# Real title\n\nBody.\n"
         out = cb.apply(fenced, "csoai/gspc-gov")
@@ -326,6 +339,21 @@ class TheProducers(unittest.TestCase):
         for rel in ("fleet/publish_fleet_status.py", "scripts/pubbus/publish-fleet-status.py"):
             mod = load("pfs_" + rel.replace("/", "_").replace("-", "_")[:-3], REPO / rel)
             self.assertEqual(mod.card("csoai/fleet-status"), live, rel)
+
+    def test_daily_report_card_preserves_its_viewer_and_adds_the_canonical_citation(self):
+        publisher = REPO / "scripts/daily-report/publish.py"
+        with patch.object(sys, "path", [str(publisher.parent), *sys.path]):
+            mod = load("daily_report_publish", publisher)
+        template = mod.CARD.read_text(encoding="utf-8")
+        card = mod.render_dataset_card().decode("utf-8")
+        self.assertTrue(card.startswith(template.rstrip() + "\n\n"))
+        self.assertEqual(cb.fm_split(card)[0], cb.fm_split(template)[0])
+        self.assertEqual(card.count(cb.START), 1)
+        self.assertEqual(card.count(cb.END), 1)
+        self.assertEqual(cb.apply(card, mod.REPO_ID), card)
+        self.assertIn("@misc{csoai_gspc_daily_reports,", card)
+        self.assertIn("  year         = {2026},", card)
+        self.assertNotIn("  doi          = ", card)
 
     def test_census_capture_readme_through_the_pod_uploader_reproduces_the_live_card(self):
         live = (FIX / "claim-capture-census.md").read_text(encoding="utf-8")

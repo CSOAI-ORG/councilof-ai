@@ -109,13 +109,13 @@ class JCS(unittest.TestCase):
             c["capsule_id"] = v.capsule_id(c)
             self.assertIsNotNone(v.jcs_divergence(c), bad)
             with tempfile.TemporaryDirectory() as d, self.assertRaises(SystemExit):
-                v.write_batch(d, "cross_ledger", cross_ledger.KIND, [c], {})
+                v.write_batch(d, "cross_ledger", cross_ledger.KIND, [c], {}, capture_for_run=None)
 
 
 class VerifyBothVersions(unittest.TestCase):
     def test_v02_batch(self):
         with tempfile.TemporaryDirectory() as d:
-            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {})
+            rec = v.write_batch(d, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}, capture_for_run=None)
             self.assertEqual(rec["schema"], v.RECORD_SCHEMA); self.assertEqual(rec["merkle"], v.MERKLE_V02)
             self.assertEqual(rec["canonicalisation"]["jcs_byte_equal"], "3/3")
             res, _, _ = v.verify_batch(d, check_signature=False)
@@ -139,7 +139,7 @@ class VerifyBothVersions(unittest.TestCase):
 
     def test_unknown_schema_refused(self):
         with tempfile.TemporaryDirectory() as d:
-            v.write_batch(d, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {})
+            v.write_batch(d, "cross_ledger", cross_ledger.KIND, ALL_FIXTURES["cross_ledger"](), {}, capture_for_run=None)
             p = pathlib.Path(d) / "record.json"
             r = json.loads(p.read_text()); r["schema"] = "csoai.something-else/9"; p.write_text(json.dumps(r))
             with self.assertRaises(AssertionError):

@@ -86,7 +86,7 @@ class PublicSignals(unittest.TestCase):
         self.fx.day("2026-09-26", BASE)
         out = self.fx.root / "batch"
         st = {}
-        rec = v.write_batch(out, ps.NAME, ps.KIND, ps.capsules(str(self.fx.root), st), lambda: ps.meta(None, st))
+        rec = v.write_batch(out, ps.NAME, ps.KIND, ps.capsules(str(self.fx.root), st), lambda: ps.meta(None, st), capture_for_run=None)
         res, _, ids = v.verify_batch(out, check_signature=False)
         self.assertEqual((rec["n_capsules"], res["capsules"]), (4, 4))
 
