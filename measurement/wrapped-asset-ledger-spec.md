@@ -77,3 +77,46 @@ date, not as observed. Every axis is `UNMEASURED`. These programmes belong to th
 ### Premise flag — two tokens called wXRP
 `wxrp:ethereum` (`0x39fBBABf…`, "Wrapped XRP", 18 decimals) is not Hex Trust's wXRP (LayerZero OFT, announced
 2025-12-12). No primary source printed a Hex Trust Ethereum address on 2026-09-14, so that token is not on the roster.
+
+
+## 2026-11-27 — decimal-unit correction candidate
+
+The historical 14 September ledger remains unchanged. The earlier reader obtained the
+wrapped contract's decimal precision and reused it for the canonical escrow contract.
+Its eight retained ratios reproduce the arithmetic under an equal-decimal assumption,
+not independent qualification of origin-chain units. The old source's provider-reported
+finality labels also remain unchanged.
+
+The proposed repair reads each contract's own ERC-20 decimals at its corresponding
+pinned block, rejects invalid precision, and uses integer arithmetic with each asset's
+scale for the six-place truncated ratio. New reads bind decimal-response digests as
+well as amount-response digests. The route's inputs_sha256_rule
+amount_then_decimals_per_read_v2 identifies the new preimage (amount digest then
+decimals digest for each read, newline-separated). Native and custodial cases still
+claim no escrow ratio; failed reads remain UNMEASURED. Existing signed or archived
+bytes are not rewritten. Software controls exercise differing precisions and invalid
+precision. Fresh qualified public reads and protected release remain separate gates.
+
+A private historical capsule replay used the existing Venturi constructor and verifier,
+not a new public producer: 24 source rows retained, 30 raw value digests recomputed,
+eight equal-unit arithmetic reproductions, six documentary rows kept separate
+(the earlier count of four counted object keys rather than documentary rows).
+The unsigned candidate is not a current reserve assessment, token, admission or
+authority. Re-read the eight escrow pairs with separate decimals before relying on
+the ratio, and retain two previously UNMEASURED pairs as review candidates.
+
+
+## 2026-11-29 — batch reader transport qualification candidate
+
+Reader 0.2.2 checks the JSON-RPC version and response id, requires one ABI uint256
+word for amount and decimals responses, and checks the height, hash and timestamp
+of the second operator's block. A fallback endpoint must report that same pinned
+header before it supplies a quantity. Amount and decimal source operators and
+exact response hex are retained separately. Provider agreement is not a verified
+state proof or independent chain consensus. A mismatched or malformed response
+cannot be admitted as a quantity; the reader may try an already configured
+endpoint, otherwise the record remains UNMEASURED. Five deliberately constructed
+regression cases failed on the previous candidate and passed on 0.2.2. They are
+software controls, not new blockchain observations. The previously retained
+observations and private capsules were produced with 0.2.1 and remain unchanged.
+Protected release and live qualification of 0.2.2 are separate gates.
