@@ -64,12 +64,12 @@ test('queue refuses arbitrary paths and symlinks', () => temporary(dir => {
   assert.match(linked.error.message, /PACK_FILE_NOT_REGULAR/);
 }));
 
-test('queue still lists genuinely pending tasks from a managed regular pack', () => temporary(dir => {
+test('queue cannot treat unverified local decisions as a completed human review', () => temporary(dir => {
   fs.writeFileSync(path.join(dir, 'case.eu-ai-act-art50.pack.json'),
     JSON.stringify({ human_tasks: ['t1', 't2'], human_decisions: [{ task_id: 't1' }] }));
   const response = request(dir, { jsonrpc: '2.0', id: 6, method: 'tools/call',
     params: { name: 'him_attest_queue', arguments: { pack: 'case.eu-ai-act-art50.pack.json' } } });
-  assert.deepEqual(JSON.parse(response.result.content[0].text), ['t2']);
+  assert.deepEqual(JSON.parse(response.result.content[0].text), ['t1', 't2']);
 }));
 
 test('malformed JSON is a refusal, not a process crash', () => temporary(dir => {
@@ -81,3 +81,33 @@ test('malformed JSON is a refusal, not a process crash', () => temporary(dir => 
 test('core ceremony loader refuses framework traversal without reading files or making requests', async () => {
   await assert.rejects(() => runCeremony({ frameworkSlug: '../outside', frameworksDir: '/tmp', subject: 'case', fetchImpl: () => { throw new Error('network invoked'); } }), /INVALID_FRAMEWORK/);
 });
+
+
+test('a forged local SIGNED decision without a verifiable principal cannot hide a legal review', () => temporary(dir => {
+  const packName = 'rlusd.eu-ai-act-art50.pack.json';
+  fs.writeFileSync(path.join(dir, packName), JSON.stringify({
+    human_tasks: ['rwa:holder-rights'],
+    human_decisions: [{ task_id: 'rwa:holder-rights', decision: 'SIGNED',
+      human_key_id: 'claimed-but-unsigned', ts: '2026-12-02T05:00:00Z' }],
+  }));
+  const response = request(dir, { jsonrpc:'2.0',id:16,method:'tools/call',
+    params:{name:'him_attest_queue',arguments:{pack:packName}} });
+  assert.deepEqual(JSON.parse(response.result.content[0].text), ['rwa:holder-rights']);
+}));
+
+test('oversized, malformed or non-string human task lists fail closed', () => temporary(dir => {
+  const packName = 'rlusd.eu-ai-act-art50.pack.json';
+  for (const tasks of [null, new Array(65).fill('task'), ['x', { principal: 'fake' }], ['../../traversal']]) {
+    fs.writeFileSync(path.join(dir, packName), JSON.stringify({human_tasks: tasks}));
+    const response=request(dir,{jsonrpc:'2.0',id:17,method:'tools/call',
+      params:{name:'him_attest_queue',arguments:{pack:packName}}});
+    assert.match(response.error.message,/HUMAN_TASK_LIST_NOT_QUALIFIED/);
+  }
+}));
+
+test('RWA is not an accepted H.I.M. framework and cannot manufacture an authority ceremony', () => temporary(dir => {
+  const response = request(dir, { jsonrpc:'2.0',id:18,method:'tools/call',
+    params:{name:'him_attest_run',arguments:{subject:'rlusd-public-research',framework:'rwa-attestation'}}});
+  assert.match(response.error.message,/INVALID_FRAMEWORK/);
+  assert.deepEqual(fs.readdirSync(dir), []);
+}));
