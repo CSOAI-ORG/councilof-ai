@@ -392,6 +392,7 @@ def test_sign_mill_skips_already_signed_same_id(tmp_path: Path | None = None) ->
     sys.path.insert(0, str(HERE.parents[1] / "scripts"))
     import sign_mill_cards as sm  # noqa: E402
     from hashlib import sha256
+    from unittest.mock import patch
 
     root = tmp_path or (HERE / "_mill_test_sign")
     if tmp_path is None:
@@ -413,10 +414,9 @@ def test_sign_mill_skips_already_signed_same_id(tmp_path: Path | None = None) ->
         raise AssertionError("OIDC must not run for an already-signed matching id")
 
     assert hasattr(sm, "sign_via_oidc_with_retry"), "signer entry point renamed — restub it here"
-    sm.sign_via_oidc_with_retry = boom
-
     # Pass 1 — an EMPTY destination: the stub must be reached, and no card written.
-    assert sm.main(["--source-dir", str(src), "--dest-dir", str(empty)]) == 1
+    with patch.multiple(sm, DST=empty, LEDGER=empty / "SUPERSEDED.jsonl", sign_via_oidc_with_retry=boom):
+        assert sm.main(["--source-dir", str(src)]) == 1
     assert called, "the stub is not on the path main() takes — this test proves nothing"
     assert not list(empty.glob("signed-*.json"))
     called.clear()
@@ -435,11 +435,10 @@ def test_sign_mill_skips_already_signed_same_id(tmp_path: Path | None = None) ->
         "signature": "ab" * 32,
         "did": "did:web:csoai.org#board-attestation-1",
     }
-    sm.DST = dst
-    already_path = sm.card_path("safety", signed_id)
-    already_path.write_text(json.dumps(already, indent=2) + "\n")
-
-    rc = sm.main(["--source-dir", str(src), "--dest-dir", str(dst)])
+    with patch.multiple(sm, DST=dst, LEDGER=dst / "SUPERSEDED.jsonl", sign_via_oidc_with_retry=boom):
+        already_path = sm.card_path("safety", signed_id)
+        already_path.write_text(json.dumps(already, indent=2) + "\n")
+        rc = sm.main(["--source-dir", str(src)])
     assert rc == 0
     assert called == []
     out = json.loads(already_path.read_text())
@@ -906,6 +905,7 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     ledger records which card replaced which."""
     sys.path.insert(0, str(HERE.parents[1] / "scripts"))
     import sign_mill_cards as sm  # noqa: E402
+    from unittest.mock import patch
 
     root = tmp_path or (HERE / "_mill_test_sign_measured")
     if tmp_path is None:
@@ -922,9 +922,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     small = stage_unsigned("unit/small", "safety", hits=4, n=10, reason="")
     (src / "unsigned-safety-bbbbbbbbbbbb.json").write_text(json.dumps(small, indent=2) + "\n")
 
-    sm.SRC = src
-    sm.DST = dst
-    sm.LEDGER = dst / "SUPERSEDED.jsonl"
+    signer_paths = {"DST": dst, "LEDGER": dst / "SUPERSEDED.jsonl"}
+    signer_args = ["--source-dir", str(src)]
 
     # The signer's entry point returns (signature, attested digest); the digest
     # is the content address, so it must be the same hash the verifier recomputes
@@ -938,11 +937,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     def cd_sig() -> str:
         return "cd" * 32
 
-    sm.sign_via_oidc_attested = lambda body: (cd_sig(), _digest(body))
-    # main(argv=None) falls back to sys.argv[1:], which under pytest is pytest's
-    # own flags — argparse then exits 2 before touching a single card. Pass []
-    # explicitly: the test drives the module globals, not a CLI.
-    assert sm.main([]) == 0
+    with patch.multiple(sm, **signer_paths, sign_via_oidc_with_retry=lambda body: (cd_sig(), _digest(body))):
+        assert sm.main(signer_args) == 0
 
     # Content-addressed: the name is a function of the body, not of the source file.
     live = {json.loads(f.read_text())["body"]["model"]: f for f in dst.glob("signed-*.json")}
@@ -961,8 +957,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     def never(body):
         raise AssertionError("must not re-sign an unchanged body")
 
-    sm.sign_via_oidc_attested = never
-    assert sm.main([]) == 0
+    with patch.multiple(sm, **signer_paths, sign_via_oidc_with_retry=never):
+        assert sm.main(signer_args) == 0
     assert {f.name: f.read_bytes() for f in dst.glob("signed-*.json")} == before
 
     # Now the run behind the big card changes. That is a NEW card: the old file
@@ -971,8 +967,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     old_id = out_big["id"]
     moved = stage_unsigned("unit/big", "governance", hits=29, n=30, reason="")
     (src / "unsigned-governan-aaaaaaaaaaaa.json").write_text(json.dumps(moved, indent=2) + "\n")
-    sm.sign_via_oidc_attested = lambda body: ("ef" * 32, _digest(body))
-    assert sm.main([]) == 0
+    with patch.multiple(sm, **signer_paths, sign_via_oidc_with_retry=lambda body: ("ef" * 32, _digest(body))):
+        assert sm.main(signer_args) == 0
 
     assert (dst / old_file).read_bytes() == before[old_file], "superseded bytes must survive"
     cards = [json.loads(f.read_text()) for f in dst.glob("signed-*.json")]
