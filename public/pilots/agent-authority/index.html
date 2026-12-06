@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex,follow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare changed evidence, replay the released x402 example and inspect outside reuse. Scope a buyer-led pilot with explicit review and correction criteria.">
   <title>Evidence for changing agent decisions — Council of AI</title>
@@ -26,14 +27,14 @@
       <div class="buttons"><a class="btn primary" href="#released-example">Run the released example</a><a class="btn outline" href="#pilot-plan">Scope a buyer pilot</a></div>
     </div><aside class="receipt-panel" aria-label="Current evidence at a glance">
       <p class="receipt-label">Inspect the basis · 6 December 2026</p><h2>A short path from claim to proof.</h2>
-      <div class="receipt-row"><strong>Released</strong><p>x402 0.1.0, retained inputs and a repeatable comparison.</p><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.1.0">Open the release and checksum</a></div>
+      <div class="receipt-row"><strong>Released</strong><p>x402 0.2.0, retained inputs and a repeatable comparison.</p><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0">Open the release and checksum</a></div>
       <div class="receipt-row"><strong>Reused outside Council</strong><p>Evaluation records accepted into Every Eval Ever; a separate x402 reviewer rebuilt ten fixtures.</p><a href="#outside-evidence">Read the outside receipts</a></div>
       <div class="receipt-row"><strong>Next to establish</strong><p>A buyer’s own receiver, authorised decision, acknowledged correction and paid repeat use.</p></div>
     </aside></div></section>
     <nav class="wrap section-nav" aria-label="Evidence pilot sections"><a href="#released-example">Released example</a><a href="#outside-evidence">Outside reuse</a><a href="#change-rehearsal">Change rehearsal</a><a href="#pilot-plan">Buyer test</a><a href="#earlier-results">Earlier measurements</a></nav>
 
     <section class="sec wrap" id="released-example" aria-labelledby="released-h">
-      <p class="section-kicker">Available now · x402 0.1.0</p><h2 id="released-h">Compare an offer before relying on it again.</h2>
+      <p class="section-kicker">Available now · x402 0.2.0</p><h2 id="released-h">Compare an offer before relying on it again.</h2>
       <p class="lede">An agent may see a different payment offer the next time it calls the same resource. The released comparator reads two saved HTTP responses and identifies unchanged terms, changed terms or evidence that needs review.</p>
       <div class="proof-list">
         <article><h3>Exact input</h3><p>Keep the request URL, observation time, HTTP status, payment header and response body. The comparison covers scheme, network, asset, payee, atomic amount and timeout in advertised option order.</p></article>
@@ -41,10 +42,13 @@
         <article><h3>Reproducible example</h3><p>Six retained responses from three Council routes, captured in a Council-operated OpenShift job on 5 December. Three observed pairs and five labelled variations can be replayed locally.</p></article>
       </div>
       <p><strong>Run with Node.js 22 or later:</strong></p>
-      <pre class="light-code" tabindex="0" aria-label="Install and replay the released example"><code>npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.1.0/csoai-x402-0.1.0.tgz
-node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs</code></pre>
-      <div class="source-links"><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.1.0">Release and archive checksum</a><a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.1.0/packages/x402/examples/hosted-20261205">Inputs, controls and expected output</a><a href="https://github.com/CSOAI-ORG/councilof-ai/blob/x402-v0.1.0/packages/x402/README.md">API and input format</a></div>
-      <p class="digest">Expected original output: 4,996 bytes · SHA-256 <code>99e77fcec1888115b511d704e60a25fd74b82e095edb37731a249aa616a3dadf</code>.</p>
+      <pre class="light-code" tabindex="0" aria-label="Install and replay the released example"><code>npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.0/csoai-x402-0.2.0.tgz
+node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs
+node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs</code></pre>
+      <div class="source-links"><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0">Release and archive checksum</a><a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.2.0/packages/x402/examples/hosted-20261205">Inputs, controls and expected output</a><a href="https://github.com/CSOAI-ORG/councilof-ai/blob/x402-v0.2.0/packages/x402/README.md">API and input format</a></div>
+      <p>Version 0.2.0 also separates reachability, required challenge fields and header/body provenance across a declared population. Missing captures stay unmeasured. A readable header does not prove request binding, successful payment or delivery. <a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.2.0/packages/x402/examples/measurement-draft2">Inspect the additional measurement example</a>.</p>
+      <p class="digest">Release archive: 36,079 bytes · SHA-256 <code>3617a7e745f8efabe9d899c3dfbc3acb881e0bc3ab34ce4d04ace2eb635eae2c</code>.</p>
+      <p class="digest">Expected original comparison output: 4,996 bytes · SHA-256 <code>99e77fcec1888115b511d704e60a25fd74b82e095edb37731a249aa616a3dadf</code>.</p>
       <div class="boundary"><p><strong>What this proves:</strong> the stated comparison can be repeated from the retained bytes. The hosted acquisition and local replay were operated by Council.</p><p>Payment, settlement, delivery, optional extensions, current human authority and outside customer acceptance require their own evidence. The GitHub archive is available; npm registry publication remains pending as of 6 December. No payment is needed to replay the example.</p></div>
     </section>
 
@@ -68,7 +72,7 @@ node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs</code></pre>
         <div class="card"><strong>5 held</strong><span>Changed evidence, withdrawn reviewer, wrong artifact, missing decision and expired decision.</span></div>
       </div>
       <p>One retained EEE record was also recomputed from its item rows: 28 correct of 36, with two unparsed responses kept in the denominator. That evaluation was measured on 12 August; this is a check of its recorded arithmetic.</p>
-      <p>The test distinguishes a new fetch time from changed source bytes, source editions, evaluation evidence and unresolved mappings. One correction preserves its earlier event. Two deliberately omitted second-receiver records remain visible as missing.</p>
+      <p>The test distinguishes a new fetch time from changed source bytes, source editions, evaluation evidence and unresolved mappings. Both actual receive paths retained the correction’s typed predecessor identifier and its original event. Two deliberately omitted second-receiver records remain visible as missing.</p>
       <div class="source-links"><a href="./evidence/2026-12-06/result.json">Read every case and observed outcome</a><a href="./evidence/2026-12-06/replay.zip">Download the reproducible rehearsal</a><a href="./evidence/2026-12-06/README.md">Method, source pins and limitations</a></div>
       <div class="boundary"><p><strong>Development evidence:</strong> the case variations, authority fixtures and receiving queues are controlled by Council. Transport receipts are machine observations. Human acknowledgement, energy-sector deployment and buyer acceptance remain unobserved.</p><p>The source-change helper is pinned to the existing review branch. This experiment does not merge that branch, change a live board result, grant authority or dispatch a production action.</p></div>
     </section>
@@ -89,7 +93,7 @@ node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs</code></pre>
       <div class="buttons"><a class="btn secondary" href="/contact/?arm=pilot">Prepare a scoped pilot enquiry</a><a class="btn" href="/research/evidence-replay/">Explore the existing evidence replay pilot</a></div>
     </section>
 
-    <section class="sec wrap" aria-label="Earlier evidence"><details class="history" id="earlier-results"><summary>Earlier published measurements · 20–24 November 2026</summary><div>
+    <section class="sec wrap" aria-label="Earlier evidence"><details class="history" id="earlier-results"><summary>Earlier published measurements · 20–24 November 2026</summary><div><p class="wrap">The older 20 November HITL experiment uses synthetic fixtures. The later classifier and host-provider observations retain their distinct populations and limits below.</p>
     <section class="sec wrap" id="measured-20261124" aria-labelledby="measured-20261124-h">
       <p class="eyebrow" style="color:var(--green);border-color:var(--green)">Actually observed · 24 November 2026</p>
       <h2 id="measured-20261124-h">Real model outputs, including what the guard missed.</h2>
@@ -134,7 +138,7 @@ node scripts/pilot/approval-effect-replay.mjs \
       <p class="muted">See <a href="https://github.com/CSOAI-ORG/councilof-ai/actions/runs/44854144079">actual GitHub CI execution 44854144079</a>. These records are unsigned and unanchored. No real-world attack prevention, customer approval or GSPC measurement admission is claimed.</p>
     </section>
     </div></details></section>
-    <section class="sec wrap"><div class="end"><h2>Bring one decision that depends on changing evidence.</h2><p>Share a public link or non-confidential description of the workflow, the action under review and how your team would observe its outcome. Tell us who would judge the pilot’s usefulness.</p><a class="btn primary" href="/contact/?arm=pilot">Prepare a written enquiry</a><p class="muted"><small>The contact journey prepares an email draft. Send it through your mail application when ready. Scope, capacity, acceptance and price are agreed in writing.</small></p></div></section>
+    <section class="sec wrap"><div class="end"><h2>Bring one decision that depends on changing evidence.</h2><p>Share a public link or non-confidential description of the workflow, the action under review and how your team would observe its outcome. Tell us who would judge the pilot’s usefulness.</p><a class="btn primary" href="/contact/?arm=pilot">Prepare a written enquiry</a><p class="muted"><small>The contact journey prepares an email draft. You must send it using your mail application. Scope, capacity, acceptance and price are agreed in writing.</small></p></div></section>
   </main>
   <footer class="footer"><div class="wrap">Council of AI · CSOAI Ltd · Evidence, not certification.<p><a href="/">Home</a><a href="/methodology/">Methodology</a><a href="/gspc-verify/">Verify a signed card</a><a href="/dispute/">Disputes and corrections</a><a href="/contact/">Contact</a></p><p>Public journey reviewed 6 December 2026. Each retained experiment keeps its original dates and limits.</p></div></footer>
 </body>

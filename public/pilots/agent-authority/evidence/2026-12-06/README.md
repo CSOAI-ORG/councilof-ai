@@ -2,7 +2,7 @@
 
 This is an offline, synthetic rehearsal of one practical problem: **a review of particular evidence must not silently approve a different input, a different artifact or a withdrawn reviewer.** It also tests whether two receiving paths retain a correction and expose missing records.
 
-The retained run met all 20 predeclared case expectations. Two real local OTLP/HTTP receivers received 20 and 18 canonical events respectively. The two intentional missing records remain identified as C19 and C20. Both receivers received the original C04 and its C18 correction. Five adverse authority controls returned HOLD; the matching, in-scope test decision returned VERIFIED_REVIEW_INPUT. These are software observations, not 20 approved enquiries.
+The retained run met all 20 predeclared case expectations. Two real local OTLP/HTTP receivers received 20 and 18 canonical events respectively. The two intentional missing records remain identified as C19 and C20. Both receivers received the original C04 and its C18 correction, including the typed predecessor identifier on the wire. Five adverse authority controls returned HOLD; the matching, in-scope test decision returned VERIFIED_REVIEW_INPUT. These are software observations, not 20 approved enquiries.
 
 Both receivers and every synthetic variation are operated by Council. **No outside customer, human acknowledgement, energy deployment, production action or commercial acceptance was observed.** All emitted canonical events remain unsigned and carry PARTIAL or UNCHECKABLE; none carries a numeric measurement score.
 
@@ -36,11 +36,11 @@ The EEE replay counts already-published binary labels. It does not rerun a model
 
 The selected review target is `32024R1689:10`, route `frozen:b24609f40a7a1ac8d658b02dff5464ded8235896b73ccbe640a1cb62efc72921`, mapped by the retained research input to the `safety` axis. Its source capture and edition are retained verbatim. This mapping is not a legal applicability decision, and the replay makes no worldwide completeness assertion.
 
-## Existing components, retained without changes
+## Existing components and the correction transport change
 
 - Source-change projection: [PR 5261](https://github.com/CSOAI-ORG/councilof-ai/pull/5261), pinned at `98c613cad6dcfb04901553c423d21e32203a0980`. It produces read-only review proposals and preserves prior global rows when the source is unavailable.
 - Exact artifact review preflight: [PR 5306](https://github.com/CSOAI-ORG/councilof-ai/pull/5306), pinned at `1f9cdcb34f82d154840a258dc9b3e4ad8aa7d445`. Its canonical signature/key checks operate against an explicit test policy and exact review/artifact bytes.
-- Canonical `csoai.evidence-event/0.1` builder and OTel renderer: master `6fe89abccd1d2be91677486ca112d50b159eb676`.
+- Canonical `csoai.evidence-event/0.1` builder: master `6fe89abccd1d2be91677486ca112d50b159eb676`. The OTel renderer in this change adds the optional typed `csoai.supersedes.event_id` field for correction records. The copy in the replay is byte-identical to this change’s canonical renderer; its exact hash is pinned in the manifest.
 - Receiver: the existing Council loopback receiver using `opentelemetry-proto` 1.42.1 and `protobuf` 6.33.6 with the portable Python implementation.
 
 PRs 5261 and 5306 were open and unmerged when pinned. Publishing this fixture neither merges those candidates nor activates a release-authority service. The wrapper adds source-hash checking and test orchestration, without changing either approval predicate. The included authority-effect v0.2 reference is a pinned dependency; the six public controls exercise the exact-artifact preflight. They do not establish current production authority or a real human identity.
@@ -62,7 +62,7 @@ The six authority fixtures use the same exact baseline and changed handoffs. Exp
 
 An additional tamper control changes a canonical event's observation while retaining its old event ID; the validator rejects it. The receiver records actual request-byte hashes, protobuf hashes and HTTP status. A separate protobuf readback checks event IDs, state, subject, declared/observed hashes, limits, unsigned status and absence of an invented numeric score against the retained source events.
 
-The canonical C18 record links `supersedes` to C04. The current OTLP renderer does **not** carry a dedicated supersedes attribute. Both receiver receipts contain both event IDs; the replay resolves their relationship through the retained canonical source records. It does not claim that an external collector independently understood or acted on the correction. HTTP 200 does not prove durable retention or human acknowledgement.
+The canonical C18 record names C04 using the schema-shaped `supersedes: {event_id: …}` object. The renderer carries that exact identifier as an optional typed `csoai.supersedes.event_id` string. Both actual HTTP payloads passed protobuf readback with the correct link on C18 and no invented predecessor on the other records. Both receipts contain the original and correction IDs. The two receivers remain Council-operated: HTTP 200 and a correct link do not prove external interpretation, durable retention or human acknowledgement.
 
 ## A buyer experiment this can support
 

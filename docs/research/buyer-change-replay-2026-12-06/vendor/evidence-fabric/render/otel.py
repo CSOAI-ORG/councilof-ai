@@ -9,7 +9,7 @@ gen_ai.evaluation.explanation = the quoted claim. gen_ai.evaluation.score.value 
 was measured (the semconv makes it conditionally required, "if applicable"; for UNMEASURED it is not).
 Everything else rides in csoai.* attributes.
 """
-import json, os, sys
+import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from render import E, anchors, guard, measured_value, sig_summary, trace_context, when_otel  # noqa: E402
 
@@ -47,6 +47,17 @@ def attributes(ev):
         "csoai.sig.kid": sig.get("kid") or sig.get("state", "UNSIGNED"),
         "csoai.ots": anc.get("ots") or "none",
     }
+    # Preserve the schema's optional correction target as a typed OTLP string.
+    # Non-corrections and hash-only references retain their original wire shape.
+    predecessor = ev.get("supersedes")
+    if predecessor is not None:
+        if not isinstance(predecessor, dict):
+            raise E.DoctrineError("supersedes must be an object or null")
+        if "event_id" in predecessor:
+            prior_id = predecessor["event_id"]
+            if not isinstance(prior_id, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", prior_id):
+                raise E.DoctrineError("supersedes.event_id must be a canonical event identifier")
+            a["csoai.supersedes.event_id"] = prior_id
     if (anc.get("rekor") or {}).get("log_index") is not None:
         a["csoai.rekor.log_index"] = int(anc["rekor"]["log_index"])
     v = measured_value(ev)

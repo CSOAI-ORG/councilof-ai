@@ -167,6 +167,7 @@ def otlp_readback(payload, events):
     logs = [log for resource in decoded.resource_logs for scope in resource.scope_logs for log in scope.log_records]
     if len(logs) != len(events):
         raise ValueError("OTLP record count differs")
+    correction_links = []
     for log, ev in zip(logs, events):
         attrs = {x.key: x.value.string_value for x in log.attributes}
         expected = {"csoai.event_id": ev["event_id"], "gen_ai.evaluation.score.label": ev["state"],
@@ -174,6 +175,15 @@ def otlp_readback(payload, events):
                     "csoai.declared_sha256": E.side_sha256(ev["declared"]),
                     "csoai.observed_sha256": E.side_sha256(ev["observed"]),
                     "csoai.sig.kid": "UNSIGNED"}
+        predecessor = ev.get("supersedes")
+        if predecessor is not None:
+            if not isinstance(predecessor, dict) or "event_id" not in predecessor:
+                raise ValueError("Correction must use the canonical predecessor object")
+            expected["csoai.supersedes.event_id"] = predecessor["event_id"]
+            correction_links.append({"event_id": attrs.get("csoai.event_id"),
+                                     "supersedes_event_id": attrs.get("csoai.supersedes.event_id")})
+        elif "csoai.supersedes.event_id" in attrs:
+            raise ValueError("OTLP invented a predecessor on a non-correction event")
         if any(attrs.get(k) != v for k, v in expected.items()):
             raise ValueError("OTLP identity, state, side hash or signature label changed")
         if json.loads(attrs["csoai.limits"]) != ev["limits"]:
@@ -182,6 +192,7 @@ def otlp_readback(payload, events):
             raise ValueError("Unmeasured fixture received a numeric score")
     return {"events_checked": len(logs), "identities_states_subjects_side_hashes_limits_preserved": True,
             "unsigned_preserved": True, "invented_numeric_scores": 0,
+            "correction_links_from_wire": correction_links,
             "scope": "Independent protobuf readback of the exact bytes whose SHA256 the HTTP receiver acknowledges."}
 
 
@@ -219,7 +230,7 @@ def main():
                              "No customer action, human acknowledgement, legal conclusion or model rerun.",
                              "Pinned draft handoff and review helpers; no production release-authority claim.",
                              "Source capture 2 December and evaluation 12 August are not refreshed by replay."],
-                     supersedes=by_case["C04"]["event_id"] if case["id"] == "C18" else None)
+                     supersedes={"event_id": by_case["C04"]["event_id"]} if case["id"] == "C18" else None)
         events.append(ev)
         by_case[case["id"]] = ev
         observations.append({"case_id": case["id"], "mutation": case["mutation"], "expected": case["expected"],
@@ -258,11 +269,14 @@ def main():
     if missing != ["C19", "C20"] or receipts["A"]["events_received"] != 20 or receipts["B"]["events_received"] != 18:
         raise ValueError("Receiver-loss controls differed")
     correction = by_case["C18"]
-    if correction["supersedes"] != by_case["C04"]["event_id"]:
+    if correction["supersedes"] != {"event_id": by_case["C04"]["event_id"]}:
         raise ValueError("Correction lost predecessor")
     for receipt in receipts.values():
-        if not {correction["event_id"], correction["supersedes"]} <= set(receipt["received_ids"]):
+        if not {correction["event_id"], correction["supersedes"]["event_id"]} <= set(receipt["received_ids"]):
             raise ValueError("Receiver cannot resolve correction and original")
+        expected_link = {"event_id": correction["event_id"], "supersedes_event_id": correction["supersedes"]["event_id"]}
+        if receipt["readback"]["correction_links_from_wire"] != [expected_link]:
+            raise ValueError("Receiver did not preserve exactly one typed correction link")
     authority_summary = {name: {"state": authority[name]["state"], "reason": authority[name].get("reason")}
                          for name in ("valid", "evidence_changed", "reviewer_withdrawn", "cross_case", "missing_decision", "expired")}
     result = {"schema": "csoai.buyer-change-replay-result/1", "observed_at": now,
@@ -277,14 +291,15 @@ def main():
               "missing_receiver_B_cases": missing, "human_acknowledgements_observed": 0,
               "correction": {"case": "C18", "event_id": correction["event_id"], "supersedes": correction["supersedes"],
                              "both_ids_received_at_both_receivers": True,
-                             "relationship_transport": "Resolve received event IDs to retained canonical source records; OTLP does not carry a dedicated supersedes attribute."},
+                             "relationship_transport": "Both exact HTTP request payloads decode to the typed csoai.supersedes.event_id linking C18 to C04. Canonical records retain the original supersedes object.",
+                             "both_receivers_preserved_typed_predecessor": True},
               "authority_fixture": {"scope": authority["boundary"], "source_helper": authority["source_helper"], "controls": authority_summary},
               "manifest_sha256": sha((ROOT / "manifest.json").read_bytes()),
               "limitations": ["A green fixture means its stated expectation was met; it does not approve an enquiry.",
                               "Missing source digests change review input; the pinned handoff does not validate legal sufficiency.",
                               "The authority test uses an ephemeral test key and test policy; no real human enrolment is proved.",
                               "HTTP 200 and protobuf readback do not establish external acceptance, durable storage or a response deadline.",
-                              "The correction relationship is resolved against the canonical source; no downstream business decision was observed."]}
+                              "Both local wire readbacks carry the predecessor identifier; no outside acknowledgement or downstream business decision was observed."]}
     save(output / "result.json", result)
     saved = [{"file": str(p.relative_to(output)), "bytes": p.stat().st_size, "sha256": sha(p.read_bytes())}
              for p in sorted(output.rglob("*")) if p.is_file()]
