@@ -1,10 +1,23 @@
 # @csoai/x402
 
-## Use the source release
+## Install the GitHub release
 
-The package includes a local command, two portable JavaScript exports and a dated public example. From a checkout of this repository, enter `packages/x402` and run `node examples/hosted-20261205/replay.mjs` to reproduce the retained observation with Node 22 or later. The [5 December example](examples/hosted-20261205/README.md) includes the captured public responses, expected result and byte digests.
+Install the checked 0.1.0 archive into a consumer project.
 
-To install a local archive, run `npm pack`, then install the resulting `csoai-x402-0.1.0.tgz` into your consumer project. This exercises the package’s exported modules and installs `csoai-x402-compare`. Maintainers can publish the exact version through the version-confirmed npm workflow after registry authentication is configured.
+```sh
+npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.1.0/csoai-x402-0.1.0.tgz
+npx csoai-x402-compare before.json after.json
+```
+
+The [release page](https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.1.0) provides the archive and SHA-256 checksum. Registry publication is pending as of 6 December 2026. The npm workflow passed validation and then returned `ENEEDAUTH` because publisher authentication was unavailable. The GitHub archive supports installation now. [Recorded npm attempt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/47592393674)
+
+To reproduce the six retained public responses and five labelled controls with Node 22 or later, run the included example from the installed consumer.
+
+```sh
+node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs
+```
+
+The [5 December example](examples/hosted-20261205/README.md) describes the inputs, expected result and byte digests. From a source checkout, the same command is `node examples/hosted-20261205/replay.mjs` in `packages/x402`. Maintainers can publish the exact version through `npm-x402.yml` after registry authentication is configured.
 
 ## Compare two captures before relying on a new offer
 
