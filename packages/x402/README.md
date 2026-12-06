@@ -34,7 +34,7 @@ The method is `x402-http-envelope/draft-2`: one unpaid GET, a declared positive 
 
 Exit 0 means a completed measurement with complete coverage; a measured failure can still be present in `failed`. Exit 2 retains incomplete/unknown coverage or a terms conflict for review. Exit 1 means malformed input or invocation. A 404 passes narrow reachability but fails a paid-resource challenge check. A timeout fails reachability while leaving challenge correctness unmeasured. Header-only terms can pass the canonical v2 check; body-only terms cannot supply the canonical header. A conflict is reported separately from the header's core-field readability.
 
-This is a versioned **proposed measurement method**, not an adopted x402 standard. It checks the required core fields, not every scheme, extension, payment flow or usable payment option. The [reproduction example](examples/measurement-draft2/README.md) reuses six retained 5 December responses and labels every controlled variation. No payment, settlement, delivery or independent customer acceptance is inferred.
+This is a versioned **proposed measurement method**, not an adopted x402 standard. It checks the required core fields, not every scheme, extension, payment flow or usable payment option. `resource_url_matches_request` is a separate exact-equality observation; a core-readable header does not establish request binding. The [reproduction example](examples/measurement-draft2/README.md) reuses six retained 5 December responses and labels every controlled variation. No payment, settlement, delivery or independent customer acceptance is inferred.
 
 ## Compare two captures before relying on a new offer
 

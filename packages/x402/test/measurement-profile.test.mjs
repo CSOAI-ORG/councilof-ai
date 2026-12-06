@@ -19,6 +19,15 @@ test('the new input distinguishes an absent header from an unobservable header',
   assert.equal(observeHttp({ ...capture, header: { observed: true, value: null } }, sample.method).challenge_correctness.state, 'fail');
   assert.equal(observeHttp({ ...capture, header: { observed: false, value: null } }, sample.method).challenge_correctness.state, 'not_measured');
 });
+test('core readability does not assert that the resource is bound to the request', () => {
+  const capture = structuredClone(sample.captures[0]);
+  const header = JSON.parse(Buffer.from(capture.header.value, 'base64').toString('utf8'));
+  header.resource.url = 'https://seller.example/different-resource';
+  capture.header.value = Buffer.from(JSON.stringify(header)).toString('base64');
+  const result = observeHttp(capture, sample.method);
+  assert.equal(result.challenge_correctness.state, 'pass');
+  assert.equal(result.resource_url_matches_request, false);
+});
 test('CLI emits an input pin and distinct measured, hold and malformed exits', () => {
   const dir = mkdtempSync(join(tmpdir(), 'x402-observe-'));
   try {
