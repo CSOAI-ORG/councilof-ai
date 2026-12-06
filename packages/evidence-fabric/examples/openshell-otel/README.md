@@ -96,3 +96,10 @@ A new adversarial review of this **retained** OpenShell/OTel example found that 
 The original retained input still passes at **3 sent / 3 read back**, including its one `DIVERGENT` policy-observation record. A dedicated adversarial suite at `packages/evidence-fabric/tests/test_openshell_collector_check.py` verifies the byte-pinned original and 20 additional cases. Initial offline tests passed **21/21 on the M4**; M2 passed the four baseline/duplicate/corrupt CLI acceptance checks. The protected GitHub PR checks remain authoritative for merge.
 
 **Privacy/release boundary:** the checker does not copy full attribute payloads into its report, create signatures, assert effective OpenShell sandbox enforcement, issue a human decision or verify a recipient effect. It is a stronger local readback, not a new industry standard or a vendor partnership.
+
+
+## Typed attribute readback and exact source-byte binding (30 November 2026)
+
+The previous comparison unwrapped OTLP AnyValue union arms. Equal-looking Python values could therefore compare IDENTICAL even when one attribute was a string and the other an integer, or one was boolean and the other a double. The corrected reader preserves the union arm and the normalized JSON representation of its value in the comparison, including nested arrays and key/value lists. It rejects malformed scalar types, duplicate JSON members, ambiguous nested keys and nonstandard numeric constants. Object key order is ignored; array order and JSON representations remain significant. This is an exact comparison of the selected event ID, name, timestamp and attribute projection, not a complete OTLP schema or semantic-equivalence validator.
+
+The report hashes the same input bytes it parses, with one open per input. The original retained three-record comparison and both historical digests are unchanged. The extended 38-case regression suite covers these new negative controls and valid nested values. No source capture, transport rerun, external authority or independent recipient acceptance is claimed.
