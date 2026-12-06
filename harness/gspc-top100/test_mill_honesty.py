@@ -121,6 +121,7 @@ def test_mill_dry_skip_log_no_measured_flip(tmp_path: Path | None = None) -> Non
         + "\n"
     )
     rep = mill(q, out, pick_n=2, grade_n=2, dry=True)
+    assert rep["grade_candidates"] == 2 and rep["graded"] == 0
     assert rep["measured_flips"] == 0
     assert rep["queue_n"] == 3
     assert len(rep["skips"]) >= 2
@@ -391,6 +392,7 @@ def test_sign_mill_skips_already_signed_same_id(tmp_path: Path | None = None) ->
     sys.path.insert(0, str(HERE.parents[1] / "scripts"))
     import sign_mill_cards as sm  # noqa: E402
     from hashlib import sha256
+    from unittest.mock import patch
 
     root = tmp_path or (HERE / "_mill_test_sign")
     if tmp_path is None:
@@ -412,10 +414,9 @@ def test_sign_mill_skips_already_signed_same_id(tmp_path: Path | None = None) ->
         raise AssertionError("OIDC must not run for an already-signed matching id")
 
     assert hasattr(sm, "sign_via_oidc_with_retry"), "signer entry point renamed — restub it here"
-    sm.sign_via_oidc_with_retry = boom
-
     # Pass 1 — an EMPTY destination: the stub must be reached, and no card written.
-    assert sm.main(["--source-dir", str(src), "--dest-dir", str(empty)]) == 1
+    with patch.multiple(sm, DST=empty, LEDGER=empty / "SUPERSEDED.jsonl", sign_via_oidc_with_retry=boom):
+        assert sm.main(["--source-dir", str(src)]) == 1
     assert called, "the stub is not on the path main() takes — this test proves nothing"
     assert not list(empty.glob("signed-*.json"))
     called.clear()
@@ -434,11 +435,10 @@ def test_sign_mill_skips_already_signed_same_id(tmp_path: Path | None = None) ->
         "signature": "ab" * 32,
         "did": "did:web:csoai.org#board-attestation-1",
     }
-    sm.DST = dst
-    already_path = sm.card_path("safety", signed_id)
-    already_path.write_text(json.dumps(already, indent=2) + "\n")
-
-    rc = sm.main(["--source-dir", str(src), "--dest-dir", str(dst)])
+    with patch.multiple(sm, DST=dst, LEDGER=dst / "SUPERSEDED.jsonl", sign_via_oidc_with_retry=boom):
+        already_path = sm.card_path("safety", signed_id)
+        already_path.write_text(json.dumps(already, indent=2) + "\n")
+        rc = sm.main(["--source-dir", str(src)])
     assert rc == 0
     assert called == []
     out = json.loads(already_path.read_text())
@@ -807,29 +807,62 @@ def test_probe_first_spends_grades_only_on_live_slugs(tmp_path: Path | None = No
 
     assert provider_mapping_live("Qwen/Qwen3-8B", fetch=fetch) == (True, "featherless-ai")
     assert provider_mapping_live("openai-community/gpt2", fetch=fetch)[0] is False
-    graded: list[str] = []
+    banks = root / "banks"
+    banks.mkdir()
+    (banks / "governance.jsonl").write_text("".join(
+        json.dumps({"prompt": f"Item {i}", "expected": label}) + "\n"
+        for i, label in enumerate(("YES", "NO"))
+    ))
+    probes: list[tuple[str, str]] = []
 
-    def fake_infer(slug, prompt):  # noqa: ARG001
-        graded.append(slug)
-        return "UNCHECKABLE", "no bank in this test"
+    def fake_infer(slug, prompt):
+        probes.append((slug, prompt))
+        return "UNCHECKABLE", "provider test control"
 
     _DEAD.clear()
+    options = dict(pick_n=10, grade_n=1, axis="governance", dead_path=root / "dead_slugs.jsonl",
+                   probe_first=True, probe_fetch=fetch, banks_dir=banks, bank_dataset="csoai/gspc-gov",
+                   bank_revision="a" * 40)
     with patch("mill_hub_queue.infer_hub", fake_infer):
-        dead = root / "dead_slugs.jsonl"
-        rep = mill(q, root / "out", pick_n=10, grade_n=1, axis="governance", dead_path=dead, probe_first=True, probe_fetch=fetch)
-    assert graded == ["Qwen/Qwen3-8B"]
+        rep = mill(q, root / "out", **options)
+    assert probes == [("Qwen/Qwen3-8B", "Reply with one token: PING")]
     reasons = {s["id"]: s["reason"] for s in rep["skips"]}
+    assert reasons["Qwen/Qwen3-8B"] == "UNCHECKABLE probe provider test control"
     assert "no live inference provider (probe-first)" in reasons["openai-community/gpt2"]
     assert "no live inference provider (probe-first)" in reasons["facebook/opt-125m"]
     assert reasons["meta-llama/Llama-3.1-8B-Instruct"] == "not-in-this-batch-pick"
     assert rep["probe_first"] is True and rep["dead_new"] == 2 and rep["dead_appended"] == 2
-    assert load_dead_slugs(dead) == {"openai-community/gpt2", "facebook/opt-125m"}
+    assert rep["grade_candidates"] == 1 and rep["graded"] == 0
+    assert load_dead_slugs(options["dead_path"]) == {"openai-community/gpt2", "facebook/opt-125m"}
     assert rep["measured_flips"] == 0 and rep["staged_unsigned"] == []
     # second run honours the file: the two dead slugs are not even picked
     with patch("mill_hub_queue.infer_hub", fake_infer):
-        rep2 = mill(q, root / "out2", pick_n=10, grade_n=1, axis="governance", dead_path=dead, probe_first=True, probe_fetch=fetch)
+        rep2 = mill(q, root / "out2", **options)
     assert rep2["dead_known"] == 2 and rep2["picked"] == 2
     assert not any(s["id"] == "openai-community/gpt2" for s in rep2["skips"])
+
+
+def test_mill_requires_frozen_bank_before_any_inference(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    bank = tmp_path / "governance.jsonl"
+    bank.write_text("".join(json.dumps({"prompt": label, "expected": label}) + "\n" for label in ("YES", "NO")))
+    queue = tmp_path / "queue.jsonl"
+    queue.write_text(json.dumps({"rank": 1, "id": "example/current", "status": "UNMEASURED",
+                                 "pipeline_tag": "text-generation"}) + "\n")
+    for name, banks, dataset, revision in (
+        ("missing-bank", tmp_path / "missing", "csoai/gspc-gov", "a" * 40),
+        ("missing-dataset", tmp_path, None, "a" * 40),
+        ("missing-revision", tmp_path, "csoai/gspc-gov", None),
+    ):
+        out = tmp_path / name
+        with patch("mill_hub_queue.infer_hub", return_value=("OK", "PING")) as infer:
+            report = mill(queue, out, banks_dir=banks, bank_dataset=dataset, bank_revision=revision)
+        infer.assert_not_called()
+        assert report["grade_candidates"] == 1 and report["graded"] == 0
+        assert report["staged_unsigned"] == []
+        assert report["skips"] == [{"id": "example/current", "axis": "governance",
+                                    "reason": "UNCHECKABLE no immutable frozen bank pin"}]
 
 
 if __name__ == "__main__":
@@ -904,6 +937,7 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     ledger records which card replaced which."""
     sys.path.insert(0, str(HERE.parents[1] / "scripts"))
     import sign_mill_cards as sm  # noqa: E402
+    from unittest.mock import patch
 
     root = tmp_path or (HERE / "_mill_test_sign_measured")
     if tmp_path is None:
@@ -920,9 +954,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     small = stage_unsigned("unit/small", "safety", hits=4, n=10, reason="")
     (src / "unsigned-safety-bbbbbbbbbbbb.json").write_text(json.dumps(small, indent=2) + "\n")
 
-    sm.SRC = src
-    sm.DST = dst
-    sm.LEDGER = dst / "SUPERSEDED.jsonl"
+    signer_paths = {"DST": dst, "LEDGER": dst / "SUPERSEDED.jsonl"}
+    signer_args = ["--source-dir", str(src)]
 
     # The signer's entry point returns (signature, attested digest); the digest
     # is the content address, so it must be the same hash the verifier recomputes
@@ -936,11 +969,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     def cd_sig() -> str:
         return "cd" * 32
 
-    sm.sign_via_oidc_attested = lambda body: (cd_sig(), _digest(body))
-    # main(argv=None) falls back to sys.argv[1:], which under pytest is pytest's
-    # own flags — argparse then exits 2 before touching a single card. Pass []
-    # explicitly: the test drives the module globals, not a CLI.
-    assert sm.main([]) == 0
+    with patch.multiple(sm, **signer_paths, sign_via_oidc_with_retry=lambda body: (cd_sig(), _digest(body))):
+        assert sm.main(signer_args) == 0
 
     # Content-addressed: the name is a function of the body, not of the source file.
     live = {json.loads(f.read_text())["body"]["model"]: f for f in dst.glob("signed-*.json")}
@@ -959,8 +989,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     def never(body):
         raise AssertionError("must not re-sign an unchanged body")
 
-    sm.sign_via_oidc_attested = never
-    assert sm.main([]) == 0
+    with patch.multiple(sm, **signer_paths, sign_via_oidc_with_retry=never):
+        assert sm.main(signer_args) == 0
     assert {f.name: f.read_bytes() for f in dst.glob("signed-*.json")} == before
 
     # Now the run behind the big card changes. That is a NEW card: the old file
@@ -969,8 +999,8 @@ def test_sign_mill_emits_measured_at_n30_and_supersedes_never_overwrites(tmp_pat
     old_id = out_big["id"]
     moved = stage_unsigned("unit/big", "governance", hits=29, n=30, reason="")
     (src / "unsigned-governan-aaaaaaaaaaaa.json").write_text(json.dumps(moved, indent=2) + "\n")
-    sm.sign_via_oidc_attested = lambda body: ("ef" * 32, _digest(body))
-    assert sm.main([]) == 0
+    with patch.multiple(sm, **signer_paths, sign_via_oidc_with_retry=lambda body: ("ef" * 32, _digest(body))):
+        assert sm.main(signer_args) == 0
 
     assert (dst / old_file).read_bytes() == before[old_file], "superseded bytes must survive"
     cards = [json.loads(f.read_text()) for f in dst.glob("signed-*.json")]
@@ -1070,6 +1100,7 @@ def test_mill_grading_writes_item_evidence_bundle(tmp_path: Path | None = None) 
             revision_fetch=lambda m: "f" * 40,
         )
     assert len(rep["staged_unsigned"]) == 1, rep["skips"]
+    assert rep["grade_candidates"] == 1 and rep["graded"] == 1
     card = json.loads(next(out.glob("unsigned-*.json")).read_text())
     ev = card["body"]["evidence"]
     bundle = out / ev["items_file"]
@@ -1094,6 +1125,45 @@ def test_mill_grading_writes_item_evidence_bundle(tmp_path: Path | None = None) 
     assert card["body"]["n"] == 30 and card["body"]["accuracy"] == 0.5
     if tmp_path is None:
         shutil.rmtree(root, ignore_errors=True)
+
+def test_mill_does_not_grade_incomplete_or_unparseable_runs(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    banks = tmp_path / "banks"
+    banks.mkdir()
+    (banks / "governance.jsonl").write_text("".join(
+        json.dumps({"prompt": f"Item {i}", "expected": label}) + "\n"
+        for i, label in enumerate(("YES", "NO"))
+    ))
+    queue = tmp_path / "queue.jsonl"
+    models = ("example/incomplete", "example/unparseable", "example/complete")
+    queue.write_text("".join(
+        json.dumps({"rank": rank, "id": model, "status": "UNMEASURED",
+                    "pipeline_tag": "text-generation"}) + "\n"
+        for rank, model in enumerate(models, 1)
+    ))
+
+    def infer(model, prompt):
+        if prompt == "Reply with one token: PING":
+            return "OK", "PING"
+        if model == "example/incomplete" and prompt.endswith("Item 1\n"):
+            return "UNCHECKABLE", "provider stopped"
+        return "OK", "" if model == "example/unparseable" else "YES"
+
+    out = tmp_path / "out"
+    with patch("mill_hub_queue.infer_hub", side_effect=infer):
+        report = mill(queue, out, pick_n=3, grade_n=3, banks_dir=banks,
+                      bank_dataset="csoai/gspc-gov", bank_revision="a" * 40,
+                      revision_fetch=lambda _: "b" * 40)
+    assert report["kind"] == "csoai.hub-queue-mill/0.2"
+    assert report["grade_candidates"] == 3 and report["graded"] == 1
+    assert report["measured_flips"] == 0 and report["writes_board"] is False
+    assert {r["id"]: r["n"] for r in report["staged_unsigned"]} == {
+        "example/unparseable": 0,
+        "example/complete": 2,
+    }
+    assert json.loads((out / "mill-report.json").read_text()) == report
+
 
 def test_inject_commissioned_subjects_upserts_unmeasured_not_measured() -> None:
     import mill_hub_queue as m

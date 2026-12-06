@@ -110,6 +110,8 @@ done
 # ---- MANIFEST.json (coverage across all 22 axes, honestly) -------------------------------------
 python3 - "$DAY" "$STATUS" "$DEAD" "$DEAD_BEFORE" "$QUEUE_N" "$STATEMENT" "$HALT" <<'PY'
 import json, sys, glob, os, collections, datetime, urllib.request
+sys.path.insert(0, "harness/gspc-top100")
+from mill_hub_queue import mill_report_counts
 day, status, dead_path, dead_before, queue_n, statement, halt = sys.argv[1:8]
 axes = {}
 cards = []
@@ -127,7 +129,9 @@ for st in sorted(glob.glob("out/*/axis-status.json")):
     staged = rep.get("staged_unsigned", [])
     for s in staged:
         cards.append({"model": s["id"], "axis": ax, "card": s["card"], "n": s["n"], "hits": s["hits"], "route": s.get("route"), "bytes": s.get("bytes"), "signature": None, "state": "STAGED-UNSIGNED"})
-    axes[ax] = {"status": a["status"], "bank": a.get("bank"), "picked": rep.get("picked"), "graded": rep.get("graded"), "staged": len(staged),
+    grade_candidates, graded = mill_report_counts(rep)
+    axes[ax] = {"status": a["status"], "bank": a.get("bank"), "picked": rep.get("picked"),
+                "grade_candidates": grade_candidates, "graded": graded, "staged": len(staged),
                 "measured_flips": rep.get("measured_flips", 0), "dead_new": rep.get("dead_new"), "skip_histogram": dict(hist.most_common(12)), "as_of": rep.get("as_of")}
 dead = [json.loads(l) for l in open(dead_path) if l.strip()]
 lid = None
