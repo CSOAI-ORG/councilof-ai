@@ -71,4 +71,3 @@ All inputs are bounded. Nonfinite numbers, including JSON exponent overflow, and
 For Turing TEA, retain an authorized real public response, capture/source identity, exact published revision and separately qualified evidence links; any import or publication needs the platform owner's authority. For Langfuse, the authorized account owner must choose real trace bindings, import the complete payload and retain receiver read-back. For Moonshot, execute a version-pinned test with the actual method, inputs, model/environment and recipe/metric interpretation. These actions are not established by the local examples.
 
 Council measures third-party behaviour. Verification is free at https://councilof.ai/verify
-

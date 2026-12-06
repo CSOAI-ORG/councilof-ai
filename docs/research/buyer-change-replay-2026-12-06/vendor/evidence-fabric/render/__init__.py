@@ -115,4 +115,3 @@ def measured_value(ev):
 def guard(ev):
     """The single doctrine gate every renderer passes through."""
     return E.check_renderable(ev)
-
