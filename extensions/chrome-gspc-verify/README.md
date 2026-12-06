@@ -11,7 +11,7 @@ Existing measurement surfaces:
 |---|---|---|
 | Popup — board | `totals.lid` and `totals.public_count` **verbatim**; one row per axis with its `status` and its public-leader cell (`EXCLUDED_OWN_MODEL` / `NO_SIGNED_CARD` shown as *withheld* states; `TIE` shown as TIE) | live `GET /api/gspc`, never a typed count |
 | Popup — verify | `VALID` / `INVALID` / `UNCHECKABLE`, one reason, every check in order | `functions/_lib/cardVerify.ts` transpiled into `lib/cardVerify.mjs`; keys pinned in source; no network |
-| Popup — root inclusion | the same three states for "is this id a leaf of the last published root", with the merkle path recomputed locally | `GET /api/proof?sha=` + `scripts/publish_public_root.py`'s pairing rule |
+| Popup — root inclusion | the same three states for "is this id a leaf of the last published root", with the signed root, exact count, leaf position and Merkle path checked locally | `GET /api/proof?sha=` + independent `GET /root.json` + shared `publicRootVerify.ts` and legacy pairing rule |
 | Hub badge | `MEASURED — n signed cards · axes` or `UNMEASURED — no signed card` or `UNCHECKABLE` (index unreadable); links to the card; "verify" runs the offline check | public dataset `csoai/gspc-hub-cards` (`mill-cards/INDEX.jsonl` + `cards.jsonl`), exact model-id match only |
 
 Three outcomes, never two. "Could not check" is never rendered as "forged".
@@ -52,6 +52,7 @@ bg.js                  service worker: JSON fetch for the two origins; hub index
 popup.html/css/js      board + verify panes
 content/hf-badge.js    Hub model-page badge (classic script; dynamic-imports lib/*.mjs)
 lib/cardVerify.mjs     GENERATED from functions/_lib/cardVerify.ts — do not edit
+lib/publicRootVerify.mjs GENERATED from functions/_lib/publicRootVerify.ts — do not edit
 lib/gspcVerify.mjs     DID→pinned-key resolution, three-state collapse, inclusion + merkle
 lib/board.mjs          rows from /api/gspc; lid verbatim
 lib/hub.mjs            hub-cards index parse/lookup; absence is UNMEASURED

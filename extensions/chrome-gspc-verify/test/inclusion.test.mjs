@@ -38,52 +38,67 @@ describe("merkle recompute against the committed root", () => {
   });
 });
 
-describe("checkInclusion — three states, injected fetch", () => {
+describe("checkInclusion — signed root, bound count, three states", () => {
   const leaf = root.card_sha256[2];
-  const w = readJson(path.join(REPO, "public/cards", `${leaf.slice(0, 16)}.json`));
-  // card_count is part of the proof from 2026-09-04: without it the tree size is
-  // unbounded and a duplicated-tail leaf cannot be ruled out (CVE-2012-2459 shape).
+  const w = readJson(path.join(REPO, "public/cards", leaf.slice(0, 16) + ".json"));
   const inclusionBody = { schema: "csoai.public-root-proof/0.1", kind: "inclusion", free: true, as_of: root.as_of, sha256: leaf, index: 2, proof: w.proof, merkle_root: root.merkle_root, card_count: root.card_count };
+  const check = (proof = inclusionBody, signed = root, status = 200, sha = leaf) =>
+    checkInclusion(sha, async url => url.endsWith("/root.json") ? { status: 200, body: signed } : { status, body: proof });
 
-  it("inclusion whose path recomputes -> VALID", async () => {
-    const r = await checkInclusion(leaf, async () => ({ status: 200, body: inclusionBody }));
+  it("valid inclusion authenticates the signed root and exact position", async () => {
+    const r = await check();
     expect(r.state).toBe(STATES.VALID);
     expect(r.index).toBe(2);
+    expect(r.root_signature).toBe("VALID");
+    expect(r.signed_card_count).toBe(root.card_count);
   });
-  it("inclusion whose path does NOT recompute -> INVALID even though the server said inclusion", async () => {
-    const r = await checkInclusion(leaf, async () => ({ status: 200, body: { ...inclusionBody, merkle_root: "ab".repeat(32) } }));
-    expect(r.state).toBe(STATES.INVALID);
+  it("root rotation between reads -> UNCHECKABLE", async () => {
+    expect((await check({ ...inclusionBody, merkle_root: "ab".repeat(32) })).state).toBe(STATES.UNCHECKABLE);
   });
-  it("a proof past the signed card_count -> INVALID, even though the path recomputes", async () => {
-    // The forgery this guard exists for. The tree pairs an odd node with itself, so a
-    // leaf set with duplicated tail entries hashes to the SAME merkle_root — proven on
-    // the live root 2026-09-04 (140 leaves and 144 leaves, identical root). Recomputing
-    // the path is therefore not sufficient; only the signed count bounds the tree.
-    const r = await checkInclusion(leaf, async () => ({
-      status: 200,
-      body: { ...inclusionBody, index: root.card_count, card_count: root.card_count },
-    }));
-    expect(r.state).toBe(STATES.INVALID);
-    expect(r.reason).toMatch(/signed root commits to only/);
+  it("a proof past the signed count -> INVALID", async () => {
+    expect((await check({ ...inclusionBody, index: root.card_count })).state).toBe(STATES.INVALID);
   });
-  it("a proof with no card_count -> UNCHECKABLE, never VALID", async () => {
+  it("wrong position and wrong count -> INVALID", async () => {
+    expect((await check({ ...inclusionBody, index: 3 })).state).toBe(STATES.INVALID);
+    expect((await check({ ...inclusionBody, card_count: root.card_count + 4 })).state).toBe(STATES.INVALID);
+  });
+  it("a proof with no card_count -> UNCHECKABLE", async () => {
     const { card_count, ...noBound } = inclusionBody;
-    const r = await checkInclusion(leaf, async () => ({ status: 200, body: noBound }));
-    expect(r.state).toBe(STATES.UNCHECKABLE);
-    expect(r.reason).toMatch(/tree size is unbounded/);
+    expect((await check(noBound)).state).toBe(STATES.UNCHECKABLE);
   });
-  it("not_found -> INVALID 'not a leaf' (the MCP verify_inclusion convention)", async () => {
-    const r = await checkInclusion("00".repeat(32), async () => ({ status: 404, body: { error: "not_found", reason: "sha is not a leaf of the last published root", as_of: root.as_of } }));
-    expect(r.state).toBe(STATES.INVALID);
-    expect(r.reason).toMatch(/Not a leaf/);
+  it("truncated, extended and malformed paths -> INVALID", async () => {
+    expect((await check({ ...inclusionBody, proof: w.proof.slice(0,-1) })).state).toBe(STATES.INVALID);
+    expect((await check({ ...inclusionBody, proof: [...w.proof, "00".repeat(32)] })).state).toBe(STATES.INVALID);
+    expect((await check({ ...inclusionBody, proof: ["bad", ...w.proof.slice(1)] })).state).toBe(STATES.INVALID);
   });
-  it("network failure -> UNCHECKABLE, never INVALID", async () => {
+  it("changed signature and changed signed count -> INVALID", async () => {
+    const sig = root.sig_ed25519;
+    expect((await check(inclusionBody, { ...root, sig_ed25519: (sig[0] === "0" ? "1" : "0") + sig.slice(1) })).state).toBe(STATES.INVALID);
+    expect((await check(inclusionBody, { ...root, card_count: root.card_count + 1 })).state).toBe(STATES.INVALID);
+  });
+  it("unsigned root, duplicate leaves and unknown key -> UNCHECKABLE", async () => {
+    expect((await check(inclusionBody, { ...root, sig_ed25519: null })).state).toBe(STATES.UNCHECKABLE);
+    expect((await check(inclusionBody, { ...root, card_sha256: [...root.card_sha256, root.card_sha256.at(-1)] })).state).toBe(STATES.UNCHECKABLE);
+    expect((await check(inclusionBody, { ...root, did_intended: "did:example:unknown#key" })).state).toBe(STATES.UNCHECKABLE);
+  });
+  it("not_found is evidence of absence only against authenticated leaves", async () => {
+    const missing = { error: "not_found" };
+    const absent = await check(missing, root, 404, "00".repeat(32));
+    expect(absent.state).toBe(STATES.INVALID);
+    expect(absent.reason).toMatch(/Not a leaf/);
+    expect((await check(missing, root, 404)).state).toBe(STATES.UNCHECKABLE);
+    expect((await check(missing, { ...root, sig_ed25519: null }, 404)).state).toBe(STATES.UNCHECKABLE);
+  });
+  it("network failure -> UNCHECKABLE", async () => {
     const r = await checkInclusion(leaf, async () => { throw new Error("offline"); });
     expect(r.state).toBe(STATES.UNCHECKABLE);
   });
-  it("non-JSON body -> UNCHECKABLE", async () => {
-    const r = await checkInclusion(leaf, async () => ({ status: 502, body: null }));
+  it("missing independent root -> UNCHECKABLE", async () => {
+    const r = await checkInclusion(leaf, async url => url.endsWith("/root.json") ? {status: 503,body:null} : {status:200,body:inclusionBody});
     expect(r.state).toBe(STATES.UNCHECKABLE);
+  });
+  it("non-JSON body -> UNCHECKABLE", async () => {
+    expect((await checkInclusion(leaf, async () => ({ status: 502, body: null }))).state).toBe(STATES.UNCHECKABLE);
   });
   it("no id -> UNCHECKABLE without any fetch", async () => {
     let called = false;

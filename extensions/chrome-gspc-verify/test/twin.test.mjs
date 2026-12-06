@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { buildVerifier, EXT_ROOT } from "../scripts/build.mjs";
+import { buildVerifier, buildPublicRootVerifier, EXT_ROOT } from "../scripts/build.mjs";
 
 describe("generated verifier twin", () => {
   it("committed lib/cardVerify.mjs is byte-identical to a fresh build of functions/_lib/cardVerify.ts", async () => {
@@ -17,6 +17,16 @@ describe("generated verifier twin", () => {
       const a = readFileSync(fresh, "utf8");
       const b = readFileSync(path.join(EXT_ROOT, "lib/cardVerify.mjs"), "utf8");
       expect(b).toBe(a);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("publicRootVerify.mjs is byte-identical to the canonical shared root verifier", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "gspc-root-twin-"));
+    try {
+      const fresh = await buildPublicRootVerifier(dir);
+      expect(readFileSync(path.join(EXT_ROOT, "lib/publicRootVerify.mjs"), "utf8")).toBe(readFileSync(fresh, "utf8"));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
