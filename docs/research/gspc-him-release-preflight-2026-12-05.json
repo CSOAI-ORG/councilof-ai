@@ -1,0 +1,75 @@
+{
+  "authority": "EPHEMERAL_TEST_KEYS_ONLY",
+  "original_report_sha256": "df02a18dab34913aac031ef11bba9f86bc546813a8e4b1cdf25658726e40c65c",
+  "corrected_report_sha256": "0c3f161af1f450c9771a64e83788b4f4981a37f7bd2559bf12b7753616257e62",
+  "original_artifact_sha256": "57b62e5ec222b4bf081bdc259a496588be8494a231224be938fb200d318b0a98",
+  "corrected_artifact_sha256": "b480054a1b75c6ede13d439f8bfd6945c29546fd7da8f06c58e3d5b37cabfeaa",
+  "cases": [
+    {
+      "routeId": "frozen:b9ca97ed676789c47517cb467ba92507cb41ba314abff79d9f1f4adddec54b22",
+      "intent": "sign",
+      "outcomes": {
+        "historical": "VERIFIED_REVIEW_INPUT",
+        "changed_evidence_only": "APPROVAL_TARGET_CHANGED",
+        "changed_artifact_only": "APPROVAL_TARGET_CHANGED",
+        "current_without_human_review": "BOUND_APPROVAL_REQUIRED",
+        "current_with_test_review": "VERIFIED_REVIEW_INPUT"
+      }
+    },
+    {
+      "routeId": "frozen:b9ca97ed676789c47517cb467ba92507cb41ba314abff79d9f1f4adddec54b22",
+      "intent": "publish",
+      "outcomes": {
+        "historical": "VERIFIED_REVIEW_INPUT",
+        "changed_evidence_only": "APPROVAL_TARGET_CHANGED",
+        "changed_artifact_only": "APPROVAL_TARGET_CHANGED",
+        "current_without_human_review": "BOUND_APPROVAL_REQUIRED",
+        "current_with_test_review": "VERIFIED_REVIEW_INPUT"
+      }
+    },
+    {
+      "routeId": "frozen:b9ca97ed676789c47517cb467ba92507cb41ba314abff79d9f1f4adddec54b22",
+      "intent": "deliver",
+      "outcomes": {
+        "historical": "VERIFIED_REVIEW_INPUT",
+        "changed_evidence_only": "APPROVAL_TARGET_CHANGED",
+        "changed_artifact_only": "APPROVAL_TARGET_CHANGED",
+        "current_without_human_review": "BOUND_APPROVAL_REQUIRED",
+        "current_with_test_review": "VERIFIED_REVIEW_INPUT"
+      }
+    },
+    {
+      "routeId": "global:a95229cc36f9e7939d730c4dcffcf531439a0e4d4831d88d5f200524c7ec53cf",
+      "intent": "sign",
+      "outcomes": {
+        "historical": "VERIFIED_REVIEW_INPUT",
+        "changed_evidence_only": "APPROVAL_TARGET_CHANGED",
+        "changed_artifact_only": "APPROVAL_TARGET_CHANGED",
+        "current_without_human_review": "BOUND_APPROVAL_REQUIRED",
+        "current_with_test_review": "VERIFIED_REVIEW_INPUT"
+      }
+    },
+    {
+      "routeId": "global:a95229cc36f9e7939d730c4dcffcf531439a0e4d4831d88d5f200524c7ec53cf",
+      "intent": "publish",
+      "outcomes": {
+        "historical": "VERIFIED_REVIEW_INPUT",
+        "changed_evidence_only": "APPROVAL_TARGET_CHANGED",
+        "changed_artifact_only": "APPROVAL_TARGET_CHANGED",
+        "current_without_human_review": "BOUND_APPROVAL_REQUIRED",
+        "current_with_test_review": "VERIFIED_REVIEW_INPUT"
+      }
+    },
+    {
+      "routeId": "global:a95229cc36f9e7939d730c4dcffcf531439a0e4d4831d88d5f200524c7ec53cf",
+      "intent": "deliver",
+      "outcomes": {
+        "historical": "VERIFIED_REVIEW_INPUT",
+        "changed_evidence_only": "APPROVAL_TARGET_CHANGED",
+        "changed_artifact_only": "APPROVAL_TARGET_CHANGED",
+        "current_without_human_review": "BOUND_APPROVAL_REQUIRED",
+        "current_with_test_review": "VERIFIED_REVIEW_INPUT"
+      }
+    }
+  ]
+}
