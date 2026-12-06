@@ -169,6 +169,12 @@ export default function Quickstart() {
           The state-change feed carries measurement, correction and regulation-change events. Historical items keep their dated wording; use the live board for current totals.
         </p>
         <Code>{`curl -s https://councilof.ai/api/feed.xml`}</Code>
+        <p className="mt-3 text-sm text-slate-600">
+          <a href="/research/evidence-replay/" className="underline decoration-emerald-600 underline-offset-4">
+            Replay the evidence behind a change
+          </a>
+          {" "}with pinned regulatory, benchmark and ledger examples.
+        </p>
       </section>
 
       <section aria-labelledby="s3" className="mx-auto max-w-4xl px-5 py-10">
