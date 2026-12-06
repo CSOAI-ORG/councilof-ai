@@ -128,27 +128,98 @@ describe("readers over the served layout", () => {
     expect((r.publication as Record<string, unknown>).state).not.toBe("PUBLIC");
   });
 
-  it("measurement_index: anchors and publication come from the anchors.json published beside the index", async () => {
-    const anchors = {
+  const indexPath = "/measurement-capsules/v0.2/index.json";
+  const anchorsPath = "/measurement-capsules/v0.2/anchors.json";
+  const indexBytes = FILES[indexPath];
+  const originalRoot = JSON.parse(indexBytes).index_root;
+  async function anchorFixture() {
+    return {
       schema: "csoai.measurement-anchors/0.1",
+      index: { sha256: await sha256HexOf(indexBytes), index_root: originalRoot },
       opentimestamps: { state: "BITCOIN_ATTESTED", bitcoin_block_heights: [968674] },
       rekor: [{ subject: "daily index", logIndex: 2968539665, state: "INCLUDED (inclusion proof verifies)" }],
       xrpl: { state: "PREPARED_NOT_SUBMITTED" },
       publication: { state: "PUBLIC", approved: "2026-09-26", by: "signed publication record" },
     };
-    serve({ ...FILES, "/measurement-capsules/v0.2/anchors.json": JSON.stringify(anchors) });
+  }
+
+  it("measurement_index: byte-bound anchors are explicitly publisher-reported", async () => {
+    const anchors = await anchorFixture();
+    serve({ ...FILES, [anchorsPath]: JSON.stringify({
+      ...anchors, state: "OVERRIDE", source: "https://example.com/other", verification: "OVERRIDE",
+    }) });
     const r = await measurementIndex(ORIGIN);
     const a = r.anchors as Record<string, unknown>;
-    expect(a.state).toBe("PUBLISHED");
+    expect(r.index_sha256).toBe(anchors.index.sha256);
+    expect(a).toMatchObject({
+      state: "PUBLISHED", source: ORIGIN + anchorsPath,
+      subject: { state: "MATCHES_INDEX_BYTES", index_sha256: anchors.index.sha256, declared_sha256: anchors.index.sha256 },
+      verification: "PUBLISHER_REPORTED_ONLY",
+    });
     expect((a.opentimestamps as Record<string, unknown>).bitcoin_block_heights).toEqual([968674]);
     expect((a.rekor as Array<Record<string, unknown>>)[0].logIndex).toBe(2968539665);
-    expect((r.publication as Record<string, unknown>).state).toBe("PUBLIC");
+    expect(r.publication).toMatchObject({ state: "PUBLIC", verification: "PUBLISHER_REPORTED_ONLY" });
+  });
+
+  it.each([
+    ["missing digest", "UNBOUND", (anchors: Awaited<ReturnType<typeof anchorFixture>>) => ({
+      ...anchors, index: { index_root: originalRoot },
+    })],
+    ["malformed digest", "UNBOUND", (anchors: Awaited<ReturnType<typeof anchorFixture>>) => ({
+      ...anchors, index: { ...anchors.index, sha256: "not-a-digest" },
+    })],
+    ["another document with the same root", "MISMATCH", (anchors: Awaited<ReturnType<typeof anchorFixture>>) => ({
+      ...anchors, index: { ...anchors.index, sha256: "a".repeat(64) },
+    })],
+    ["contradictory root with the matching byte digest", "MISMATCH", (anchors: Awaited<ReturnType<typeof anchorFixture>>) => ({
+      ...anchors, index: { ...anchors.index, index_root: "b".repeat(64) },
+    })],
+    ["unknown anchor schema", "UNBOUND", (anchors: Awaited<ReturnType<typeof anchorFixture>>) => ({
+      ...anchors, schema: "csoai.measurement-anchors/other",
+    })],
+  ] as const)("measurement_index: rejects anchor claims with %s", async (_label, state, alter) => {
+    const anchors = alter(await anchorFixture());
+    serve({ ...FILES, [anchorsPath]: JSON.stringify(anchors) });
+    const r = await measurementIndex(ORIGIN);
+    expect(r.state).toBe("PUBLISHED");
+    expect(r.index_root).toBe(originalRoot);
+    expect(r.anchors).toMatchObject({
+      state: "UNCHECKABLE", subject: { state }, verification: "NOT_ASSESSED",
+      opentimestamps: { state: "NOT_ASSESSED" }, rekor: "NOT_STATED",
+    });
+    expect(r.anchors).not.toHaveProperty("publication");
+    expect(r.publication).not.toMatchObject({ state: "PUBLIC" });
+    expect((await verifyCapsule(ORIGIN, v02.lines[0])).state).toBe("INCLUDED");
+  });
+
+  it("measurement_index: a UTF-8 byte order mark cannot disappear from the artifact digest", async () => {
+    const anchors = await anchorFixture();
+    const withBom = "\uFEFF" + indexBytes;
+    serve({ ...FILES, [indexPath]: withBom, [anchorsPath]: JSON.stringify(anchors) });
+    const r = await measurementIndex(ORIGIN);
+    expect(r.state).toBe("PUBLISHED");
+    expect(r.index_sha256).toBe(await sha256HexOf(withBom));
+    expect(r.anchors).toMatchObject({
+      state: "UNCHECKABLE", subject: { state: "MISMATCH", declared_sha256: anchors.index.sha256 },
+    });
+  });
+
+  it("measurement_index: matching pending anchors remain pending", async () => {
+    const anchors = { ...await anchorFixture(), opentimestamps: { state: "PENDING_CALENDAR_COMMITMENT", bitcoin_block_heights: [] } };
+    serve({ ...FILES, [anchorsPath]: JSON.stringify(anchors) });
+    const r = await measurementIndex(ORIGIN);
+    expect(r.anchors).toMatchObject({
+      subject: { state: "MATCHES_INDEX_BYTES" }, verification: "PUBLISHER_REPORTED_ONLY",
+      opentimestamps: { state: "PENDING_CALENDAR_COMMITMENT", bitcoin_block_heights: [] },
+    });
   });
 
   it("measurement_index: without anchors.json, a served OTS proof is PARTIAL (reported, not parsed); none is invented", async () => {
     serve({ ...FILES, "/measurement-capsules/v0.2/index.json.ots": "\u0000OpenTimestamps\u0000\u0000Proof" });
     const a = (await measurementIndex(ORIGIN)).anchors as Record<string, unknown>;
     expect(a.state).toBe("PARTIAL");
+    expect(a.subject).toMatchObject({ state: "UNBOUND" });
+    expect(a.verification).toBe("NOT_ASSESSED");
     expect((a.opentimestamps as Record<string, unknown>).state).toBe("PROOF_PUBLISHED_UNPARSED");
     expect(a.rekor).toBe("NOT_STATED");
   });
