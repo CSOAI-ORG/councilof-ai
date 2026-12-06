@@ -62,7 +62,7 @@ The six authority fixtures use the same exact baseline and changed handoffs. Exp
 
 An additional tamper control changes a canonical event's observation while retaining its old event ID; the validator rejects it. The receiver records actual request-byte hashes, protobuf hashes and HTTP status. A separate protobuf readback checks event IDs, state, subject, declared/observed hashes, limits, unsigned status and absence of an invented numeric score against the retained source events.
 
-The canonical C18 record names C04 using the schema-shaped `supersedes: {event_id: …}` object. The renderer carries that exact identifier as an optional typed `csoai.supersedes.event_id` string. Both actual HTTP payloads passed protobuf readback with the correct link on C18 and no invented predecessor on the other records. Both receipts contain the original and correction IDs. The two receivers remain Council-operated: HTTP 200 and a correct link do not prove external interpretation, durable retention or human acknowledgement.
+The canonical C18 record names C04 using the schema-shaped `supersedes: {event_id: …}` object. The renderer carries that exact identifier as an optional typed `csoai.supersedes.event_id` string. Both actual HTTP payloads passed protobuf readback with the correct link on C18 and no invented predecessor on the other records. Historical research-cycle events with a qualified bare-string predecessor keep their previous wire shape and are not promoted to the new field. Both receipts contain the original and correction IDs. The two receivers remain Council-operated: HTTP 200 and a correct link do not prove external interpretation, durable retention or human acknowledgement.
 
 ## A buyer experiment this can support
 

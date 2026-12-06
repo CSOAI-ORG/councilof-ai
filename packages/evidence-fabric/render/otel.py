@@ -50,7 +50,11 @@ def attributes(ev):
     # Preserve the schema's optional correction target as a typed OTLP string.
     # Non-corrections and hash-only references retain their original wire shape.
     predecessor = ev.get("supersedes")
-    if predecessor is not None:
+    # Historical research-cycle records stored the ID as a bare string and
+    # emitted no OTLP link. Keep their byte shape; never upgrade that legacy
+    # spelling into a schema-qualified correction or rewrite its source event.
+    legacy_id = isinstance(predecessor, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", predecessor)
+    if predecessor is not None and not legacy_id:
         if not isinstance(predecessor, dict):
             raise E.DoctrineError("supersedes must be an object or null")
         if "event_id" in predecessor:

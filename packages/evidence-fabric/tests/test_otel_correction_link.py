@@ -20,7 +20,11 @@ class CorrectionLink(unittest.TestCase):
         assert attrs[1]["csoai.supersedes.event_id"] == {"stringValue": original["event_id"]}
         assert attrs[1]["csoai.event_id"] == {"stringValue": correction["event_id"]}
         assert correction["event_id"] != original["event_id"]
-        for malformed in (original["event_id"], {"event_id": "not-an-event-id"}):
+        legacy = deepcopy(correction)
+        legacy["supersedes"] = original["event_id"]
+        legacy["event_id"] = E.compute_event_id(legacy)
+        assert "csoai.supersedes.event_id" not in otel.attributes(legacy)
+        for malformed in ("not-an-event-id", {"event_id": "not-an-event-id"}):
             bad = deepcopy(correction)
             bad["supersedes"] = malformed
             bad["event_id"] = E.compute_event_id(bad)
