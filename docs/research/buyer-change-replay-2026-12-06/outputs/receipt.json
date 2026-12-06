@@ -1,0 +1,82 @@
+{
+  "expected_case_count": 20,
+  "files": [
+    {
+      "bytes": 334,
+      "file": "authority/artifact.json",
+      "sha256": "78321a2b0ebf122f9f867719ec012e7545e0207a92f9d426128bd4a3207a6152"
+    },
+    {
+      "bytes": 1523,
+      "file": "authority/outcomes.json",
+      "sha256": "ff134d137b6694599c029919ecb30e515a5776036092e02cbb8bdf63367a2b64"
+    },
+    {
+      "bytes": 622,
+      "file": "authority/policy.json",
+      "sha256": "e148f0ec0ed5ad8ac7ccba1657bed04ad9f257585ba2721f8f874d39859fa398"
+    },
+    {
+      "bytes": 733,
+      "file": "authority/review.json",
+      "sha256": "41a04a87de21c3b8df73575a62df1a0c5c66d28f097199aa2cfd68aa3855cc26"
+    },
+    {
+      "bytes": 623,
+      "file": "authority/revoked-policy.json",
+      "sha256": "75782c18b2db8ef654afd91f5c70e9a66845752918d9152e286e7ede8f083f25"
+    },
+    {
+      "bytes": 733,
+      "file": "authority/revoked-review.json",
+      "sha256": "18f6de5a748843b879135b8d58a6df0d5f542bae512988224e7b8243769eae58"
+    },
+    {
+      "bytes": 130954,
+      "file": "handoff-baseline.json",
+      "sha256": "1e299fdf67c7759bd8034afe66e51340c7e6990ed561e6bbd5e89a4f528040be"
+    },
+    {
+      "bytes": 118951,
+      "file": "handoff-source-changed.json",
+      "sha256": "cfe0480cf62fab72d373befeb6b0c54a51986bf67c44351f4a20c106e2d82eac"
+    },
+    {
+      "bytes": 31305,
+      "file": "receiver-A.events.jsonl",
+      "sha256": "2653aab832611c7b1b34d9b27c6e697797237fba025e018f9a346e537e6d4e43"
+    },
+    {
+      "bytes": 69445,
+      "file": "receiver-A.otlp.json",
+      "sha256": "9dcb9684790a5be4165734b0619387bce96fbc24e12804f4a2c38d3f01b7b0cb"
+    },
+    {
+      "bytes": 2698,
+      "file": "receiver-A.receipt.json",
+      "sha256": "8742916c9315bb30a3554f9565d1a758b1c6c9ad90baf87d9e314baf1e139335"
+    },
+    {
+      "bytes": 28145,
+      "file": "receiver-B.events.jsonl",
+      "sha256": "cd0be632f4b71089ac9d87b007795f8163516d197f2ca319588c30a7b355a119"
+    },
+    {
+      "bytes": 62565,
+      "file": "receiver-B.otlp.json",
+      "sha256": "9721d735397444bbbd4c504d9adedab711e02616e6c7d500fb9844d75bf1ad5e"
+    },
+    {
+      "bytes": 2540,
+      "file": "receiver-B.receipt.json",
+      "sha256": "c278b9c30ef9f00b339e590c841fd01c19044a5e23817c0f6f4067f8be458129"
+    },
+    {
+      "bytes": 17262,
+      "file": "result.json",
+      "sha256": "b4ad115c7bfd3d43f37adb10eb384056923002c3aa7c78b3b348cc337cc14ab7"
+    }
+  ],
+  "observed_at": "2026-12-06T02:10:23.126674+00:00",
+  "reproduction": "python3 replay.py --output rerun"
+}

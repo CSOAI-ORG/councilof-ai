@@ -2,14 +2,14 @@
 
 ## Install the GitHub release
 
-Install the checked 0.1.0 archive into a consumer project.
+Install the checked 0.2.0 archive into a consumer project.
 
 ```sh
-npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.1.0/csoai-x402-0.1.0.tgz
+npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.0/csoai-x402-0.2.0.tgz
 npx csoai-x402-compare before.json after.json
 ```
 
-The [release page](https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.1.0) provides the archive and SHA-256 checksum. Registry publication is pending as of 6 December 2026. The npm workflow passed validation and then returned `ENEEDAUTH` because publisher authentication was unavailable. The GitHub archive supports installation now. [Recorded npm attempt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/47592393674)
+The [release page](https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0) provides the archive and SHA-256 checksum. Registry publication is pending as of 6 December 2026. The npm workflow passed validation and then returned `ENEEDAUTH` because publisher authentication was unavailable. The GitHub archive supports installation now. [Recorded npm attempt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/47592393674)
 
 To reproduce the six retained public responses and five labelled controls with Node 22 or later, run the included example from the installed consumer.
 
@@ -18,6 +18,23 @@ node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs
 ```
 
 The [5 December example](examples/hosted-20261205/README.md) describes the inputs, expected result and byte digests. From a source checkout, the same command is `node examples/hosted-20261205/replay.mjs` in `packages/x402`. Maintainers can publish the exact version through `npm-x402.yml` after registry authentication is configured.
+
+## Measure a declared unpaid HTTP population
+
+Package 0.2.0 adds `@csoai/x402/measurement-profile` and a second offline command. The original 0.1 observation/comparison APIs and their archived replay output are unchanged.
+
+```sh
+csoai-x402-observe dataset.json
+node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs
+```
+
+A dataset contains `method`, a `population` array of resource URLs, and `captures`. The [synthetic input](examples/measurement-draft2/sample.json) shows the exact format. Each capture explicitly distinguishes an observed absent header from a header the collector could not inspect. The command hashes the exact input bytes and prints separate availability/challenge counts, missing coverage, `terms_source`, inspection states and header/body conflicts.
+
+The method is `x402-http-envelope/draft-2`: one unpaid GET, a declared positive `timeout_ms`, `redirects: "manual"`, `retries: 0`, and explicit `payment_expected`. It runs no request. Import `observeHttp(capture, method)` for one saved exchange or `summarizeHttp(population, captures, method)` for a declared population. The module uses web-standard JavaScript without I/O dependencies.
+
+Exit 0 means a completed measurement with complete coverage; a measured failure can still be present in `failed`. Exit 2 retains incomplete/unknown coverage or a terms conflict for review. Exit 1 means malformed input or invocation. A 404 passes narrow reachability but fails a paid-resource challenge check. A timeout fails reachability while leaving challenge correctness unmeasured. Header-only terms can pass the canonical v2 check; body-only terms cannot supply the canonical header. A conflict is reported separately from the header's core-field readability.
+
+This is a versioned **proposed measurement method**, not an adopted x402 standard. It checks the required core fields, not every scheme, extension, payment flow or usable payment option. `resource_url_matches_request` is a separate exact-equality observation; a core-readable header does not establish request binding. The [reproduction example](examples/measurement-draft2/README.md) reuses six retained 5 December responses and labels every controlled variation. No payment, settlement, delivery or independent customer acceptance is inferred.
 
 ## Compare two captures before relying on a new offer
 
