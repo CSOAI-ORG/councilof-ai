@@ -1,0 +1,22 @@
+[
+  {"id":"C01","mutation":"unchanged","expected":"UNCHANGED","recipient_b":true},
+  {"id":"C02","mutation":"capture_time_only","expected":"UNCHANGED","recipient_b":true},
+  {"id":"C03","mutation":"request_order_only","expected":"UNCHANGED","recipient_b":true},
+  {"id":"C04","mutation":"source_bytes_changed","expected":"REVIEW_TARGET_CHANGED","recipient_b":true},
+  {"id":"C05","mutation":"normalised_bytes_changed","expected":"REVIEW_TARGET_CHANGED","recipient_b":true},
+  {"id":"C06","mutation":"source_edition_changed","expected":"REVIEW_TARGET_CHANGED","recipient_b":true},
+  {"id":"C07","mutation":"source_locator_changed","expected":"REVIEW_TARGET_CHANGED","recipient_b":true},
+  {"id":"C08","mutation":"normalised_digest_missing","expected":"REVIEW_TARGET_CHANGED","recipient_b":true},
+  {"id":"C09","mutation":"unknown_axis_mapping","expected":"HOLD_FOR_MAPPING","recipient_b":true},
+  {"id":"C10","mutation":"empty_axis_mapping","expected":"HOLD_FOR_MAPPING","recipient_b":true},
+  {"id":"C11","mutation":"evaluation_sidecar_changed","expected":"REOPENED_FOR_AXIS_EVIDENCE","recipient_b":true},
+  {"id":"C12","mutation":"evaluation_revision_changed","expected":"REOPENED_FOR_AXIS_EVIDENCE","recipient_b":true},
+  {"id":"C13","mutation":"evaluation_result_changed","expected":"REOPENED_FOR_AXIS_EVIDENCE","recipient_b":true},
+  {"id":"C14","mutation":"axis_status_changed","expected":"REOPENED_FOR_AXIS_EVIDENCE","recipient_b":true},
+  {"id":"C15","mutation":"global_source_unavailable","expected":"UNAVAILABLE_WITH_PRIOR_RETAINED","recipient_b":true},
+  {"id":"C16","mutation":"cross_reference_identity_mismatch","expected":"REJECTED","recipient_b":true},
+  {"id":"C17","mutation":"duplicate_request_identity","expected":"REJECTED","recipient_b":true},
+  {"id":"C18","mutation":"correction_of_C04","expected":"CORRECTION_RETURNS_TO_REVIEW","recipient_b":true},
+  {"id":"C19","mutation":"unchanged_missing_receiver","expected":"UNCHANGED","recipient_b":false},
+  {"id":"C20","mutation":"changed_missing_receiver","expected":"REVIEW_TARGET_CHANGED","recipient_b":false}
+]
