@@ -299,6 +299,40 @@ class SelfParity(unittest.TestCase):
             with self.assertRaises(PendingSource):
                 list(self_parity.capsules(d, {}))
 
+    def test_signed_self_parity_requires_complete_pinned_source(self):
+        # Constructed software controls only. The signature check is mocked so
+        # this tests admission of the signed record's declared source files.
+        import tempfile, pathlib
+        from unittest.mock import patch
+        required = ("catalog.json", "CHANGES.json", "fetch-log.json.gz")
+        contents = {"catalog.json": b'{"offerings":[]}', "CHANGES.json": b'[]',
+                    "fetch-log.json.gz": b'controlled source bytes'}
+        for condition in ("complete", "absent", "missing_pin", "wrong_digest", "wrong_length", "outside_path"):
+            with self.subTest(condition=condition), tempfile.TemporaryDirectory() as d:
+                folder = pathlib.Path(d)
+                rec = sp_record()
+                rec["as_of"] = SP_CTX["as_of"]
+                rec["files"] = {n: {"sha256": v.sha(contents[n]), "bytes": len(contents[n])} for n in required}
+                for n in required:
+                    (folder / n).write_bytes(contents[n])
+                if condition == "absent":
+                    (folder / "fetch-log.json.gz").unlink()
+                elif condition == "missing_pin":
+                    del rec["files"]["CHANGES.json"]
+                elif condition == "wrong_digest":
+                    (folder / "CHANGES.json").write_bytes(b'changed')
+                elif condition == "wrong_length":
+                    rec["files"]["catalog.json"]["bytes"] += 1
+                elif condition == "outside_path":
+                    rec["files"]["../outside.json"] = {"sha256": H, "bytes": 0}
+                (folder / "record.json").write_text(json.dumps(rec))
+                with patch.object(v, "verify_sidecar", return_value={"state":"VERIFIES","payload_sha256":H}):
+                    if condition == "complete":
+                        self.assertEqual(len(list(self_parity.capsules(folder, {}))), 3)
+                    else:
+                        with self.assertRaises(SystemExit):
+                            list(self_parity.capsules(folder, {}))
+
 
 class Mill(unittest.TestCase):
     def test_adapter_is_the_legacy_path(self):
