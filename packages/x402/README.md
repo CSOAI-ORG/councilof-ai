@@ -1,5 +1,11 @@
 # @csoai/x402
 
+## Use the source release
+
+The package includes a local command, two portable JavaScript exports and a dated public example. From a checkout of this repository, enter `packages/x402` and run `node examples/hosted-20261205/replay.mjs` to reproduce the retained observation with Node 22 or later. The [5 December example](examples/hosted-20261205/README.md) includes the captured public responses, expected result and byte digests.
+
+To install a local archive, run `npm pack`, then install the resulting `csoai-x402-0.1.0.tgz` into your consumer project. This exercises the package’s exported modules and installs `csoai-x402-compare`. Maintainers can publish the exact version through the version-confirmed npm workflow after registry authentication is configured.
+
 ## Compare two captures before relying on a new offer
 
 Use a copy of this package that includes the comparator. Run the command against two retained JSON files, ordered from earlier to later.
