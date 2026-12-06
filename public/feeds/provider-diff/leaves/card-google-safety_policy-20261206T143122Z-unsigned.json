@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Google — safety_policy: bytes changed 2026-12-06",
+ "as_of": "2026-12-06T14:31:33Z",
+ "source_urls": [
+  "https://ai.google/responsibility/principles/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "google",
+  "surface": "safety_policy",
+  "url": "https://ai.google/responsibility/principles/",
+  "prev_sha256": "a909d0afe6633ca7283498cbb97ac37b30c4d9b5b38594bdc7941b4a91073d7f",
+  "new_sha256": "5ebd1f0739e90524b3856fc4f67b9c78721e25cf6a122db4e757a9755e82e1fe",
+  "prev_bytes_sha256": "04490adb1916c7d6b3da7fb2a019ef6d691fb20276a6b01f8456e9fc20e03b60",
+  "new_bytes_sha256": "d31581b091af3a250f1346d060d2f1c5bb74eee1e3db845751b42edaa70109ea",
+  "prev_fetched_at": "2026-12-04T06:05:32Z",
+  "fetched_at": "2026-12-06T14:31:33Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 171261,
+   "new": 31465
+  },
+  "etag": {
+   "prev": "\"Vfj_CQ\"",
+   "new": "\"c2QbdA\""
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "6d65ada0e3f45aaadbdcae72bb3b8614cc83d1ed25ad508b37606568be064d8d",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:google",
+  "surface:safety_policy",
+  "hash-only"
+ ]
+}
