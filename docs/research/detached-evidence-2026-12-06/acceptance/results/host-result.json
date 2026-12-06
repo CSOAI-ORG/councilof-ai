@@ -1,0 +1,22 @@
+{
+  "schema": "csoai.detached-host-policy-study/0.1",
+  "checkpoint_restart": "RECOVERED_HEAD_41",
+  "actual_body_bytes": 54216,
+  "loopback_verified": true,
+  "controls": {
+    "restart_rollback": "REJECTED",
+    "truncated_journal_with_external_floor": "REJECTED",
+    "corrupt_journal": "REJECTED",
+    "concurrent_writer": "REJECTED",
+    "http_redirect": "UNAVAILABLE",
+    "http_missing": "UNAVAILABLE",
+    "http_too-large": "UNAVAILABLE",
+    "http_short": "UNAVAILABLE",
+    "http_stall": "UNAVAILABLE",
+    "http_mutated": "REJECTED",
+    "arbitrary_object_url": "REJECTED",
+    "invalid_proof_no_http": "REJECTED"
+  },
+  "scope": "LOCAL_JOURNAL_WITH_EXTERNALLY_CONFIGURED_TRUSTED_FLOOR_AND_BOUNDED_LOOPBACK_TRANSPORT_NOT_DISTRIBUTED_NON_EQUIVOCATION",
+  "production_authority": false
+}
