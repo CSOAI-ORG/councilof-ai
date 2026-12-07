@@ -303,7 +303,13 @@ export async function fetchStatic(
   } catch {
     return { state: "UNREACHABLE", url, reason: "response body could not be read" };
   }
-  const text = new TextDecoder().decode(bytes);
+  let text: string;
+  try {
+    // JSON is UTF-8. Do not replacement-decode malformed bytes into a different semantic document.
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return { state: "UNCHECKABLE", url, reason: "body is not valid UTF-8" };
+  }
   try {
     return { state: "OK", url, text, json: JSON.parse(text), bytes };
   } catch {

@@ -24,6 +24,7 @@ import { indexVersion,
   serverEvidence,
   verifySidecar,
   sha256HexOf,
+  fetchStatic,
   batchSlug,
   type RuleVersion,
 } from "./measurementCapsule";
@@ -190,6 +191,13 @@ describe("readers over the served layout", () => {
     expect(r.anchors).not.toHaveProperty("publication");
     expect(r.publication).not.toMatchObject({ state: "PUBLIC" });
     expect((await verifyCapsule(ORIGIN, v02.lines[0])).state).toBe("INCLUDED");
+  });
+
+  it("measurement_index: malformed UTF-8 is refused instead of replacement-decoded", async () => {
+    const invalid = new Uint8Array([0x7b, 0x22, 0x78, 0x22, 0x3a, 0x22, 0xff, 0x22, 0x7d]);
+    vi.stubGlobal("fetch", async () => new Response(invalid, { status: 200 }));
+    const r = await fetchStatic(ORIGIN, "/invalid.json");
+    expect(r).toMatchObject({ state: "UNCHECKABLE", reason: "body is not valid UTF-8" });
   });
 
   it("measurement_index: a UTF-8 byte order mark cannot disappear from the artifact digest", async () => {
