@@ -5,19 +5,80 @@
   <meta name="robots" content="noindex,follow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare changed evidence, replay the released x402 example and inspect outside reuse. Scope a buyer-led pilot with explicit review and correction criteria.">
-  <title>Evidence for changing agent decisions — Council of AI</title>
+  <title>Evidence for changing agent decisions | Council of AI</title>
   <link rel="canonical" href="https://councilof.ai/pilots/agent-authority/">
+  <link rel="icon" type="image/svg+xml" href="/csoai-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=optional">
   <style>
-    :root{color-scheme:light;--ink:#142526;--muted:#536366;--green:#21594b;--green2:#c5dfd4;--bg:#f5f8f7;--line:#d3dfd9;--white:#fff;--gold:#d9bd81}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}a{color:var(--green);text-underline-offset:3px}a:focus-visible{outline:3px solid #e0ad3b;outline-offset:4px}.skip{position:absolute;left:-9999px;top:1rem;background:#fff;padding:.6rem 1rem}.skip:focus{left:1rem}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
-    header{background:#10292b;color:white}.nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 0}.brand{font-weight:750;letter-spacing:.02em;text-decoration:none;color:white}.nav a:last-child{color:#ddf0e8;font-size:.93rem}.hero{background:radial-gradient(ellipse at 80% 15%,#27584b 0%,#142d30 48%,#0c2023 100%);color:white;padding:clamp(3rem,7vw,6rem) 0 5rem;border-bottom:5px solid var(--gold)}.eyebrow{display:inline-flex;align-items:center;gap:.5rem;color:#e5f2ee;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;border:1px solid #81a69b;border-radius:99px;padding:.35rem .8rem}.eyebrow:before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--gold)}h1{font-size:clamp(2.2rem,5.8vw,4.8rem);letter-spacing:-.052em;line-height:1.06;max-width:920px;margin:1.5rem 0}.intro{font-size:clamp(1.03rem,2vw,1.27rem);max-width:720px;color:#dcece5}.buttons{display:flex;flex-wrap:wrap;gap:.85rem;margin-top:2rem}.btn{display:inline-block;text-decoration:none;padding:.85rem 1.22rem;border-radius:7px;font-weight:700;min-height:46px}.btn.primary{background:#e5c98e;color:#12252a}.btn.outline{border:1px solid #a4c3b6;color:white}.sec{padding:clamp(2.5rem,5vw,5rem) 0}.sec h2{font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 1rem}.lede{max-width:770px;color:var(--muted);font-size:1.07rem}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:2rem}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:1.5rem;box-shadow:0 3px 20px #08261907}.card .n{font:700 2.2rem/1.1 ui-sans-serif,system-ui;color:var(--green)}.card h3{line-height:1.22;margin:.7rem 0}.card p{color:var(--muted);margin-bottom:0}.muted{color:var(--muted)}.dark{background:#10292b;color:white}.dark .lede,.dark .muted{color:#d1e4da}.proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;align-items:center}.proof>*{min-width:0}.meta{list-style:none;padding:0;margin:1.2rem 0}.meta li{padding:.7rem 0;border-bottom:1px solid #456059}.meta strong{display:inline-block;min-width:150px;color:#e9c98c}.codebox{padding:1.2rem;border-radius:10px;background:#061e20;color:#e0f6e9;overflow:auto;font-size:.85rem}.statement{background:#e6f0ec;border-left:4px solid var(--green);padding:1.2rem 1.5rem;border-radius:4px}.steps{counter-reset:step}.step{counter-increment:step;display:flex;gap:1rem;padding:1.1rem 0;border-top:1px solid var(--line)}.step::before{content:counter(step);flex:none;display:grid;place-items:center;background:#d2e3da;border-radius:50%;width:2rem;height:2rem;font-weight:700;color:#173b31}.step h3{margin:0 0 .2rem}.step p{margin:0;color:var(--muted)}.end{border:1px solid var(--line);border-radius:13px;background:white;padding:2rem}.end p{max-width:700px}.footer{background:#f0f4f2;color:#415653;font-size:.86rem;padding:2rem 0;border-top:1px solid var(--line)}.footer a{margin-right:1.2rem}details{border-top:1px solid var(--line);padding:1rem 0}summary{cursor:pointer;font-weight:650}details p{margin-bottom:0;max-width:790px}@media(max-width:720px){.grid,.proof{grid-template-columns:minmax(0,1fr)}.meta strong{display:block}.nav{align-items:start;flex-direction:column}.hero{padding-bottom:3rem}.btn{width:100%;text-align:center}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    :root {
+      color-scheme: light;
+      --ink: #0c1a12;
+      --muted: #5a6b5e;
+      --green: #04624a;
+      --action: #047857;
+      --accent: #91d6b1;
+      --bg: #fafaf7;
+      --line: #e8e8e3;
+      --dark: #06271b;
+      --focus: #10b981;
+      --font-body: "Inter", system-ui, sans-serif;
+      --font-heading: "Archivo", var(--font-body);
+    }
+    .site-header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      min-height: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--green);
+      font: 800 1.25rem/1.2 var(--font-heading);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand img { flex-shrink: 0; }
+    .nav > a:last-child {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+    h1,h2,h3,.btn { font-family: var(--font-heading); }
+    @media (max-width: 420px) {
+      .nav { flex-wrap: wrap; }
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--font-body);color:var(--ink);background:var(--bg);line-height:1.6}a{color:var(--green);text-underline-offset:3px}:focus-visible{outline:3px solid var(--focus);outline-offset:4px}.skip{position:absolute;z-index:2;left:-9999px;top:1rem;background:#fff;padding:.6rem 1rem}.skip:focus{left:1rem}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+    .hero {
+      background: var(--dark);
+      color: white;
+      padding: clamp(3rem,7vw,6rem) 0 5rem;
+    }
+    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;color:#e5f2ee;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;border:1px solid #81a69b;border-radius:99px;padding:.35rem .8rem}.eyebrow:before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--accent)}h1{font-size:clamp(2.2rem,5.8vw,4.8rem);letter-spacing:-.052em;line-height:1.06;max-width:920px;margin:1.5rem 0}.intro{font-size:clamp(1.03rem,2vw,1.27rem);max-width:720px;color:#dcece5}.buttons{display:flex;flex-wrap:wrap;gap:.85rem;margin-top:2rem}.btn{display:inline-block;text-decoration:none;padding:.85rem 1.22rem;border-radius:7px;font-weight:700;min-height:46px}.btn.primary{background:var(--action);color:#fff}.hero .btn.primary{background:#34d399;color:#04120c}.btn.outline{border:1px solid #a4c3b6;color:white}.sec{padding:clamp(2.5rem,5vw,5rem) 0}.sec h2{font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 1rem}.lede{max-width:770px;color:var(--muted);font-size:1.07rem}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:2rem}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:1.5rem;box-shadow:0 3px 20px #08261907}.card .n{font:700 2.2rem/1.1 ui-sans-serif,system-ui;color:var(--green)}.card h3{line-height:1.22;margin:.7rem 0}.card p{color:var(--muted);margin-bottom:0}.muted{color:var(--muted)}.dark{background:var(--dark);color:white}.dark .lede,.dark .muted{color:#d1e4da}.proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;align-items:center}.proof>*{min-width:0}.meta{list-style:none;padding:0;margin:1.2rem 0}.meta li{padding:.7rem 0;border-bottom:1px solid #456059}.meta strong{display:inline-block;min-width:150px;color:var(--accent)}.codebox{padding:1.2rem;border-radius:10px;background:#041b12;color:#e0f6e9;overflow:auto;font-size:.85rem}.statement{background:#e6f0ec;border-left:4px solid var(--green);padding:1.2rem 1.5rem;border-radius:4px}.steps{counter-reset:step}.step{counter-increment:step;display:flex;gap:1rem;padding:1.1rem 0;border-top:1px solid var(--line)}.step::before{content:counter(step);flex:none;display:grid;place-items:center;background:#d2e3da;border-radius:50%;width:2rem;height:2rem;font-weight:700;color:#173b31}.step h3{margin:0 0 .2rem}.step p{margin:0;color:var(--muted)}.end{border:1px solid var(--line);border-radius:13px;background:white;padding:2rem}.end p{max-width:700px}.footer{background:#f0f4f2;color:#415653;font-size:.86rem;padding:2rem 0;border-top:1px solid var(--line)}.footer a{margin-right:1.2rem}details{border-top:1px solid var(--line);padding:1rem 0}summary{cursor:pointer;font-weight:650}details p{margin-bottom:0;max-width:790px}@media(max-width:720px){.grid,.proof{grid-template-columns:minmax(0,1fr)}.meta strong{display:block}.hero{padding-bottom:3rem}.btn{width:100%;text-align:center}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-    .hero-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.7fr);gap:3rem;align-items:center}.hero h1{font-size:clamp(2.5rem,5vw,4.65rem);max-width:15ch}.hero .intro{max-width:59ch}.receipt-panel{padding:1.6rem;border:1px solid #53766d;border-radius:13px;background:#ffffff08}.receipt-panel h2{font-size:1.35rem;line-height:1.3;margin:.3rem 0 1rem}.receipt-panel p{margin:.6rem 0;color:#dcece5}.receipt-panel a{color:#efd7a3}.receipt-panel .receipt-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:#efd7a3}.receipt-row{padding:.8rem 0;border-top:1px solid #53766d}.receipt-row strong{display:block;color:#fff}.section-nav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;padding:1rem 0;font-size:.9rem;border-bottom:1px solid var(--line)}.section-nav a{font-weight:650}.section-kicker{font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin:0 0 .7rem}.proof-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}.proof-list article{border-top:3px solid var(--green);padding:1rem 1rem 1rem 0}.proof-list h3{line-height:1.25;margin:0 0 .65rem}.proof-list p{color:var(--muted);margin:.6rem 0}.status-line{font-size:.86rem;color:var(--muted);margin-top:1.5rem}.status-line strong{color:var(--ink)}.light-code{background:#edf4ef;color:#142526;border:1px solid var(--line);overflow:auto;white-space:pre;font-size:.85rem;padding:1.2rem;border-radius:10px}.digest{overflow-wrap:anywhere;font-size:.79rem}.secondary{background:var(--green);color:#fff}.boundary{padding:1.2rem 1.5rem;background:#edf3f0;border:1px solid var(--line);border-radius:9px;margin-top:1.5rem}.boundary p{margin:.45rem 0}.outside-date{font-size:.8rem;font-weight:700;color:var(--green)}.source-links{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap}.pilot-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem;margin-top:1.5rem}.pilot-grid h3{line-height:1.3}.pilot-grid ol{padding-left:1.3rem}.pilot-grid li{padding:.45rem 0}.history{padding:0;border:1px solid var(--line);border-radius:10px;background:#fff}.history>summary{padding:1.4rem;font-size:1.07rem}.history>div{border-top:1px solid var(--line)}.history .wrap{width:calc(100% - 3rem)}.history .sec{padding:2rem 0}.experiment-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}.experiment-result .card{padding:1.2rem}.experiment-result strong{display:block;font-size:1.65rem;color:var(--green)}.experiment-result span{display:block;color:var(--muted)}@media(max-width:800px){.hero-layout,.pilot-grid{grid-template-columns:minmax(0,1fr)}.hero-layout{gap:2rem}.hero h1{max-width:18ch}.proof-list,.experiment-result{grid-template-columns:minmax(0,1fr)}.proof-list{gap:0}.receipt-panel{max-width:100%}.section-nav{gap:.6rem 1rem}}
+    .hero-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.7fr);gap:3rem;align-items:center}.hero h1{font-size:clamp(2.5rem,5vw,4.65rem);max-width:15ch}.hero .intro{max-width:59ch}.receipt-panel{padding:1.6rem;border:1px solid #53766d;border-radius:13px;background:#ffffff08}.receipt-panel h2{font-size:1.35rem;line-height:1.3;margin:.3rem 0 1rem}.receipt-panel p{margin:.6rem 0;color:#dcece5}.receipt-panel a,.dark a{color:var(--accent)}.receipt-panel .receipt-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}.receipt-row{padding:.8rem 0;border-top:1px solid #53766d}.receipt-row strong{display:block;color:#fff}.section-nav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;padding:1rem 0;font-size:.9rem;border-bottom:1px solid var(--line)}.section-nav a{font-weight:650}.section-kicker{font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin:0 0 .7rem}.proof-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}.proof-list article{border-top:3px solid var(--green);padding:1rem 1rem 1rem 0}.proof-list h3{line-height:1.25;margin:0 0 .65rem}.proof-list p{color:var(--muted);margin:.6rem 0}.status-line{font-size:.86rem;color:var(--muted);margin-top:1.5rem}.status-line strong{color:var(--ink)}.light-code{background:#edf4ef;color:#142526;border:1px solid var(--line);overflow:auto;white-space:pre;font-size:.85rem;padding:1.2rem;border-radius:10px}.digest{overflow-wrap:anywhere;font-size:.79rem}.secondary{background:var(--green);color:#fff}.boundary{padding:1.2rem 1.5rem;background:#edf3f0;border:1px solid var(--line);border-radius:9px;margin-top:1.5rem}.boundary p{margin:.45rem 0}.outside-date{font-size:.8rem;font-weight:700;color:var(--green)}.source-links{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap}.pilot-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem;margin-top:1.5rem}.pilot-grid h3{line-height:1.3}.pilot-grid ol{padding-left:1.3rem}.pilot-grid li{padding:.45rem 0}.history{padding:0;border:1px solid var(--line);border-radius:10px;background:#fff}.history>summary{padding:1.4rem;font-size:1.07rem}.history>div{border-top:1px solid var(--line)}.history .wrap{width:calc(100% - 3rem)}.history .sec{padding:2rem 0}.experiment-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}.experiment-result .card{padding:1.2rem}.experiment-result strong{display:block;font-size:1.65rem;color:var(--green)}.experiment-result span{display:block;color:var(--muted)}@media(max-width:800px){.hero-layout,.pilot-grid{grid-template-columns:minmax(0,1fr)}.hero-layout{gap:2rem}.hero h1{max-width:18ch}.proof-list,.experiment-result{grid-template-columns:minmax(0,1fr)}.proof-list{gap:0}.receipt-panel{max-width:100%}.section-nav{gap:.6rem 1rem}}
   </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header><div class="nav wrap"><a class="brand" href="/">COUNCIL OF AI</a><a href="/gspc-verify/">Free record verification</a></div></header>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="/"><img src="/csoai-icon.svg" width="40" height="40" alt="">Council of AI</a>
+      <a href="/gspc-verify/">Free record verification</a>
+    </nav>
+  </header>
   <main id="main">
     <section class="hero"><div class="wrap hero-layout"><div>
       <span class="eyebrow">Released software · public evidence · scoped pilots</span>
@@ -105,8 +166,8 @@ node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs</c
       </div>
       <p class="lede" style="margin-top:1.5rem">A second independent public benign-hard-negative benchmark, NotInject, produced <strong>13 false alarms among 339</strong> genuine model classifications. The four populations measure different tasks; do not combine their percentages into a single safety score.</p>
       <div class="buttons">
-        <a class="btn primary" style="background:#21594b;color:white" href="/dashboard/?tab=evidence-learning">Open the live Reaction reviewer</a>
-        <a class="btn" style="border:1px solid #21594b;color:#21594b" href="https://github.com/CSOAI-ORG/councilof-ai/tree/master/docs/research/turkish-guard-observed-20261124">Original measured evidence and limitations</a>
+        <a class="btn primary" href="/dashboard/?tab=evidence-learning">Open the live Reaction reviewer</a>
+        <a class="btn" style="border:1px solid var(--green);color:var(--green)" href="https://github.com/CSOAI-ORG/councilof-ai/tree/master/docs/research/turkish-guard-observed-20261124">Original measured evidence and limitations</a>
       </div>
       <p class="muted"><small><strong>Evidence boundary:</strong> the public Reaction reviewer can read these observed results without uploading them. It correctly reports missing authenticated human approval, MEOK executor qualification and independently accepted receiving-party effects. Research artifacts are unsigned/self-run and have not been admitted as a new GSPC board measurement. No customer acceptance or payment is claimed.</small></p>
     </section>
@@ -121,8 +182,8 @@ node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs</c
 
 node scripts/pilot/approval-effect-replay.mjs \
   --out pilot-demo-result.json</code></pre>
-      <p><a style="color:#e5d39e" href="https://github.com/CSOAI-ORG/councilof-ai/tree/6304e43c20cab7687e2d3c8977a66d1e93a40634/harness/hitl">Inspect pinned source and tests</a></p>
-      <p><a style="color:#e5d39e" href="https://github.com/CSOAI-ORG/councilof-ai/blob/6304e43c20cab7687e2d3c8977a66d1e93a40634/scripts/pilot/approval-effect-replay.mjs">Inspect the replay runner</a></p>
+      <p><a href="https://github.com/CSOAI-ORG/councilof-ai/tree/6304e43c20cab7687e2d3c8977a66d1e93a40634/harness/hitl">Inspect pinned source and tests</a></p>
+      <p><a href="https://github.com/CSOAI-ORG/councilof-ai/blob/6304e43c20cab7687e2d3c8977a66d1e93a40634/scripts/pilot/approval-effect-replay.mjs">Inspect the replay runner</a></p>
     </div></div></section>
     <section class="sec wrap" id="verification" aria-labelledby="verification-h">
       <h2 id="verification-h">Inspect the original self-run evidence.</h2>
