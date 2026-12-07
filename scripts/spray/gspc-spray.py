@@ -2100,8 +2100,8 @@ def require_hf_pair_before_kaggle(snap: Path, results: list[dict]) -> None:
         raise Refused("Kaggle publish requires confirmed Hugging Face dataset and Space results")
 
     expected = {f"{HF_PATH_IN_REPO}/{name}": (snap / name).read_bytes() for name in SNAPSHOT_FILES}
-    for prefix in ("datasets", "spaces"):
-        page = f"https://huggingface.co/{prefix}/{HF_DATASET}"
+    for prefix, repo_id in (("datasets", HF_DATASET), ("spaces", HF_SPACE)):
+        page = f"https://huggingface.co/{prefix}/{repo_id}"
         if not _hf_public_files_match(page, expected):
             raise Refused(f"Kaggle publish requires an exact readback from {page}")
 

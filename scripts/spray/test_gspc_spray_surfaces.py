@@ -92,6 +92,9 @@ def test_combined_publish_skips_kaggle_after_unconfirmed_hf_write(monkeypatch, s
 
 @pytest.mark.parametrize("changed_destination", [None, "datasets", "spaces"])
 def test_combined_publish_checks_all_staged_hf_bytes_before_kaggle(monkeypatch, tmp_path, changed_destination):
+    targets = {"datasets": "fixture/board-dataset", "spaces": "fixture/board-space"}
+    monkeypatch.setattr(spray, "HF_DATASET", targets["datasets"])
+    monkeypatch.setattr(spray, "HF_SPACE", targets["spaces"])
     staged = {name: name.encode() for name in spray.SNAPSHOT_FILES}
     for name, data in staged.items():
         (tmp_path / name).write_bytes(data)
@@ -106,6 +109,7 @@ def test_combined_publish_checks_all_staged_hf_bytes_before_kaggle(monkeypatch, 
     def fetch(url, timeout=60):
         assert calls == ["hf"]
         destination = url.split("/")[3]
+        assert "/".join(url.split("/")[4:6]) == targets[destination]
         name = url.rsplit("/", 1)[1].split("?", 1)[0]
         reads.add((destination, name))
         if destination == changed_destination and name == "board.json":
