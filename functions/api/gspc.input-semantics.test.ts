@@ -41,6 +41,7 @@ describe("GSPC selector and browser-readable error semantics", () => {
     expect(body.message).toMatch(/omit axis/i);
     expect(body.known).toContain("governance");
     expect(body.axes).toBeUndefined();
+    expect(body.axis).toBeUndefined();
     expect(match).not.toHaveBeenCalled();
     expect(put).not.toHaveBeenCalled();
   });
@@ -52,7 +53,9 @@ describe("GSPC selector and browser-readable error semantics", () => {
       expect(response.status).toBe(404);
       expect(response.headers.get("access-control-allow-origin")).toBe("*");
       expect(response.headers.get("cache-control")).toBe("no-store");
-      expect(await response.json()).toMatchObject({ error: "unknown axis", known: expect.arrayContaining(["governance"]) });
+      const body = await response.json();
+      expect(body).toMatchObject({ error: "unknown axis", known: expect.arrayContaining(["governance"]) });
+      expect(body.axis).toBeUndefined();
       expect(match).not.toHaveBeenCalled();
     },
   );
@@ -75,7 +78,9 @@ describe("GSPC selector and browser-readable error semantics", () => {
     const fullBody = await full.json();
     const selectedBody = await selected.json();
     expect(fullBody.axes.length).toBeGreaterThan(1);
+    expect(fullBody.axis).toBeUndefined();
     expect(selectedBody.axes.map((row: { axis: string }) => row.axis)).toEqual(["governance"]);
+    expect(selectedBody.axis).toEqual(selectedBody.axes[0]);
     expect(selectedBody.totals.axes).toBe(1);
     expect(selectedBody.daily_report_quotation.held_axes.governance).toEqual(fullBody.daily_report_quotation.held_axes.governance);
     expect(selectedBody.totals.quotable_axes).toBe(selectedBody.totals.measured_axes);

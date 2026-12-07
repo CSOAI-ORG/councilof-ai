@@ -34,7 +34,7 @@
             "name": "axis",
             "in": "query",
             "required": false,
-            "description": "Case-insensitive axis name (e.g. governance, safety, provenance, continuity). Omit to get the full board. An unknown name returns the list of names the board actually carries.",
+            "description": "An axis identifier (e.g. governance, safety, provenance, continuity). Omit to get the full board. A matching selector returns the selected row as both axes[0] and axis. An unknown name returns the list of names the board actually carries.",
             "schema": { "type": "string" }
           }
         ],
@@ -88,6 +88,10 @@
           "axes": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/Axis" }
+          },
+          "axis": {
+            "description": "The same public row as axes[0] on a successful single-axis request. Omitted for a full-board response.",
+            "$ref": "#/components/schemas/Axis"
           }
         }
       },
@@ -100,6 +104,8 @@
           "task": { "type": "string" },
           "n": { "type": "integer", "description": "Item count behind the measurement. Nothing is quoted below n>=30." },
           "accuracy": { "type": "number" },
+          "dataset_url": { "type": "string", "description": "Dataset reference where the row provides one." },
+          "limit": { "type": "string", "description": "Row-specific measurement limitation where available." },
           "interval": {
             "type": "array",
             "items": { "type": "number" },
