@@ -115,7 +115,7 @@ export function assessFingerprint(previous, current, observedAt) {
  * Cancellation is advisory; a stalled transport cannot hold the whole watchdog.
  */
 export async function boundedRegulationRead(url, {
-  fetcher = fetch, deadlineMs = 30_000, maxBytes = 32 * 1024 * 1024,
+  retainBytes = false, fetcher = fetch, deadlineMs = 30_000, maxBytes = 32 * 1024 * 1024,
 } = {}) {
   if (!Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 30_000 ||
       !Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > 32 * 1024 * 1024) {
@@ -151,16 +151,19 @@ export async function boundedRegulationRead(url, {
     reader = response.body.getReader();
     const decoder = new TextDecoder();
     const parts = [];
+    const chunks = retainBytes ? [] : null;
     let bytes = 0;
     for (;;) {
       const part = await wait(reader.read());
       if (part.done) break;
       bytes += part.value.byteLength;
       if (bytes > maxBytes) throw new Error("SOURCE_SIZE");
+      if (chunks) chunks.push(Buffer.from(part.value));
       parts.push(decoder.decode(part.value, { stream: true }));
     }
     parts.push(decoder.decode());
-    return { status: response.status, lastMod: response.headers.get("last-modified") || "",
+    return { ...(chunks ? { bytes: Buffer.concat(chunks, bytes), finalUrl: response.url } : {}),
+      status: response.status, lastMod: response.headers.get("last-modified") || "",
       etag: response.headers.get("etag") || "", body: parts.join("") };
   } catch (error) {
     stopped = true;
@@ -171,4 +174,13 @@ export async function boundedRegulationRead(url, {
     clearTimeout(timer);
     try { reader?.releaseLock(); } catch { /* already released */ }
   }
+}
+
+export function normaliseRegulationBody(body) {
+  // Strip volatile chrome: session tokens, dates-now, nonces (best-effort, conservative).
+  return body
+    .replace(/name="__?[A-Za-z]*token"[^>]*>/gi, "")
+    .replace(/nonce="[^"]*"/gi, "")
+    .replace(/\b20\d\d-\d\d-\d\dT[\d:.]+Z?\b/g, (m) => (body.indexOf(m) < 2000 ? m : "")) // keep early dates (doc metadata), drop late ones (footers)
+    .replace(/\s+/g, " ");
 }
