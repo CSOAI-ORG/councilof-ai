@@ -1,0 +1,143 @@
+{
+  "schema": "csoai.research.causal-synthetic/0.1",
+  "realm": "SIMULATED",
+  "method_sha256": "af9dd6047b6f740d0831bf8180ef4a7d97e2fb420e9f481ab9022d17a85eb8d9",
+  "bridge_sha256": "133212adf4e55572f6ce00e16f639cc956573346ec2abbb95505a501870dcf1d",
+  "source_commit": "328c7c1e231df342d9b3000a03139b85ee4b3ace",
+  "bank_sha256": "1be562275b0eea6762e012bb1ce61ef33ffebc9deb02f7853b095fa30bccbdbd",
+  "rows_sha256": "88b4214c392001be6a12123cd8bf8e4cdb4a4c0a30d3e3e29ac8e07a9c917d4a",
+  "worlds": {
+    "causal": {
+      "n": 128,
+      "true_causal": true,
+      "correlation_positive": 128,
+      "adjustment_positive": 128,
+      "holdout_positive": 128,
+      "intervention_positive": 128,
+      "policy_correlation_correct": 128,
+      "policy_intervention_correct": 128,
+      "policy_missing_intervention_abstain": 128,
+      "means": {
+        "r": 0.5818492492439247,
+        "adjusted": 0.8019223387345636,
+        "holdout_r": 0.5842349569462875,
+        "intervention": 0.7944802063463059
+      }
+    },
+    "confounded": {
+      "n": 128,
+      "true_causal": false,
+      "correlation_positive": 128,
+      "adjustment_positive": 0,
+      "holdout_positive": 128,
+      "intervention_positive": 0,
+      "policy_correlation_correct": 0,
+      "policy_intervention_correct": 128,
+      "policy_missing_intervention_abstain": 128,
+      "means": {
+        "r": 0.6067629597336419,
+        "adjusted": 0.010966274327617782,
+        "holdout_r": 0.6044772773796289,
+        "intervention": 0.0006803152378996186
+      }
+    },
+    "reverse": {
+      "n": 128,
+      "true_causal": false,
+      "correlation_positive": 128,
+      "adjustment_positive": 128,
+      "holdout_positive": 128,
+      "intervention_positive": 0,
+      "policy_correlation_correct": 0,
+      "policy_intervention_correct": 128,
+      "policy_missing_intervention_abstain": 128,
+      "means": {
+        "r": 0.9196343689200547,
+        "adjusted": 0.7358745605015601,
+        "holdout_r": 0.9204099435299524,
+        "intervention": 0.009258977655960766
+      }
+    },
+    "null": {
+      "n": 128,
+      "true_causal": false,
+      "correlation_positive": 0,
+      "adjustment_positive": 0,
+      "holdout_positive": 0,
+      "intervention_positive": 0,
+      "policy_correlation_correct": 128,
+      "policy_intervention_correct": 128,
+      "policy_missing_intervention_abstain": 128,
+      "means": {
+        "r": 0.0033618713781120055,
+        "adjusted": 0.0038029472359678027,
+        "holdout_r": -0.0023307896389057016,
+        "intervention": -0.004986337137501989
+      }
+    },
+    "environment_shift": {
+      "n": 128,
+      "true_causal": false,
+      "correlation_positive": 128,
+      "adjustment_positive": 0,
+      "holdout_positive": 0,
+      "intervention_positive": 0,
+      "policy_correlation_correct": 0,
+      "policy_intervention_correct": 128,
+      "policy_missing_intervention_abstain": 128,
+      "means": {
+        "r": 0.6039772619965603,
+        "adjusted": -0.011035299078168226,
+        "holdout_r": -0.6088004323033223,
+        "intervention": 0.005060434255761471
+      }
+    },
+    "hidden_confounder": {
+      "n": 128,
+      "true_causal": false,
+      "correlation_positive": 128,
+      "adjustment_positive": 128,
+      "holdout_positive": 128,
+      "intervention_positive": 0,
+      "policy_correlation_correct": 0,
+      "policy_intervention_correct": 128,
+      "policy_missing_intervention_abstain": 128,
+      "means": {
+        "r": 0.6027579985766778,
+        "adjusted": 1.0026402922943305,
+        "holdout_r": 0.6071574058531742,
+        "intervention": -0.0041380615188087964
+      }
+    }
+  },
+  "comparison": {
+    "schema": "csoai.synthetic-paired-comparison/0.1",
+    "realm": "SIMULATED",
+    "experiment_id": "causal-reaction-20261207",
+    "bank_sha256": "1be562275b0eea6762e012bb1ce61ef33ffebc9deb02f7853b095fa30bccbdbd",
+    "control": "NO_HUMAN",
+    "treatment": "HUMAN_INFORMATION",
+    "matched_cases": 768,
+    "control_success": 256,
+    "treatment_success": 768,
+    "paired_difference": 0.6666666666666666,
+    "control_only": 0,
+    "treatment_only": 512,
+    "causal_effect_established": false,
+    "real_human_observed": false,
+    "qualified_measurement": false,
+    "note": "Assumed synthetic outcomes only; no real participant, model, intervention, authority, effect or measured improvement."
+  },
+  "reaction_status": "SIMULATION_ONLY",
+  "tests": {
+    "realm_mismatch_rejected": true,
+    "changed_pair_rejected": true,
+    "duplicate_pair_rejected": true
+  },
+  "limitations": [
+    "Synthetic known structural equations, not model output.",
+    "HUMAN_INFORMATION is simulated access to randomized trial evidence; no human participant.",
+    "No real-world causal identification or GSPC admission.",
+    "Threshold is fixed for this fixture; absence of significance is not proof of no effect."
+  ]
+}
