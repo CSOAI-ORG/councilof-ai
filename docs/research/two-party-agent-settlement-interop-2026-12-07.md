@@ -141,7 +141,7 @@ For each case, record exact request bytes, response bytes, parser version, expec
 
 ## Red Hat access and safety gate
 
-The connected OpenShift context on the second registered Mac currently identifies `nicholastempleman`, but `oc auth can-i create jobs.batch -n csoai-nicholas-dev` returned `no`. Do not create a job, change RBAC, print tokens or elevate privileges. The operator must grant a namespace-scoped service account or role through the normal cluster administration process. Validate only the required verbs/resources and image pull permission. The local M2 has less than 3 GiB free; do not copy the 398 MB image or build node_modules there until disk reserve is restored. The earlier M4 cluster login was rejected. Re-check device identity before treating either Mac as the M4.
+The OpenShift deployment is a separate operational gate. The execution environment must use a namespace-scoped identity with only the required job and image-pull permissions, provisioned through the cluster owner's normal process. Validate the exact verbs/resources, image provenance, resource limits, network policy and job receipt. Do not elevate privileges or place credentials in this repository. Operator identities, namespace names, workstation state, free-space measurements and raw authorization results belong only in the private operations register. Until this gate passes, claim only the local/hosted UBI replay, not an OpenShift deployment.
 
 ## Research references (retrieved 7 December 2026)
 
