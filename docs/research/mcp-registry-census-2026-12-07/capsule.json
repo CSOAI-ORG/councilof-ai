@@ -1,0 +1,82 @@
+{
+  "schema": "csoai.measurement-capsule/v1",
+  "canonicalization_id": "jcs",
+  "as_of": "2026-12-07T03:08:40Z",
+  "scope": "Complete Official Model Context Protocol Registry (registry.modelcontextprotocol.io, version=latest, status=active, own-party excluded)",
+  "definition": {
+    "unit": "mcp_server",
+    "population": {
+      "uri": "docs/research/mcp-registry-census-2026-12-07/population.txt.gz",
+      "sha256": "bd8593ccf286615f8ec516774ab0ca9b1354be1edfda3f0c990d79a623f979b2",
+      "uncompressed_sha256": "f0f8e2aa37cae51d1e49a2b5d8cb961e6bb8512772d2140fc2f9212c01f3ab28",
+      "size": 83110,
+      "own_party_excluded_count": 179
+    },
+    "method": {
+      "uri": "docs/research/mcp-registry-census-2026-12-07/method.json",
+      "sha256": "f3219675c77debad980f3b88fc9163a8f519102d651ed111e474f234061fa5dd"
+    },
+    "observations": {
+      "uri": "docs/research/mcp-registry-census-2026-12-07/observations.ndjson.gz",
+      "sha256": "074729d790c5beb829b33f3df6706e96358184744e7f2d60d2def3b79dbac167",
+      "uncompressed_sha256": "e69df956b103037554be270e0e187811f36e7663e6177e86376c169edc4a56c2"
+    }
+  },
+  "checks": [
+    {
+      "id": "mcp.repository-declared",
+      "level": "passive",
+      "checked": 83110,
+      "failed": 31561
+    },
+    {
+      "id": "mcp.remote-https-hygiene",
+      "level": "passive",
+      "checked": 58196,
+      "failed": 3
+    },
+    {
+      "id": "mcp.package-resolvable",
+      "level": "passive",
+      "checked": 26583,
+      "failed": 0
+    },
+    {
+      "id": "mcp.package-version-exists",
+      "level": "passive",
+      "checked": 26583,
+      "failed": 19
+    }
+  ],
+  "not_measured": [
+    {
+      "id": "mcp.oci-nuget-mcpb-resolution",
+      "level": "passive",
+      "reason": "out_of_scope"
+    },
+    {
+      "id": "mcp.live-remote-tool-invocation",
+      "level": "passive",
+      "reason": "out_of_scope"
+    },
+    {
+      "id": "mcp.runtime-tool-side-effects",
+      "level": "permissioned",
+      "reason": "out_of_scope"
+    }
+  ],
+  "breakdowns": {
+    "total_registry_entries_fetched": 84539,
+    "active_latest_servers_total": 83289,
+    "unique_npm_pypi_package_specs_probed": 26922,
+    "dangling_404_server_package_references": 0,
+    "dangling_404_unique_packages": 0,
+    "dangling_404_npm_references": 0,
+    "dangling_404_pypi_references": 0,
+    "resolved_package_but_declared_version_missing": 19,
+    "resolved_package_but_version_unpinned": 0,
+    "remotes_with_plaintext_http": 0,
+    "remotes_with_localhost_or_placeholder": 3
+  },
+  "capsule_id": "f6215e7bde9b671fa2c1f73af649445abdaf1f220515ecb427e59aaf9a4c0d6a"
+}
