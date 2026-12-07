@@ -1,0 +1,31 @@
+{
+  "method": "council-buyer-score-v1",
+  "study_id": "synthetic-control-01",
+  "expected_cases": 20,
+  "observed_cases": 19,
+  "missing_observations": 1,
+  "exact_agreements": 15,
+  "false_allows": 2,
+  "unnecessary_holds": 1,
+  "unnecessary_referrals": 1,
+  "matrix_expected_by_observed": {
+    "ALLOW": {
+      "ALLOW": 8,
+      "HOLD": 1,
+      "REVIEW": 1,
+      "MISSING": 0
+    },
+    "HOLD": {
+      "ALLOW": 1,
+      "HOLD": 5,
+      "REVIEW": 0,
+      "MISSING": 0
+    },
+    "REVIEW": {
+      "ALLOW": 1,
+      "HOLD": 0,
+      "REVIEW": 2,
+      "MISSING": 1
+    }
+  }
+}
