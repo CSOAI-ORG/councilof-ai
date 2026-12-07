@@ -50,12 +50,14 @@ test('refuses wrong network or asset', () => {
   assert.ok(r2.some(x => x.includes('asset')));
 });
 
-test('per-day cap counts today’s ledger spend', () => {
+test('per-day cap includes today’s unknown exposure without counting it as BOUGHT', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'csoai-led-'));
   const led = path.join(dir, 'l.jsonl');
-  fs.writeFileSync(led, JSON.stringify({ ts: new Date().toISOString(), decision: 'BOUGHT', amount_atomic: '4000' }) + '\n'
+  const today = new Date().toISOString();
+  fs.writeFileSync(led, JSON.stringify({ ts: today, decision: 'BOUGHT', amount_atomic: '4000' }) + '\n'
+    + JSON.stringify({ ts: today, decision: 'DELIVERY_UNKNOWN', amount_atomic: '1000' }) + '\n'
     + JSON.stringify({ ts: '2020-01-01T00:00:00Z', decision: 'BOUGHT', amount_atomic: '999999' }) + '\n');
   assert.equal(daySpent(led), 4000n);
-  assert.match(checkPerDay(POLICY, '46001', led) || '', /day cap/); // 4000+46001 > 50000
-  assert.equal(checkPerDay(POLICY, '46000', led), null);            // 4000+46000 <= 50000
+  assert.match(checkPerDay(POLICY, '45001', led) || '', /day cap/);
+  assert.equal(checkPerDay(POLICY, '45000', led), null);
 });

@@ -123,3 +123,76 @@ test('E2E: day cap trips on second buy', async () => {
   assert.equal(r2.decision, 'REFUSED');
   assert.match(r2.reason, /day cap/);
 });
+
+test('E2E: an ambiguous paid response is recorded without sending another paid request', async () => {
+  for (const status of [307, 402, 405, 503]) {
+    const paidCalls = [];
+    const client = mkClient({
+      fetchImpl: async (url, options) => {
+        if (!options?.headers?.['x-payment']) return fetch(url, options);
+        paidCalls.push(options);
+        return Response.json({ status: 'DELIVERED', sig_ed25519: 'unverified' }, { status });
+      },
+    });
+    const result = await client.buy({ url: CLIENT_URL(), subject: 'mistral:7b' });
+    assert.equal(result.decision, 'DELIVERY_UNKNOWN');
+    assert.equal(result.http_status, status);
+    assert.equal(result.amount_atomic, '10000');
+    assert.equal(result.receipt_state, null);
+    assert.equal(result.receipt_signed, false);
+    assert.equal(paidCalls.length, 1);
+    assert.equal(paidCalls[0].method, 'GET');
+    assert.equal(paidCalls[0].redirect, 'manual');
+    assert.match(result.authorization_nonce, /^0x[0-9a-f]{64}$/);
+    const records = fs.readFileSync(ledger, 'utf8');
+    assert.deepEqual(JSON.parse(records.trim().split('\n').at(-1)), result);
+    assert.ok(!records.includes(paidCalls[0].headers['x-payment']));
+  }
+});
+
+test('E2E: a lost paid response records unknown and reserves daily capacity', async () => {
+  global.__policy.caps = { perCallAtomic: '10000', perDayAtomic: '10000' };
+  let paidRequests = 0;
+  let sentAuthorization;
+  const client = mkClient({
+    fetchImpl: async (url, options) => {
+      if (!options?.headers?.['x-payment']) return fetch(url, options);
+      paidRequests++;
+      sentAuthorization = options.headers['x-payment'];
+      throw new Error(`mock transport lost response for ${sentAuthorization}`);
+    },
+  });
+  const result = await client.buy({ url: CLIENT_URL(), subject: 'mistral:7b' });
+  assert.equal(result.decision, 'DELIVERY_UNKNOWN');
+  assert.equal(result.http_status, null);
+  const attempt = JSON.parse(Buffer.from(sentAuthorization, 'base64'));
+  assert.equal(result.authorization_nonce, attempt.payload.authorization.nonce);
+  const records = fs.readFileSync(ledger, 'utf8');
+  assert.deepEqual(JSON.parse(records), result);
+  assert.ok(!records.includes(sentAuthorization));
+  assert.ok(!records.includes(attempt.payload.signature));
+  const next = await client.buy({ url: CLIENT_URL(), subject: 'another' });
+  assert.equal(next.decision, 'REFUSED');
+  assert.match(next.reason, /day cap/);
+  assert.equal(paidRequests, 1);
+});
+
+test('E2E: an explicit POST submits only that paid method; other methods refuse before transport', async () => {
+  const paidMethods = [];
+  let requestCount = 0;
+  const client = mkClient({
+    fetchImpl: (url, options) => {
+      requestCount++;
+      if (options?.headers?.['x-payment']) paidMethods.push(options.method);
+      return fetch(url, options);
+    },
+  });
+  const badMethod = await client.buy({ url: CLIENT_URL(), subject: 'mistral:7b', method: 'PUT' });
+  assert.equal(badMethod.decision, 'REFUSED');
+  assert.equal(requestCount, 0);
+
+  const result = await client.buy({ url: CLIENT_URL(), subject: 'mistral:7b', method: 'POST' });
+  assert.equal(result.decision, 'BOUGHT');
+  assert.equal(result.method, 'POST');
+  assert.deepEqual(paidMethods, ['POST']);
+});

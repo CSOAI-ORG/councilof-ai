@@ -2,7 +2,7 @@
  * client.js — X402Client: the measurement-consumer buyer.
  * Loop B from BASE-METAMASK-GSPC-SEAMLESS-ARCHITECTURE.md:
  *   GSPC Route decides → 402 challenge → POLICY (fail-closed) → offer JWS verified
- *   → EIP-3009 signature → retry → receipt → decision record (JSONL ledger).
+ *   → EIP-3009 signature → one paid request → receipt observation → decision record.
  * The key is a keystone session key — never a human's primary key.
  */
 import fs from 'node:fs';
@@ -43,9 +43,10 @@ export class X402Client {
     try { fs.appendFileSync(this.ledgerPath, JSON.stringify(rec) + '\n'); } catch { /* best effort */ }
   }
 
-  /** Buy one measurement/receipt at `url` for `subject`. Never throws for refusals — returns a record. */
-  async buy({ url, subject }) {
+  /** Buy one measurement/receipt. Discover the challenge with GET and select the paid method up front. */
+  async buy({ url, subject, method = 'GET' }) {
     const rec = { ts: new Date().toISOString(), payer: this.wallet.address, url, subject };
+    if (method !== 'GET' && method !== 'POST') return this.#refuse(rec, 'paid method must be GET or POST');
 
     // 1 · GSPC Route decides first (measurement drives spending)
     if (this.route) {
@@ -87,7 +88,7 @@ export class X402Client {
       rec.offer_verified = false;
     }
 
-    // 5 · EIP-3009 sign + retry
+    // 5 · EIP-3009 sign and submit once
     const nonce = '0x' + crypto.randomBytes(32).toString('hex');
     const now = Math.floor(Date.now() / 1000);
     const domain = { name: 'USD Coin', version: '2', chainId: 8453, verifyingContract: USDC };
@@ -102,21 +103,33 @@ export class X402Client {
       payload: { signature, authorization: message }, resource: url,
     })).toString('base64');
 
-    let res = await this.fetchImpl(url, { headers: { 'x-payment': xPayment } });
-    let body = await res.json().catch(() => ({}));
-    if (res.status !== 200) {
-      res = await this.fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-payment': xPayment } });
-      body = await res.json().catch(() => ({}));
+    const headers = { 'x-payment': xPayment };
+    if (method === 'POST') headers['Content-Type'] = 'application/json';
+    let response;
+    try {
+      response = await this.fetchImpl(url, { method, headers, redirect: 'manual' });
+    } catch {
+      // The remote side may have processed the attempt before the response was lost.
     }
 
-    // 6 · decision record — cites route basis, offer kid, receipt state
-    rec.decision = res.status === 200 ? 'BOUGHT' : 'PAYMENT_FAILED';
+    // 6 · retain the observation and the nonce for reconciliation, without storing the signed request.
+    rec.method = method;
+    rec.authorization_nonce = nonce;
     rec.amount_atomic = String(acc.amount);
     rec.payTo = acc.payTo;
-    rec.receipt_state = body?.status || body?.delivery_state || null;
-    rec.receipt_signed = !!body?.sig_ed25519;
-    rec.http_status = res.status;
-    if (body?.sig_ed25519) rec.receipt_sig = String(body.sig_ed25519).slice(0, 24) + '…';
+    rec.http_status = response?.status ?? null;
+    if (rec.http_status === 200) {
+      const body = await response.json().catch(() => ({}));
+      rec.decision = 'BOUGHT';
+      rec.receipt_state = body?.status || body?.delivery_state || null;
+      rec.receipt_signed = !!body?.sig_ed25519;
+      if (body?.sig_ed25519) rec.receipt_sig = String(body.sig_ed25519).slice(0, 24) + '…';
+    } else {
+      rec.decision = 'DELIVERY_UNKNOWN';
+      rec.reason = 'paid request outcome unconfirmed; reconcile the original authorization';
+      rec.receipt_state = null;
+      rec.receipt_signed = false;
+    }
     this.#append(rec);
     return rec;
   }

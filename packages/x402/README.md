@@ -36,6 +36,14 @@ Exit 0 means a completed measurement with complete coverage; a measured failure 
 
 This is a versioned **proposed measurement method**, not an adopted x402 standard. It checks the required core fields, not every scheme, extension, payment flow or usable payment option. `resource_url_matches_request` is a separate exact-equality observation; a core-readable header does not establish request binding. The [reproduction example](examples/measurement-draft2/README.md) reuses six retained 5 December responses and labels every controlled variation. No payment, settlement, delivery or independent customer acceptance is inferred.
 
+## Buyer client outcome
+
+In the source buyer client, `buy({ url, subject, method })` uses an unpaid GET to discover the challenge. Choose the paid method before calling: `GET` is the default, and `POST` is available to callers that know the resource requires it. The client sends the authorization once with redirects disabled.
+
+After submission, a lost response or an HTTP status other than 200 produces `DELIVERY_UNKNOWN`. The returned record includes the authorization nonce, method, amount and observed status. Reconcile that original authorization before calling `buy` again. A separate call can sign a fresh nonce. The client appends records to the local ledger on a best-effort basis, and a process exit can occur before the record is written.
+
+The daily cap counts recorded unknown amounts as exposure, while `daySpent` counts only records marked `BOUGHT`. An HTTP 200 still returns the client's `BOUGHT` result. Establishing settlement and buyer acceptance requires separate evidence.
+
 ## Compare two captures before relying on a new offer
 
 Use a copy of this package that includes the comparator. Run the command against two retained JSON files, ordered from earlier to later.

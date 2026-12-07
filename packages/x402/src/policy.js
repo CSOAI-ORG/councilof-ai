@@ -46,8 +46,7 @@ export function checkPerCall(policy, amountAtomic) {
     ? null : `amount ${amountAtomic} exceeds per-call cap ${policy.caps.perCallAtomic}`;
 }
 
-/** Day spend from the decision ledger (same local midnight, UTC). */
-export function daySpent(ledgerPath, now = new Date()) {
+function dailyTotal(ledgerPath, now, includeUnknown) {
   if (!fs.existsSync(ledgerPath)) return 0n;
   const today = now.toISOString().slice(0, 10);
   let sum = 0n;
@@ -55,18 +54,24 @@ export function daySpent(ledgerPath, now = new Date()) {
     if (!line.trim()) continue;
     try {
       const r = JSON.parse(line);
-      if (r.decision === 'BOUGHT' && String(r.ts).slice(0, 10) === today) sum += BigInt(r.amount_atomic || 0);
+      const counts = r.decision === 'BOUGHT' || (includeUnknown && r.decision === 'DELIVERY_UNKNOWN');
+      if (counts && String(r.ts).slice(0, 10) === today) sum += BigInt(r.amount_atomic || 0);
     } catch { /* tolerate partial lines */ }
   }
   return sum;
 }
 
+/** Ledger amount marked BOUGHT today (UTC). */
+export function daySpent(ledgerPath, now = new Date()) {
+  return dailyTotal(ledgerPath, now, false);
+}
+
 export function checkPerDay(policy, amountAtomic, ledgerPath) {
-  const spent = daySpent(ledgerPath);
+  const exposure = dailyTotal(ledgerPath, new Date(), true);
   const cap = BigInt(policy.caps.perDayAtomic || '0');
   if (cap === 0n) return null; // no daily cap configured
-  return spent + BigInt(amountAtomic) <= cap
-    ? null : `day cap: spent ${spent} + ${amountAtomic} > ${cap}`;
+  return exposure + BigInt(amountAtomic) <= cap
+    ? null : `day cap: exposure ${exposure} + ${amountAtomic} > ${cap}`;
 }
 
 /** Run every check; returns list of refusal reasons (empty = allowed). */
