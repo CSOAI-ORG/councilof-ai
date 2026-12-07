@@ -169,9 +169,9 @@ export default function Traction() {
       <section id="receiver-replay" aria-labelledby="receiver-replay-title" className="mt-6 scroll-mt-24 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
         <h2 id="receiver-replay-title" className="text-xl font-bold">Check what your receiver preserves</h2>
         <p className="mt-3 max-w-3xl leading-7 text-slate-700">Replay the 5 December comparison of Folio and Aura SKYGRID against 34 frozen Council axis responses. Inspect which IDs, statuses, dataset links and limitations reach the reader. The kit also includes the event log from a managed Cloudflare queue redelivery.</p>
-        <p className="mt-3 text-sm text-slate-700">Unzip the kit and run <code>sh replay.sh</code> on macOS or Linux with Node 22+, curl, unzip and internet access. Compare the output with the expected rows, then use the included form to report a match or discrepancy.</p>
+        <p className="mt-3 text-sm text-slate-700">Unzip the kit and run <code>sh replay.sh --offline</code> on macOS or Linux with Node 22+ and unzip. Inspect the checks and the unsigned return draft. Run <code>sh replay.sh</code> with curl and internet access to replay the pinned Folio and Aura implementations. Add your own receiver observations if you return a result.</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-emerald-800">
-          <a className="inline-flex min-h-11 items-center underline" href="/interop/receiver-replay-2026-12-05.zip" download>Download the receiver replay kit (ZIP)</a>
+          <a className="inline-flex min-h-11 items-center underline" href="/interop/receiver-replay-2026-12-07.zip" download>Download the receiver replay kit (ZIP)</a>
           <a className="inline-flex min-h-11 items-center underline" href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5230#discussioncomment-20152022">Return an operator result</a>
           <Link className="inline-flex min-h-11 items-center underline" href="/contact/?arm=pilot&amp;source=traction">Discuss a receiver check</Link>
         </div>
