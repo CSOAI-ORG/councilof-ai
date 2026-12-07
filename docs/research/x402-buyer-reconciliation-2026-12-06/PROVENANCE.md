@@ -28,9 +28,17 @@ Prepared 6 December 2026. This packet preserves the original measurements and si
 
 ## Publication edits
 
-The public copy omits the unsent working-group invitation and prospective partner/recruitment wording. Its README names the public evidence purpose and clarifies that the twelve recent transfer matches were later extended with buyer-source payer and payee fields. The operator-return form remains a blank template with a field for permission to attribute or publish a future return. The underlying source records, executable analyses, expected results and third-party notices retain their exact bytes.
+The public copy omits the unsent working-group invitation and prospective partner/recruitment wording. Its README names the public evidence purpose and clarifies that the twelve recent transfer matches were later extended with buyer-source payer and payee fields. The operator-return form remains a blank template with a field for permission to attribute or publish a future return. The executable analyses, expected results, signed records and third-party notices retain their exact bytes. The two model-response files below carry an explicit metadata redaction.
 
 The original weekend brief is a separate internal document with private correspondence references. It is outside this packet. Public source links in this packet can be used for a research report and independent replay.
+
+## Public model metadata redaction
+
+On 7 December 2026, Council replaced twenty occurrences of an internal model identifier with the literal `[redacted internal model identifier]` across two public JSON derivatives. In `replay/model-answers.json`, the changed fields are `expected_model` and the `raw_response.model` metadata field in each of nine cases. The same ten fields are changed under `live_model_text` in `x402-pilot-evidence.json`.
+
+The generated answer text, prompts, case IDs, grades, timestamps, sampling parameters, token counts, endpoint, wallets and numerical observations retain their original values. Both files are unsigned model-response records. All signed fixtures and third-party signed observations retain their original bytes. The label `raw_response` now contains redacted model metadata, so these two published files are derivatives of the captured responses. The redaction does not identify or authenticate the underlying model.
+
+Council retains the unredacted source archive privately. Its SHA-256 is `927a890cec669bc980429ba666c0b9f6c2b44c7535d0999e80a853ccc77daab0`. The original `replay/model-answers.json` SHA-256 is `6c37a63dd000882e000dd3c654edf5e637406c5daf8cfaadc527ce5122dba229`. The original `x402-pilot-evidence.json` SHA-256 is `0013a5961b7359eacf08bcd34bc4022486f4b9b6811e0c56b80090ad4016e675`. The archive's refreshed `SHA256SUMS` binds every published derivative. The correction concerns metadata disclosure and preserves the reported observations.
 
 ## Reproduction boundaries
 

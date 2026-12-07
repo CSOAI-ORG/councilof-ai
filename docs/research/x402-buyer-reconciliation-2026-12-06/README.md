@@ -24,9 +24,11 @@ AgentBadge’s two public Sluzen testnet payments add an XRPL comparison. Both p
 
 ## Reproduce the evidence
 
+Publication update, 7 December 2026. Two unsigned model-response JSON files carry an explicitly documented model-identifier redaction. Generated answers and signed fixtures retain their original values and bytes. The source digests and changed fields are listed in [the source inventory](PROVENANCE.md#public-model-metadata-redaction).
+
 [Download the evidence ZIP](x402-purchase-evidence-2026-12-06.zip) · [Source and reuse inventory](PROVENANCE.md)
 
-Archive: 267,039 bytes, 66 members, SHA-256 `927a890cec669bc980429ba666c0b9f6c2b44c7535d0999e80a853ccc77daab0`. All 65 manifest entries and the top-level replay passed after fresh extraction. The private working-group proposal and prospective recruitment text are excluded.
+Archive: 267,778 bytes, 66 members, SHA-256 `7101cc4b2bd07a0ded29c5a0b164de7da04fff0fbcd74f7026582d4deba13418`. All 65 manifest entries and the top-level replay passed after fresh extraction. The private working-group proposal and prospective recruitment text are excluded.
 
 The accompanying replication archive contains the source dates, revisions, checksums, reduced public records and offline programs. Extract it and run the following with Python 3.9 or later and the `cryptography` package installed.
 
