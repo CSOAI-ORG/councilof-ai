@@ -7,9 +7,13 @@ round is what turns it into one, and nothing on this page pretends otherwise.
 
 ## The two numbers
 
-> **213 of 316** conformant x402 hosts **REFUSED** a correctly-signed payment (67.4%).
-> **100** delivered. **13** reported a settlement transaction in their own `PAYMENT-RESPONSE` and
-> refused the retried request anyway — 0.193 USDC moved and nothing came back.
+> **Interpretation clarified 6 December 2026.** Of **316 eligible hosts probed**, the archive
+> classified **213** immediate responses as **REFUSED** (67.4%), **100** as DELIVERED,
+> 2 as NO_CHALLENGE and 1 as MISMATCH. **13** supplied a settlement transaction hash and an
+> immediate HTTP 4xx response. The 5 December replay matched their transfers, totalling
+> 0.193 USDC, to the recorded payer, payee and amount. Eventual delivery, recovery and refunds
+> remain unobserved in the inspected records.
+> [December replay and interpretation](../research/x402-buyer-reconciliation-2026-12-06/README.md).
 
 Neither number is typed anywhere. Both are folded from
 `docs/product/x402-census/rounds/2026-09-06/settle.jsonl` by
@@ -21,7 +25,7 @@ that produced it.
 **What they are not.** Not a ranking, a recommendation, a certification or an accusation. REFUSED is
 not evidence of bad faith: a rate limit, an account requirement and a change of terms between the
 challenge and the retry are indistinguishable from outside, and we did not contact a single host to
-ask. One purchase per host at one moment. Our own doors are excluded from the population — paying
+ask. One attempted purchase per host at one moment. Our own doors are excluded from the population — paying
 ourselves is a self-settlement, never revenue, and never a measurement.
 
 ---
@@ -150,3 +154,4 @@ feed is worth a design partner's time, and it is answered by asking one, not by 
    reach n=30. The delta counts it as `dropped`, never as a flip.
 5. **Take-and-refuse is the host's own claim.** We record the tx hash the host reported. Check the
    chain; do not take the row's word for it.
+
