@@ -43,3 +43,17 @@ The archived MCD1 index authenticates a historical measurement capsule. The synt
 5. An unrelated operator runs the kit and returns its own acknowledgement. A named buyer then supplies its own acceptance predicate, cost baseline and buying decision.
 
 See `result.json` for complete per-row output, `vectors.json` for inputs and expected states, and `lab-public-keys.json` for public test keys. The signed-record and MCD1 checks are deliberately separate experiments.
+
+## Recheck an upstream payer signature
+
+A supplemental offline check verifies the x402 Foundation's published EIP-3009 example using the repository's pinned ethers 6.17.0. The signature recovers its named payer, and the authorization amount and recipient match the example's terms. Its authorization expired on 27 February 2025. This tests the archived signature and leaves submission, balance, facilitator acceptance, settlement and delivery unmeasured. The Foundation supplied an example in its specification; Council ran this check.
+
+From the replay directory, with the monorepo's `packages/x402` locked dependencies installed:
+
+```sh
+curl --fail --silent --show-error https://raw.githubusercontent.com/x402-foundation/x402/b76751b108605fe958fd99c6c0014dc8e608f02f/specs/schemes/exact/scheme_exact_evm.md -o /tmp/x402-exact-evm.md
+node official-payload.mjs /tmp/x402-exact-evm.md ../../../packages/x402 > /tmp/council-signature-result.json
+cmp official-payload-result.json /tmp/council-signature-result.json
+```
+
+The checker validates the entire source document's digest before parsing the example. [Upstream source](https://github.com/x402-foundation/x402/blob/b76751b108605fe958fd99c6c0014dc8e608f02f/specs/schemes/exact/scheme_exact_evm.md)
