@@ -121,6 +121,9 @@ jobs:
         run: node --test scripts/reg-watch-fetch.node-test.mjs
       - name: Run the detector
         id: watch
+        env:
+          REG_WATCH_UK_BYTES: ${{ runner.temp }}/uk-dpa-source
+          REG_WATCH_UK_ARTIFACT: uk-dpa-source-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           status=0
           node scripts/reg-watch.mjs || status=$?
@@ -128,6 +131,13 @@ jobs:
             exit 0
           fi
           exit "$status"
+      - name: Retain UK DPA source bytes for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: uk-dpa-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/uk-dpa-source
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Route confirmed Cellar changes to provision review
         if: steps.watch.outputs.confirmed_changes == 'true'
         run: |

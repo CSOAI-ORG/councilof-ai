@@ -26,11 +26,12 @@
  * State: reg-watch-state.json (committed — the memory between runs)
  */
 
+import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
-import { assessFingerprint, fetchOk, EMPTY_SHA256, boundedRegulationRead } from "./reg-watch-policy.mjs";
+import { assessFingerprint, fetchOk, EMPTY_SHA256, boundedRegulationRead, normaliseRegulationBody } from "./reg-watch-policy.mjs";
 
 // Existing instrument sources retain their ids, URLs and fingerprint history.
 const WATCH = {
@@ -115,27 +116,41 @@ function newReferences(previous, current) {
   return current.filter(row => !existing.has(JSON.stringify(row)));
 }
 
-async function fingerprint({ url, celex }) {
+async function fingerprint({ url, celex }, id) {
   if (celex) return cellarFingerprint(url, celex);
-  const { status, lastMod, etag, body: responseBody } = await boundedRegulationRead(url);
+  const captureUK = id === "uk-dpa-2018" && Boolean(process.env.REG_WATCH_UK_BYTES);
+  const response = await boundedRegulationRead(url, { retainBytes: captureUK });
+  const { status, lastMod, etag, body: responseBody } = response;
   let body = responseBody;
   // fetch_ok gate (harness-router winner): 2xx AND a non-empty body whose sha256 is not the empty-string hash.
   const rawSha = sha(body);
   if (!fetchOk({ status, bodyLength: body.length, bodySha256: rawSha })) {
     throw new Error(`FETCH_FAILED (HTTP ${status}, ${body.length} bytes${rawSha === EMPTY_SHA256 ? ", empty-body hash" : ""})`);
   }
-  // Strip volatile chrome: session tokens, dates-now, nonces (best-effort, conservative).
-  body = body
-    .replace(/name="__?[A-Za-z]*token"[^>]*>/gi, "")
-    .replace(/nonce="[^"]*"/gi, "")
-    .replace(/\b20\d\d-\d\d-\d\dT[\d:.]+Z?\b/g, (m) => (body.indexOf(m) < 2000 ? m : "")) // keep early dates (doc metadata), drop late ones (footers)
-    .replace(/\s+/g, " ");
+  body = normaliseRegulationBody(body);
   if (sha(body) === EMPTY_SHA256 || body.trim() === "") throw new Error("FETCH_FAILED (body empty after normalisation)");
+  const fingerprintSha = sha(body);
+  let capture = null;
+  if (captureUK) {
+    const directory = process.env.REG_WATCH_UK_BYTES;
+    const artifact = process.env.REG_WATCH_UK_ARTIFACT;
+    if (!artifact || response.finalUrl !== url) throw new Error("UK capture identity unavailable");
+    const bytesSha = sha(response.bytes);
+    capture = {
+      url, observed_at: new Date().toISOString(), artifact,
+      raw_sha256: bytesSha, bytes: response.bytes.length, fingerprint_sha256: fingerprintSha,
+      last_modified: lastMod, etag,
+    };
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, bytesSha), response.bytes);
+    writeFileSync(join(directory, "uk-dpa-2018.json"), JSON.stringify(capture) + "\n");
+  }
   return {
+    ...(id === "uk-dpa-2018" ? { source_capture: capture } : {}),
     method: lastMod || etag ? "headers+body" : "body",
     last_modified: lastMod,
     etag,
-    body_sha256: sha(body),
+    body_sha256: fingerprintSha,
   };
 }
 
@@ -149,7 +164,7 @@ for (const [id, source] of Object.entries(WATCH)) {
   const { url, note, celex } = source;
   process.stdout.write(`checking ${id} ... `);
   try {
-    const fp = await fingerprint(source);
+    const fp = await fingerprint(source, id);
     const prev = state.instruments[id];
     if (!prev?.body_sha256 || INIT) {
       state.instruments[id] = { url, note, ...(celex ? { celex } : {}), ...fp, first_seen: prev?.first_seen ?? now, checked: now };
@@ -171,6 +186,10 @@ for (const [id, source] of Object.entries(WATCH)) {
         detected_at: now,
         previous: { last_modified: prev.last_modified, body_sha256: prev.body_sha256, checked: prev.checked },
         current: { last_modified: fp.last_modified, body_sha256: fp.body_sha256 },
+        ...(id === "uk-dpa-2018" ? { source_captures: {
+          previous: prev.source_capture?.fingerprint_sha256 === prev.body_sha256 ? prev.source_capture : null,
+          current: fp.source_capture,
+        } } : {}),
         detection_basis: assessment.basis,
         confirmations: assessment.confirmations,
         register:
