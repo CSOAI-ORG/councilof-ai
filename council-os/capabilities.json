@@ -53,6 +53,12 @@
       "reason": "withdrawn (DOOR_CLOSED): the handler still answers its fail-closed 404, and a withdrawn route is not listed in public/openapi.json"
     },
     {
+      "id": "api-coverage-evidence-post",
+      "path": "/api/coverage-evidence",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
       "id": "api-discover-chainlink-post",
       "path": "/api/discover/chainlink",
       "method": "POST",
@@ -301,6 +307,12 @@
     {
       "id": "api-wrapper-asset-usdt-post",
       "path": "/api/wrapper/asset/usdt",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-wrapper-changes-post",
+      "path": "/api/wrapper/changes",
       "method": "POST",
       "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
     },
@@ -3535,6 +3547,7 @@
       "payment": "free",
       "schema_refs": [
         "csoai.gspc-axes/0.5",
+        "csoai.gspc-board/1",
         "csoai.gspc-domains/cross-border/1.0",
         "csoai.gspc-living/0.2",
         "csoai.gspc-measurement-time/0.1"
@@ -3585,7 +3598,7 @@
       "path": "/api/hitl",
       "method": "GET",
       "name": "Human in the loop",
-      "description": "The operator token, from the header.",
+      "description": "Public oversight state, live-board knowledge checks, challenges, and decision records. Recording a decision requires a configured shared operator token. A matching answer and a caller-supplied operator label do not establish identity, human presence, professional competence, or execution authority.",
       "description_state": "DOCUMENTED",
       "audience": "both",
       "lifecycle": "LIVE",
@@ -3743,7 +3756,7 @@
       "path": "/api/hitl",
       "method": "POST",
       "name": "Human in the loop (POST)",
-      "description": "The operator token, from the header.",
+      "description": "Public oversight state, live-board knowledge checks, challenges, and decision records. Recording a decision requires a configured shared operator token. A matching answer and a caller-supplied operator label do not establish identity, human presence, professional competence, or execution authority.",
       "description_state": "DOCUMENTED",
       "audience": "both",
       "lifecycle": "LIVE",
@@ -3851,12 +3864,13 @@
       "path": "/api/institutions",
       "method": "GET",
       "name": "Institutions register",
-      "description": "GET /api/institutions — the dated institutions register, derived in-process from the committed artifact public/interop/institutions-register.json (schema csoai.institutions-register/0.1). Totals count the register's own rows by kind, labelled catalogued; rows are observations, never a count of customers.",
+      "description": "GET /api/institutions — the dated institutions register, derived in-process from a committed artifact. Contract style follows ./counters.ts.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
       "payment": "free",
       "schema_refs": [
+        "csoai.institutions-register/0.1",
         "csoai.institutions/0.1"
       ],
       "surfaces": [
@@ -3915,7 +3929,7 @@
       "path": "/api/lead",
       "method": "GET",
       "name": "Lead",
-      "description": "POST /api/lead — accepts the \"email me the signed report\" form.",
+      "description": "POST /api/lead — bounded, explicitly acknowledged assessment enquiry. Storage is NOT an email notification, acceptance, or promise of a report.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -3940,7 +3954,7 @@
       "path": "/api/lead",
       "method": "POST",
       "name": "Lead (POST)",
-      "description": "POST /api/lead — accepts the \"email me the signed report\" form.",
+      "description": "POST /api/lead — bounded, explicitly acknowledged assessment enquiry. Storage is NOT an email notification, acceptance, or promise of a report.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -4096,6 +4110,35 @@
         "safe": true
       },
       "source": "functions/api/mcp.ts"
+    },
+    {
+      "id": "api-mcp-census",
+      "kind": "http",
+      "path": "/api/mcp-census",
+      "method": "GET",
+      "name": "Mcp census",
+      "description": "",
+      "description_state": "UNDOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.mcp-live-observation/v1",
+        "csoai.mcp-registry-live-probe/v1",
+        "csoai.measurement-capsule/v1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/mcp-census",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/mcp-census.ts"
     },
     {
       "id": "api-measurement-fresh-capsule",
@@ -4266,14 +4309,12 @@
       "path": "/api/model-lifecycle",
       "method": "GET",
       "name": "Model lifecycle",
-      "description": "GET /api/model-lifecycle — upstream availability (available / retired / not released) of the model families this estate measures, joined to this estate's own signed measurement for each family. A family with no signed card is UNMEASURED, never zero.",
+      "description": "GET /api/model-lifecycle — upstream availability of a model family, joined to the measurement this estate holds for it.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
       "payment": "free",
-      "schema_refs": [
-        "csoai.model-lifecycle/0.1"
-      ],
+      "schema_refs": [],
       "surfaces": [
         "openapi"
       ],
@@ -6113,7 +6154,8 @@
       "schema_refs": [
         "csoai.eater.xrpl-issuer/0.1",
         "csoai.eater.xrpl-swift/0.1",
-        "csoai.rwa-evidence/0.1"
+        "csoai.rwa-evidence/0.1",
+        "csoai.xrpl-mpt-observation/0.1"
       ],
       "surfaces": [
         "openapi",
@@ -6128,7 +6170,7 @@
         "safe": true
       },
       "source": "functions/api/rwa/evidence.ts",
-      "free_preview": "/api/rwa/evidence?asset=<symbol>&preview=1",
+      "free_preview": "/api/rwa/evidence?asset=RLUSD&preview=1",
       "paid_for": "issuance"
     },
     {
@@ -6145,7 +6187,8 @@
       "schema_refs": [
         "csoai.eater.xrpl-issuer/0.1",
         "csoai.eater.xrpl-swift/0.1",
-        "csoai.rwa-evidence/0.1"
+        "csoai.rwa-evidence/0.1",
+        "csoai.xrpl-mpt-observation/0.1"
       ],
       "surfaces": [
         "llms",
@@ -6440,7 +6483,7 @@
       "path": "/api/subscribe",
       "method": "GET",
       "name": "Subscribe",
-      "description": "POST /api/subscribe — the newsletter signup behind the homepage daily-report band and the footer email capture.",
+      "description": "POST /api/subscribe — bounded newsletter subscription storage.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -6465,7 +6508,7 @@
       "path": "/api/subscribe",
       "method": "POST",
       "name": "Subscribe (POST)",
-      "description": "POST /api/subscribe — the newsletter signup behind the homepage daily-report band and the footer email capture.",
+      "description": "POST /api/subscribe — bounded newsletter subscription storage.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -6689,10 +6732,16 @@
       "lifecycle": "LIVE",
       "payment": "free",
       "schema_refs": [
+        "csoai.art50.marking-evidence/0.1",
         "csoai.card-v0",
         "csoai.card-v1",
         "csoai.content-id-card",
         "csoai.corrections/0.1",
+        "csoai.eater.xrpl-issuer/0.1",
+        "csoai.population-door/0.1",
+        "csoai.ras.mcp-probe/0.1",
+        "csoai.ras.supply/0.1",
+        "csoai.ras.x402-check/0.1",
         "csoai.signed-run",
         "csoai.verify/0.1"
       ],
@@ -6771,10 +6820,16 @@
       "lifecycle": "LIVE",
       "payment": "free",
       "schema_refs": [
+        "csoai.art50.marking-evidence/0.1",
         "csoai.card-v0",
         "csoai.card-v1",
         "csoai.content-id-card",
         "csoai.corrections/0.1",
+        "csoai.eater.xrpl-issuer/0.1",
+        "csoai.population-door/0.1",
+        "csoai.ras.mcp-probe/0.1",
+        "csoai.ras.supply/0.1",
+        "csoai.ras.x402-check/0.1",
         "csoai.signed-run",
         "csoai.verify/0.1"
       ],
@@ -7176,7 +7231,7 @@
         "safe": true
       },
       "source": "functions/api/wrapper.ts",
-      "free_preview": "/api/wrapper?id=<wrapped-symbol:chain>&preview=1",
+      "free_preview": "/api/wrapper?id=usdc.e:arbitrum&preview=1",
       "paid_for": "issuance",
       "probe_override": {
         "observed_at": "2026-10-29",
@@ -8671,9 +8726,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "subject"
-      ],
+      "required_args": [],
       "order": 49
     },
     {
@@ -8700,9 +8753,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "obligation"
-      ],
+      "required_args": [],
       "order": 53
     },
     {
@@ -8945,9 +8996,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "from"
-      ],
+      "required_args": [],
       "order": 52
     },
     {
@@ -9000,9 +9049,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "asset"
-      ],
+      "required_args": [],
       "order": 51
     },
     {
@@ -9121,7 +9168,7 @@
       "id": "x402_trust",
       "kind": "mcp_tool",
       "name": "x402_trust",
-      "description": "GET the latest x402 catalog trust snapshot: counts of how many catalogued x402 resources open a correct 402 challenge vs how many are phantom on the wire. Counts only by doctrine — host details withheld; a 402 is NOT delivery; measurement, never certification.",
+      "description": "Read the dated x402 catalog snapshot: counts of catalog rows by observed HTTP response or request-error category. HTTP 402 alone does not establish a valid payment challenge or prove a successful purchase or delivery. This reader performs no new probe or signature verification.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
