@@ -51,5 +51,6 @@ jobs:
              j.spec.template.spec.automountServiceAccountToken!==false ||
              j.spec.backoffLimit!==0)
               throw Error("Unsafe or mislabelled cross-venue evidence");
-          console.log("PROVENANCE_REPLAY_SAVED_ROOT_AND_FEED_REMAIN_STALE_NO_SIGNING");
+          // Historical 5 Dec feed HOLD_STALE was an age-only, superseded claim.
+          console.log("PROVENANCE_SIX_SOURCE_BYTES_WITH_HISTORICAL_FEED_SCOPE_CORRECTION");
           NODE

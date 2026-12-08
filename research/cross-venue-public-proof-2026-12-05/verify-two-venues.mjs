@@ -35,9 +35,10 @@ export function verifyPair(local,remote){
   check(v?.independent_model_evaluation_of_all_34_axes===false,"FALSE_34_AXIS_MEASUREMENT");
  }
  return {schema:"csoai.cross-venue-pinned-public-source-comparison/0.1",
-   state:failures.length?"REJECT_MISMATCH":"SAME_SIX_PUBLIC_SOURCE_BYTES_WITH_TWO_HELD_FRESHNESS_CLAIMS",
+   state:failures.length?"REJECT_MISMATCH":"SAME_SIX_PUBLIC_SOURCE_BYTES_HISTORICAL_FEED_AGE_ONLY_UNQUALIFIED",
    failures,source_count:NAMES.length,source_sha256:sourceHashes,
    fingerprint_NOT_SIGNED:local?.pinned_public_bytes_fingerprint_NOT_SIGNATURE??null,
+   historical_feed_HOLD_STALE_claim_is_age_only_NOT_source_qualified:true,
    publisher_independence:false,external_institution_validated:false,
    signature_verified:false,financial_action:false};
 }

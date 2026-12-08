@@ -7,10 +7,11 @@ const remote=JSON.parse(readFileSync(new URL("./openshift-readback.json",import.
 const copy=x=>structuredClone(x);
 test("genuine recorded local and OpenShift readbacks agree on six source SHA256s",()=>{
  const r=verifyPair(local,remote);
- assert.equal(r.state,"SAME_SIX_PUBLIC_SOURCE_BYTES_WITH_TWO_HELD_FRESHNESS_CLAIMS");
+ assert.equal(r.state,"SAME_SIX_PUBLIC_SOURCE_BYTES_HISTORICAL_FEED_AGE_ONLY_UNQUALIFIED");
  assert.equal(r.failures.length,0);
  assert.equal(Object.keys(r.source_sha256).length,6);
  assert.equal(r.publisher_independence,false);
+ assert.equal(r.historical_feed_HOLD_STALE_claim_is_age_only_NOT_source_qualified,true);
  assert.equal(r.signature_verified,false);
 });
 test("a changed source in one venue cannot become same evidence",()=>{

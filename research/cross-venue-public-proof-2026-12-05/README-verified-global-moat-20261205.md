@@ -2,35 +2,33 @@
 **5 December 2026, UTC · Research-only external-readback audit · DRAFT**
 
 ## Result, not a launch claim
-Cloudflare Pages serves Council public endpoints, and Red Hat OpenShift Developer Sandbox runs real 15-minute GSPC research work, model checks and capsule reverification. However, continuous computation is **not** continuous freshness or real financial/legal assurance.
+The six public Council endpoints were read by separate research execution environments, including one bounded OpenShift Job. That is independently repeatable computation, not proof of continuous publisher freshness, institution authority or production resilience.
 
-The Council's existing publishing guard (scripts/publish-freshness.mjs, scheduled by drift-guard) passed its 12 offline self-tests but its **live check failed 2 existing thresholds**. The public root is 315.05 hours old against a maximum of 72 hours; the latest feed item is 39.93 days old against a maximum of 21 days. These are the highest-priority publisher repairs. Renew only with actual new eligible evidence, qualified signer and independently verified root/witness; never fake a newer date.
+**8 December 2026 correction:** The 5 December six-source research receiver measured a root age of 315.05 h and feed age of 39.93 d, but incorrectly described **both** as breaches of the canonical publishing guard. Age alone cannot establish a feed breach. The canonical `scripts/publish-freshness.mjs` compares eligible source events: a fresh 8 December read-only run passed **19/19 offline self-tests**, with **one live failure** (the root was 388.8 h old, exceeding 72 h); the event feed was **QUIET, SOURCE-MATCHED**. The original signed-byte-independent six-source JSON remains unchanged as historical output; its feed `HOLD_STALE` label is now explicitly **superseded** and cannot be treated as a canonical source-aware verdict. Repair only the actual root publication defect through the existing qualified signer/witness and protected release.
 
 ## Actual independent execution across infrastructure
 - Local M2, Node 22: six bounded HTTPS GETs, all source SHA-256 calculated, 12 source/authority unit tests plus 3 reproducible OpenShift Job-generator tests passed.
 - Red Hat OpenShift: a **single manual restricted Job**, name csoai-public-proof-readback-20261205, completed 1/1 in an authorised developer namespace at 02:14 UTC. It used an immutable UBI9 Node 22 image, no service-account token, no writable volumes, 0 retries, 120s active deadline, one-hour TTL and capped CPU/memory. It did not affect Council deployments, financial transactions, people or roots.
 - Both venues fetched exactly the same **six Cloudflare-served public source byte hashes**: /root.json, /api/feed.xml, /measurement-capsules/v0.2/index.json, /api/gspc, /api/regulation and /api/hitl. Pinned byte-set fingerprint: 0a6918c18f47a2b6b8dcb164ff38166635369b8e7baab048ec0aa68bab0eae08. This is an unsigned plain digest, **not** an RFC8785 signed capsule, Merkle root, SCITT receipt or independent issuer signature.
-- Both outputs correctly state **HOLD_PUBLICATION_FRESHNESS_OR_SOURCE_SCOPE**, even though the Kubernetes Job itself completed successfully. That separation is essential for every Council release/claim.
+- Both historical outputs recorded **HOLD_PUBLICATION_FRESHNESS_OR_SOURCE_SCOPE**. The root HOLD is supported, but the feed's historical `HOLD_STALE` was an **unqualified age-only conclusion**, not a canonical breach. The six-source hash equality remains valid; it does not establish event-source parity. Kubernetes Job completion is not evidence acceptance.
 
 ## Public source-state inventory
 | Public source | Actual observed evidence | Correct limitation |
 | --- | --- | --- |
 | /root.json | 452 card hashes, as-of 21 Nov, 315.05 h old; publisher max 72 h | **STALE**, cryptographic signature not independently reverified by this probe |
-| /api/feed.xml | Latest dated public item 26 Oct, 39.93 d old; publisher max 21 d | **STALE**; do not invent new stories |
+| /api/feed.xml | Latest dated public item 26 Oct, 39.93 d old in the 5 Dec snapshot | Historical age-only observation, not a policy breach; 8 Dec canonical live check: **QUIET, SOURCE-MATCHED** |
 | /measurement-capsules/v0.2/index.json | Index dated 30 Nov, 10,629 capsules, 12 batches, 4.21 d old | HTTP/integrity PASS ≠ current source measurements; per-adapter NOT_UPDATED dates require owner triage |
 | /api/gspc | 34 logical axes reported | Axes exist; not proof every axis has independently re-measured all models/data |
 | /api/regulation | Verified as of 12 Sep, 84.09 d old | Dated scoped deadlines, not currently applicable global law |
 | /api/hitl | Public state readable, execution authority not verified | No actual qualified institution human or witnessed effect from HTTP 200 alone |
 
-### Additional Red Hat findings
-- Existing gspc-continuous-research CronJob runs every 15 minutes; a recent output reported 48 read-only review ledger records and a HOLD for interoperability. These are not 48 qualified human decisions.
-- Existing capsule-reverify completed 94 of 94 consistency tests and recomputed 10,629 IDs while referencing the 4.21-day-old index. Integrity is not freshness.
-- Last inspected gspc-model-measure run: 24/24 attempted/measured, **8 correct (33.3%)**, confidence interval absent with sample fewer than 30. Do not claim 34-axis frontier model assurance from this.
-- Existing OpenShift facts jobs cover financial and effect-binding domains, but CronJob registrations are not issuer or regulator approvals. The global-provision count in a source-handoff log was 8,428 **reported entries**, not verified article-by-article applicability.
-- M2 free disk about 1.2 GiB; M4 about 103 MiB, so large local builds are currently unsafe.
+### Observed limitations, not operational inventory
+- A historical consistency rerun reported 94/94 matching checks against an older capsule index; this supports integrity, not fresh original measurements.
+- A 24-task sampled model measure recorded 8 correct, with no established statistically adequate 34-axis model comparison.
+- Schedules, cluster details, local storage, authentication state, bucket inventory and operator deployment state are not public research evidence and remain outside this report.
 
-### Actual Cloudflare readback
-Wrangler authenticated; Pages production project councilof-ai exists and was deployed roughly three hours before the inventory. R2 buckets csoai-gspc-evidence, gspc-layer0 and csoai-m4-archives exist. This verifies service inventory, not ongoing backup consistency or settled commercial deliveries. No direct Pages deploy is permitted: DEPLOY-LOCK.md makes the protected GitHub Action on master the sole production writer.
+### Release authority (public-safe)
+Public Council endpoints were accessed read-only. Internal inventory and local authentication state belong in private owner records, not in this public report. No direct Pages deploy is permitted: `DEPLOY-LOCK.md` makes the protected GitHub Action on master the sole production writer.
 
 ## The global moat
 1. **Portable evidence contract:** exact subject, publisher, immutable version, time-as-observed and legal effective-time, methodology, evidence/differential and explicit UNCHECKABLE; original Council Evidence Fabric and Measurement Capsules, never a competing incompatible schema.
@@ -45,7 +43,7 @@ Wrangler authenticated; Pages production project councilof-ai exists and was dep
 ## 80/20 closure order and acceptance gates
 | Priority | Owner work required for a true finish | Evidence-based go/no-go |
 | --- | --- | --- |
-| P0 | Restore qualified signed public root and legitimate feed publishing via existing signing/publishing owners | Existing publish-freshness live check has **0** breaches; independent root/witness validation of new bytes |
+| P0 | Restore qualified signed public root through existing signing/publishing owners, without inventing feed events | Existing source-aware publish-freshness live check has **0** breaches; independent root/witness validation of new bytes |
 | P0 | Repair per-adapter NOT_UPDATED source production and preserve actual method/source dates; do not merely re-index old capsules | New independently reproducible input and a correctly versioned capsule; source gaps explicitly HOLD |
 | P0 | Ensure H.I.M. queue cannot suppress an unverified human task and change-review is deduplicated | Owner-approved PRs #5211 and #5261 pass protected tests; actual signed human effect still separately proven |
 | P1 | Improve actual 34-axis model-evaluation coverage and statistical reliability; use real held-out tasks, independent referees | Actual task denominator, uncertainty, contamination checks and externally reproducible decisions rather than n=24 |

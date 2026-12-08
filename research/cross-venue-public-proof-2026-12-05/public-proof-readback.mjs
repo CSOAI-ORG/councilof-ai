@@ -61,10 +61,15 @@ export function assess(reads,now=Date.now()){
    const times=[...feed.parsed.matchAll(/<(?:pubDate|lastBuildDate|updated|published)>\s*([^<]+?)\s*<\/(?:pubDate|lastBuildDate|updated|published)>/gi)]
         .map(x=>timestamp(x[1])).filter(Number.isFinite);
    const latest=times.length?Math.max(...times):NaN,age=(now-latest)/D;
+   // Six-source receiver excludes eligible event inputs; an old feed can
+   // legitimately be QUIET, SOURCE-MATCHED under the canonical publishing guard.
+   // Treat age-only observations as an incomplete source-parity assessment.
    set("feed",!Number.isFinite(age)||age < -10/(60*24)?"HOLD_DATE_UNKNOWN_OR_FUTURE":
-       age>21?"HOLD_STALE":"TIMELY_UNDER_EXISTING_21D_POLICY",
+       "HOLD_SOURCE_PARITY_UNCHECKED",
        {latest_item_at:Number.isFinite(latest)?new Date(latest).toISOString():null,
         age_days:rounded(age),max_age_days:21,entries_with_dates:times.length,
+        age_only_exceeds_21d:Number.isFinite(age)&&age>21,
+        eligible_source_event_parity_checked:false,
         sha256:feed.raw_sha256});
  }
  const capsules=good("capsules");
@@ -109,9 +114,9 @@ export function assess(reads,now=Date.now()){
    observed_at:new Date(now).toISOString(),
    execution_venue:"RESEARCH_READ_ONLY_RECEIVER",
    source_publisher:"CLOUDFLARE_SERVED_COUNCIL_NOT_INDEPENDENT_ISSUER",
-   policy:"EXISTING_PUBLISH_FRESHNESS_ROOT_72H_FEED_21D",
+   policy:"ROOT_72H_FEED_AGE_ONLY_NOT_CANONICAL_SOURCE_PARITY",
    verdict:failures.length?"HOLD_PUBLICATION_FRESHNESS_OR_SOURCE_SCOPE":
-           "NO_BREACH_OF_THESE_TWO_PUBLISHED_AGE_POLICIES",
+           "READBACK_COMPLETED_NOT_A_SOURCE_AWARE_RELEASE_CLEARANCE",
    source_status:status,failures,
    pinned_public_bytes_fingerprint_NOT_SIGNATURE:fingerprint,
    measurement_not_certification:true,
