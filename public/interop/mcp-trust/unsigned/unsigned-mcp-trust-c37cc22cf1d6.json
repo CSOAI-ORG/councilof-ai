@@ -1,0 +1,46 @@
+{
+  "alg": "Ed25519",
+  "body": {
+    "kind": "csoai.mcp-trust-snapshot-card/0.1",
+    "issuer": "CSOAI Ltd",
+    "surface": "mcp-trust-board",
+    "as_of": "2026-12-07T16:07:56Z",
+    "population": "mcp-internet-facing",
+    "status": "UNMEASURED",
+    "unmeasured": [
+      "signed-pending-publisher",
+      "non-enumerable-population"
+    ],
+    "counts": {
+      "total": 500,
+      "unique_hosts_enumerated": 500,
+      "registry_rows_seen": 2538,
+      "initialize_ok_open": 18,
+      "initialize_ok_tools_listed": 189,
+      "auth_challenged_401_403": 261,
+      "x402_challenged_402": 2,
+      "alive_not_mcp": 1,
+      "listed_no_reply": 0,
+      "dead_404_or_unreachable": 21,
+      "other_error": 8,
+      "auth_scheme_bearer_or_oauth": 249,
+      "auth_scheme_other": 0,
+      "auth_scheme_unspecified": 12,
+      "rate_limited": 0,
+      "tools_listed_total": 1891,
+      "tools_median_per_answering_server": 6,
+      "servers_reporting_tools": 189
+    },
+    "doctrine": "Measurement, never certification. A bucket is never a grade, rank or certificate. A 401/402 challenge is a term sheet \u2014 an invoice, not delivery. UNREACHABLE is never FAIL. Host details withheld by design; methodology published. Counts derived, never typed.",
+    "not_a_grade": true,
+    "not_certification": true,
+    "writes_board": false,
+    "verify": "https://councilof.ai/gspc-verify",
+    "source_artifact": "https://councilof.ai/interop/mcp-trust/2026-12-07.json"
+  },
+  "id": "c37cc22cf1d637b989cc8536a2a90ba2813d0beb943bc43996ca929acf15bdec",
+  "preimage_rule": "sha256(canonical body)",
+  "signature": null,
+  "did_intended": "did:web:csoai.org#card-attestation-1",
+  "note": "UNSIGNED card-v0-family. SIGNED needs the GHA publisher. Never MEASURED."
+}

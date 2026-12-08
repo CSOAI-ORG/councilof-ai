@@ -5,7 +5,7 @@
   <meta name="robots" content="noindex,follow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare changed evidence, replay the released x402 example and inspect outside reuse. Scope a buyer-led pilot with explicit review and correction criteria.">
-  <title>Evidence for changing agent decisions | Council of AI</title>
+  <title>Evidence for changing agent decisions — Council of AI</title>
   <link rel="canonical" href="https://councilof.ai/pilots/agent-authority/">
   <link rel="icon" type="image/svg+xml" href="/csoai-icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,9 +88,9 @@
       <p class="intro">Start with the released x402 comparison. Then test one decision in your own workflow.</p>
       <div class="buttons"><a class="btn primary" href="#released-example">Run the released example</a><a class="btn outline" href="#pilot-plan">Scope a buyer pilot</a></div>
     </div><aside class="receipt-panel" aria-label="Current evidence at a glance">
-      <p class="receipt-label">Inspect the basis · 6 December 2026</p><h2>A short path from claim to proof.</h2>
+      <p class="receipt-label">Inspect the basis · 7 December 2026</p><h2>A short path from claim to proof.</h2>
       <div class="receipt-row"><strong>Released</strong><p>x402 0.2.0, retained inputs and a repeatable comparison.</p><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0">Open the release and checksum</a></div>
-      <div class="receipt-row"><strong>Reused outside Council</strong><p>Evaluation records accepted into Every Eval Ever; a separate x402 reviewer rebuilt ten fixtures.</p><a href="#outside-evidence">Read the outside receipts</a></div>
+      <div class="receipt-row"><strong>Reused outside Council</strong><p>Every Eval Ever accepted evaluation records. Two outside x402 reviewers each reproduced the same ten fixtures.</p><a href="#outside-evidence">Read the outside receipts</a></div>
       <div class="receipt-row"><strong>Next to establish</strong><p>A buyer’s own receiver, authorised decision, acknowledged correction and paid repeat use.</p></div>
     </aside></div></section>
     <nav class="wrap section-nav" aria-label="Evidence pilot sections"><a href="#released-example">Released example</a><a href="#outside-evidence">Outside reuse</a><a href="#change-rehearsal">Change rehearsal</a><a href="#pilot-plan">Buyer test</a><a href="#earlier-results">Earlier measurements</a></nav>
@@ -120,7 +120,7 @@ node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs</c
       <div class="grid">
         <article class="card"><p class="outside-date">29 November 2026 · maintainer acceptance</p><h3>66 paired evaluation records accepted</h3><p>An Every Eval Ever maintainer reported checking 132 files and 4,509 binary item rows locally and with the project validator, then merged the contribution. This supports reuse of the recorded evaluations.</p><p><a href="https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/241">Read the maintainer’s check and merge</a></p></article>
         <article class="card"><p class="outside-date">23 November 2026 · downstream conversion</p><h3>24 cards converted by another contributor</h3><p>A separate contributor converted 24 Council measurement cards into the EEE format. The accepted submission states its bank sizes, exclusions and exporter-added confidence intervals.</p><p><a href="https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/234">Inspect the contribution and limits</a></p></article>
-        <article class="card"><p class="outside-date">2 December 2026 · independent implementation</p><h3>Ten draft fixtures rebuilt in Python</h3><p>An x402 reviewer independently implemented the draft checks and reported the expected verdicts and reasons for all ten fixtures. The same review identified missing availability definitions and header/body provenance.</p><p><a href="https://github.com/x402-foundation/x402/pull/4563#issuecomment-7334838422">Read the reviewer’s findings</a></p></article>
+        <article class="card"><p class="outside-date">2 and 6 December 2026 · independent implementations</p><h3>Two reviewers reproduced the same ten fixtures</h3><p>Each reviewer implemented the original x402 draft checks independently in Python and reported the expected verdict and reason for all ten cases. The first asked how to record availability and the source of payment terms. The second also reproduced the signed example’s digest and identified gaps in coverage and permission reporting.</p><p><a href="https://github.com/x402-foundation/x402/pull/4563#issuecomment-7334838422">First reviewer’s findings</a> and <a href="https://github.com/x402-foundation/x402/pull/4563#issuecomment-7466060374">second reviewer’s findings</a></p></article>
       </div>
       <p class="status-line">These are <strong>datastore acceptance, downstream reuse and draft review</strong>. They do not establish a customer deployment, institutional endorsement or an adopted standard. <a href="/traction/">Read the wider traction record</a>.</p>
     </section>
@@ -145,6 +145,7 @@ node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs</c
       <div class="pilot-grid"><div>
         <h3>One workflow. A result the buyer can judge.</h3>
         <ol><li>Agree one agent version, permitted action, policy revision and twenty cases. The buyer keeps the expected decisions private, including two cases with deliberately incomplete evidence.</li><li>Run the released components in the buyer’s environment. Keep all outcomes, false accepts, unnecessary holds, unknowns, review time and integration cost.</li><li>Introduce one agreed correction. Reopen the affected decision, preserve the previous record and test both recipients. Require explicit acknowledgement under the agreed pilot terms.</li><li>Ask the budget holder whether the result is useful enough to accept and purchase a second interval. Record the decision and its reasons.</li></ol>
+        <p>To compare all twenty decisions, the buyer and operator can each freeze their answers before revealing them. The offline scorer keeps missing observations visible and reports false permissions and unnecessary holds separately. <a href="https://github.com/CSOAI-ORG/councilof-ai/tree/bf446055cb96a9776a2aa251e96c892d11ff492c/docs/research/buyer-blind-score-2026-12-07">Run the blinded pilot scorer and its synthetic example</a>.</p>
       </div><div class="card">
         <h3>Why these constraints matter</h3><p>Ofgem’s AI assurance consultation asks how emerging agentic systems should be considered. Sections 4.14–4.15 discuss reassessment, autonomy limits, intervention and oversight. Our proposed test measures those boundaries in one permitted workflow.</p>
         <p>EU sandbox rules require an agreed plan covering scope, roles and safeguards. An actual participant and competent authority decide that plan. A third-country provider also needs to resolve the applicable EU representation and participation requirements.</p>
@@ -202,6 +203,6 @@ node scripts/pilot/approval-effect-replay.mjs \
     </div></details></section>
     <section class="sec wrap"><div class="end"><h2>Bring one decision that depends on changing evidence.</h2><p>Share a public link or non-confidential description of the workflow, the action under review and how your team would observe its outcome. Tell us who would judge the pilot’s usefulness.</p><a class="btn primary" href="/contact/?arm=pilot">Prepare a written enquiry</a><p class="muted"><small>The contact journey prepares an email draft. You must send it using your mail application. Scope, capacity, acceptance and price are agreed in writing.</small></p></div></section>
   </main>
-  <footer class="footer site-footer"><div class="wrap">Council of AI · CSOAI Ltd · Evidence, not certification.<p><a href="/">Home</a><a href="/methodology/">Methodology</a><a href="/gspc-verify/">Verify a signed card</a><a href="/dispute/">Disputes and corrections</a><a href="/contact/">Contact</a></p><p>Public journey reviewed 6 December 2026. Each retained experiment keeps its original dates and limits.</p></div></footer>
+  <footer class="footer site-footer"><div class="wrap">Council of AI · CSOAI Ltd · Evidence, not certification.<p><a href="/">Home</a><a href="/methodology/">Methodology</a><a href="/gspc-verify/">Verify a signed card</a><a href="/dispute/">Disputes and corrections</a><a href="/contact/">Contact</a></p><p>Public journey reviewed 7 December 2026. Each retained experiment keeps its original dates and limits.</p></div></footer>
 </body>
 </html>
