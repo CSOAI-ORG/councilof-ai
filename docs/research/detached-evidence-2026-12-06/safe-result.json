@@ -1,0 +1,99 @@
+{
+  "schema": "csoai.detached-safe-projection-study/0.1",
+  "source_policy_sha256": "4f20de405fc4e37dd29d3e75987a3aa4698ad28a0773c7418f6b2cc423a6e0c4",
+  "records_validated": 3,
+  "negative_controls_rejected": [
+    "missing_evidence_as_PASS",
+    "missing_evidence_as_FAIL",
+    "delivery_failure_as_control",
+    "established_delivery_failure_as_undetermined"
+  ],
+  "records": [
+    {
+      "profile": "csoai.safe-review-outcome/0.1",
+      "record_id": "mcd1-lab-actual-retrieval",
+      "incident_ref": null,
+      "issued_at": null,
+      "layer": "monitoring",
+      "expected_outcome": "Retrieve exact original historical capsule body under a pinned membership proof.",
+      "evidence_delivery": {
+        "state": "DELIVERED",
+        "producer_established": true,
+        "delivery_obligation_established": false,
+        "observation_window": null,
+        "collection_path_functioning": true,
+        "reason": "772 exact local HTTP reads verified; underlying AI control not assessed."
+      },
+      "underlying_control_outcome": "INSUFFICIENT_EVIDENCE",
+      "attribution": "UNDETERMINED",
+      "reason": "772 exact local HTTP reads verified; underlying AI control not assessed.",
+      "evidence": [
+        {
+          "sha256": "d03cbb3dc3f46d36247f71a08dbbb069bfba0f254c7f82270edcbecfda69555d",
+          "source": "hardening/result.json"
+        }
+      ],
+      "limits": [
+        "Research replay only; no real incident, legal compliance, underlying AI control verdict or human authority."
+      ]
+    },
+    {
+      "profile": "csoai.safe-review-outcome/0.1",
+      "record_id": "mcd1-lab-missing-control",
+      "incident_ref": null,
+      "issued_at": null,
+      "layer": "monitoring",
+      "expected_outcome": "Retrieve exact original historical capsule body under a pinned membership proof.",
+      "evidence_delivery": {
+        "state": "NOT_DELIVERED",
+        "producer_established": true,
+        "delivery_obligation_established": false,
+        "observation_window": null,
+        "collection_path_functioning": null,
+        "reason": "Controlled missing object; no established external delivery obligation."
+      },
+      "underlying_control_outcome": "INSUFFICIENT_EVIDENCE",
+      "attribution": "UNDETERMINED",
+      "reason": "Controlled missing object; no established external delivery obligation.",
+      "evidence": [
+        {
+          "sha256": "d03cbb3dc3f46d36247f71a08dbbb069bfba0f254c7f82270edcbecfda69555d",
+          "source": "hardening/result.json"
+        }
+      ],
+      "limits": [
+        "Research replay only; no real incident, legal compliance, underlying AI control verdict or human authority."
+      ]
+    },
+    {
+      "profile": "csoai.safe-review-outcome/0.1",
+      "record_id": "mcd1-lab-bounded-obligation-fixture",
+      "incident_ref": null,
+      "issued_at": null,
+      "layer": "monitoring",
+      "expected_outcome": "Retrieve exact original historical capsule body under a pinned membership proof.",
+      "evidence_delivery": {
+        "state": "NOT_DELIVERED",
+        "producer_established": true,
+        "delivery_obligation_established": true,
+        "observation_window": null,
+        "collection_path_functioning": true,
+        "reason": "Synthetic established-producer/obligation/path fixture only; not a real delivery failure."
+      },
+      "underlying_control_outcome": "INSUFFICIENT_EVIDENCE",
+      "attribution": "EVIDENCE_DELIVERY",
+      "reason": "Synthetic established-producer/obligation/path fixture only; not a real delivery failure.",
+      "evidence": [
+        {
+          "sha256": "d03cbb3dc3f46d36247f71a08dbbb069bfba0f254c7f82270edcbecfda69555d",
+          "source": "hardening/result.json"
+        }
+      ],
+      "limits": [
+        "Research replay only; no real incident, legal compliance, underlying AI control verdict or human authority."
+      ]
+    }
+  ],
+  "scope": "EXISTING_CSOAI_CANDIDATE_SCHEMA_ONLY_NOT_OSAIA_ADOPTION",
+  "production_authority": false
+}

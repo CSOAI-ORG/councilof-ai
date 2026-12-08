@@ -1,0 +1,31 @@
+# Research-only; no deployments, secret access, key handling or scheduled jobs.
+name: Detached bidirectional evidence lookup research QA
+
+on:
+  pull_request:
+    paths:
+      - "docs/research/detached-evidence-2026-12-06/bidirectional-index.mjs"
+      - "docs/research/detached-evidence-2026-12-06/bidirectional-index.test.mjs"
+      - ".github/workflows/detached-directional-index-research-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bounded-unsigned-directional-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reject malformed research source
+        run: |
+          node --check docs/research/detached-evidence-2026-12-06/bidirectional-index.mjs
+          node --check docs/research/detached-evidence-2026-12-06/bidirectional-index.test.mjs
+      - name: Replay bounded forward/backward and negative-control fixtures
+        run: node --test docs/research/detached-evidence-2026-12-06/bidirectional-index.test.mjs

@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {authenticate,transition,appraisal,inspect,receive,verifyBody,readBounded,HEAD,PRIOR} from './receiver.mjs';
+const base=process.argv[2]||'../hardening',rd=n=>new Uint8Array(readFileSync(join(base,n)));
+const old=await authenticate(rd('prior-index.json'),rd('prior-index.signed.json')),cp=await authenticate(rd('index.json'),rd('index.signed.json'));
+assert.equal(transition(old,cp),cp);assert.equal(transition(cp,cp),cp);
+const cat=JSON.parse(readFileSync(join(base,'catalog.json')));assert.equal(cat.length,10629);
+let full=0,previous=0,stale=0,objectReads=0;
+for(let i=0;i<cat.length;i+=16)await Promise.all(cat.slice(i,i+16).map(async r=>{
+ const e=rd('envelopes/'+r.id+'.mcd'),original=rd('objects/'+r.digest+'.json');
+ const p=e.slice();p.set(Uint8Array.from(PRIOR.match(/../g),x=>parseInt(x,16)),4);
+ assert.equal((await inspect(p,old,r.id)).id,r.id);previous++;
+ const blocked=await receive(p,cp,r.id,()=>{objectReads++;return original});assert.equal(blocked.state,'REJECTED');stale++;
+ const v=await receive(e,cp,r.id,async(d,n)=>{assert.equal(d,r.digest);return readBounded(new Response(original,{headers:{'Content-Length':String(n)}}),n)});
+ assert.equal(v.body_state,'ORIGINAL_BODY_VERIFIED');assert.equal(v.production_authority,false);full++;
+}));
+assert.equal(objectReads,0);
+const controls={};async function rejects(k,f){await assert.rejects(async()=>f());controls[k]='REJECTED'}
+await rejects('rollback',()=>transition(cp,old));
+await rejects('forged_checkpoint_object',()=>transition(old,{...cp}));
+const raw=rd('index.json'),side=rd('index.signed.json');const bad=raw.slice();bad[bad.length-1]^=1;await rejects('unknown_checkpoint',()=>authenticate(bad,side));
+const forged=JSON.parse(new TextDecoder().decode(side));forged.signature.sig_ed25519='00'.repeat(64);await rejects('forged_signature',()=>authenticate(raw,new TextEncoder().encode(JSON.stringify(forged))));
+const item=cat.find(x=>x.batch==='tool_drift'),e=rd('envelopes/'+item.id+'.mcd'),body=rd('objects/'+item.digest+'.json'),meta=await inspect(e,cp,item.id);
+await rejects('forged_membership_object',()=>verifyBody({...meta},body));
+await rejects('oversize_stream',()=>readBounded(new Response(new Uint8Array(11)),10));
+await rejects('truncated_stream',()=>readBounded(new Response(new Uint8Array(9)),10));
+await rejects('false_content_length',()=>readBounded(new Response(new Uint8Array(10),{headers:{'Content-Length':'11'}}),10));
+await rejects('redirect_status',()=>readBounded(new Response(null,{status:302,headers:{Location:'https://example.invalid'}}),10));
+assert.equal(await readBounded(new Response(null,{status:404}),10),null);controls.missing_object='UNAVAILABLE';
+const future=appraisal(cp,Date.parse('2026-12-04T00:00:00Z')),aged=appraisal(cp,Date.parse('2026-12-09T00:00:00Z'));
+assert.equal(future.checkpoint_publication,'FUTURE_DATE_HOLD');assert.equal(aged.checkpoint_publication,'AGED_HOLD');
+const r={schema:'csoai.detached-webcrypto-replay/0.1',head:HEAD,prior:PRIOR,previous_membership_verified:previous,old_checkpoint_rejected_before_retrieval:stale,full_body_and_stream_verified:full,wrong_checkpoint_resolver_calls:objectReads,controls,publication_date_controls:[future,aged],scope:'ACTUAL_SIGNED_HISTORICAL_BYTES_WITH_LAB_PIN_POLICY_NO_CURRENT_APPLICABILITY_OR_AUTHORITY',production_authority:false};
+console.log(JSON.stringify(r,null,2));
