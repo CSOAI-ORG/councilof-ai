@@ -22,10 +22,10 @@ vi.mock("../../api/corrections", async (importOriginal) => {
   return { ...o, LEDGER: { ...o.LEDGER, get corrections() { return [...o.LEDGER.corrections, ...H.ledger]; } } };
 });
 
-import { type Ctx, serve } from "./core";
+import { type Ctx, HOST_RE, serve } from "./core";
 import { loadMcpHost, renderMcp, mcpJson } from "./mcp";
 import { loadCardHost, renderCard, cardJson } from "./agentCards";
-import { loadX402, renderX402, x402Json } from "./x402";
+import { DOOR_RE, loadDoors, loadX402, renderX402, x402Json } from "./x402";
 import { loadDeployment, renderDeployment, deploymentJson } from "./stablecoins";
 import { diffIndexes, loadDailyNote, renderNote } from "./notes";
 import { listType, urlset, SITEMAP_CAP } from "./lists";
@@ -163,6 +163,29 @@ describe("entity pages render from published data", () => {
     expect(r.body).toContain("UNMEASURED");
     expect((x402Json(e).observed as { state: string }).state).toBe("UNMEASURED");
     expect(r.body).not.toMatch(/\$\s?\d|USDC\s*\d/); // no public prices
+  });
+
+  it("x402 door: every id the catalog declares is a door key, hyphens included", async () => {
+    // 2026-12-08: DOOR_RE had no `-`, so pop_claim-watch, pop_mcp-registry, pop_ots-proofs and
+    // pop_x402-bazaar were declared by /api/x402 but answered 404 and were missing from /x402/ (26 of 30).
+    const { doors, catalog } = await loadDoors(ctx("/x402/"));
+    const declared = (catalog.resources as { id: string }[]).map((d) => d.id);
+    expect(declared.length).toBeGreaterThanOrEqual(30);
+    expect(doors.map((d) => d.id)).toEqual(declared); // DOOR_RE drops nothing the catalog declares
+    const hyphenated = declared.filter((id) => id.includes("-"));
+    expect(hyphenated).toContain("pop_mcp-registry");
+    for (const id of hyphenated) {
+      expect(DOOR_RE.test(id)).toBe(true);
+      const e = await loadX402(ctx(`/x402/${id}/`), id);
+      expect(e.kind).toBe("door");
+      const r = renderX402(e);
+      expect(r.status).toBe(200);
+      expectDoctrine(r.body);
+      expect(r.body).toContain("UNMEASURED");
+    }
+    // a door key is never read as a census host: hosts carry a dot, door ids never do
+    for (const id of declared) expect(HOST_RE.test(id)).toBe(false);
+    for (const host of ["x402.example", "pay-host.example.com"]) expect(DOOR_RE.test(host)).toBe(false);
   });
 
   it("x402 census host: series UNMEASURED below the ladder's n", async () => {
@@ -348,7 +371,8 @@ describe("sitemaps list exactly the entities with data", () => {
     const x = await listType(ctx("/"), "x402");
     const census = JSON.parse(readFileSync(join(REPO, "public/reach/v1/x402-census.json"), "utf8"));
     expect(x.filter((i) => i.facets.kind === "census host").length).toBe(Object.keys(census.hosts).length);
-    expect(x.filter((i) => i.facets.kind === "our door").length).toBeGreaterThanOrEqual(20);
+    const { catalog: x402Catalog } = await loadDoors(ctx("/"));
+    expect(x.filter((i) => i.facets.kind === "our door").length).toBe((x402Catalog.resources as unknown[]).length); // every declared door, none dropped
     const notes = await listType(ctx("/"), "notes-daily");
     expect(notes.map((n) => n.key)).toEqual(["2026-09-26"]);
   });

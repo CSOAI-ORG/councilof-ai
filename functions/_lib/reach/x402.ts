@@ -15,7 +15,12 @@ import { TOPIC, correctionLink, pendingForHost, type Correction } from "./correc
 import { excludedBy, loadExclusionsFromDoc } from "./optout";
 import exclusionsDoc from "../../../scripts/census/probe-exclusions.json";
 
-export const DOOR_RE = /^[a-z][a-z0-9_]{1,63}$/;
+// A door key is a catalog id: lower-case words joined by `_` or `-` (free_door, pop_mcp-registry).
+// Population ids carry hyphens (functions/api/_population.ts), so `-` is allowed here; a census host
+// is told apart by its dot (HOST_RE requires one), never by the shape of a door id. Until 2026-12-08
+// this pattern had no `-`, so the four hyphenated population doors were declared by /api/x402 yet
+// had no /x402/<id>/ page, no row on /x402/ and no sitemap entry — the list said 26 doors of 30.
+export const DOOR_RE = /^(?=.{2,64}$)[a-z][a-z0-9]*(?:[_-][a-z0-9]+)*$/;
 
 export interface Door { id: string; name?: string; resource?: string; free_preview?: string; free_preview_note?: string; deliverable?: string; never?: string[] }
 export interface CensusCard { card: string; card_sha256: string; status: string | null; resource: string | null; asset: string | null; network: string | null; x402_version: number | null; observed_at: string | null; advertised_mime: string | null; delivered_content_type: string | null; delivered_bytes: number | null; settle_tx: string | null; settle_tx_state: string | null; n: number; unmeasured: string[] }
@@ -106,7 +111,7 @@ export function renderX402(e: X402Entity): Rendered {
 <dt>Resource</dt><dd>${d.resource ? `<code>${esc(d.resource)}</code>` : '<span class="mut">not stated</span>'}</dd>
 <dt>Free preview</dt><dd>${d.free_preview ? `<code>${esc(d.free_preview)}</code>` : '<span class="mut">none</span>'}${d.free_preview_note ? `<br><span class="mut">${esc(d.free_preview_note)}</span>` : ""}</dd>
 <dt>Delivers</dt><dd>${esc(d.deliverable || "not stated")}</dd>
-<dt>Never delivers</dt><dd>${(d.never || []).map((x) => esc(x)).join(" · ") || '<span class="mut">not stated</span>'}</dd>
+<dt>Never delivers</dt><dd>${(d.never || []).map((x) => `not ${esc(x)}`).join(", ") || '<span class="mut">not stated</span>'}</dd>
 </dl>
 <h2 id="observed">Observed</h2>
 <p>${badge("UNMEASURED")} This is Council of AI's own door. Our doors are excluded from the x402 settlement census — paying ourselves is a self-settlement and never evidence — and we do not measure our own claims. An independent buyer's observation would be the evidence.</p>
