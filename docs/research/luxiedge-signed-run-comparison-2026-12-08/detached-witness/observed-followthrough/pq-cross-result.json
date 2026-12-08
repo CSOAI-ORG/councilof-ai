@@ -1,0 +1,24 @@
+{
+  "authority": "NONE",
+  "negative_controls": {
+    "changed_message": true,
+    "changed_signature": true,
+    "truncated_signature": true
+  },
+  "realm": "OBSERVED",
+  "scope": "Retained public disposable test signature; distinct algorithm implementation, same operator; no independent custody, side-channel or production qualification.",
+  "source_manifest_sha256": "699ada06521c884a5a47d376777b9f08ea5d6313a55064be7912a6ce24ab219d",
+  "source_policy_sha256": "ec84f60c4ff6fc83f9e5f2addc3a3b1a97ee25be71d0a8c15755eb03b00b175c",
+  "source_proof_sha256": "9b910514182380b6196cd19607074378ad6962cf6df5edfb781778a10261da25",
+  "verifiers": {
+    "pure_python_mldsa65": true,
+    "python_cryptography_ed25519": true,
+    "python_cryptography_ml_dsa65": true
+  },
+  "wheel": {
+    "sha256": "cad0a75124c5a6f4c1efe0e013039e9b0a1a86a9bb8ec5a75d6cf71a45ce08f9",
+    "url": "https://files.pythonhosted.org/packages/ee/12/47c2ce5d1c133fbdb50d24c8fc10cd7a5f4000a6f57888565514051a97fb/mldsa-1.0.1-py3-none-any.whl",
+    "version": "1.0.1",
+    "wheel": "mldsa-1.0.1-py3-none-any.whl"
+  }
+}
