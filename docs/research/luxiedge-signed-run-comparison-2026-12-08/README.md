@@ -27,6 +27,8 @@ The gzip file contains exactly the original signed payload strings and receipt s
 
 A receiver can keep a content identifier for reuse and deduplication, then record a separately signed run occurrence when the number of executions matters to a buyer or evaluator. A run identifier or receiver challenge can be bound to the content digest, job and operator. The current record retains its original meaning. This is a proposed follow-up to test with an operator. There is no hardware attestation, buyer acceptance or accuracy claim from these counts.
 
+Council subsequently imported the three study directories into a position-bound checkpoint. It distinguished all 96 archive positions, including the 32 pairs with identical signed envelopes. The public replay checks those positions and includes a wrong-position control for each pair. [Reproduce the archive-position check](archive-position-verification/README.md)
+
 LuxiEdge ran the study and supplied the signatures. Council of AI supplied the fixed prompts and performed the offline comparison. The source workload selects eight items from each of four classes. Its underlying data credit goes to Athanasios Davvetas, Michael Papademas, Xenia Ziouvelou and Vangelis Karkaletsis, and to Council of AI for the governance-bank adaptation. The extract contains no prompt or generated response text.
 
 [LuxiEdge release source](https://github.com/RegularJoe-CEO/LuxiDemo/tree/ab2ed96ae655991ba69ff080e5ffad0db5d6400a) · [Pinned governance bank](https://huggingface.co/datasets/csoai/gspc-gov/tree/ba036c3c88d1d1fcc69ebe0f832b95dfab9b4557) · [Source benchmark](https://arxiv.org/abs/2603.09435)
