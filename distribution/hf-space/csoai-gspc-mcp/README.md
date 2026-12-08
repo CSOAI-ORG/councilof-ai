@@ -15,7 +15,7 @@ tags:
 
 # CSOAI GSPC — Gradio MCP server
 
-A thin Gradio app over [`csoai-gspc`](https://pypi.org/project/csoai-gspc/) (0.2.20261007.1+) with `mcp_server=True`:
+A thin Gradio app over [`csoai-gspc`](https://pypi.org/project/csoai-gspc/) (0.2.20261208+) with `mcp_server=True`:
 three functions become MCP tools at `/gradio_api/mcp/sse` — board totals, one axis row, and a
 three-state card verify (VALID / INVALID / UNCHECKABLE). The canonical remote server with 54 tools (49 free, 5 x402-metered) at https://councilof.ai/mcp; https://councilof.ai/mcp/free serves the 49 free tools only is
 https://councilof.ai/mcp; this Space is a mirror door, not a second authority. The board GET is the authority.
