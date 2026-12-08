@@ -78,6 +78,51 @@ def substantive(payload: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in payload.items() if key != "derived_at"}
 
 
+
+def validate_index_proof(index_bytes: bytes, proof: bytes) -> str:
+    """Check detached receipt binding; never claim independent Bitcoin validation."""
+    import hashlib
+    import io
+    from opentimestamps.core.op import OpSHA256
+    from opentimestamps.core.serialize import StreamDeserializationContext
+    from opentimestamps.core.timestamp import DetachedTimestampFile
+    from ots_stamp import attestation_state
+
+    if not index_bytes or len(index_bytes) > 65536 or not proof or len(proof) > 65536:
+        raise ValueError("Missing or oversized index/receipt")
+    state = attestation_state(proof)["state"]
+    if state not in {"pending", "bitcoin"}:
+        raise ValueError("No usable retained calendar receipt")
+    detached = DetachedTimestampFile.deserialize(StreamDeserializationContext(io.BytesIO(proof)))
+    if not isinstance(detached.file_hash_op, OpSHA256) or detached.timestamp.msg != hashlib.sha256(index_bytes).digest():
+        raise ValueError("Calendar receipt does not bind the exact index bytes")
+    canonical = io.BytesIO()
+    from opentimestamps.core.serialize import StreamSerializationContext
+    detached.serialize(StreamSerializationContext(canonical))
+    if canonical.getvalue() != proof:
+        raise ValueError("Receipt has noncanonical or trailing bytes")
+    return state
+
+
+def reuse_pending_pair(candidate: bytes, prior_index: bytes, prior_proof: bytes) -> tuple[bytes, bytes, str] | None:
+    """Reuse exact bytes only when the complete source projection is unchanged.
+
+    A changed projection follows the existing stamping path. An invalid receipt
+    for an otherwise matching projection stops the run, rather than resetting
+    the clock. A receipt that carries a Bitcoin attestation is not chain-verified
+    by this function.
+    """
+    if not candidate or not prior_index or max(len(candidate), len(prior_index)) > 65536:
+        raise ValueError("Missing or oversized candidate index")
+    new, old = json.loads(candidate), json.loads(prior_index)
+    if not isinstance(new, dict) or not isinstance(old, dict):
+        raise ValueError("Index must be a JSON object")
+    if substantive(new) != substantive(old):
+        return None
+    state = validate_index_proof(prior_index, prior_proof)
+    return prior_index, prior_proof, state
+
+
 def write_if_changed(path: Path, candidate: dict[str, Any]) -> bool:
     existing: dict[str, Any] | None = None
     if path.exists():
@@ -140,6 +185,36 @@ def selftest() -> None:
         raise AssertionError("missing source time did not fail closed")
 
 
+
+def selftest_reuse() -> None:
+    """Synthetic, offline detached receipts; no requests to calendars."""
+    import hashlib
+    import io
+    from opentimestamps.core.notary import PendingAttestation
+    from opentimestamps.core.op import OpSHA256
+    from opentimestamps.core.serialize import StreamSerializationContext
+    from opentimestamps.core.timestamp import DetachedTimestampFile, Timestamp
+
+    old = b'{"as_of":"2026-09-05","source_as_of":"2026-09-05","derived_at":"first"}'
+    new = b'{"as_of":"2026-09-05","source_as_of":"2026-09-05","derived_at":"retry"}'
+    ts = Timestamp(hashlib.sha256(old).digest())
+    ts.attestations.add(PendingAttestation("https://example.test/calendar"))
+    buf = io.BytesIO()
+    DetachedTimestampFile(OpSHA256(), ts).serialize(StreamSerializationContext(buf))
+    proof = buf.getvalue()
+    assert reuse_pending_pair(new, old, proof) == (old, proof, "pending")
+    assert reuse_pending_pair(new.replace(b"2026-09-05", b"2026-09-06"), old, proof) is None
+    assert reuse_pending_pair(new.replace(b'"retry"', b'"retry","extra":true'), old, proof) is None
+    for idx, receipt in ((old, b""), (old, b"invalid"), (old, proof[:20]), (old+b" ", proof), (old, proof+b"\x00")):
+        try:
+            result = reuse_pending_pair(new, idx, receipt)
+        except Exception:
+            continue
+        # A parser may accept trailing bytes; this test requires exact serialization.
+        raise AssertionError("Invalid receipt/index pair accepted")
+    print("art50 pending pair selftest: 8 controls passed (synthetic receipts)")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", default=DEFAULT_SOURCE)
@@ -147,7 +222,11 @@ def main() -> int:
         "--output", type=Path, default=Path("public/interop/art50-target-index.json")
     )
     parser.add_argument("--selftest", action="store_true")
+    parser.add_argument("--selftest-reuse", action="store_true")
     args = parser.parse_args()
+    if args.selftest_reuse:
+        selftest_reuse()
+        return 0
     if args.selftest:
         selftest()
         print("art50 target index selftest: ok")
