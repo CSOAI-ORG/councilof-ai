@@ -928,7 +928,16 @@ def hf_dataset_companions(readme: bytes, manifest: bytes, tr: dict, changed: dic
         seen.add(path)
         if path in changed:
             data = changed[path]
-            row.update(bytes=len(data), sha256=sha256_hex(data), blob_id=None, as_of=tr["read_at"])
+            digest = sha256_hex(data)
+            if path == f"{HF_PATH_IN_REPO}/root.json.ots":
+                if row.get("sha256") != digest:
+                    # This proof came from the root witness, not the older mirror revision.
+                    root_digest = sha256_hex(changed[f"{HF_PATH_IN_REPO}/root.json"])
+                    row.update(url=f"https://councilof.ai/interop/root-{root_digest[:8]}.json.ots",
+                               source_commit=None, blob_id=None, as_of=tr["read_at"])
+                row.update(bytes=len(data), sha256=digest)
+            else:
+                row.update(bytes=len(data), sha256=digest, blob_id=None, as_of=tr["read_at"])
         inventory.append(row)
     missing = set(changed) - seen
     if missing:
@@ -1040,6 +1049,23 @@ def unchanged(remote: dict | None, tr: dict, force: bool) -> str | None:
 
 # -------------------------------------------------------------------------------------------- surfaces
 
+def hf_root_timestamp(root_bytes: bytes) -> bytes:
+    """Fetch the canonical detached proof and bind it to the exact dataset root bytes."""
+    from opentimestamps.core.op import OpSHA256
+    from opentimestamps.core.serialize import BytesDeserializationContext
+    from opentimestamps.core.timestamp import DetachedTimestampFile
+
+    digest = sha256_hex(root_bytes)
+    url = f"https://councilof.ai/interop/root-{digest[:8]}.json.ots"
+    proof = fetch_ok(url)
+    detached = DetachedTimestampFile.deserialize(BytesDeserializationContext(proof))
+    if not isinstance(detached.file_hash_op, OpSHA256) or detached.timestamp.msg.hex() != digest:
+        raise ValueError(f"timestamp at {url} does not bind the captured root SHA-256 {digest}")
+    if not any(detached.timestamp.all_attestations()):
+        raise ValueError(f"timestamp at {url} contains no attestations")
+    return proof
+
+
 def spray_hf(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict]:
     out = []
     try:
@@ -1081,6 +1107,14 @@ def spray_hf(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict]:
             if built.get("board.json") != tr["board_bytes"]:
                 raise Refused("built snapshot board bytes differ from the captured live GET")
             changed = {f"{HF_PATH_IN_REPO}/{path}": data for path, data in built.items()}
+            if built["root.json"] != tr["root_bytes"]:
+                raise Refused("built snapshot root differs from the verified live root")
+            try:
+                proof = hf_root_timestamp(built["root.json"])
+            except Exception as exc:
+                out.append(result(name, "BLOCKED", page, detail=f"root timestamp: {exc}"))
+                continue
+            changed[f"{HF_PATH_IN_REPO}/root.json.ots"] = proof
             changed.update(viewer)
             changed.update({"board.json": tr["board_bytes"], "living-board.json": tr["board_bytes"]})
             companions = hf_dataset_companions(
