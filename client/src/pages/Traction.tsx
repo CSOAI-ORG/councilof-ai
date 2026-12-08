@@ -121,6 +121,10 @@ export default function Traction() {
         <Step n="03" title="Review outside observations" body="Examine source-linked external execution, reproduction and contributions, with each claim boundary kept visible." href="#external-use" />
         <Step n="04" title="Review governance and corrections" body="Inspect declared conflicts and the correction process; verify access, rights and review roles before commissioning work." href="/independence/" />
       </div>
+      <p className="mt-5 max-w-3xl leading-7 text-slate-700">
+        On 8 December 2026, Council verified 96 signed study entries from LuxiEdge for a fixed set of 32 prompts. They contain 64 distinct signed envelopes. The two RTX 3090 sets have identical signed records for all 32 prompts. The public extract omits prompt and response text. Establishing separate executions on that device requires evidence beyond the signatures.{" "}
+        <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/8cebfea00dde142e6f65de29945894038d9fba93/docs/research/luxiedge-signed-run-comparison-2026-12-08/README.md" className="font-semibold text-emerald-800 underline">Reproduce the signed-field comparison</a>.
+      </p>
       <aside className="mt-6 rounded-xl border border-slate-200 p-5">
         <h3 className="text-lg font-bold">Participate in scoped research</h3>
         <p className="mt-3 leading-7 text-slate-700">The public working-group catalogue describes proposed work and review tasks. A catalogue entry is not human authority, an appointment or an independently staffed service. Participation, permissions and intellectual-property terms must be agreed separately before any consequential work.</p>
