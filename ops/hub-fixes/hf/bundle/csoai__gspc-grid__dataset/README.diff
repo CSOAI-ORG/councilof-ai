@@ -1,17 +1,17 @@
---- a/csoai/gspc-grid/README.md (live)
+--- a/csoai/gspc-grid/README.md (live daa6cd1027a8)
 +++ b/csoai/gspc-grid/README.md (proposed)
 @@ -3,6 +3,10 @@
  task_categories: [tabular-classification]
  tags: [gspc, council-of-ai, measurement-grid, ai-governance, coverage, regulation, mcp, x402, kev, regulator-doors, gpai, eu-ai-act, transparency]
  pretty_name: GSPC Measurement Grid — the coverage lattice (CC0)
-+size_categories:
-+- n<1K
 +language:
 +- en
++size_categories:
++- n<1K
  ---
- # GSPC Measurement Grid — every dimension crossed, every cell stateful (CC0)
  
-@@ -11,3 +15,24 @@
+ <p align="center">
+@@ -16,3 +20,28 @@
  Today: 204 cells — 26 provision×axis MAPPED · 126 EU AI Act GPAI provisions (1 WIRED / 11 PARTIAL / 114 UNMEASURED) · 29 axis×industry demand pairs · 23 regulator doors · 34/34 axes measured.
  
  Schema: `csoai.measurement-grid/0.1`. Rebuilt every cycle by the open builder (stdlib Python). Verify every underlying measurement free at https://councilof.ai/gspc-verify
@@ -34,5 +34,9 @@
 +  url          = {https://huggingface.co/datasets/csoai/gspc-grid}
 +}
 +```
++
++## Live board
++
++Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 +
 +<!-- csoai-card-fixes:end -->

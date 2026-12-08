@@ -56,4 +56,8 @@ Measurement is not certification. A repository, signed record or passing softwar
 }
 ```
 
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
+
 <!-- csoai-card-fixes:end -->

@@ -1,23 +1,24 @@
 ---
 license: cc-by-4.0
 pretty_name: The Regulation-Measurement Mine
-size_categories:
-- n<1K
 configs:
 - config_name: watch-findings-latest
   data_files:
   - split: train
     path: watch-findings-latest.jsonl
   default: true
-- config_name: root-json
-  data_files:
-  - split: train
-    path: '*.json'
 tags:
 - council-of-ai
 language:
 - en
+size_categories:
+- n<1K
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
 
 # The Regulation-Measurement Mine - Council of AI
 
@@ -35,21 +36,6 @@ recorded at read time. OpenTimestamps proofs anchor the bytes to Bitcoin
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `watch-findings-latest` (default) | `watch-findings-latest.jsonl` | 6 |
-| `root-json` | `*.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/regulation-mine", "watch-findings-latest", split="train")
-```
-
 ## Citation
 
 ```bibtex
@@ -62,5 +48,9 @@ ds = load_dataset("csoai/regulation-mine", "watch-findings-latest", split="train
   url          = {https://huggingface.co/datasets/csoai/regulation-mine}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

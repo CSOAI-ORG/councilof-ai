@@ -1,21 +1,26 @@
 ---
-license: apache-2.0
-pretty_name: lane tooling
 viewer: false
+pretty_name: Lane tooling
 tags:
 - council-of-ai
 language:
 - en
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
+# Lane tooling
+
+A utility script (`scripts/build-daily-index.mjs`) used to build a daily index of Council of AI's published files. Code only; no data.
+
+For published results, use the live board at https://councilof.ai/api/gspc and the methodology at https://councilof.ai/methodology/.
+
+Measurement, not certification. Operated by CSOAI Ltd.
+
 <!-- csoai-card-fixes:start -->
-
-# lane tooling
-
-TODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.
-
-## Dataset Viewer
-
-This repository does not contain tabular data files the Hugging Face Dataset Viewer can read, so the viewer is switched off (`viewer: false`). It contains only a JavaScript tool (`*.mjs`); consider moving it to a code repository or Space.
 
 ## Front door
 
@@ -37,5 +42,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/lane-tooling}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

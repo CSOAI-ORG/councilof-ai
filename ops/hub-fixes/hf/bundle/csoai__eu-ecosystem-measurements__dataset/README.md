@@ -8,24 +8,11 @@ tags:
 - pontus-x
 - endpoints
 - council-of-ai
-size_categories:
-- n<1K
-configs:
-- config_name: ots-upgraded-ots-upgrade
-  data_files:
-  - split: train
-    path: ots-upgraded/*/OTS-UPGRADE.json
-  default: true
-- config_name: pontus-x-summary
-  data_files:
-  - split: train
-    path: pontus-x/*/summary.json
-- config_name: pontus-x-summary-signed
-  data_files:
-  - split: train
-    path: pontus-x/*/summary.signed.json
+viewer: false
 language:
 - en
+size_categories:
+- n<1K
 ---
 
 <p align="center">
@@ -177,20 +164,8 @@ For reproducible reuse, pass the repository commit SHA as `revision` and retain 
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
+## Live board
 
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `ots-upgraded-ots-upgrade` (default) | `ots-upgraded/*/OTS-UPGRADE.json` | 1 |
-| `pontus-x-summary` | `pontus-x/*/summary.json` | 1 |
-| `pontus-x-summary-signed` | `pontus-x/*/summary.signed.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/eu-ecosystem-measurements", "ots-upgraded-ots-upgrade", split="train")
-```
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

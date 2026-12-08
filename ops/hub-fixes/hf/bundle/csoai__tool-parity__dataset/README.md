@@ -1,26 +1,13 @@
 ---
 license: cc-by-4.0
-pretty_name: tool-parity — the open-source estate behind every industry MEOK touches
-size_categories:
-- n<1K
-configs:
-- config_name: manifest
-  data_files:
-  - split: train
-    path: MANIFEST.json
-  default: true
-- config_name: parity-card-signed
-  data_files:
-  - split: train
-    path: parity.card.signed.json
-- config_name: parity-snapshot
-  data_files:
-  - split: train
-    path: parity_snapshot.json
+viewer: false
 tags:
 - council-of-ai
 language:
 - en
+size_categories:
+- n<1K
+pretty_name: tool-parity — the open-source estate behind every industry MEOK touches
 ---
 
 <p align="center">
@@ -109,22 +96,6 @@ For reproducible reuse, pass the repository commit SHA as `revision` and retain 
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `manifest` (default) | `MANIFEST.json` | 1 |
-| `parity-card-signed` | `parity.card.signed.json` | 1 |
-| `parity-snapshot` | `parity_snapshot.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/tool-parity", "manifest", split="train")
-```
-
 ## Citation
 
 ```bibtex
@@ -137,5 +108,9 @@ ds = load_dataset("csoai/tool-parity", "manifest", split="train")
   url          = {https://huggingface.co/datasets/csoai/tool-parity}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

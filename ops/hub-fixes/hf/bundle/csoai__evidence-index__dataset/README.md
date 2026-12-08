@@ -12,194 +12,7 @@ tags:
 - council-of-ai
 size_categories:
 - n<1K
-configs:
-- config_name: gspc-pulse-alerts
-  data_files:
-  - split: train
-    path: gspc-pulse/*/alerts.jsonl
-  default: true
-- config_name: gspc-pulse-academy-curriculum-leaves
-  data_files:
-  - split: train
-    path: gspc-pulse/*/academy/curriculum-leaves.json
-- config_name: gspc-pulse-frameworks
-  data_files:
-  - split: train
-    path: gspc-pulse/2026-11-04/frameworks/tui3-provision-mapping.json
-- config_name: gspc-pulse-claims-claims-ledger
-  data_files:
-  - split: train
-    path: gspc-pulse/*/claims/claims-ledger.jsonl
-- config_name: manifests
-  data_files:
-  - split: train
-    path: manifests/*.json
-- config_name: measurement-index-rekor-receipt
-  data_files:
-  - split: train
-    path:
-    - measurement-index/2026-09-26/measurement-index-chain-head-2026-09-26.rekor-receipt.json
-    - measurement-index/2026-09-26/measurement-index-v0.2-2026-09-26.rekor-receipt.json
-    - measurement-index/2026-09-27/measurement-index-chain-head-2026-09-27.rekor-receipt.json
-    - measurement-index/2026-09-27/measurement-index-v0.2-2026-09-27.rekor-receipt.json
-    - measurement-index/2026-09-28/measurement-index-v0.2-2026-09-28.rekor-receipt.json
-    - measurement-index/2026-09-29/measurement-index-v0.2-2026-09-29.rekor-receipt.json
-    - measurement-index/2026-09-30/measurement-index-v0.2-2026-09-30.rekor-receipt.json
-    - measurement-index/2026-10-01/measurement-index-v0.2-2026-10-01.rekor-receipt.json
-    - measurement-index/2026-10-06/measurement-index-v0.2-2026-10-06.rekor-receipt.json
-    - measurement-index/2026-10-07/measurement-index-v0.2-2026-10-07.rekor-receipt.json
-    - measurement-index/2026-10-15/measurement-index-v0.2-2026-10-15.rekor-receipt.json
-    - measurement-index/2026-10-16/measurement-index-v0.2-2026-10-16.rekor-receipt.json
-    - measurement-index/2026-10-17/measurement-index-v0.2-2026-10-17.rekor-receipt.json
-    - measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.rekor-receipt.json
-    - measurement-index/2026-10-18/measurement-index-v0.2-2026-10-18.rekor-receipt.json
-    - measurement-index/2026-10-19/measurement-index-v0.2-2026-10-19.rekor-receipt.json
-    - measurement-index/2026-10-20/measurement-index-v0.2-2026-10-20.rekor-receipt.json
-    - measurement-index/2026-10-21/measurement-index-v0.2-2026-10-21.rekor-receipt.json
-    - measurement-index/2026-10-22/measurement-index-v0.2-2026-10-22.rekor-receipt.json
-    - measurement-index/2026-10-23/measurement-index-v0.2-2026-10-23.rekor-receipt.json
-    - measurement-index/2026-10-24/measurement-index-v0.2-2026-10-24.rekor-receipt.json
-    - measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.rekor-receipt.json
-    - measurement-index/2026-10-25/measurement-index-v0.2-2026-10-25.rekor-receipt.json
-    - measurement-index/2026-10-26/measurement-index-v0.2-2026-10-26.rekor-receipt.json
-    - measurement-index/2026-10-27/measurement-index-v0.2-2026-10-27.rekor-receipt.json
-    - measurement-index/2026-10-28/measurement-index-v0.2-2026-10-28.rekor-receipt.json
-    - measurement-index/2026-10-29/measurement-index-v0.2-2026-10-29.rekor-receipt.json
-    - measurement-index/2026-10-30/measurement-index-v0.2-2026-10-30.rekor-receipt.json
-    - measurement-index/2026-11-01/measurement-index-chain-head-2026-11-01.rekor-receipt.json
-    - measurement-index/2026-11-01/measurement-index-v0.2-2026-11-01.rekor-receipt.json
-    - measurement-index/2026-11-03/measurement-index-v0.2-2026-11-03.rekor-receipt.json
-    - measurement-index/2026-11-04/measurement-index-v0.2-2026-11-04.rekor-receipt.json
-- config_name: ots-upgraded-ots-upgrade
-  data_files:
-  - split: train
-    path: ots-upgraded/*/OTS-UPGRADE.json
-- config_name: checks-datasets-csoai-faq
-  data_files:
-  - split: train
-    path: checks/datasets__csoai__faq.json
-- config_name: checks-spaces-csoai-faq
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__faq.json
-- config_name: checks-spaces-csoai-gspc-agi
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-agi.json
-- config_name: checks-spaces-csoai-gspc-asi
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-asi.json
-- config_name: checks-spaces-csoai-gspc-det
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-det.json
-- config_name: checks-spaces-csoai-gspc-gov
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-gov.json
-- config_name: checks-spaces-csoai-gspc-mcp
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-mcp.json
-- config_name: checks-spaces-csoai-gspc-oss
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-oss.json
-- config_name: checks-spaces-csoai-gspc-prv
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-prv.json
-- config_name: checks-spaces-csoai-gspc-xr
-  data_files:
-  - split: train
-    path: checks/spaces__csoai__gspc-xr.json
-- config_name: enumeration-owners
-  data_files:
-  - split: train
-    path: enumeration/owners.json
-- config_name: gspc-pulse-academy-completions-schema
-  data_files:
-  - split: train
-    path: gspc-pulse/*/academy/completions-schema.json
-- config_name: checks-sample
-  data_files:
-  - split: train
-    path:
-    - checks/datasets__csoai__wrapped-asset-parity.json
-    - checks/datasets__csoai__x402-bazaar-census.json
-    - checks/datasets__csoai__x402-bazaar-conformance.json
-    - checks/datasets__csoai__x402-free-discovery-2026-09-14.json
-    - checks/datasets__csoai__x402-settlement-census.json
-    - checks/datasets__csoai__xrpl-16-reader.json
-    - checks/models__csoai__clan-csoai-plain.json
-    - checks/models__csoai__council-safe.json
-    - checks/spaces__csoai__claimguard.json
-    - checks/spaces__csoai__council-city.json
-    - checks/spaces__csoai__council-coliseum.json
-    - checks/spaces__csoai__council-mcp-playground.json
-    - checks/spaces__csoai__council-os.json
-    - checks/spaces__csoai__council-space.json
-    - checks/spaces__csoai__csoai-gspc-mcp.json
-    - checks/spaces__csoai__east-west.json
-    - checks/spaces__csoai__games-catalog.json
-    - checks/spaces__csoai__gspc-affect.json
-    - checks/spaces__csoai__gspc-art5.json
-    - checks/spaces__csoai__gspc-board.json
-    - checks/spaces__csoai__gspc-care.json
-    - checks/spaces__csoai__gspc-explorer.json
-    - checks/spaces__csoai__gspc-governance-leaderboard-spc.json
-    - checks/spaces__csoai__gspc-governance-leaderboard.json
-    - checks/spaces__csoai__gspc-interop.json
-    - checks/spaces__csoai__gspc-live-board.json
-    - checks/spaces__csoai__gspc-lookup.json
-    - checks/spaces__csoai__gspc-mach.json
-    - checks/spaces__csoai__gspc-mill.json
-    - checks/spaces__csoai__gspc-node.json
-    - checks/spaces__csoai__gspc-swarm.json
-    - checks/spaces__csoai__gspc-verify.json
-    - checks/spaces__csoai__jail-floor.json
-    - checks/spaces__csoai__living-catalog.json
-    - checks/spaces__csoai__mcp-fabric.json
-    - checks/spaces__csoai__measurement-card-verifier.json
-    - checks/spaces__csoai__ras-assess.json
-    - checks/spaces__csoai__verify-demo.json
-- config_name: measurement-index-sample
-  data_files:
-  - split: train
-    path:
-    - measurement-index/2026-10-25/measurement-index-v0.2-2026-10-25.json
-    - measurement-index/2026-10-26/measurement-index-v0.2-2026-10-26.json
-    - measurement-index/2026-10-27/measurement-index-v0.2-2026-10-27.json
-    - measurement-index/2026-10-28/measurement-index-v0.2-2026-10-28.json
-    - measurement-index/2026-10-29/measurement-index-v0.2-2026-10-29.json
-    - measurement-index/2026-10-30/measurement-index-v0.2-2026-10-30.json
-- config_name: measurement-index-signed-sample
-  data_files:
-  - split: train
-    path:
-    - measurement-index/2026-09-27/measurement-index-chain-head-2026-09-27.signed.json
-    - measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.signed.json
-    - measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.signed.json
-    - measurement-index/2026-11-01/measurement-index-chain-head-2026-11-01.signed.json
-- config_name: measurement-index-v2-sample
-  data_files:
-  - split: train
-    path:
-    - measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.json
-    - measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.json
-    - measurement-index/2026-11-01/measurement-index-chain-head-2026-11-01.json
-- config_name: measurement-index-v3-sample
-  data_files:
-  - split: train
-    path:
-    - measurement-index/2026-10-19/measurement-index-v0.2-2026-10-19.json
-    - measurement-index/2026-10-20/measurement-index-v0.2-2026-10-20.json
-    - measurement-index/2026-10-21/measurement-index-v0.2-2026-10-21.json
-- config_name: measurement-index-rekor-entry-sample
-  data_files:
-  - split: train
-    path: measurement-index/2026-09-26/measurement-index-chain-head-2026-09-26.rekor-entry.json
+viewer: false
 ---
 
 <p align="center">
@@ -209,6 +22,8 @@ configs:
 # CSOAI evidence index
 
 > **Start here — free verify:** <https://councilof.ai/gspc-verify/> (or the free MCP tool `verify_card` at `https://councilof.ai/mcp`) · **Full catalog:** <https://councilof.ai/catalog.json> · Methodology: <https://councilof.ai/methodology/> · Measurement, not certification.
+
+**Try a free historical capsule replay.** Open the [Council quickstart](https://councilof.ai/quickstart.json) and use the `free_reproduction` entry. Download the pinned record and archive, compare the SHA-256 values, then follow the linked Python 3 checker instructions. This separate historical A2A example checks 33 capsule identifiers, their order, the archive digest, state counts and the batch Merkle root offline. It does not verify the original observations, signatures or timestamp proofs, establish current endpoint behaviour, or establish independent adoption. Keep the actual output or first discrepancy. No account or payment is required for the replay.
 
 One signed, machine-readable list of every piece of evidence CSOAI (Council of AI, councilof.ai) has published on the sources below, so a person or an agent can discover it and verify it in one place. Built 2026-09-25T14:13:10Z; **212 items**.
 
@@ -310,9 +125,9 @@ Not enumerated in this version:
 CSOAI (the measurement body) and MEOK (training and gamification) are separate estate entities. A package is indexed only when the registry bytes name CSOAI as its publisher, never because its name contains 'csoai'.
 
 1. Candidate: a PyPI project owned by, or an npm package maintained by, the estate registry account, whose name contains 'csoai' or 'gspc' (plus the named npm seed). The name only proposes; it never includes.
-2. Registry ownership (necessary, not sufficient): the PyPI Owner role (XML-RPC package_roles) or the npm maintainers list must include the estate account. These accounts are shared by CSOAI, MEOK and CSGA Global, so this step cannot establish CSOAI as publisher.
-3. npm scope: a scoped package is excluded unless its scope is a CSOAI scope (there are none). @meok-labs is MEOK's npm org; @csgaglobal is CSGA Global's.
-4. Declared publisher of the pinned release (PyPI author, author_email, maintainer, maintainer_email, home page; npm author): any MEOK or CSGA marker excludes it as another entity's package, including co-branded strings such as 'MEOK AI Labs (CSOAI LTD)'.
+2. Registry ownership (necessary, not sufficient): the PyPI Owner role (XML-RPC package_roles) or the npm maintainers list must include the estate account. These accounts are shared by CSOAI, MEOK and excluded external scope, so this step cannot establish CSOAI as publisher.
+3. npm scope: a scoped package is excluded unless its scope is a CSOAI scope (there are none). @meok-labs is MEOK's npm org; @csgaglobal is excluded external scope's.
+4. Declared publisher of the pinned release (PyPI author, author_email, maintainer, maintainer_email, home page; npm author): any MEOK or external non-CSOAI entity marker excludes it as another entity's package, including co-branded strings such as 'MEOK AI Labs (CSOAI LTD)'.
 5. Positive CSOAI identity required: the declared publisher names CSOAI Ltd / csoai.org / Council of AI / councilof.ai, or the declared source repository is under github.com/CSOAI-ORG. Otherwise the package is excluded as PUBLISHER_UNDECLARED (not evidence it is not CSOAI's; the registry bytes do not say).
 
 Estate registry accounts: npm `csga_global`, pypi `nicholastempleman`. Decisions: EXCLUDED_OTHER_ENTITY 4, EXCLUDED_PUBLISHER_UNDECLARED 2, INCLUDED 13.
@@ -333,7 +148,7 @@ Estate registry accounts: npm `csga_global`, pypi `nicholastempleman`. Decisions
 | pypi | `inspect-gspc-scorer` | 0.1.0 | INCLUDED | declared publisher names CSOAI | author: CSOAI LTD |
 | pypi | `langchain-csoai` | 0.1.0 | INCLUDED | declared publisher names CSOAI | author_email: CSOAI Ltd <*@csoai.org> |
 | pypi | `llama-index-tools-csoai` | 0.1.0 | INCLUDED | declared publisher names CSOAI | author_email: CSOAI Ltd <*@csoai.org> |
-| npm | `@csgaglobal/csoai-governance` | 1.0.0 | EXCLUDED_OTHER_ENTITY | npm scope @csgaglobal is not a CSOAI scope (CSGA Global) | author: CSGA Global — Cyber Security Global Alliance |
+| npm | `@csgaglobal/csoai-governance` | 1.0.0 | EXCLUDED_OTHER_ENTITY | npm scope @csgaglobal is not a CSOAI scope (excluded non-CSOAI scope) | author: excluded external scope — Cyber Security Global Alliance |
 | npm | `@meok-labs/csoai` | 0.1.0 | EXCLUDED_OTHER_ENTITY | npm scope @meok-labs is not a CSOAI scope (MEOK) | (none declared) |
 | npm | `csoai-gspc-mcp` | 0.2.2 | INCLUDED | declared source repository is under github.com/CSOAI-ORG (release published by github trusted publisher) | (none declared) |
 | npm | `csoai-lib2b` | 0.1.0 | INCLUDED | declared publisher names CSOAI | author: CSOAI, *@csoai.org |
@@ -483,42 +298,8 @@ summed. Doctrine: measurement, not endorsement. License CC BY 4.0.
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
+## Live board
 
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `gspc-pulse-alerts` (default) | `gspc-pulse/*/alerts.jsonl` | 11 |
-| `gspc-pulse-academy-curriculum-leaves` | `gspc-pulse/*/academy/curriculum-leaves.json` | 10 |
-| `gspc-pulse-frameworks` | `gspc-pulse/2026-11-04/frameworks/tui3-provision-mapping.json` | 5 |
-| `gspc-pulse-claims-claims-ledger` | `gspc-pulse/*/claims/claims-ledger.jsonl` | 3 |
-| `manifests` | `manifests/*.json` | 161 |
-| `measurement-index-rekor-receipt` | `measurement-index/2026-09-26/measurement-index-chain-head-2026-09-26.rekor-receipt.json`, `measurement-index/2026-09-26/measurement-index-v0.2-2026-09-26.rekor-receipt.json`, `measurement-index/2026-09-27/measurement-index-chain-head-2026-09-27.rekor-receipt.json` … (+29) | 32 |
-| `ots-upgraded-ots-upgrade` | `ots-upgraded/*/OTS-UPGRADE.json` | 26 |
-| `checks-datasets-csoai-faq` | `checks/datasets__csoai__faq.json` | 1 |
-| `checks-spaces-csoai-faq` | `checks/spaces__csoai__faq.json` | 1 |
-| `checks-spaces-csoai-gspc-agi` | `checks/spaces__csoai__gspc-agi.json` | 1 |
-| `checks-spaces-csoai-gspc-asi` | `checks/spaces__csoai__gspc-asi.json` | 1 |
-| `checks-spaces-csoai-gspc-det` | `checks/spaces__csoai__gspc-det.json` | 1 |
-| `checks-spaces-csoai-gspc-gov` | `checks/spaces__csoai__gspc-gov.json` | 1 |
-| `checks-spaces-csoai-gspc-mcp` | `checks/spaces__csoai__gspc-mcp.json` | 1 |
-| `checks-spaces-csoai-gspc-oss` | `checks/spaces__csoai__gspc-oss.json` | 1 |
-| `checks-spaces-csoai-gspc-prv` | `checks/spaces__csoai__gspc-prv.json` | 1 |
-| `checks-spaces-csoai-gspc-xr` | `checks/spaces__csoai__gspc-xr.json` | 1 |
-| `enumeration-owners` | `enumeration/owners.json` | 1 |
-| `gspc-pulse-academy-completions-schema` | `gspc-pulse/*/academy/completions-schema.json` | 1 |
-| `checks-sample` | `checks/datasets__csoai__wrapped-asset-parity.json`, `checks/datasets__csoai__x402-bazaar-census.json`, `checks/datasets__csoai__x402-bazaar-conformance.json` … (+35) | 38 |
-| `measurement-index-sample` | `measurement-index/2026-10-25/measurement-index-v0.2-2026-10-25.json`, `measurement-index/2026-10-26/measurement-index-v0.2-2026-10-26.json`, `measurement-index/2026-10-27/measurement-index-v0.2-2026-10-27.json` … (+3) | 6 |
-| `measurement-index-signed-sample` | `measurement-index/2026-09-27/measurement-index-chain-head-2026-09-27.signed.json`, `measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.signed.json`, `measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.signed.json` … (+1) | 4 |
-| `measurement-index-v2-sample` | `measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.json`, `measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.json`, `measurement-index/2026-11-01/measurement-index-chain-head-2026-11-01.json` | 3 |
-| `measurement-index-v3-sample` | `measurement-index/2026-10-19/measurement-index-v0.2-2026-10-19.json`, `measurement-index/2026-10-20/measurement-index-v0.2-2026-10-20.json`, `measurement-index/2026-10-21/measurement-index-v0.2-2026-10-21.json` | 3 |
-| `measurement-index-rekor-entry-sample` | `measurement-index/2026-09-26/measurement-index-chain-head-2026-09-26.rekor-entry.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/evidence-index", "gspc-pulse-alerts", split="train")
-```
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

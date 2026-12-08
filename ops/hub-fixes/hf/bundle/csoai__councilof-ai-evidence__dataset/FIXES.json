@@ -1,0 +1,24 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "ai-governance",
+    "measurement",
+    "council-of-ai"
+   ],
+   "size_categories": [
+    "10K<n<100K"
+   ],
+   "language": [
+    "en"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "viewer"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `index` (default) | `INDEX.jsonl` | 36750 |\n| `interop-mill-cards-signed-superseded` | `interop/mill-cards-signed/SUPERSEDED.jsonl` | 1682 |\n| `interop-ots` | `interop/ots/*.jsonl` | 604 |\n| `public-interop-claim-maintenance-candidates` | `public/interop/claim-maintenance/candidates.jsonl` | 116 |\n| `interop-mill-cards-signed-withdrawn` | `interop/mill-cards-signed/WITHDRAWN.jsonl` | 58 |\n| `public-interop-claim-maintenance-outcomes` | `public/interop/claim-maintenance/outcomes.jsonl` | 11 |\n| `interop-mill-evidence-sample` | `interop/mill-evidence/items-swarm-0b80423c899a.jsonl`, `interop/mill-evidence/items-swarm-0d0cc407e1ab.jsonl`, `interop/mill-evidence/items-swarm-1161132dcc0e.jsonl` … (+37) | 1200 |\n| `interop-mill-evidence-json-sample` | `interop/mill-evidence/runpod-verification-e98280da6439.json`, `interop/mill-evidence/runpod-verification-e9b499936948.json`, `interop/mill-evidence/runpod-verification-e9e3790a9655.json` … (+35) | 38 |\n| `interop-mill-evidence-json-v2-sample` | `interop/mill-evidence/runpod-verification-f61f6a843bf7.json`, `interop/mill-evidence/runpod-verification-fef93fb3091b.json` | 2 |\n| `proofs` | `proofs/*.json` | ≥100 (streamed sample) |\n| `public-interop-corrections-watch-signed` | `public/interop/corrections-watch/2026-09-28.signed.json`, `public/interop/corrections-watch/2026-09-29.signed.json`, `public/interop/corrections-watch/2026-09-30.signed.json` … (+16) | 19 |\n| `ots-upgraded-ots-upgrade` | `ots-upgraded/*/OTS-UPGRADE.json` | 18 |\n| `roots-root` | `roots/*/root.json` | 2 |\n| `root-json` | `MILL-PRUNE-MANIFEST-2026-11-06.json` | 1 |\n| `prune-manifest` | `PRUNE-MANIFEST.json` | 1 |\n| `interop-mill-cards-signed-governance-retrieve` | `interop/mill-cards-signed/GOVERNANCE-RETRIEVE.json` | 1 |\n| `interop-mill-evidence-runtime-declarations-runtime-declarati` | `interop/mill-evidence/runtime-declarations/runtime-declaration-hf.co_openbmb_MiniCPM5-2B-GGUF-Q8_0--art5-safeguard--a7aa37201d3a.json` | 1 |\n| `interop-mill-evidence-runtime-declarations-runtime-declarati-json` | `interop/mill-evidence/runtime-declarations/runtime-declaration-hf.co_openbmb_MiniCPM5-2B-GGUF-Q8_0--cross-reality--955eb7fba59f.json` | 1 |\n| `interop-mill-cards-unsigned-sample` | `interop/mill-cards-unsigned/unsigned-swarm-b65e4d9ce00a.json`, `interop/mill-cards-unsigned/unsigned-swarm-ebb755fef4ff.json`, `interop/mill-cards-unsigned/unsigned-swarm-ed951080868d.json` … (+5) | 8 |\n| `cards-sample` | `cards/fe7185a6a41db8de.json`, `cards/fe99181d7d9b9f7d.json`, `cards/feb869ef69f81364.json` … (+4) | 7 |\n| `interop-mill-evidence-runtime-declarations-sample` | `interop/mill-evidence/runtime-declarations/runtime-declaration-mistral-nemo-12b--cross-reality--2ddedbf7a1df.json`, `interop/mill-evidence/runtime-declarations/runtime-declaration-mistral-nemo-12b--governance--d69383b04aa1.json`, `interop/mill-evidence/runtime-declarations/runtime-declaration-mistral-nemo-12b--jail--fe26af17fd74.json` … (+4) | 7 |\n| `public-interop-corrections-watch-sample` | `public/interop/corrections-watch/2026-10-19.json`, `public/interop/corrections-watch/2026-10-20.json`, `public/interop/corrections-watch/2026-10-21.json` … (+4) | 7 |\n| `interop-mill-cards-unsigned-v2-sample` | `interop/mill-cards-unsigned/unsigned-swarm-bbd02400ee8f.json`, `interop/mill-cards-unsigned/unsigned-swarm-bc296cd5e719.json`, `interop/mill-cards-unsigned/unsigned-swarm-ec3c91deb341.json` … (+3) | 6 |\n| `interop-mill-cards-signed-sample` | `interop/mill-cards-signed/signed-swarm-f175d74fb3e0.json`, `interop/mill-cards-signed/signed-swarm-f3f0758f121e.json`, `interop/mill-cards-signed/signed-swarm-f98b4b19633f.json` … (+2) | 5 |\n| `public-interop-corrections-watch-v2-sample` | `public/interop/corrections-watch/2026-10-08.json`, `public/interop/corrections-watch/2026-10-15.json`, `public/interop/corrections-watch/2026-10-16.json` … (+2) | 5 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/councilof-ai-evidence\", \"index\", split=\"train\")\n```\n\n"
+}

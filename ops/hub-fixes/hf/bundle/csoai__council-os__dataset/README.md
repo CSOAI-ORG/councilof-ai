@@ -21,30 +21,6 @@ configs:
   data_files:
   - split: train
     path: manifest.jsonl
-- config_name: root-json
-  data_files:
-  - split: train
-    path: axis-regulation-map-v0.1.json
-- config_name: root-json-v2
-  data_files:
-  - split: train
-    path: global-regulation-map-v0.1.json
-- config_name: root-json-v3
-  data_files:
-  - split: train
-    path: independence-labels-v0.1.json
-- config_name: root-json-v4
-  data_files:
-  - split: train
-    path: measurement-inception-schema-v0.1.json
-- config_name: root-json-v5
-  data_files:
-  - split: train
-    path: variation-matrix-v0.1.json
-- config_name: root-json-v6
-  data_files:
-  - split: train
-    path: x402-pricing-manifest-v0.1.json
 ---
 
 <p align="center">
@@ -70,27 +46,6 @@ Measurement, not certification. Free verification: https://councilof.ai/gspc-ver
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `pointers` (default) | `pointers.jsonl` | 34 |
-| `manifest` | `manifest.jsonl` | 2 |
-| `root-json` | `axis-regulation-map-v0.1.json` | 1 |
-| `root-json-v2` | `global-regulation-map-v0.1.json` | 1 |
-| `root-json-v3` | `independence-labels-v0.1.json` | 1 |
-| `root-json-v4` | `measurement-inception-schema-v0.1.json` | 1 |
-| `root-json-v5` | `variation-matrix-v0.1.json` | 1 |
-| `root-json-v6` | `x402-pricing-manifest-v0.1.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/council-os", "pointers", split="train")
-```
-
 ## Citation
 
 ```bibtex
@@ -103,5 +58,9 @@ ds = load_dataset("csoai/council-os", "pointers", split="train")
   url          = {https://huggingface.co/datasets/csoai/council-os}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

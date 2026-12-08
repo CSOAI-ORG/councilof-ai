@@ -392,3 +392,11 @@ Licence: CC-BY-4.0. Attribute Council of AI, CSOAI Ltd (16939677), https://counc
 - Verify a signed record yourself, free and without an account: https://councilof.ai/gspc-verify/ (step by step: https://councilof.ai/signed/HOW-TO-VERIFY.md).
 - Conformance kit for signed-receipts/v1, with test vectors for implementers: https://councilof.ai/spec/signed-receipts/v1/conformance/
 <!-- csoai-cite-v1:end -->
+
+<!-- csoai-card-fixes:start -->
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
+
+<!-- csoai-card-fixes:end -->

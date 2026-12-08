@@ -1,0 +1,21 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "provenance",
+    "evidence",
+    "ed25519",
+    "opentimestamps",
+    "measurement",
+    "council-of-ai"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "viewer"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `gspc-pulse-alerts` (default) | `gspc-pulse/*/alerts.jsonl` | 11 |\n| `gspc-pulse-academy-curriculum-leaves` | `gspc-pulse/*/academy/curriculum-leaves.json` | 10 |\n| `gspc-pulse-frameworks` | `gspc-pulse/2026-11-04/frameworks/tui3-provision-mapping.json` | 5 |\n| `gspc-pulse-claims-claims-ledger` | `gspc-pulse/*/claims/claims-ledger.jsonl` | 3 |\n| `manifests` | `manifests/*.json` | 161 |\n| `measurement-index-rekor-receipt` | `measurement-index/2026-09-26/measurement-index-chain-head-2026-09-26.rekor-receipt.json`, `measurement-index/2026-09-26/measurement-index-v0.2-2026-09-26.rekor-receipt.json`, `measurement-index/2026-09-27/measurement-index-chain-head-2026-09-27.rekor-receipt.json` … (+29) | 32 |\n| `ots-upgraded-ots-upgrade` | `ots-upgraded/*/OTS-UPGRADE.json` | 26 |\n| `checks-datasets-csoai-faq` | `checks/datasets__csoai__faq.json` | 1 |\n| `checks-spaces-csoai-faq` | `checks/spaces__csoai__faq.json` | 1 |\n| `checks-spaces-csoai-gspc-agi` | `checks/spaces__csoai__gspc-agi.json` | 1 |\n| `checks-spaces-csoai-gspc-asi` | `checks/spaces__csoai__gspc-asi.json` | 1 |\n| `checks-spaces-csoai-gspc-det` | `checks/spaces__csoai__gspc-det.json` | 1 |\n| `checks-spaces-csoai-gspc-gov` | `checks/spaces__csoai__gspc-gov.json` | 1 |\n| `checks-spaces-csoai-gspc-mcp` | `checks/spaces__csoai__gspc-mcp.json` | 1 |\n| `checks-spaces-csoai-gspc-oss` | `checks/spaces__csoai__gspc-oss.json` | 1 |\n| `checks-spaces-csoai-gspc-prv` | `checks/spaces__csoai__gspc-prv.json` | 1 |\n| `checks-spaces-csoai-gspc-xr` | `checks/spaces__csoai__gspc-xr.json` | 1 |\n| `enumeration-owners` | `enumeration/owners.json` | 1 |\n| `gspc-pulse-academy-completions-schema` | `gspc-pulse/*/academy/completions-schema.json` | 1 |\n| `checks-sample` | `checks/datasets__csoai__wrapped-asset-parity.json`, `checks/datasets__csoai__x402-bazaar-census.json`, `checks/datasets__csoai__x402-bazaar-conformance.json` … (+35) | 38 |\n| `measurement-index-sample` | `measurement-index/2026-10-25/measurement-index-v0.2-2026-10-25.json`, `measurement-index/2026-10-26/measurement-index-v0.2-2026-10-26.json`, `measurement-index/2026-10-27/measurement-index-v0.2-2026-10-27.json` … (+3) | 6 |\n| `measurement-index-signed-sample` | `measurement-index/2026-09-27/measurement-index-chain-head-2026-09-27.signed.json`, `measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.signed.json`, `measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.signed.json` … (+1) | 4 |\n| `measurement-index-v2-sample` | `measurement-index/2026-10-18/measurement-index-chain-head-2026-10-18.json`, `measurement-index/2026-10-25/measurement-index-chain-head-2026-10-25.json`, `measurement-index/2026-11-01/measurement-index-chain-head-2026-11-01.json` | 3 |\n| `measurement-index-v3-sample` | `measurement-index/2026-10-19/measurement-index-v0.2-2026-10-19.json`, `measurement-index/2026-10-20/measurement-index-v0.2-2026-10-20.json`, `measurement-index/2026-10-21/measurement-index-v0.2-2026-10-21.json` | 3 |\n| `measurement-index-rekor-entry-sample` | `measurement-index/2026-09-26/measurement-index-chain-head-2026-09-26.rekor-entry.json` | 1 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/evidence-index\", \"gspc-pulse-alerts\", split=\"train\")\n```\n\n"
+}

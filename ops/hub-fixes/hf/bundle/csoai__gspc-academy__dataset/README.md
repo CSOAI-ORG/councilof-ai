@@ -6,15 +6,19 @@ configs:
   data_files:
   - split: lessons
     path: lessons.jsonl
-license: cc-by-4.0
-pretty_name: Council Academy — source-linked lesson index
-size_categories:
-- n<1K
-task_categories:
-- text-classification
 tags:
 - council-of-ai
+size_categories:
+- n<1K
+pretty_name: Council Academy — source-linked lesson index
+task_categories:
+- text-classification
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
 
 # Council Academy — source-linked lesson index
 
@@ -86,5 +90,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/gspc-academy}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->
