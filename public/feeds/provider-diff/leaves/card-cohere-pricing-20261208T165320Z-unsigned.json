@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Cohere — pricing: bytes changed 2026-12-08",
+ "as_of": "2026-12-08T16:53:50Z",
+ "source_urls": [
+  "https://cohere.com/pricing"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "cohere",
+  "surface": "pricing",
+  "url": "https://cohere.com/pricing",
+  "prev_sha256": "d53de60f84813d8464370205d8ce41f5df910e12c3e4e5c759eb808b50db3491",
+  "new_sha256": "685655f43af6f51b1f87e6c4ce65d23fab8b0f0234d8f14da16a087b2ca75981",
+  "prev_bytes_sha256": "d710788c53504bd08842cda5df115d9ae22690cbb5da37efbc65db8a110e650d",
+  "new_bytes_sha256": "3a21dfbc53c2dc500bfdb303971d723284d974995851291b24f65b80036c693b",
+  "prev_fetched_at": "2026-12-06T14:31:49Z",
+  "fetched_at": "2026-12-08T16:53:50Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 521057,
+   "new": 524173
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "a9f568cc093376c226c53b66fdffe051e3b6d18afc5f8d2906fdfa362c6f57dd",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:cohere",
+  "surface:pricing",
+  "hash-only"
+ ]
+}
