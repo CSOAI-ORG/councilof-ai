@@ -343,6 +343,35 @@
   ],
   "capabilities": [
     {
+      "id": "api-mcp-census",
+      "kind": "http",
+      "path": "/api/mcp-census",
+      "method": "GET",
+      "name": "Mcp census",
+      "description": "GET /api/mcp-census — reproducible 83,110-server Official MCP Registry measurement capsule and live per-server observation endpoint (free verification).",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.mcp-live-observation/v1",
+        "csoai.mcp-registry-live-probe/v1",
+        "csoai.measurement-capsule/v1"
+      ],
+      "surfaces": [
+        "openapi"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/mcp-census",
+        "expect_status": [
+          200
+        ],
+        "safe": true
+      },
+      "source": "functions/api/mcp-census.ts"
+    },
+    {
       "id": "article50-detect",
       "kind": "a2a_skill",
       "name": "Article 50 provenance detection (free)",

@@ -1,0 +1,28 @@
+{
+  "id": "csoai.mcp-registry-census/v1",
+  "registry_endpoint": "https://registry.modelcontextprotocol.io/v0/servers?version=latest",
+  "own_party_exclusion_rule": "Entries matching csoai, councilof.ai, ai.councilof, meok.ai, meok-, proofof.ai, agisafe, or asisecurity are excluded from external population denominators per CSOAI Alignment Core ('Never score our own products').",
+  "responsible_disclosure_redaction": "Subjects with HTTP 404 unclaimable npm/PyPI package identifiers are represented as sha256(server.name) in public observations to prevent opportunistic package-squatting prior to registry remediation.",
+  "checks": [
+    {
+      "id": "mcp.repository-declared",
+      "field": "repo",
+      "fails_when": "server.repository.url is absent or not a valid https:// URL"
+    },
+    {
+      "id": "mcp.remote-https-hygiene",
+      "field": "rem",
+      "fails_when": "any server.remotes[].url uses plaintext http://, ws://, localhost, RFC1918 private IP, or placeholder domain"
+    },
+    {
+      "id": "mcp.package-resolvable",
+      "field": "pkg",
+      "fails_when": "any declared npm or pypi package identifier returns HTTP 404 on registry.npmjs.org or pypi.org"
+    },
+    {
+      "id": "mcp.package-version-exists",
+      "field": "ver",
+      "fails_when": "a declared npm or pypi package is 404, uses unpinned latest/*, or declares a version absent from the package registry release list"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+name: "CSOAI MCP Audit — Declared-vs-Observed Side-Effect & Manifest Verifier"
+description: "Audit any Python MCP server in CI for Declared-vs-Observed side-effect mismatches, missing write confirmation gates, and manifest drift, emitting a JCS Measurement Capsule. Measurement, not certification."
+author: "CSOAI Ltd"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  target:
+    description: "Path to the MCP server repository to audit."
+    required: false
+    default: "."
+  output_capsule:
+    description: "File path where the RFC 8785 (JCS) Measurement Capsule JSON will be written."
+    required: false
+    default: "csoai-mcp-audit-capsule.json"
+  fail_on_findings:
+    description: "Exit non-zero if any check reports failed > 0."
+    required: false
+    default: "true"
+
+outputs:
+  capsule_id:
+    description: "64-character lowercase hex SHA-256 of the JCS Measurement Capsule body."
+    value: ${{ steps.audit.outputs.capsule_id }}
+  failed_checks:
+    description: "Sum of failed items across measured checks."
+    value: ${{ steps.audit.outputs.failed_checks }}
+  capsule_path:
+    description: "Path to the emitted Measurement Capsule JSON."
+    value: ${{ inputs.output_capsule }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: audit
+      name: Run Council of AI static & manifest MCP audit
+      shell: bash
+      env:
+        CSOAI_ACTION_PATH: ${{ github.action_path }}
+        CSOAI_TARGET: ${{ inputs.target }}
+        CSOAI_OUT: ${{ inputs.output_capsule }}
+        CSOAI_FAIL: ${{ inputs.fail_on_findings }}
+      run: |
+        args=(--out "$CSOAI_OUT" --github-output)
+        if [ "$CSOAI_FAIL" = "true" ]; then
+          args+=(--fail-on-findings)
+        fi
+        python3 "$CSOAI_ACTION_PATH/../../tools/mcp-audit/csoai_mcp_audit.py" "$CSOAI_TARGET" "${args[@]}"

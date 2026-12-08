@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Official MCP Registry Census &amp; Live Capsule Verifier — Council of AI</title>
+  <meta name="description" content="Complete empirical census of 83,110 active external MCP servers and 26,922 npm/PyPI package specs in the Official MCP Registry, with live on-demand measurement and client-side WebCrypto RFC 8785 (JCS) verification. Measurement, not certification." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #14b8a6;
+      --warn: #f59e0b;
+      --fail: #ef4444;
+      --ok: #10b981;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    h1 { font-size: 1.9rem; margin: 0 0 0.5rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+    .banner {
+      background: rgba(20, 184, 166, 0.08);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      color: #d1fae5;
+      margin: 1rem 0 1.75rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+    .stat-num { font-size: 1.75rem; font-weight: 700; font-family: var(--mono); }
+    .stat-label { color: var(--muted); font-size: 0.86rem; margin-top: 0.25rem; }
+    .probe-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 260px;
+      background: #030712;
+      color: var(--text);
+      border: 1px solid #374151;
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+    }
+    button {
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary {
+      background: #1f2937;
+      color: var(--text);
+      border: 1px solid #374151;
+    }
+    .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.8rem; }
+    .chip {
+      background: #1f2937;
+      color: #d1d5db;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      cursor: pointer;
+      font-family: var(--mono);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    code, pre { font-family: var(--mono); font-size: 0.84rem; }
+    pre {
+      background: #030712;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.9rem;
+      overflow-x: auto;
+    }
+    .pill-ok { color: var(--ok); font-weight: 700; }
+    .pill-fail { color: var(--fail); font-weight: 700; }
+    .pill-warn { color: var(--warn); font-weight: 700; }
+    .verify-status {
+      margin-top: 0.85rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      background: #030712;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <a href="/">Council of AI</a>
+      <span style="color:var(--muted); margin-left:0.5rem;">· Measurement, not certification · Free verification</span>
+    </div>
+    <nav style="display:flex; gap:1rem; font-size:0.9rem;">
+      <a href="/api/mcp-census">JSON API</a>
+      <a href="/api/gspc">Live GSPC Feed</a>
+      <a href="https://github.com/CSOAI-ORG/councilof-ai/tree/master/docs/research/mcp-registry-census-2026-12-07">Reproduce Offline</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Official MCP Registry Empirical Census &amp; Live Capsule Verifier</h1>
+    <p style="color:var(--muted); margin-top:0.25rem;">
+      Observed across 100% of active <code>version=latest</code> entries in <code>registry.modelcontextprotocol.io</code> as of <code>2026-12-07T03:08:40Z</code>.
+      Own-party <code>CSOAI-ORG</code> / <code>MEOK</code> entries (<code>179</code>) are excluded from external denominators.
+    </p>
+
+    <div class="banner">
+      <strong>Evidentiary boundary:</strong> A Measurement Capsule records only what was observed under its pinned acquisition method (<code>method.json</code>). It is not a security certification, approval, or ranking. Verify any capsule below directly inside your browser via WebCrypto <code>SHA-256(JCS(body))</code>.
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="stat-num">83,110</div>
+        <div class="stat-label">Active external MCP servers measured (83,289 total minus 179 own-party excluded)</div>
+      </div>
+      <div class="card">
+        <div class="stat-num" style="color:var(--warn);">37.97%</div>
+        <div class="stat-label">31,561 / 83,110 omit a valid <code>https://</code> source repository URL</div>
+      </div>
+      <div class="card">
+        <div class="stat-num" style="color:var(--ok);">0 / 26,583</div>
+        <div class="stat-label">HTTP-404 missing package roots across 26,922 live npm &amp; PyPI specs</div>
+      </div>
+      <div class="card">
+        <div class="stat-num" style="color:var(--fail);">19 + 3</div>
+        <div class="stat-label">19 missing/yanked release versions + 3 localhost/probe remote endpoints</div>
+      </div>
+    </div>
+
+    <h2>1. Live On-Demand MCP Registry Inspector &amp; Zero-Trust Browser Verifier</h2>
+    <div class="probe-box">
+      <div class="input-row">
+        <input id="srv-input" type="text" value="ac.compare/air-conditioners" aria-label="Official MCP Registry server identifier" placeholder="e.g. ac.compare/air-conditioners" />
+        <button id="btn-probe" type="button">Measure Live</button>
+        <button id="btn-verify-census" class="secondary" type="button">Verify Global 83,110 Capsule in Browser</button>
+        <button id="btn-tamper" class="secondary" type="button">Run 1-Byte Tamper Control</button>
+      </div>
+      <div class="chips">
+        <span style="color:var(--muted);">Try real registry entries:</span>
+        <span class="chip" data-srv="ac.compare/air-conditioners">ac.compare/air-conditioners</span>
+        <span class="chip" data-srv="io.github.NOTTIBOY137/update-hijack-poc">io.github.NOTTIBOY137/update-hijack-poc (missing version)</span>
+        <span class="chip" data-srv="io.github.SSJCorpSec/apex-disclosure-test-968cf160">io.github.SSJCorpSec/apex-disclosure-test-968cf160 (localhost remote)</span>
+        <span class="chip" data-srv="ai.councilof/gspc">ai.councilof/gspc (own-party excluded guard)</span>
+      </div>
+
+      <div id="verify-banner" class="verify-status">
+        Ready. Click "Measure Live" or "Verify Global 83,110 Capsule in Browser" to recompute RFC 8785 (JCS) SHA-256 client-side.
+      </div>
+      <pre id="probe-output" style="margin-top:0.75rem; max-height:380px;">Loading global census capsule...</pre>
+    </div>
+
+    <h2>2. Global Census Check Table (<code>f6215e7bde9b671fa2c1f73af649445abdaf1f220515ecb427e59aaf9a4c0d6a</code>)</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Check ID</th>
+            <th>Level</th>
+            <th>Checked</th>
+            <th>Failed</th>
+            <th>Failure Definition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>mcp.repository-declared</code></td>
+            <td>passive</td>
+            <td>83,110</td>
+            <td class="pill-warn">31,561 (37.97%)</td>
+            <td><code>server.repository.url</code> absent or not a valid <code>https://</code> URL</td>
+          </tr>
+          <tr>
+            <td><code>mcp.remote-https-hygiene</code></td>
+            <td>passive</td>
+            <td>58,196</td>
+            <td class="pill-fail">3 (0.005%)</td>
+            <td><code>server.remotes[].url</code> uses plaintext <code>http://</code>, <code>localhost</code>, private IP, or placeholder</td>
+          </tr>
+          <tr>
+            <td><code>mcp.package-resolvable</code></td>
+            <td>passive</td>
+            <td>26,583</td>
+            <td class="pill-ok">0 (0.00%)</td>
+            <td>Declared <code>npm</code> or <code>pypi</code> package returns HTTP 404 on registry</td>
+          </tr>
+          <tr>
+            <td><code>mcp.package-version-exists</code></td>
+            <td>passive</td>
+            <td>26,583</td>
+            <td class="pill-fail">19 (0.071%)</td>
+            <td>Declared <code>npm</code> or <code>pypi</code> version absent/yanked from release list</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="color:var(--muted); font-size:0.84rem; margin:0.75rem 0 0;">
+        <strong>Explicitly <code>not_measured</code> in passive registry pass:</strong>
+        <code>mcp.oci-nuget-mcpb-resolution</code> (out_of_scope),
+        <code>mcp.live-remote-tool-invocation</code> (out_of_scope),
+        <code>mcp.runtime-tool-side-effects</code> (requires source AST inspection — run <code>actions/mcp-audit</code> in CI below).
+      </p>
+    </div>
+
+    <h2>3. Add Declared-vs-Observed Side-Effect Verification to Any GitHub Repo</h2>
+    <div class="card">
+      <p style="margin-top:0; color:var(--muted); font-size:0.9rem;">
+        Zero-dependency Python 3.10+ AST &amp; manifest verifier catching tools that declare <code>read-only</code> while invoking HTTP writes (<code>POST</code>/<code>PUT</code>/<code>DELETE</code>), filesystem writes, <code>subprocess</code>, or SQL mutations without <code>ctx.elicit</code> confirmation gates:
+      </p>
+      <pre>- name: Measure MCP declared-vs-observed hygiene
+  uses: CSOAI-ORG/councilof-ai/actions/mcp-audit@master
+  with:
+    target: "."
+    output_capsule: "mcp-audit-capsule.json"
+    fail_on_findings: "true"</pre>
+    </div>
+  </main>
+
+  <script>
+    function jcs(val) {
+      if (Array.isArray(val)) return "[" + val.map(jcs).join(",") + "]";
+      if (val !== null && typeof val === "object") {
+        const keys = Object.keys(val).sort();
+        return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcs(val[k])).join(",") + "}";
+      }
+      return JSON.stringify(val);
+    }
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    let lastCapsule = null;
+
+    async function verifyInBrowser(capsule, label) {
+      const banner = document.getElementById("verify-banner");
+      if (!capsule || !capsule.capsule_id) {
+        banner.innerHTML = '<span class="pill-warn">NOT A CAPSULE:</span> Response has no capsule_id (e.g. own-party exclusion or error).';
+        return;
+      }
+      const copy = Object.assign({}, capsule);
+      const stated = copy.capsule_id;
+      delete copy.capsule_id;
+      const recomputed = await sha256Hex(jcs(copy));
+      if (recomputed === stated) {
+        banner.innerHTML = '<span class="pill-ok">BROWSER WEBCRYPTO VERIFIED (' + label + '):</span> recomputed SHA-256(JCS) == <code>' + recomputed + '</code>';
+      } else {
+        banner.innerHTML = '<span class="pill-fail">TAMPER DETECTED (' + label + '):</span> stated <code>' + stated.slice(0, 16) + '…</code> != recomputed <code>' + recomputed.slice(0, 16) + '…</code>';
+      }
+    }
+
+    async function loadGlobalCensus() {
+      try {
+        const r = await fetch("/api/mcp-census");
+        const data = await r.json();
+        lastCapsule = data.census_capsule;
+        document.getElementById("probe-output").textContent = JSON.stringify(data, null, 2);
+        await verifyInBrowser(lastCapsule, "Global 83,110-Server Census");
+      } catch (e) {
+        document.getElementById("probe-output").textContent = "Error loading /api/mcp-census: " + e;
+      }
+    }
+
+    async function runLiveProbe() {
+      const srv = document.getElementById("srv-input").value.trim();
+      if (!srv) return;
+      document.getElementById("verify-banner").textContent = "Probing Official MCP Registry + npm/PyPI live for " + srv + "...";
+      try {
+        const r = await fetch("/api/mcp-census?server=" + encodeURIComponent(srv));
+        const data = await r.json();
+        document.getElementById("probe-output").textContent = JSON.stringify(data, null, 2);
+        lastCapsule = data.capsule || null;
+        await verifyInBrowser(lastCapsule, srv);
+      } catch (e) {
+        document.getElementById("probe-output").textContent = "Live probe error: " + e;
+      }
+    }
+
+    document.getElementById("btn-probe").addEventListener("click", runLiveProbe);
+    document.getElementById("srv-input").addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") runLiveProbe();
+    });
+    document.getElementById("btn-verify-census").addEventListener("click", loadGlobalCensus);
+    document.getElementById("btn-tamper").addEventListener("click", async () => {
+      if (!lastCapsule) await loadGlobalCensus();
+      if (!lastCapsule) return;
+      const mutated = JSON.parse(JSON.stringify(lastCapsule));
+      if (Array.isArray(mutated.checks) && mutated.checks.length > 0) {
+        mutated.checks[0].failed = mutated.checks[0].failed + 1;
+      }
+      document.getElementById("probe-output").textContent = JSON.stringify(mutated, null, 2);
+      await verifyInBrowser(mutated, "1-Byte Mutated Negative Control");
+    });
+
+    document.querySelectorAll(".chip").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.getElementById("srv-input").value = el.getAttribute("data-srv");
+        runLiveProbe();
+      });
+    });
+
+    loadGlobalCensus();
+  </script>
+</body>
+</html>

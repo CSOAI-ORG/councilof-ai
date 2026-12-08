@@ -6,6 +6,19 @@
   "generated_by": "scripts/capability-render.mjs legacy",
   "capabilities": [
     {
+      "id": "api-mcp-census",
+      "protocols": [
+        "http"
+      ],
+      "title": "Mcp census",
+      "description": "GET /api/mcp-census — reproducible 83,110-server Official MCP Registry measurement capsule and live per-server observation endpoint (free verification).",
+      "endpoint": "/api/mcp-census",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
       "id": "article50-detect",
       "protocols": [
         "a2a"

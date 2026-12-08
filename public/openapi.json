@@ -3437,6 +3437,22 @@
         "summary": "GET /api/mcp \u2014 the MCP registry, served from a PROBED artifact."
       }
     },
+    "/api/mcp-census": {
+      "get": {
+        "description": "",
+        "operationId": "get__api_mcp-census",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "OK"
+          }
+        },
+        "security": [],
+        "summary": ""
+      }
+    },
     "/api/measurement/fresh-capsule": {
       "get": {
         "description": "Fresh measurement capsule: re-measures one declared-vs-observed claim about one MCP endpoint, live. Compares the endpoint's own discovery documents with its initialize and tools/list answers for TOOLS, VERSION or PROTOCOL, each read hashed; no tool is ever called. States: CONSISTENT, INCONSISTENT, or UNCHECKABLE with the reason. Free unsigned preview; verification is free.",
@@ -10860,7 +10876,7 @@
       "why_no_eip712": "the edge holds one Ed25519 signing key (a Cloudflare Pages secret) and no secp256k1 signer; eip712 would require a key nobody has provisioned, so we emit none rather than a format we cannot produce"
     },
     "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
-    "public_operations": 145,
+    "public_operations": 146,
     "quarantined": [
       {
         "buyable": false,
