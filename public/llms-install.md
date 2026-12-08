@@ -38,7 +38,7 @@ the free read-only door https://councilof.ai/mcp/free.
 
 The latest published release is `0.2.9` (published 2026-11-30T04:15:59.157Z). Its published tarball carries
 54 tool names — 49 free + 5 metered — measured from the tarball's own manifests
-on 2026-12-05, not from this repository. It is **not** marked deprecated on npm, which is why
+on 2026-12-08, not from this repository. It is **not** marked deprecated on npm, which is why
 `npm view csoai-gspc-mcp@latest deprecated` prints nothing: deprecation is not the
 signal here, the name comparison is.
 
