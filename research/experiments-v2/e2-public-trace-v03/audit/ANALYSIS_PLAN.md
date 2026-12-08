@@ -2,13 +2,19 @@
 
 **Status: DRAFT, pre-registered.** This plan is fixed by the commit that adds this folder to branch `research/e2-public-trace-v03-20261203`, before any auditor starts.
 
+**Version 2 (5 Dec 2026, owner rulings, before any audit or auditor assignment):**
+1. Auditors label the **fetched bytes of 3 Dec 2026** (private per-auditor bundles), not the live sites.
+2. The worst-case UNRESOLVED clause in the decision rule is **kept**.
+
+Both changes are recorded in DEVIATIONS.md.
+
 - The scoring code is `analyse_audit.py` in the same commit. Its tests are `test_analyse_audit.py`.
 - Any change after the first audit sitting starts is a **deviation**. Each deviation is recorded with its date and reason in `DEVIATIONS.md` in this folder, and reported with the results.
 - Measurement, not certification.
 
 ## 1. Question
 
-How well do three public-trace-predicates 0.3.0 predicates match what a careful human visitor finds on the same 80 sites?
+How well do three public-trace-predicates 0.3.0 predicates match what a careful human reader finds **in the same fetched bytes** (the pages the E2 run fetched on 2026-12-03, 05:46–05:51Z) for the same 80 sites?
 
 | sheet item | predicate | provision the predicate claims |
 |---|---|---|
@@ -29,7 +35,8 @@ The other three predicates (`gdpr-14`, `cra-13-support-period`, `cra-19-importer
 | `NOT_DETECTED_BY_METHOD` | negative |
 | `UNREACHABLE`, `BLOCKED` | machine-unobserved |
 
-- **Human labels:** each auditor gives `FOUND`, `NOT_FOUND`, `UNREACHABLE` or `BLOCKED` under AUDIT_PROTOCOL.md. Only `FOUND` and `NOT_FOUND` count as observed.
+- **Human labels:** each auditor gives `FOUND`, `NOT_FOUND`, `UNREACHABLE` or `BLOCKED` under AUDIT_PROTOCOL.md (version 2), judged only from that site's pages in the auditor's private bundle. Only `FOUND` and `NOT_FOUND` count as observed.
+- **Bundles:** built from the private raw outputs of the run; hashes in BUNDLE_MANIFEST.md. Both bundles hold the same site folders, keyed by the same `site_key`; they differ only in the enclosed sheet and its row order. Bundles carry no machine label, no fetch role and no predicate name, and are never committed or uploaded.
 
 ## 3. Human consensus
 
@@ -43,9 +50,9 @@ The other three predicates (`gdpr-14`, `cra-13-support-period`, `cra-19-importer
 ## 4. Adjudication rule (decided now)
 
 **Primary rule: a third reader.**
-- The third reader is a third person who has not seen any E2 machine output, signs the same independence statement, and follows the same protocol (click limit, at most 5 minutes per item).
+- The third reader is a third person who has not seen any E2 machine output, signs the same independence statement, and follows the same protocol (fetched bytes only, at most 5 minutes per item). They receive a copy of bundle 1, which holds the same site folders as bundle 2.
 - They work from `adjudication_worklist.csv`. It shows the site, the item, and the two labels with their evidence URLs and quotes. It has **no machine labels**, does not say which auditor gave which label, and the reader order is shuffled per row (seed 20261206).
-- The third reader revisits the site and records `final_label`:
+- The third reader re-reads that site's pages in the bundle and records `final_label`:
   - `FOUND`, `NOT_FOUND`;
   - `UNREACHABLE` or `BLOCKED` (then the unit is human-unobserved);
   - or `UNRESOLVED`.
@@ -100,7 +107,7 @@ on this set.
 
 Undefined precision or recall (zero denominator) means **does not bind**.
 
-Check (b) is a conservative addition to the owner's rule. It matters only if adjudication leaves UNRESOLVED units. The owner may strike it before the first audit sitting; after that it stands.
+Check (b) was added to the owner's rule as a conservative condition. **Owner ruling, 5 Dec 2026: check (b) is kept.** It matters only if adjudication leaves UNRESOLVED units.
 
 **What the rule implies on this set.** The method made 17 (`cra-13-cvd`), 23 (`gdpr-13`) and 24 (`gdpr-37`) DETECTED calls. The Wilson lower bound for x/n reaches 0.80 only at:
 
@@ -133,7 +140,7 @@ None of them enters precision or recall. The cross-tabulation shows where they f
 - **S1 (gdpr-13):** only `IN_NOTICE` controller details count; `LINKED_FROM_NOTICE` is recoded to NOT_FOUND per auditor before consensus.
 - **S2 (gdpr-13):** `FORM_ONLY` counts as a contact; the NOT_FOUND label is recoded to FOUND.
 - **S3:** machine BLOCKED taken from the as-run broad label (`outcome_asrun_broad`) instead of `outcome_strict`.
-- **S4 (recall in fetched scope):** recall restricted to consensus-FOUND units for which a FOUND auditor's evidence URL is one of the URLs the method fetched. The URLs come from `results/e2_fetch_index_20261203.csv`, normalised by dropping scheme, `www.`, fragment and trailing slash. This separates misses outside the method's discovery from misses on pages it did read.
+- **S4 (evidence-URL consistency check):** recall restricted to consensus-FOUND units for which a FOUND auditor's evidence URL is one of the URLs in `results/e2_fetch_index_20261203.csv`, normalised by dropping scheme, `www.`, fragment and trailing slash. Under the fetched-bytes design every evidence URL should be in that set, so S4 should equal the primary recall. Any gap means an evidence URL was copied wrongly, and those rows are listed in the report as a data-quality finding.
 - **S5 (cra-13-cvd):** an expired security.txt as the only route is recoded to NOT_FOUND.
 - For S1, S2 and S5, a unit that still needs adjudication after recoding takes its primary adjudicated label.
 - **Per stratum** (A_large, B_sme, C_oss_nonprofit): counts and metrics, descriptive only, given the small n.
@@ -156,10 +163,12 @@ None of them enters precision or recall. The cross-tabulation shows where they f
 
 ## 11. Limits stated in advance
 
-- **The audit is later than the machine run.** The machine fetched on 2026-12-03, 05:46–05:51Z, from the owner's M4; the audits are later and from other networks. Sites change.
-  - A disagreement may come from a change made between the two visits. No post-hoc correction is made for it; S4 and the cross-tabulation help in reading such cases.
-- **The human reference is "findable by an ordinary visitor within 3 clicks".** It is not legal compliance, and it is not every page a site holds.
-- **The method's own reach was smaller.** It used one-hop discovery, a limited number of candidate pages, and security.txt. Low recall is therefore expected and is what this audit is meant to measure.
+- **The human reference is "what the fetched bytes show".** It is not what the live site shows, not what a visitor could find by browsing, and not legal compliance.
+  - The audit therefore measures **detection within the pages the method itself fetched**.
+  - It cannot measure discovery misses: pages the method never fetched. That was the cost the owner accepted for removing the time gap between the machine run and the audit.
+- **No time gap.** Machine and auditors judge the same bytes (sha256 in BUNDLE_MANIFEST.md and `results/e2_fetch_index_20261203.csv`), so site changes after 3 Dec cannot explain a disagreement.
+- **The bundle reveals which pages the method fetched.** For example, a privacy page is present because the method followed a link to it. This is a weak cue about the method's discovery, though not about its labels. It is unavoidable when auditors read the fetched bytes.
+- **Auditors read prepared views** (`pNN.view.html` with scripts removed, `pNN.txt` text extraction with embedded page data appended, PDF text by pypdf). The exact bytes are in `raw/`, and the protocol tells auditors to use them when a view looks incomplete. Content that only appears after running the site's scripts is absent for both the machine and the auditors, except text present in embedded page data.
 - **Blinding rests on the auditors' signed statements.** The machine labels are on a public branch.
 - **Stratum C sites have no organisation name on the sheets,** because the frozen list has none. An auditor can therefore tell a stratum C site from the empty field, which the site itself shows anyway.
 - **n is small:** at most 80 units per predicate, and fewer DETECTED. The intervals will be wide.

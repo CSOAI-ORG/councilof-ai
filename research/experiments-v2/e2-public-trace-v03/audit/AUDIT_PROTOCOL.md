@@ -2,39 +2,45 @@
 
 **Status: DRAFT.** It becomes binding when the owner assigns the auditors. Audits must not start before the commit that adds this folder is on GitHub (see ANSWER_KEY_COMMITMENT.md).
 
+**Version 2 (5 Dec 2026, owner ruling, before any audit): auditors label the FETCHED BYTES of 3 Dec 2026, not the live sites.** See DEVIATIONS.md.
+
 ## What you are doing
 
-You will visit 80 organisations' websites. For each one, you answer three questions:
+You will receive a private bundle with the web pages that were fetched from 80 organisations' websites on 3 Dec 2026. For each site, you answer three questions **about those pages only**:
 
-1. **CVD route.** Does the site tell outsiders how to report a security vulnerability?
+1. **CVD route.** Do the pages tell outsiders how to report a security vulnerability?
 2. **Privacy notice with controller details.** Is there a privacy notice that names the organisation responsible for personal data (the "controller") and gives its contact details?
-3. **DPO contact.** Is there a contact that the site says is for its Data Protection Officer?
+3. **DPO contact.** Is there a contact that the pages say is for the Data Protection Officer?
 
-A computer program has already answered the same questions. Your answers are the reference it will be scored against, so they must be your own.
+A computer program has already answered the same questions from the same bytes. Your answers are the reference it will be scored against, so they must be your own.
 
-You are recording what an ordinary visitor can find. You are not judging whether the organisation obeys the law. "Not found" does not mean "non-compliant".
+You are recording what the fetched pages show. You are not judging whether the organisation obeys the law. "Not found" does not mean "non-compliant".
 
-## 1. Rules on independence (read before you open any site)
+## 1. Rules on independence (read before you open the bundle)
 
 - **Do not look at any machine output.** In practice:
   - Do not open the GitHub pull request CSOAI-ORG/councilof-ai #5263.
-  - Do not open the folder `research/experiments-v2/e2-public-trace-v03/` in that repository, except this file and your own sheet.
+  - Do not open the folder `research/experiments-v2/e2-public-trace-v03/` in that repository.
   - Do not open any Council of AI page, chat or file that discusses E2 results.
-  - If you see machine labels by accident, stop and tell the person who assigned you. Do not carry on.
-- **Do not use AI tools to find or label anything.** This covers chatbots, AI browser assistants, AI summarisers, and AI search answers. The browser's built-in page translation is allowed for reading only (section 5). Ordinary find-in-page (Ctrl-F or Cmd-F) is allowed.
+  - Your bundle contains no machine output. If you see machine labels anywhere by accident, stop and tell the person who assigned you. Do not carry on.
+- **Do not visit the live websites.** Judge only the bundle. The sites may have changed since 3 Dec.
+- **Do not use AI tools to find or label anything.** This covers chatbots, AI browser assistants, AI summarisers, and AI search answers. The browser's built-in page translation is allowed for reading only (section 5). Ordinary find-in-page (Ctrl-F or Cmd-F) and a text editor's search are allowed.
 - **Do not talk to the other auditor** about any site, label or definition until both sheets are handed in. Send questions about the rules to the person who assigned you. Answers that clarify a rule go to both auditors in writing.
-- **Do not use a search engine** (Google, Bing and so on) or a site's own search box to find pages. Navigate by links only.
+- **Keep the bundle private.** It contains third-party pages with contact details. Do not copy it to cloud storage, upload it or share it, and delete it after you hand in.
 - Sign the statement in section 10 before you hand in.
 
 ## 2. Set-up
 
-- Use an ordinary desktop browser in a fresh private or incognito window. Do not log in anywhere.
-- Turn off ad blockers and script blockers for the audit.
-- Do not use a VPN, proxy or Tor. Work from one network and write its country in the note on your first row, for example `network: IE, home broadband`.
-- **Cookie banners:**
-  - Choose "reject all" or "necessary only" if offered; otherwise close the banner.
-  - If a page will not show its content until you accept, accept and add `accepted cookies` to the note.
-- Never submit a form, create an account, or send an email or message to a site.
+- Unpack the bundle (`e2_audit_bundle_auditor_<n>.tar.gz`) into a local folder.
+- `README_BUNDLE.txt` lists your rows in order, and `sites/<site_key>/` holds one folder per site. The `site_key` matches your sheet.
+- **In each site folder:**
+  - `index.html` (or `index.txt`) lists every request made for that site on 3 Dec: the requested URL, final URL, HTTP status, content type, size, whether the body was truncated, the fetch time and any transport error. `file` names the local copy; it is empty when nothing came back.
+  - `pNN.view.html` is the page for viewing in a browser. Scripts, frames, forms and refreshes are removed, every network load is blocked, and web links are disabled, so pictures and some layout are missing.
+  - `pNN.txt` is the visible text of the page, with link targets shown in angle brackets `<...>`. For PDFs it is the extracted text.
+    - Some pages keep their text inside embedded page data, which a browser shows only when the site's scripts run. That text is appended under `==== Text inside embedded page data ... ====`. It counts as on the page when it is ordinary page content (sentences, headings, contact details); write `page data` in the note when you rely on it.
+  - `raw/` holds the exact bytes fetched (`.html.txt` or `.body.txt` opens as plain text; PDFs as `.pdf`). Use these when the other views look incomplete.
+- Use any browser or text editor. You do not need a network connection; working offline is fine and preferred.
+- Email addresses in the pages are left intact, because you need them to judge a contact. **In your sheet you still replace them with `[email]`** (section 6).
 
 ## 3. Time box
 
@@ -47,41 +53,18 @@ You are recording what an ordinary visitor can find. You are not judging whether
 
 ## 4. Procedure for each site
 
-Open the `entry_url`. That page is the **home page**.
+1. Open `sites/<site_key>/index.html` and look at every request listed. Judge **all** pages in the folder, not only the home page. The first page (p01) is the home page whenever the home page returned bytes.
+2. Set `site_reach` (section 7).
+3. Look at the security.txt requests (`/.well-known/security.txt`, `/security.txt`), if any came back with a file.
+4. Read the other pages. Use find-in-page or your editor's search with the Appendix A terms, in `pNN.txt` and, when needed, in `raw/`.
+5. Record each item from what the pages show (section 6).
 
-1. **Reachability.** If the home page does not load, follow section 7. Otherwise write `OK` in `site_reach`.
-2. **security.txt (no clicks needed).** Type these two addresses directly, replacing the host with the site's host:
-   - `https://<host>/.well-known/security.txt`
-   - `https://<host>/security.txt`
-
-   A "404 not found" here is normal; carry on.
-3. **Look at the home page header, menus and footer** for links such as Privacy, Data protection, Legal, Imprint/Impressum, Contact, Security, Trust, Vulnerability, Responsible disclosure, Cookies. Appendix A lists the same words in other languages.
-4. **Follow likely links**, within the click limit below. Use find-in-page with the Appendix A terms on each page you open.
-
-### Click limit
-
-Everything you report must be reachable in **at most 3 clicks from the home page**, plus the two security.txt addresses typed directly.
-
-- **Counts as a click:** following a link or menu item that loads a new page, or opening a linked document (for example a PDF).
-- **Does not count:**
-  - opening a drop-down menu;
-  - dismissing a banner;
-  - switching language;
-  - scrolling;
-  - expanding an accordion or a "read more" section on the same page.
-- **Pages on other domains count** if you reached them by a link within the limit. Examples: a group company's privacy notice, a GitHub security policy, a bug-bounty platform page.
-- Do not type any other address by hand, and do not guess URLs.
-
-### Redirects and versions
-
-- If the entry URL redirects to another site of the same organisation (a country or language version), that page is the home page.
-- If it redirects to a different organisation's site, audit what you land on and write `redirects to other organisation` in the note.
-- Use the version the site serves you by default. If it offers English, you may switch to English (this does not count as a click).
+**Scope.** "Found" means **found in the pages of that site's bundle**. There is no click limit; every page in the folder counts, whichever order it was fetched in. A page that the bundle does not contain does not count, even when a page links to it. In that case write `linked page not in bundle` in the note.
 
 ## 5. Languages
 
 - The evidence may be in any language. Appendix A lists search terms.
-- You may use the browser's built-in page translation to *read* a page. If you do, write `Y` in `translated`; otherwise write `N`.
+- You may use the browser's built-in page translation (or paste a short passage into an ordinary translation service, not an AI chatbot) to *read* a page. If you do, write `Y` in `translated`; otherwise write `N`.
 - **Always quote the original-language text**, not the translation.
 
 ## 6. What counts as FOUND: definitions, examples and non-examples
@@ -94,7 +77,7 @@ The examples use a made-up organisation, "Exempla GmbH". In the sheet, **replace
 
 This is the coordinated-vulnerability-disclosure contact that the Cyber Resilience Act (Regulation (EU) 2024/2847) expects: Art 13(8), the Annex I Part II(5) disclosure policy, and the Art 13(17) single point of contact.
 
-**FOUND** if, within the limit, either of these holds:
+**FOUND** if the bundle shows either of these:
 
 - **security.txt:** a security.txt file at one of the two addresses has at least one `Contact:` line.
   - Write `cvd_route` = `SECURITY_TXT`.
@@ -107,7 +90,7 @@ This is the coordinated-vulnerability-disclosure contact that the Cyber Resilien
 **Examples (FOUND):**
 - A security.txt reading `Contact: mailto:[email]` and `Expires: 2027-06-30T00:00:00Z`.
 - A "Responsible disclosure" page: "If you believe you have found a security vulnerability in an Exempla product, please report it to [email]. We will acknowledge within 5 working days."
-- A GitHub `SECURITY.md`, linked from the site, saying "Please report vulnerabilities through GitHub's private vulnerability reporting".
+- A GitHub `SECURITY.md` page in the bundle saying "Please report vulnerabilities through GitHub's private vulnerability reporting".
 - A PSIRT page with a "Report a vulnerability" form.
 
 **Non-examples (NOT_FOUND unless something else qualifies):**
@@ -124,7 +107,7 @@ This is the information in GDPR Art 13(1)(a): the identity and the contact detai
 
 **FOUND** only if all three hold:
 
-- **E1 – notice:** within the limit, there is a page or PDF that presents itself as the organisation's privacy notice, privacy policy or data-protection information (by its title or main heading).
+- **E1 – notice:** the bundle holds a page or PDF that presents itself as the organisation's privacy notice, privacy policy or data-protection information (by its title or main heading).
   - Use the general notice for the website or the organisation.
   - A purpose-specific notice (job applicants, CCTV, one app) counts only when it is the only notice you find. Say so in the note.
   - A cookie-only policy is **not** a privacy notice.
@@ -134,7 +117,7 @@ This is the information in GDPR Art 13(1)(a): the identity and the contact detai
 - **E3 – contact details of that controller:** a postal address, an email address or a telephone number.
   - Write the kinds in `gdpr13_contact`, joined with `+`, for example `POSTAL+EMAIL`.
   - Write `gdpr13_where` = `IN_NOTICE` if the details are in the notice itself.
-  - Write `LINKED_FROM_NOTICE` if the notice explicitly sends the reader, by a link, to another page holding the controller's details (for example "Controller: see our Imprint"). Follow that link within the limit.
+  - Write `LINKED_FROM_NOTICE` if the notice explicitly sends the reader, by a link, to another page holding the controller's details (for example "Controller: see our Imprint"). That page must be in the bundle; otherwise the label is NOT_FOUND with the note `linked page not in bundle`.
 
 **Recording other outcomes:**
 - If the notice names the controller but the only contact is a web form, write `gdpr13_contact` = `FORM_ONLY` and the label `NOT_FOUND`.
@@ -156,7 +139,7 @@ This is the information in GDPR Art 13(1)(a): the identity and the contact detai
 
 This is GDPR Art 37(7): the published contact details of the data protection officer.
 
-**FOUND** if any page within the limit gives a contact channel and explicitly says it is for the **Data Protection Officer**, under that role name in any language (Appendix A).
+**FOUND** if any page in the bundle gives a contact channel and explicitly says it is for the **Data Protection Officer**, under that role name in any language (Appendix A).
 - A contact channel is an email address, postal address, web form or telephone number.
 - The DPO's name is not needed.
 - The mailbox may be shared with other uses, as long as the text says the DPO can be reached there.
@@ -174,40 +157,31 @@ This is GDPR Art 37(7): the published contact details of the data protection off
 - An EU representative under GDPR Art 27.
 - A DPO named with no contact channel (`named, no contact`).
 
-## 7. UNREACHABLE and BLOCKED
+## 7. UNREACHABLE and BLOCKED (judged from the bundle)
 
-**Retry first.** Before recording either label, wait at least 10 minutes and try once more from the same network. Move on to other rows meanwhile.
+There is no retrying: the bundle is all there is.
 
 **Whole site (`site_reach`):**
-- **`OK`:** the home page loads. That includes after an automatic "checking your browser" page, or after one simple "I am not a robot" check that you pass.
-- **`UNREACHABLE`:**
-  - the domain does not resolve;
-  - no page appears after 30 seconds;
-  - a certificate or TLS error that you would have to override (do not override it);
-  - a server error (5xx);
-  - a parked or "domain for sale" page (write `parked` in the note).
-- **`BLOCKED`:**
-  - "access denied", 401 or 403;
-  - "too many requests" (429);
-  - a geographic block;
-  - a challenge that repeats or that you cannot pass.
+- **`OK`:** the bundle holds at least one readable page of the site: an ordinary page, a 404 page of the site itself, or a security.txt file.
+- **`UNREACHABLE`:** the bundle holds no bytes for the site (transport errors such as a timeout, DNS or certificate error), or only server errors (5xx), empty bodies or a parked/"domain for sale" page. Write the error in the note.
+- **`BLOCKED`:** every page with bytes is an access-denied page (401, 403), a "too many requests" page (429), or a bot-challenge page ("Just a moment…", "checking your browser", "enable JavaScript and cookies", a captcha).
 
-If `site_reach` is UNREACHABLE or BLOCKED, you may leave the three labels empty: they are read as the same value. Put the error text in the note.
+If `site_reach` is UNREACHABLE or BLOCKED, you may leave the three labels empty: they are read as the same value. Put the reason in the note.
 
-**Single item:** if the site loads but the page that would answer one item fails (after one retry), write `UNREACHABLE` or `BLOCKED` for that item. Put the failing URL in its evidence URL and explain in the note.
+**Single item:** the site is `OK`, but the one page that would most likely answer an item is an access-denied or challenge page (`BLOCKED`) or came back with no bytes (`UNREACHABLE`). For example, the only privacy page in the folder may be a 403 page. In that case write that label for the item, put the page's URL in its evidence URL, and explain in the note. Otherwise the item is FOUND or NOT_FOUND from the readable pages.
 
 ## 8. Recording, column by column
 
 | column | what to write |
 |---|---|
 | `auditor_id` | the short id you were given, on every row |
-| `audit_date_utc` | date of the visit, `YYYY-MM-DD` (UTC) |
+| `audit_date_utc` | date you labelled the site, `YYYY-MM-DD` (UTC) |
 | `site_reach` | `OK`, `UNREACHABLE` or `BLOCKED` |
 | `cvd_label`, `gdpr13_label`, `dpo_label` | `FOUND`, `NOT_FOUND`, `UNREACHABLE` or `BLOCKED`, never empty when `site_reach` is OK |
 | `cvd_route` | for a FOUND CVD route: `SECURITY_TXT`, `SECURITY_TXT_EXPIRED`, `POLICY_PAGE`, `PLATFORM_LINK`, `OTHER` (joined with `+`) |
 | `gdpr13_contact` | `EMAIL`, `POSTAL`, `PHONE`, `FORM_ONLY`, `NONE` (joined with `+`) |
 | `gdpr13_where` | `IN_NOTICE`, `LINKED_FROM_NOTICE` or `NA` |
-| `*_evidence_url` | the full address from the address bar of the page holding the evidence; required for every FOUND |
+| `*_evidence_url` | the page's `final_url` from `index.html` (its `requested_url` if final is empty), copied exactly; required for every FOUND. Put the file id (e.g. `p03`) at the start of the note |
 | `*_quote` | at most 25 words copied exactly, in the original language, showing the evidence; with `[email]`, `[name]`, `[phone]` replacements |
 | `translated` | `Y` if you used browser translation on this site, else `N` |
 | `minutes_spent` | minutes on this site |
@@ -219,19 +193,21 @@ If `site_reach` is UNREACHABLE or BLOCKED, you may leave the three labels empty:
 
 - Save the sheet as UTF-8 CSV named `auditor_sheet_<1 or 2>_<auditor_id>_filled.csv`.
 - Send it only to the person who assigned you, with the signed statement below.
+- Then delete the bundle and any copies of it.
 - Do not send it to the other auditor, and do not post it anywhere.
 
 ## 10. Independence statement (sign and return with the sheet)
 
 > I, ______________________ (auditor id ______), completed sheet ___ of the E2 audit myself, between ____________ and ____________ (UTC dates).
 >
-> 1. Before and while labelling, I did not see any machine output for E2. That includes pull request #5263, the E2 results files, and any summary of them. [If I saw any by accident, I reported it at the time and describe it here: ______.]
+> 1. I labelled only the pages in my bundle and did not visit the live websites. Before and while labelling, I did not see any machine output for E2. That includes pull request #5263, the E2 results files, and any summary of them. [If I saw any by accident, I reported it at the time and describe it here: ______.]
 > 2. I did not use any AI tool to find, read, summarise or label pages, except browser page translation where my sheet says `translated = Y`.
 > 3. I did not discuss any site, label or definition with the other auditor before both sheets were handed in.
-> 4. I followed this protocol, including the click limit and the time cap, and I noted every deviation in the sheet.
-> 5. I have no role in building the method being tested, and no conflict of interest with the organisations audited, other than: ______.
+> 4. I followed this protocol, including the time cap, and I noted every deviation in the sheet.
+> 5. I kept the bundle private, did not upload or share it, and deleted it after handing in.
+> 6. I have no role in building the method being tested, and no conflict of interest with the organisations audited, other than: ______.
 >
-> Network country: ______. Signature: ______________________ Date: ____________
+> Signature: ______________________ Date: ____________
 
 ## Appendix A: search terms (aids, not definitions)
 
