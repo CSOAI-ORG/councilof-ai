@@ -267,7 +267,7 @@ export default function Traction() {
           </div>
         </div>
       </div>
-      <p className="mt-5 max-w-4xl leading-7 text-slate-700">Evidence and corrections follow the published method. Council accepts no payment from organisations it ranks. See our <Link href="/independence/" className="text-emerald-800 underline">independence and conflicts statement</Link>.</p>
+      <p className="mt-5 max-w-4xl leading-7 text-slate-700">Evidence and corrections follow the published method. Council publishes measurements, not rankings. Funding sources and conflicts of interest, including what is not yet published, are set out in our <Link href="/independence/" className="text-emerald-800 underline">independence and conflicts statement</Link>.</p>
     </section>
 
     <section id="commercial-evidence" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-12">
