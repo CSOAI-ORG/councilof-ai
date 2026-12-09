@@ -47,29 +47,29 @@ const STEPS: StepConfig[] = [
   },
   {
     id: "bench",
-    title: "AIR-Bench sweep",
+    title: "Board totals",
     narration:
-      "Deterministic measurements across the GSPC instrument. Counts are pulled from the public HF ledger snapshot every 6 hours.",
-    dataType: "mixed",
-    verifyHref: "https://huggingface.co/spaces/csoai/csoai-measurement-ledger",
-    verifyLabel: "Open HF Space ledger",
+      "The board's own counts, read live from GET /api/gspc when this step loads: axes, axes with a run behind them, model comparisons, fact runs and rows. Every count is derived from the axis array, never typed.",
+    dataType: "real",
+    verifyHref: "/api/gspc",
+    verifyLabel: "Read the board",
     globeCommand: { cmd: "flyTo", lng: -122.4, lat: 37.8, height: 2200000, duration: 1.8 },
   },
   {
     id: "passport",
-    title: "Signed passport record",
+    title: "Signed card index",
     narration:
-      "Every tour visitor can request a live Ed25519-signed record. Nothing is minted. The signature is verifiable offline with the published public key.",
+      "Every published measurement card is listed in a signed index. The Ed25519 signature checks offline against the key in csoai.org's DID document. Nothing is minted.",
     dataType: "real",
-    verifyHref: "/api",
-    verifyLabel: "Inspect signing endpoint",
+    verifyHref: "/signed/card_index.json",
+    verifyLabel: "Open the signed index",
     globeCommand: { cmd: "flyTo", lng: -0.12, lat: 51.5, height: 1200000, duration: 1.8 },
   },
   {
     id: "close",
     title: "Every number is signed",
     narration:
-      "You just saw real provision counts from a watched corpus, a signed drift report, and a live mint endpoint. Nothing was faked. Verify anything.",
+      "You just saw real provision counts from a watched corpus, a signed drift report, the board's live totals and its signed card index. Nothing was faked. Verify anything.",
     dataType: "real",
     verifyHref: "/instrument",
     verifyLabel: "Explore the instrument",
@@ -80,8 +80,10 @@ const STEPS: StepConfig[] = [
 // ── Data sources ──
 const CORPUS_STATE_URL = "https://raw.githubusercontent.com/CSOAI-ORG/corpus-watch/main/corpus_state.json";
 const LOCAL_CORPUS_URL = "/corpus-watch/status.json";
-const HF_LEDGER_URL = "https://csoai-csoai-measurement-ledger.hf.space/snapshot.json";
-const PASSPORT_URL = "/api";
+// Board totals come from the board itself. (Was an HF Space snapshot, which no longer answers.)
+const BOARD_URL = "/api/gspc";
+// The signed card index is the public, offline-verifiable signing evidence. (Was "/api", which 404s.)
+const PASSPORT_URL = "/signed/card_index.json";
 
 export default function CouncilTour() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -134,14 +136,20 @@ export default function CouncilTour() {
         out.driftEvents = 0;
       }
 
-      // 3. HF ledger snapshot (may be behind auth or rate-limited)
+      // 3. Board totals, read live. Only counts the payload carries are shown; none are typed here.
       try {
-        const r = await fetch(HF_LEDGER_URL, { cache: "no-store" });
+        const r = await fetch(BOARD_URL, { cache: "no-store" });
         if (r.ok) {
-          const j = await r.json();
-          out.benchCounts = j.counts || j.subjects || null;
+          const t = (await r.json())?.totals || {};
+          const pick: Record<string, number> = {};
+          for (const [label, key] of [["axes", "axes"], ["measured", "measured_axes"], ["model comparisons", "comparison_axes"],
+                                      ["separated", "separated_leads"], ["fact runs", "fact_runs"], ["rows", "items"]] as const) {
+            if (typeof t[key] === "number") pick[label] = t[key];
+          }
+          out.benchCounts = Object.keys(pick).length ? pick : null;
+          if (!out.benchCounts) out.benchError = "the board answered without totals";
         } else {
-          out.benchError = "HF Space returned " + r.status;
+          out.benchError = "the board returned " + r.status;
         }
       } catch (e: unknown) {
         out.benchError = e instanceof Error ? e.message : "Network error";
@@ -150,7 +158,12 @@ export default function CouncilTour() {
       // 4. Passport signing endpoint (HEAD check)
       try {
         const r = await fetch(PASSPORT_URL, { method: "HEAD", cache: "no-store" });
-        out.passport = { minted: r.ok, ts: new Date().toISOString(), sig: "" };
+        if (r.ok) {
+          out.passport = { minted: true, ts: new Date().toISOString(), sig: "" };
+        } else {
+          out.passportError = "HTTP " + r.status;
+          out.passport = null;
+        }
       } catch (e: unknown) {
         out.passportError = e instanceof Error ? e.message : "Unreachable";
         out.passport = null;
@@ -258,10 +271,10 @@ export default function CouncilTour() {
           <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-4">
             <div className="flex items-center gap-2">
               <SimBadge />
-              <span className="text-xs text-amber-300/70">HF Space snapshot</span>
+              <span className="text-xs text-amber-300/70">Board totals</span>
             </div>
-            <p className="mt-2 text-sm text-amber-100/80">Ledger endpoint currently unreachable: {data.benchError}</p>
-            <p className="mt-1 text-xs text-amber-200/60">Counts will appear when the Space is live. No placeholder numbers are shown.</p>
+            <p className="mt-2 text-sm text-amber-100/80">Board not readable right now: {data.benchError}</p>
+            <p className="mt-1 text-xs text-amber-200/60">No placeholder numbers are shown.</p>
           </div>
         );
       }
@@ -270,7 +283,7 @@ export default function CouncilTour() {
           <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4">
             <div className="flex items-center gap-2">
               <RealBadge />
-              <span className="text-xs text-emerald-300/70">HF ledger snapshot</span>
+              <span className="text-xs text-emerald-300/70">GET /api/gspc · totals</span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {Object.entries(data.benchCounts).map(([k, v]) => (
@@ -285,7 +298,7 @@ export default function CouncilTour() {
       }
       return (
         <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4">
-          <div className="flex items-center gap-2"><RealBadge /><span className="text-xs text-emerald-300/70">Loading ledger…</span></div>
+          <div className="flex items-center gap-2"><RealBadge /><span className="text-xs text-emerald-300/70">Reading the board…</span></div>
           <div className="mt-2 h-8 w-32 animate-pulse rounded bg-emerald-400/10" />
         </div>
       );
@@ -296,10 +309,10 @@ export default function CouncilTour() {
           <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-4">
             <div className="flex items-center gap-2">
               <SimBadge />
-              <span className="text-xs text-amber-300/70">Mint endpoint</span>
+              <span className="text-xs text-amber-300/70">Signed card index</span>
             </div>
-            <p className="mt-2 text-sm text-amber-100/80">Endpoint status: {data.passportError}</p>
-            <p className="mt-1 text-xs text-amber-200/60">The live mint is available when the Layer 0 API is reachable.</p>
+            <p className="mt-2 text-sm text-amber-100/80">Index not reachable right now: {data.passportError}</p>
+            <p className="mt-1 text-xs text-amber-200/60">Nothing is shown as signed until the index answers.</p>
           </div>
         );
       }
@@ -308,10 +321,10 @@ export default function CouncilTour() {
           <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4">
             <div className="flex items-center gap-2">
               <RealBadge />
-              <span className="text-xs text-emerald-300/70">Ed25519 signed record</span>
+              <span className="text-xs text-emerald-300/70">/signed/card_index.json</span>
             </div>
             <div className="mt-2 font-mono text-xs text-emerald-100">
-              Status: <span className="font-bold text-emerald-50">{data.passport.minted ? "Reachable" : "Checked"}</span>
+              Status: <span className="font-bold text-emerald-50">Reachable</span> · verify against csoai.org/.well-known/did.json
             </div>
             <div className="mt-1 font-mono text-[10px] text-emerald-400/40">Last probe: {data.passport.ts}</div>
           </div>
