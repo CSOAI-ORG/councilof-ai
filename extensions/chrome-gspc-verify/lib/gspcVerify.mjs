@@ -24,6 +24,8 @@
  */
 import { verifyCard, detectFamily, PINNED_ANCHORS, CARD_ATTESTATION_KID } from "./cardVerify.mjs";
 
+import { verifyPublicRoot } from "./publicRootVerify.mjs";
+
 export const ORIGIN = "https://councilof.ai";
 export const STATES = Object.freeze({ VALID: "VALID", INVALID: "INVALID", UNCHECKABLE: "UNCHECKABLE" });
 
@@ -240,56 +242,90 @@ export async function merkleRootFromProof(leafHex, index, proof) {
 }
 
 /**
- * Ask whether `sha` is a leaf of the last published root. Three states, mirroring the
- * MCP `verify_inclusion` tool: an inclusion is VALID, a not_found is INVALID ("not a
- * leaf"), anything else is UNCHECKABLE. When the server returns a proof, the merkle path
- * is recomputed locally and must reproduce the root it names — a proof that does not
- * is INVALID even though the server said "inclusion".
- *
- * `fetchJson(url)` is injected so the popup and the content script can route it
- * through the background worker. It must resolve to { status, body } and never throw.
+ * Legacy public-card tree, not the RFC 9162 measurement-capsule batch tree.
+ * Authenticate the independently retrieved signed root before claiming membership
+ * or absence. A root supplied by a proof response alone is never a trust anchor.
+ * If publication changes between the two reads, report UNCHECKABLE.
  */
 export async function checkInclusion(sha, fetchJson) {
   if (typeof sha !== "string" || !HEX64.test(sha)) {
     return { state: STATES.UNCHECKABLE, reason: "No 64-hex id to look up." };
   }
-  const url = `${ORIGIN}/api/proof?sha=${sha}`;
-  let res;
+  const url = ORIGIN + "/api/proof?sha=" + sha;
+  const result = (state, reason, extra = {}) => ({ state, reason, url, ...extra });
+  let res, rootRes;
   try {
     res = await fetchJson(url);
-  } catch (e) {
-    return { state: STATES.UNCHECKABLE, reason: `GET /api/proof could not be reached: ${e?.message ?? e}.`, url };
+    if (!isObj(res?.body)) return result(STATES.UNCHECKABLE, "Proof response unavailable or not JSON.");
+    if (!(res.status === 200 && res.body.kind === "inclusion") &&
+        !(res.status === 404 && res.body.error === "not_found")) {
+      return result(STATES.UNCHECKABLE, "Proof endpoint did not return a usable inclusion or absence response.");
+    }
+    rootRes = await fetchJson(ORIGIN + "/root.json");
+  } catch {
+    return result(STATES.UNCHECKABLE, "Proof or independently fetched root unavailable.");
   }
-  const d = res?.body;
-  if (!d || typeof d !== "object") {
-    return { state: STATES.UNCHECKABLE, reason: `GET /api/proof returned HTTP ${res?.status ?? "?"} with no JSON body.`, url };
+  const root = rootRes?.body;
+  if (rootRes?.status !== 200 || !isObj(root) ||
+      root.kind !== "csoai.public-root/v1" ||
+      root.schema !== ORIGIN + "/schema/public-root-v1.json" ||
+      root.did_intended !== "did:web:csoai.org#board-attestation-1" ||
+      !Number.isSafeInteger(root.card_count) || root.card_count < 0 || root.card_count > 10000 ||
+      typeof root.as_of !== "string" || !Number.isFinite(Date.parse(root.as_of)) ||
+      !Array.isArray(root.card_sha256) || root.card_sha256.length > 10000) {
+    return result(STATES.UNCHECKABLE, "No supported bounded signed public-root envelope.");
   }
-  if (d.kind === "inclusion" && Array.isArray(d.proof) && typeof d.merkle_root === "string" && Number.isInteger(d.index)) {
-    // The root's tree duplicates an odd node rather than promoting it, so it is
-    // collidable in the CVE-2012-2459 sense: a leaf set with duplicated tail entries
-    // recomputes to the SAME merkle_root (demonstrated on the live 140-leaf root
-    // 2026-09-04 — 144 leaves, identical root). Recomputing the path is therefore not
-    // sufficient on its own; the signed card_count is what bounds the tree. A leaf
-    // sitting at or past that bound is in the duplicated region and was never signed.
-    if (Number.isInteger(d.card_count) && d.index >= d.card_count) {
-      return { state: STATES.INVALID, reason: `The proof places this card at leaf ${d.index}, but the signed root commits to only ${d.card_count} cards. A path into the duplicated tail recomputes to the same root without having been signed.`, url, merkle_root: d.merkle_root, as_of: d.as_of ?? null, index: d.index };
-    }
-    if (d.index < 0) {
-      return { state: STATES.INVALID, reason: `The proof names a negative leaf index (${d.index}).`, url, merkle_root: d.merkle_root, as_of: d.as_of ?? null };
-    }
-    if (!Number.isInteger(d.card_count)) {
-      return { state: STATES.UNCHECKABLE, reason: `The proof recomputes, but /api/proof did not return card_count, so the tree size is unbounded and a duplicated-tail leaf cannot be ruled out. Ask for card_count.`, url, merkle_root: d.merkle_root, as_of: d.as_of ?? null, index: d.index };
-    }
-    const recomputed = await merkleRootFromProof(sha, d.index, d.proof);
-    if (recomputed !== d.merkle_root) {
-      return { state: STATES.INVALID, reason: `The server returned a proof, but recomputing it locally gives ${recomputed.slice(0, 16)}…, not the root it names (${d.merkle_root.slice(0, 16)}…).`, url, merkle_root: d.merkle_root, as_of: d.as_of ?? null };
-    }
-    return { state: STATES.VALID, reason: `Leaf ${d.index} of the root published ${d.as_of ?? "(as_of absent)"}; the ${d.proof.length}-step path recomputes to ${d.merkle_root.slice(0, 16)}… locally.`, url, merkle_root: d.merkle_root, as_of: d.as_of ?? null, index: d.index };
+  const leaves = root.card_sha256;
+  if (new Set(leaves).size !== leaves.length) {
+    return result(STATES.UNCHECKABLE, "Duplicate public-card identities; unique position cannot be established.");
   }
+  let verdict;
+  try { verdict = await verifyPublicRoot(root); }
+  catch { return result(STATES.UNCHECKABLE, "The shared root verifier could not complete."); }
+  if (verdict.state !== STATES.VALID) {
+    return result(verdict.state === STATES.INVALID ? STATES.INVALID : STATES.UNCHECKABLE,
+      "Independent public-root verification: " + verdict.state + ". " + verdict.reasons.join(", "));
+  }
+  const d = res.body;
+  const extra = { merkle_root: root.merkle_root, as_of: root.as_of, root_signature: "VALID", signed_card_count: root.card_count };
   if (d.error === "not_found") {
-    return { state: STATES.INVALID, reason: `Not a leaf of the last published root${d.as_of ? ` (${d.as_of})` : ""}. ${d.reason ?? ""} That root binds the public-root card set, not every signed measurement card; a measurement card is anchored by its pinned signing key above.`.trim(), url, merkle_root: d.merkle_root ?? null, as_of: d.as_of ?? null };
+    if (leaves.includes(sha)) return result(STATES.UNCHECKABLE, "Proof unavailable, but the independently verified root contains this identity.", extra);
+    return result(STATES.INVALID, "Not a leaf of the independently verified published root. This is not a signature verdict for the requested card.", extra);
   }
-  return { state: STATES.UNCHECKABLE, reason: `Unexpected /api/proof body (HTTP ${res.status}): ${d.reason ?? d.error ?? "no reason given"}.`, url };
+  if (typeof d.card_count !== "number" || !Number.isSafeInteger(d.card_count)) {
+    return result(STATES.UNCHECKABLE, "The proof has no safe card_count; its tree size is unbounded.", extra);
+  }
+  if (d.merkle_root !== root.merkle_root || d.as_of !== root.as_of) {
+    return result(STATES.UNCHECKABLE, "Proof and signed root refer to different snapshots; retry without assuming invalidity.", extra);
+  }
+  if (!Number.isSafeInteger(d.index) || d.index < 0 || d.index >= root.card_count) {
+    return result(STATES.INVALID, "The proof index is outside the independently signed root count.", extra);
+  }
+  if (d.card_count !== root.card_count || d.sha256 !== sha || leaves[d.index] !== sha) {
+    return result(STATES.INVALID, "Proof identity, index or count disagrees with the independently signed root.", extra);
+  }
+  if (!Array.isArray(d.proof) || d.proof.length !== Math.ceil(Math.log2(root.card_count)) || d.proof.some(h => typeof h !== "string" || !HEX64.test(h))) {
+    return result(STATES.INVALID, "Malformed Merkle proof.", extra);
+  }
+  let width = root.card_count, index = d.index, node = sha, used = 0;
+  try {
+    while (width > 1) {
+      if (used >= d.proof.length) return result(STATES.INVALID, "Merkle path is truncated.", extra);
+      const sibling = d.proof[used++];
+      if (index % 2 === 0 && index + 1 === width && sibling !== node) {
+        return result(STATES.INVALID, "Odd-tail proof does not pair the final node with itself.", extra);
+      }
+      node = await merkleRootFromProof(node, index, [sibling]);
+      index = Math.floor(index / 2);
+      width = Math.ceil(width / 2);
+    }
+  } catch {
+    return result(STATES.UNCHECKABLE, "Merkle hashing could not complete.", extra);
+  }
+  if (used !== d.proof.length || node !== root.merkle_root) {
+    return result(STATES.INVALID, "Merkle path does not reproduce the independently signed root with its exact size.", extra);
+  }
+  return result(STATES.VALID, "Leaf " + d.index + " of " + root.card_count + " in the signed root published " + root.as_of + "; Ed25519, complete leaf list, count, position and " + used + "-step path verified locally. Publication age is not proof of current applicability.", { ...extra, index: d.index });
 }
 
 /** Which sha to look up for inclusion: the verified id, or a public-root wrapper's card.sha256. */
