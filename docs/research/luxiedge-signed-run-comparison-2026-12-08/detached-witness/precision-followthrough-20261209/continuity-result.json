@@ -1,0 +1,225 @@
+{
+  "authority": "NONE",
+  "capsule_count": 10629,
+  "corrections_api_readback": {
+    "canonical_body_sha256": "5cd2f75a50c5396076e7eb09bd999e094b1f898fa3f76cf2512a15c660227574",
+    "checked_at_reported": "2026-12-09T02:53:26.061Z",
+    "entries": 97,
+    "response_sha256": "35ae35605e8919a1db4270e6d28214ff1bac4e8d23ca0180c47dc6e87f137351",
+    "scope": "Detached signature covers the canonical ledger body, not proof that every correction is resolved; no append-only guarantee.",
+    "signature_verified_against_documented_public_key": true,
+    "source": "https://councilof.ai/api/corrections"
+  },
+  "distinct_capsule_roots": 1,
+  "graph": {
+    "edges": [
+      {
+        "from": "index:2026-12-05",
+        "relation": "COMMITS_TO",
+        "to": "root:3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1"
+      },
+      {
+        "from": "index:2026-12-06",
+        "relation": "COMMITS_TO",
+        "to": "root:3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1"
+      },
+      {
+        "from": "index:2026-12-07",
+        "relation": "COMMITS_TO",
+        "to": "root:3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "COMMITS_TO",
+        "to": "root:3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1"
+      },
+      {
+        "from": "index:2026-12-06",
+        "relation": "PREDECESSOR",
+        "to": "index:2026-12-05"
+      },
+      {
+        "from": "index:2026-12-07",
+        "relation": "PREDECESSOR",
+        "to": "index:2026-12-06"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "PREDECESSOR",
+        "to": "index:2026-12-07"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "DECLARES_NOT_UPDATED",
+        "to": "review:claim_watch"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "DECLARES_NOT_UPDATED",
+        "to": "review:cross_ledger"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "DECLARES_NOT_UPDATED",
+        "to": "review:public_signals"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "DECLARES_NOT_UPDATED",
+        "to": "review:self_parity"
+      },
+      {
+        "from": "index:2026-12-08",
+        "relation": "DECLARES_NOT_UPDATED",
+        "to": "review:tool_drift"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "index:2026-12-05",
+        "kind": "SIGNED_HISTORICAL_INDEX",
+        "root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+        "sequence": 41,
+        "signature_file_sha256": "609582ff0ff6289f146530df8a833b19aa20b5f7d26e7ba73c0e8947693a1a6c",
+        "source_sha256": "40724b682af9b8f052e60ba60c6630e7cb052b24c4acebaef5a6fbf3ba8a4d6d"
+      },
+      {
+        "id": "index:2026-12-06",
+        "kind": "SIGNED_HISTORICAL_INDEX",
+        "root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+        "sequence": 42,
+        "signature_file_sha256": "60c08e16adf6aa508ae193612717aba478329fe588fb95de7f7d0d6578fb1925",
+        "source_sha256": "14a566f24c3705a198aee610164fad6bece0aee2a085bc179078cb0bf2a9e3a2"
+      },
+      {
+        "id": "index:2026-12-07",
+        "kind": "SIGNED_HISTORICAL_INDEX",
+        "root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+        "sequence": 43,
+        "signature_file_sha256": "5506abe68d9a0645a19d1f4100615acddc71941a3ca6587e6062afa441248c79",
+        "source_sha256": "16003363a461ae9a94fa797d10d0d33bf87d060d1372825fb82212d66f832fbc"
+      },
+      {
+        "id": "index:2026-12-08",
+        "kind": "SIGNED_HISTORICAL_INDEX",
+        "root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+        "sequence": 44,
+        "signature_file_sha256": "66bd635d3110592f4d5a82b9c4343d56956e96c26d5ffc10bae61f310549abb5",
+        "source_sha256": "d5946b8e14aaa16b527e5e11a6ac528c8ea2752d77f3a1f0fd8cd7a02a3df14c"
+      },
+      {
+        "id": "root:3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+        "kind": "CAPSULE_ROOT"
+      },
+      {
+        "adapter": "claim_watch",
+        "age_days_at_index": 44,
+        "authority": "NONE",
+        "id": "review:claim_watch",
+        "kind": "DERIVED_RECHECK",
+        "last_good_date": "2026-10-25",
+        "review": "RECHECK_REQUIRED",
+        "state": "NOT_UPDATED"
+      },
+      {
+        "adapter": "cross_ledger",
+        "age_days_at_index": 44,
+        "authority": "NONE",
+        "id": "review:cross_ledger",
+        "kind": "DERIVED_RECHECK",
+        "last_good_date": "2026-10-25",
+        "review": "RECHECK_REQUIRED",
+        "state": "NOT_UPDATED"
+      },
+      {
+        "adapter": "public_signals",
+        "age_days_at_index": 44,
+        "authority": "NONE",
+        "id": "review:public_signals",
+        "kind": "DERIVED_RECHECK",
+        "last_good_date": "2026-10-25",
+        "review": "RECHECK_REQUIRED",
+        "state": "NOT_UPDATED"
+      },
+      {
+        "adapter": "self_parity",
+        "age_days_at_index": 44,
+        "authority": "NONE",
+        "id": "review:self_parity",
+        "kind": "DERIVED_RECHECK",
+        "last_good_date": "2026-10-25",
+        "review": "RECHECK_REQUIRED",
+        "state": "NOT_UPDATED"
+      },
+      {
+        "adapter": "tool_drift",
+        "age_days_at_index": 45,
+        "authority": "NONE",
+        "id": "review:tool_drift",
+        "kind": "DERIVED_RECHECK",
+        "last_good_date": "2026-10-24",
+        "review": "RECHECK_REQUIRED",
+        "state": "NOT_UPDATED"
+      }
+    ]
+  },
+  "hf_revision": "908d9c6ae2630d8cbc4bbcc687beb56e9d78e19a",
+  "historical_indexes_verified": 4,
+  "last_index_date": "2026-12-08",
+  "legacy_count_candidate": {
+    "action": "derive count at presentation boundary and retain historical bytes; owner review before public correction",
+    "authority": "NONE",
+    "canonical_ledger_unchanged": true,
+    "declared_total": 9,
+    "kind": "CANDIDATE_ONLY",
+    "recommended_display_total": 10,
+    "recomputed_distinct_entries": 10,
+    "source_sha256": "de9720a5119280a7d5619636db2c166efa13309e999a745c8566a93f87adf835",
+    "source_url": "https://councilof.ai/interop/corrections-feed.json"
+  },
+  "limits": "No new GSPC measurements, current key revocation check, independent operator or correction admission. Graph branch labels are observed pending states, not physical fingerprints.",
+  "predecessor_links_verified": 3,
+  "schema": "csoai.research.continuity-and-correction-readback/0.1",
+  "stale_sources": [
+    {
+      "adapter": "claim_watch",
+      "age_days_at_index": 44,
+      "authority": "NONE",
+      "last_good_date": "2026-10-25",
+      "review": "RECHECK_REQUIRED",
+      "state": "NOT_UPDATED"
+    },
+    {
+      "adapter": "cross_ledger",
+      "age_days_at_index": 44,
+      "authority": "NONE",
+      "last_good_date": "2026-10-25",
+      "review": "RECHECK_REQUIRED",
+      "state": "NOT_UPDATED"
+    },
+    {
+      "adapter": "public_signals",
+      "age_days_at_index": 44,
+      "authority": "NONE",
+      "last_good_date": "2026-10-25",
+      "review": "RECHECK_REQUIRED",
+      "state": "NOT_UPDATED"
+    },
+    {
+      "adapter": "self_parity",
+      "age_days_at_index": 44,
+      "authority": "NONE",
+      "last_good_date": "2026-10-25",
+      "review": "RECHECK_REQUIRED",
+      "state": "NOT_UPDATED"
+    },
+    {
+      "adapter": "tool_drift",
+      "age_days_at_index": 45,
+      "authority": "NONE",
+      "last_good_date": "2026-10-24",
+      "review": "RECHECK_REQUIRED",
+      "state": "NOT_UPDATED"
+    }
+  ]
+}
