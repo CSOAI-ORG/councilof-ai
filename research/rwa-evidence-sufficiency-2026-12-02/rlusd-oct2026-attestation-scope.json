@@ -1,0 +1,57 @@
+{
+  "schema": "csoai.rlusd-reserve-report-source-scope/0.1",
+  "source_type": "PUBLIC_ISSUER_HOSTED_ACCOUNTANT_REPORT",
+  "publisher": "Ripple (official transparency website linking to report)",
+  "authoritative_financial_issuer_as_described": "Standard Custody & Trust Company LLC d/b/a Ripple Custody & Trust Co.",
+  "url": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf",
+  "bytes": 662780,
+  "sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+  "pdf_pages": 6,
+  "source_report_period": "2026-10",
+  "issued_date": "2026-11-23",
+  "report_observed_on": "2026-12-02",
+  "accountancy_kind": "INDEPENDENT_ACCOUNTANTS_REPORT_OF_MANAGEMENT_ASSERTION_AT_REPORT_DATES",
+  "authenticated_accountant_digital_signature": "NOT_INDEPENDENTLY_VERIFIED",
+  "reporting_time": "17:00 America/New_York",
+  "network_scope": "AGGREGATE_APPROVED_CHAINS_NOT_SINGLE_XRPL",
+  "token_identity": "RLUSD",
+  "token_reference_usd": "1.00",
+  "report_dates": [
+    {
+      "date": "2026-10-13",
+      "unit_total": "2395845163",
+      "reserve_usd": "2524280492",
+      "assets": {
+        "us_treasury_bills": "1651839310",
+        "government_money_market_funds": "536849429",
+        "cash_usd_deposits": "335591753"
+      },
+      "frozen_units_included": "304308"
+    },
+    {
+      "date": "2026-10-30",
+      "unit_total": "2431297558",
+      "reserve_usd": "2563810766",
+      "assets": {
+        "us_treasury_bills": "1791207637",
+        "government_money_market_funds": "379268055",
+        "cash_usd_deposits": "393335074"
+      },
+      "frozen_units_included": "40845373"
+    }
+  ],
+  "transcription_provenance": {
+    "summary_numbers": "PAGE_5_TEXT_LAYER_READBACK",
+    "composition_numbers": "PAGE_6_VISUAL_INSPECTION_AND_MANUAL_TRANSCRIPTION",
+    "verified_by_independent_firm_this_run": false,
+    "note": "The PDF says independent accountant examined management assertions. The Council has not authenticated accountant cryptographic signature, bank holdings or reserve reconciliation."
+  },
+  "scope_limits": [
+    "Totals cover approved blockchain networks, not just XRPL issuer AccountRoot.",
+    "Report observation dates are 13 and 30 October 2026; issued 23 November, not 2 December.",
+    "Reserves at a reporting date do not establish every holder's legal redemption right or current account balances.",
+    "Issuer-published PDF authenticity and CPA credentials were not independently authenticated by this experiment.",
+    "Frozen units are included in outstanding units, do not subtract them to improve coverage.",
+    "This protocol is a human-reviewed transcription, not an independent accountant's audit or machine-extraction benchmark."
+  ]
+}
