@@ -79,6 +79,16 @@ def _tol(pub):
     return max(TOL, 0.5 * 10 ** -places) if places <= 6 else TOL
 
 
+def _sample_mean(scores, sample_ids):
+    """-> (mean, n_samples). n_samples is None when no sample_id repeats (flat mean, unchanged behaviour)."""
+    if len(sample_ids) != len(scores) or any(s is None for s in sample_ids) or len(set(sample_ids)) == len(sample_ids):
+        return sum(scores) / len(scores), None
+    per = collections.defaultdict(list)
+    for s, x in zip(sample_ids, scores):
+        per[s].append(x)
+    return sum(sum(v) / len(v) for v in per.values()) / len(per), len(per)
+
+
 def recompute(record, sidecar_lines):
     """-> (state, per_result list). Pure.
 
@@ -86,10 +96,17 @@ def recompute(record, sidecar_lines):
     the same evaluation_result_id, (3) the published sample count, where stated (score_details.uncertainty.num_samples),
     equals the number of per-item rows, and (4) the metric is a continuous or binary score. The per-item mean is put on
     the published scale when the metric declares max_score 100 and every per-item score lies in [0, 1]. Agreement is
-    within half a unit of the published value's last decimal place. Anything else is UNCHECKABLE, never a pass."""
+    within half a unit of the published value's last decimal place. Anything else is UNCHECKABLE, never a pass.
+
+    Repeated samples (several rows with the same sample_id, e.g. inspect_ai epochs) are reduced first: the mean score
+    per sample_id, then the mean over samples. This is inspect_ai's default epochs reducer ("mean"). Without it, a sample
+    whose epochs partly errored (rows missing) is under-weighted against complete samples, and the flat row mean drifts
+    from the published value (EEE store at 7a8d7be: 4 Epoch AI records). Rows without a sample_id keep the flat mean."""
     by_id = collections.defaultdict(list)
+    sid_by_id = collections.defaultdict(list)
     for r in sidecar_lines:
         by_id[r.get("evaluation_result_id")].append((r.get("evaluation") or {}).get("score"))
+        sid_by_id[r.get("evaluation_result_id")].append(r.get("sample_id"))
     out = []
     for er in record.get("evaluation_results") or []:
         rid = er.get("evaluation_result_id")
@@ -109,7 +126,7 @@ def recompute(record, sidecar_lines):
         n_pub = (sd.get("uncertainty") or {}).get("num_samples")
         if isinstance(n_pub, int) and n_pub != len(scores):
             unc(f"published sample count {n_pub} differs from {len(scores)} per-item rows"); continue
-        mean = sum(scores) / len(scores)
+        mean, n_samples = _sample_mean(scores, sid_by_id.get(rid) or [])
         scale = 1
         if mc.get("max_score") in (100, 100.0) and all(0 <= x <= 1 for x in scores):
             scale = 100
@@ -119,6 +136,8 @@ def recompute(record, sidecar_lines):
         out.append({"result_id_sha256": rid_h, "state": "MATCH" if ok else "MISMATCH",
                     "published": repr(float(pub)), "recomputed": "%.12f" % val, "scale": scale, "n_items": len(scores),
                     "abs_diff": "%.3e" % abs(val - pub), "tolerance": "%.1e" % tol})
+        if n_samples is not None:
+            out[-1].update(reducer="mean per sample_id, then mean over samples", n_samples=n_samples)
     states = {o["state"] for o in out}
     if "MISMATCH" in states:
         return "MISMATCH", out

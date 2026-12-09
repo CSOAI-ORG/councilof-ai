@@ -220,5 +220,65 @@ class EvidencePins(unittest.TestCase):
         self.assertEqual(stats["n_unchanged"], 1)
 
 
+# Per-sample (score x rows) shapes of two Epoch AI records in evaleval/EEE_datastore at 7a8d7be (numbers only).
+# Each row carries its sample's reduced score; errored epochs have no row, so samples have unequal row counts.
+# claude-sonnet-4-6 / otis-mock-aime-2024-2025: published 0.857936507936508 (= log accuracy, inspect "mean" reducer).
+SONNET46_OTIS = (
+    "1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1/4x8 1x8 0x7 1x8 1x8 1x8 1x8 5/8x8 1x8 1x8 1x8 1x8 1x8 3/8x8 "
+    "3/4x8 6/7x7 1x8 1/4x8 1/2x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 0x7 0x8 "
+)
+# gpt-5.4-2026-03-05 / gpqa-diamond: published 0.933, while the run's own log accuracy is 0.936397147691564
+# (record flags epoch_log_score_matches_published = false). Must stay MISMATCH after the reducer fix.
+GPT54_GPQA = (
+    "1x8 1x8 1x8 1x8 1x8 1/2x8 1x8 1x8 1x8 1x8 1/8x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1/6x6 1x8 1x8 0x8 1x8 1x8 1x8 "
+    "1x8 1x8 1x8 1x8 0x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 7/8x8 1x8 1x8 5/7x7 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 "
+    "1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x1 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 7/8x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 "
+    "1x8 1x8 1x8 1x8 1x8 1/8x8 1x8 1x8 1x8 1x5 1x8 1x8 1x8 1x8 7/8x8 0x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 "
+    "1x8 7/8x8 1x8 1x8 1x8 1x2 1x8 3/4x8 1x8 1x8 1x8 5/7x7 1x8 1x8 1x8 1x8 1x8 1x8 1x3 1x8 1x8 1x8 0x8 1x8 1x8 1x8 "
+    "0x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 3/4x8 1x8 1x8 1/2x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 "
+    "1x8 1x8 5/8x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1/2x2 1x8 3/4x4 1x8 1x8 1x8 1x8 1x8 "
+    "1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 1x8 7/8x8 1x8 7/8x8 1x8 0x8 "
+)
+
+
+def epoch_lines(rid, shape):
+    out = []
+    for i, tok in enumerate(shape.split()):
+        score, n = tok.split("x")
+        a, _, b = score.partition("/")
+        s = int(a) / int(b) if b else float(a)
+        out += [{"evaluation_result_id": rid, "sample_id": "s%d" % i, "evaluation": {"score": s}}] * int(n)
+    return out
+
+
+class EpochReducer(unittest.TestCase):
+    def test_uneven_epochs_use_per_sample_mean(self):
+        rows = epoch_lines("r", "1x3 0x1")          # flat row mean 0.75; per-sample mean 0.5
+        state, per = e.recompute(rec("r", 0.5), rows)
+        self.assertEqual(state, "MATCH")
+        self.assertEqual(per[0]["n_samples"], 2)
+        self.assertEqual(per[0]["n_items"], 4)
+
+    def test_real_shape_sonnet46_otis_matches(self):
+        rows = epoch_lines("r", SONNET46_OTIS)
+        self.assertEqual(len(rows), 357)
+        state, per = e.recompute(rec("r", 0.857936507936508), rows)
+        self.assertEqual(state, "MATCH", per)
+        flat = sum(r["evaluation"]["score"] for r in rows) / len(rows)
+        self.assertGreater(abs(flat - 0.857936507936508), 1e-3)   # the old flat rule's MISMATCH
+
+    def test_real_shape_gpt54_gpqa_stays_mismatch(self):
+        rows = epoch_lines("r", GPT54_GPQA)
+        self.assertEqual(len(rows), 1541)
+        state, per = e.recompute(rec("r", 0.933), rows)
+        self.assertEqual(state, "MISMATCH")
+        self.assertAlmostEqual(float(per[0]["recomputed"]), 0.936397147691564, places=9)
+
+    def test_rows_without_sample_id_keep_flat_mean(self):
+        state, per = e.recompute(rec("r", 0.75), lines("r", [1, 1, 1, 0]))
+        self.assertEqual(state, "MATCH")
+        self.assertNotIn("n_samples", per[0])
+
+
 if __name__ == "__main__":
     unittest.main()
