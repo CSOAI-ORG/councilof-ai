@@ -132,6 +132,40 @@
     "c79034f8eb5e79924077a6a18530cd6033547230f373d0340d2ceeae0b09ae62"
    ],
    "root": "be5ef0eec54cd416b2c6b2d673ab95e41027289bd138819dfe04611d61872852"
+  },
+  {
+   "id": "N7-size-shift-same-index",
+   "expected": {
+    "state": "reject",
+    "rule": "tree-size-from-signed-record"
+   },
+   "why": "the V2 audit path presented with tree size 8; RFC 9162 section 2.1.3.2 accepts it at sizes 5, 6, 7 and 8, and it is rejected because the size is not the signed n_capsules",
+   "audit_path": {
+    "leaf_index": 2,
+    "tree_size": 8,
+    "leaf": "97e3e57263664c1f980664c73da0aad987daf292552b5d9f0e87b594d2dcde8a",
+    "path": [
+     "ec8bb44e799ff3af50b4e5fb250f5090689b7e30d54a44ff92378e45607624d9",
+     "015d548669d37c398fa2c86502caa5edf42fde88c502e2df194feb3b3634128f",
+     "2726cbfb4f5551190f1c834055f1db56334cfe62ed55db73c4dee7233dbbafcb"
+    ]
+   }
+  },
+  {
+   "id": "N8-size-shift-other-index",
+   "expected": {
+    "state": "reject",
+    "rule": "tree-size-from-signed-record"
+   },
+   "why": "the audit path of leaf index 4 of 5 presented as leaf index 2 of 3; the same entry, path and root verify, and it is rejected because the size is not the signed n_capsules",
+   "audit_path": {
+    "leaf_index": 2,
+    "tree_size": 3,
+    "leaf": "c79034f8eb5e79924077a6a18530cd6033547230f373d0340d2ceeae0b09ae62",
+    "path": [
+     "659059f28794ff299f9d0b54011d7e63968983d08be8be40bbc48f47a42d3a56"
+    ]
+   }
   }
  ]
 }
