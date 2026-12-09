@@ -11,7 +11,7 @@ Two modes, chosen by --aux:
   is UNCHECKABLE for recomputation and is still pinned by its content digest at the frozen commit. UNCHECKABLE is
   never a pass.
 
-  FLUID (--aux = a later manifest): one capsule per record that was ADDED, CHANGED (content digest differs) or
+  FLUID (--aux = a later manifest): one capsule per record that was ADDED, CHANGED (record or per-item sidecar pin differs) or
   REMOVED between the two commits. Unchanged records get no capsule; they are counted in the batch record. Nothing is
   re-signed because a day passed.
 
@@ -19,7 +19,7 @@ Measurement only. A MISMATCH says the published aggregate does not equal the mea
 that commit; it does not say who is wrong, why, or that the result is false. Nothing here judges the benchmark, the
 model or the submitter. The record's own text is never copied into the capsule; only digests, ids and numbers are.
 """
-import collections, gzip, json, math, pathlib
+import collections, gzip, hashlib, json, math, pathlib, re
 import venturi_capsule as v
 from adapters import PendingSource
 
@@ -40,6 +40,7 @@ LIMITS_FROZEN = [
 LIMITS_FLUID = [
     "a recorded difference between two commits of the datastore; it does not say why the record changed and never judges intent",
     "join is by exact file path; a record moved to a new path reads as one REMOVED and one ADDED",
+    "changes include record and per-item sidecar presence, content identity or byte length",
     "unchanged records carry no capsule; they are counted in the batch record",
 ]
 
@@ -78,6 +79,16 @@ def _tol(pub):
     return max(TOL, 0.5 * 10 ** -places) if places <= 6 else TOL
 
 
+def _sample_mean(scores, sample_ids):
+    """-> (mean, n_samples). n_samples is None when no sample_id repeats (flat mean, unchanged behaviour)."""
+    if len(sample_ids) != len(scores) or any(s is None for s in sample_ids) or len(set(sample_ids)) == len(sample_ids):
+        return sum(scores) / len(scores), None
+    per = collections.defaultdict(list)
+    for s, x in zip(sample_ids, scores):
+        per[s].append(x)
+    return sum(sum(v) / len(v) for v in per.values()) / len(per), len(per)
+
+
 def recompute(record, sidecar_lines):
     """-> (state, per_result list). Pure.
 
@@ -85,10 +96,17 @@ def recompute(record, sidecar_lines):
     the same evaluation_result_id, (3) the published sample count, where stated (score_details.uncertainty.num_samples),
     equals the number of per-item rows, and (4) the metric is a continuous or binary score. The per-item mean is put on
     the published scale when the metric declares max_score 100 and every per-item score lies in [0, 1]. Agreement is
-    within half a unit of the published value's last decimal place. Anything else is UNCHECKABLE, never a pass."""
+    within half a unit of the published value's last decimal place. Anything else is UNCHECKABLE, never a pass.
+
+    Repeated samples (several rows with the same sample_id, e.g. inspect_ai epochs) are reduced first: the mean score
+    per sample_id, then the mean over samples. This is inspect_ai's default epochs reducer ("mean"). Without it, a sample
+    whose epochs partly errored (rows missing) is under-weighted against complete samples, and the flat row mean drifts
+    from the published value (EEE store at 7a8d7be: 4 Epoch AI records). Rows without a sample_id keep the flat mean."""
     by_id = collections.defaultdict(list)
+    sid_by_id = collections.defaultdict(list)
     for r in sidecar_lines:
         by_id[r.get("evaluation_result_id")].append((r.get("evaluation") or {}).get("score"))
+        sid_by_id[r.get("evaluation_result_id")].append(r.get("sample_id"))
     out = []
     for er in record.get("evaluation_results") or []:
         rid = er.get("evaluation_result_id")
@@ -108,7 +126,7 @@ def recompute(record, sidecar_lines):
         n_pub = (sd.get("uncertainty") or {}).get("num_samples")
         if isinstance(n_pub, int) and n_pub != len(scores):
             unc(f"published sample count {n_pub} differs from {len(scores)} per-item rows"); continue
-        mean = sum(scores) / len(scores)
+        mean, n_samples = _sample_mean(scores, sid_by_id.get(rid) or [])
         scale = 1
         if mc.get("max_score") in (100, 100.0) and all(0 <= x <= 1 for x in scores):
             scale = 100
@@ -118,10 +136,35 @@ def recompute(record, sidecar_lines):
         out.append({"result_id_sha256": rid_h, "state": "MATCH" if ok else "MISMATCH",
                     "published": repr(float(pub)), "recomputed": "%.12f" % val, "scale": scale, "n_items": len(scores),
                     "abs_diff": "%.3e" % abs(val - pub), "tolerance": "%.1e" % tol})
+        if n_samples is not None:
+            out[-1].update(reducer="mean per sample_id, then mean over samples", n_samples=n_samples)
     states = {o["state"] for o in out}
-    if not out or states == {"UNCHECKABLE"}:
-        return "UNCHECKABLE", out
-    return ("MISMATCH" if "MISMATCH" in states else "MATCH"), out
+    if "MISMATCH" in states:
+        return "MISMATCH", out
+    return ("MATCH" if states == {"MATCH"} else "UNCHECKABLE"), out
+
+
+def _pinned_bytes(file, pin):
+    """Read once; validate the bytes subsequently parsed, not just an earlier download."""
+    if file.is_symlink() or not file.is_file():
+        raise ValueError("cache entry is not a regular file")
+    oid, size = pin.get("oid"), pin.get("size")
+    if type(size) is not int or size < 0 or not isinstance(oid, str):
+        raise ValueError("invalid source pin")
+    if file.stat().st_size != size:
+        raise ValueError("cached length differs from manifest")
+    raw = file.read_bytes()
+    if len(raw) != size:
+        raise ValueError("cached length differs from manifest")
+    if re.fullmatch(r"[0-9a-f]{40}", oid):
+        got = hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+    elif re.fullmatch(r"[0-9a-f]{64}", oid):
+        got = hashlib.sha256(raw).hexdigest()
+    else:
+        raise ValueError("unsupported source pin")
+    if got != oid:
+        raise ValueError("cached digest differs from manifest")
+    return raw
 
 
 def _frozen_capsule(m, path, cache):
@@ -136,12 +179,18 @@ def _frozen_capsule(m, path, cache):
         state, diff = "UNCHECKABLE", {"recompute": "UNCHECKABLE", "reason": "sidecar listed but not fetched in this run"}
         sources["sidecar_oid"] = m["rows"][sc]["oid"]
     else:
-        record = json.loads(rec_file.read_text())
-        with open(sc_file) as f:
-            lines = [json.loads(l) for l in f if l.strip()]
-        state, per = recompute(record, lines)
-        diff = {"recompute": state, "results": per}
-        sources.update(sidecar_oid=m["rows"][sc]["oid"], record_sha256=v.file_sha(rec_file), sidecar_sha256=v.file_sha(sc_file))
+        sources["sidecar_oid"] = m["rows"][sc]["oid"]
+        try:
+            record_bytes = _pinned_bytes(rec_file, row)
+            sidecar_bytes = _pinned_bytes(sc_file, m["rows"][sc])
+            record = json.loads(record_bytes.decode("utf-8"))
+            lines = [json.loads(l) for l in sidecar_bytes.decode("utf-8").splitlines() if l.strip()]
+        except (OSError, ValueError):
+            state, diff = "UNCHECKABLE", {"recompute": "UNCHECKABLE", "reason": "cached source bytes failed pin or parse check"}
+        else:
+            state, per = recompute(record, lines)
+            diff = {"recompute": state, "results": per}
+            sources.update(record_sha256=v.sha(record_bytes), sidecar_sha256=v.sha(sidecar_bytes))
     return v.make_capsule(
         kind=KIND, subject_id=f"hf://datasets/{m['repo']}@{m['commit']}/{path}",
         claim={"statement": "the published aggregate score equals the mean of the published per-item scores",
@@ -153,16 +202,19 @@ def _frozen_capsule(m, path, cache):
 
 def _fluid_capsule(t1, t2, path):
     a, b = t1["rows"].get(path), t2["rows"].get(path)
+    sc = sidecar_path(path)
+    sa, sb = t1["rows"].get(sc), t2["rows"].get(sc)
     state = "ADDED" if a is None else "REMOVED" if b is None else "CHANGED"
     return v.make_capsule(
         kind=KIND, subject_id=f"hf://datasets/{t2['repo']}/{path}",
-        claim={"statement": "this evaluation record is byte-identical at both commits",
+        claim={"statement": "this evaluation record and its per-item sidecar have identical pins at both commits",
                "t1_commit": t1["commit"], "t2_commit": t2["commit"]},
-        declared={"oid": a and a["oid"], "bytes": a and a["size"]},
-        observed={"oid": b and b["oid"], "bytes": b and b["size"]},
-        differential={"change": state},
+        declared={"oid": a and a["oid"], "bytes": a and a["size"], "sidecar": sa},
+        observed={"oid": b and b["oid"], "bytes": b and b["size"], "sidecar": sb},
+        differential={"change": state, "record_changed": a != b, "sidecar_changed": sa != sb},
         sources={"t1_manifest_sha256": t1["file_sha256"], "t2_manifest_sha256": t2["file_sha256"],
-                 "t1_oid": a and a["oid"], "t2_oid": b and b["oid"]},
+                 "t1_oid": a and a["oid"], "t2_oid": b and b["oid"],
+                 "t1_sidecar_oid": sa and sa["oid"], "t2_sidecar_oid": sb and sb["oid"]},
         measurement_state=state, limitations=LIMITS_FLUID, observed_at=t2.get("frozen_at"))
 
 
@@ -183,7 +235,9 @@ def capsules(src, stats, aux=None):
     t2 = load_manifest(aux)
     recs2 = {p for p in t2["rows"] if is_record(p)}
     s1 = set(recs1)
-    changed = sorted(p for p in s1 & recs2 if t1["rows"][p]["oid"] != t2["rows"][p]["oid"])
+    changed = sorted(p for p in s1 & recs2
+                     if t1["rows"][p] != t2["rows"][p]
+                     or t1["rows"].get(sidecar_path(p)) != t2["rows"].get(sidecar_path(p)))
     added, removed = sorted(recs2 - s1), sorted(s1 - recs2)
     stats.update(mode="FLUID", t1_commit=t1["commit"], t2_commit=t2["commit"], n_t1=len(s1), n_t2=len(recs2),
                  n_added=len(added), n_removed=len(removed), n_changed=len(changed),
