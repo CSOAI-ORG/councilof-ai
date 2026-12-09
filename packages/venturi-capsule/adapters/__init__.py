@@ -16,7 +16,7 @@ class PendingSource(Exception):
 
 
 NAMES = ("mill_cross_runtime", "contract_parity", "a2a_card", "cross_ledger", "self_parity", "public_signals", "tool_drift",
-         "busabase", "meok")
+         "busabase", "meok", "eee_record", "subject_refetch")
 
 
 def get(name):

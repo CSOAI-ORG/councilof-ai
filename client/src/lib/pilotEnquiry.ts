@@ -68,8 +68,13 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
   }
   if (arm === 'pilot') {
     const source = params.get('source');
-    if (source !== 'traction' && source !== 'standards') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
-    const entryPage = source === 'standards' ? 'Council of AI standards and references' : 'Council of AI public evidence';
+    let entryPage: string;
+    switch (source) {
+      case 'standards': entryPage = 'Council of AI standards and references'; break;
+      case 'traction': entryPage = 'Council of AI public evidence'; break;
+      case 'evidence-replay': entryPage = 'Evidence Replay'; break;
+      default: return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+    }
     return {
       subject: PILOT_SUBJECT,
       message: [
