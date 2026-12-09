@@ -223,9 +223,12 @@ jobs:
         # public bytes and retain the parity result; the original failure stays red.
         if: ${{ !cancelled() && steps.choose.outputs.parity == 'true' && !inputs.dry_run }}
         # Resolve Kaggle's highest Ready version explicitly: its unversioned download pointer can
-        # remain stale after a version is Ready. Wait only when that newest Ready archive is behind.
+        # remain stale after a version is Ready. Give a reported publication time to propagate.
         # Keep the wait below the 30-minute job ceiling so the report artifact is still uploaded on failure.
-        run: python3 scripts/spray/verify-gspc-parity.py --kaggle-wait-seconds 900 --allow-stale-live-root --report "$RUNNER_TEMP/spray/parity-report.json"
+        run: >-
+          python3 scripts/spray/verify-gspc-parity.py --kaggle-wait-seconds 900
+          --publisher-report "$RUNNER_TEMP/spray/spray-report.json" --allow-stale-live-root
+          --report "$RUNNER_TEMP/spray/parity-report.json"
 
       - uses: actions/upload-artifact@v4
         if: always()
