@@ -125,27 +125,55 @@
         const tail = (atomic % divisor).toString().padStart(decimals, "0").replace(/0+$/, "");
         return (atomic / divisor).toString() + (tail ? "." + tail : "");
       };
+      // Resource identity is compared as a URL, never as a string (E2E walk, 9 Dec 2026:
+      // 8 of 32 doors read "did not verify" on this page while their header and body agreed).
+      // A door serialises its query with URLSearchParams (":" becomes "%3A"); a path-scoped
+      // door names the bare path for every input (coverage-evidence, ras/*); a door may
+      // complete a default (receipts/batch adds to=<now>). None of those is a different
+      // resource. A different origin or path is, and so is a parameter that both URLs
+      // name with different values. Only the declared parameters are compared; the
+      // requested ones the door leaves out are inputs, not identity.
+      const sameResource = (declared, requested) => {
+        let a, b;
+        try { a = new URL(declared); b = new URL(requested); } catch { return false; }
+        if (a.origin !== b.origin || a.pathname !== b.pathname) return false;
+        for (const [key, value] of b.searchParams) {
+          if (a.searchParams.has(key) && !a.searchParams.getAll(key).includes(value)) return false;
+        }
+        return true;
+      };
+      // Same URL once decoded (an encoding difference is not worth a line to the buyer).
+      const sameDecoded = (declared, requested) => {
+        const entries = (value) => JSON.stringify([...new URL(value).searchParams].sort());
+        return entries(declared) === entries(requested);
+      };
       // A browser must not trust only the body or the presence of an unparsed header.
       // The canonical v2 PAYMENT-REQUIRED header intentionally omits body-only
       // maxAmountRequired and descriptive csoai pricing, so compare exact settlement
       // fields, resource identity and token metadata, never volatile sidecars.
+      // Returns { term } when the offer verifies, otherwise { refused } naming the check.
       const verifiedTerms = (response, body, expectedUrl) => {
+        const refused = (message) => ({ refused: message });
         const encoded = response.headers.get("PAYMENT-REQUIRED");
         if (typeof encoded !== "string" || encoded.length === 0 || encoded.length > 8192 ||
-            !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return null;
+            !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return refused();
         let header;
-        try { header = JSON.parse(atob(encoded)); } catch { return null; }
-        if (header?.x402Version !== 2 || body?.x402Version !== 2 ||
-            header.resource?.url !== expectedUrl || body.resource?.url !== expectedUrl ||
-            !Array.isArray(header.accepts) || !Array.isArray(body.accepts) ||
+        try { header = JSON.parse(atob(encoded)); } catch { return refused(); }
+        if (header?.x402Version !== 2 || body?.x402Version !== 2) return refused();
+        const declared = body.resource?.url;
+        if (typeof declared !== "string" || header.resource?.url !== declared) return refused();
+        if (!sameResource(declared, expectedUrl))
+          return refused("The 402 names a different resource (" + declared + ") from the one requested (" +
+            expectedUrl + "). No wallet link shown.");
+        if (!Array.isArray(header.accepts) || !Array.isArray(body.accepts) ||
             header.accepts.length !== body.accepts.length || body.accepts.length === 0 ||
-            !body.extensions?.bazaar) return null;
+            !body.extensions?.bazaar) return refused();
         const keys = ["scheme", "network", "asset", "payTo", "amount", "maxTimeoutSeconds"];
         for (let i = 0; i < body.accepts.length; i++) {
           const a = body.accepts[i];
           const h = header.accepts[i];
           if (!a || !h || keys.some(key => a[key] !== h[key]) ||
-              a.extra?.symbol !== h.extra?.symbol || a.extra?.decimals !== h.extra?.decimals) return null;
+              a.extra?.symbol !== h.extra?.symbol || a.extra?.decimals !== h.extra?.decimals) return refused();
         }
         const term = body.accepts[0];
         if (term.scheme !== "exact" || term.network !== "eip155:8453" ||
@@ -155,8 +183,8 @@
             term.extra?.symbol !== "USDC" || !amountValid(term.amount, term.extra?.decimals) ||
             (term.maxAmountRequired !== undefined && term.maxAmountRequired !== term.amount) ||
             !Number.isSafeInteger(term.maxTimeoutSeconds) || term.maxTimeoutSeconds <= 0)
-          return null;
-        return term;
+          return refused();
+        return { term, declared };
       };
       picker.addEventListener("change", () => {
         inspect.disabled = !selected();
@@ -191,15 +219,18 @@
             return;
           }
           const challenge = await response.json();
-          const accept = verifiedTerms(response, challenge, url.toString());
-          if (!accept) {
-            reset("The 402 header, resource or amount did not verify against the body. No wallet link shown.");
+          const verdict = verifiedTerms(response, challenge, url.toString());
+          if (!verdict.term) {
+            reset(verdict.refused || "The 402 header, resource or amount did not verify against the body. No wallet link shown.");
             return;
           }
+          const accept = verdict.term;
           const amount = asAmount(accept.amount, accept.extra.decimals);
           output.textContent = [
             "HTTP 402 — matching header and body (not yet paid)",
             "Resource: " + url.toString(),
+            ...(sameDecoded(verdict.declared, url.toString()) ? [] :
+              ["Resource named by the 402: " + verdict.declared + " (same door; it names no parameter differently)"]),
             "Amount: " + amount + " USDC (from this exact 402 only)",
             "Network: " + accept.network,
             "Recipient: " + accept.payTo,

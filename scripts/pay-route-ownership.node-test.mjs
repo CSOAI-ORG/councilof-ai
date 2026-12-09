@@ -41,7 +41,9 @@ test('browser-side offer picker is valid JS and keeps payments behind a second w
   });
   const elements = Object.fromEntries(ids.map(id => [id, node()]));
   for (const id of ['x402-door', 'inspect-x402', 'copy-x402']) elements[id].disabled = true;
-  const resource = 'https://councilof.ai/api/request-attestation?subject=qwen3';
+  // A ':' in the query: URL.toString() keeps it, URLSearchParams on the door writes '%3A'.
+  const resource = 'https://councilof.ai/api/request-attestation?subject=qwen3:latest';
+  let declaredResource = null; // what the door's 402 names as resource.url (header and body); null = the request URL
   let probes = [];
   let headerMode = 'valid';
   let amount = '20000';
@@ -69,11 +71,11 @@ test('browser-side offer picker is valid JS and keeps payments behind a second w
     assert.equal(options.redirect, 'error');
     assert.equal(options.headers['X-PAYMENT'], undefined);
     const body = {
-      x402Version: 2, resource: {url: resource},
+      x402Version: 2, resource: {url: declaredResource || resource},
       accepts: [accept()], extensions: {bazaar: {info: {}, schema: {}}},
     };
     const header = {
-      x402Version: 2, resource: {url: resource},
+      x402Version: 2, resource: {url: declaredResource || resource},
       accepts: [{...accept()}],
     };
     delete header.accepts[0].maxAmountRequired; // canonical minimal v2 header
@@ -148,4 +150,34 @@ test('browser-side offer picker is valid JS and keeps payments behind a second w
   redirected = false;
   await elements['inspect-x402'].listeners.click();
   assert.equal(elements['wallet-x402'].hidden, false, 'valid offer re-enables one-resource handoff');
+
+  // Resource identity is a URL, not a string (9 Dec 2026 walk: 8 of 32 live doors failed here).
+  const door = 'https://councilof.ai/api/request-attestation';
+  declaredResource = door + '?subject=qwen3%3Alatest'; // URLSearchParams encoding of the same value
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, false, 'percent-encoded query is the same resource');
+  assert.doesNotMatch(elements['x402-offer'].textContent, /named by the 402/, 'an encoding difference is not reported as a different URL');
+  declaredResource = door + '?subject=qwen3:latest&preview=0'; // door completes a default
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, false, 'a parameter the door completes is the same resource');
+  assert.match(elements['x402-offer'].textContent, /Resource named by the 402: .*preview=0/);
+  declaredResource = door; // path-scoped door: one resource.url for every input
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, false, 'a path-scoped door is the same resource');
+  assert.match(elements['x402-offer'].textContent, /Resource: https:\/\/councilof\.ai\/api\/request-attestation\?subject=qwen3:latest/);
+  assert.match(elements['x402-offer'].textContent, /Resource named by the 402: https:\/\/councilof\.ai\/api\/request-attestation \(same door/);
+  declaredResource = door + '?subject=other'; // same door, a different value for a requested parameter
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, true, 'a conflicting parameter value fails closed');
+  assert.match(elements['x402-offer'].textContent, /names a different resource \(https:\/\/councilof\.ai\/api\/request-attestation\?subject=other\) from the one requested \(https:\/\/councilof\.ai\/api\/request-attestation\?subject=qwen3:latest\)/);
+  declaredResource = door + '/other?subject=qwen3:latest'; // a different path
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, true, 'a different path fails closed');
+  declaredResource = 'https://wrong.example/api/request-attestation?subject=qwen3:latest';
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, true, 'a different origin fails closed');
+  declaredResource = null;
+  await elements['inspect-x402'].listeners.click();
+  assert.equal(elements['wallet-x402'].hidden, false, 'exact match still verifies');
+  assert.equal(elements['wallet-x402'].href, '/pay-all/?door=' + encodeURIComponent(resource));
 });
