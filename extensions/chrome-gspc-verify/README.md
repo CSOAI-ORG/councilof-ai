@@ -19,7 +19,7 @@ Absence is UNMEASURED, never zero. The measurement surfaces keep their existing 
 
 ## Load unpacked (developer mode)
 
-1. Download <https://councilof.ai/downloads/gspc-verify-0.2.0.zip> and unzip it into a folder
+1. Download <https://councilof.ai/downloads/gspc-verify-0.2.1.zip> and unzip it into a folder
    (or use an existing checkout of this repository: the folder is `extensions/chrome-gspc-verify/`).
    The zip is rebuilt from this folder by `python3 scripts/build-extension-zip.py`, and
    `tests/test_extension_zip.py` fails if the published bytes drift from it.
@@ -99,3 +99,7 @@ Regenerate shared client assets with `node scripts/build-ai-connection.mjs`, the
 ## NVIDIA hosted model connection (8 November 2026)
 
 Select NVIDIA in the existing AI workspace, grant only `https://integrate.api.nvidia.com/*`, and enter your own NVIDIA API key in that trusted extension page. Find models reads NVIDIA's live catalogue. Choose a supported chat model: the catalogue also includes embedding models. The adapter uses the exact selected model, bearer authentication and `/v1/chat/completions`; it does not use a web-chat login, change provider on error, or connect while offline AI is locked. This is hosted text inference, not a local Cosmos deployment, video generation, voice engine or computer-control grant. Cosmos generation and prediction need the separate qualified world-worker path described in `docs/meok/NVIDIA_COSMOS_RESEARCH_20261108.md`.
+
+## Root inclusion security update (0.2.1 research candidate)
+
+The root-inclusion row now independently fetches and verifies the published `/root.json` against the extension's pinned board Ed25519 key, its exact signed card count and the recomputed full leaf Merkle tree. A Merkle path must then match the authenticated root's exact index, count, as-of, leaf identity and odd-tail duplication rule. Unavailable signing evidence is UNCHECKABLE; conflicting signed bytes are INVALID. The verifier deliberately does not claim fresh measurements or regulatory compliance from historical inclusion. Normal protected master release and Chrome Web Store owner publication are still required.
