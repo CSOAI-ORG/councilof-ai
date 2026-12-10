@@ -13,12 +13,21 @@ export function classifyPaidResponse(body) {
   // PENDING/FAILED status. Require every present outcome field to agree on
   // a recognised positive acknowledgement; conflicts remain unknown.
   const outcomeFields=[status,delivery].filter(Boolean);
-  const claimed=outcomeFields.length>0&&outcomeFields.every(x=>POSITIVE.has(x));
+  // A purported delivery must not be treated even as legacy transport success
+  // when the same response explicitly contradicts settlement. Absent settlement
+  // metadata is still only an unverified HTTP acknowledgement.
+  const hasSettlement=isObj(body)&&Object.hasOwn(body,"settlement_state");
+  const settlement=hasSettlement&&typeof body.settlement_state==="string"
+    ? body.settlement_state.trim().toUpperCase() : "";
+  const settlementContradicts=hasSettlement&&settlement!=="SETTLED";
+  const claimed=!settlementContradicts&&outcomeFields.length>0&&outcomeFields.every(x=>POSITIVE.has(x));
   const evidence=claimed?(status||delivery):null;
   const signaturePresent=isObj(body)&&typeof body.sig_ed25519==="string"&&body.sig_ed25519.length>0;
   return {
     state:claimed?"HTTP_200_DELIVERY_RESPONSE_OBSERVED":"DELIVERY_UNKNOWN",
-    reason:claimed?null:"HTTP 200 without a recognised positive delivery response; reconcile the original authorization",
+    reason:claimed?null:(settlementContradicts
+      ? "HTTP 200 contains an inconsistent settlement claim; reconcile the original authorization"
+      : "HTTP 200 without a recognised positive delivery response; reconcile the original authorization"),
     receipt_state:evidence,
     receipt_signature_present:Boolean(signaturePresent),
     receipt_signature_cryptographically_verified:false,
