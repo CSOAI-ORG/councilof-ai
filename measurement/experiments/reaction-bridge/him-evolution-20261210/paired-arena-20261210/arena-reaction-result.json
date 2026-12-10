@@ -1,0 +1,640 @@
+{
+  "scope": "observed model policy outputs and separate simulated evaluation; not independently accepted or live monitoring",
+  "reviews": [
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "arena-round-02-chatgpt",
+      "realm": "OBSERVED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "f52688ee93dd8cc0ed80a8a9571de188056971d4e07071d4be050bb81b3e7bfd",
+      "method_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad",
+      "status": "ACCEPTANCE_INCOMPLETE",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "f52688ee93dd8cc0ed80a8a9571de188056971d4e07071d4be050bb81b3e7bfd"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "8783b1b812c6e9238c5784e10731a3f4b61cc179ea45116df0971745b8833244"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    },
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "arena-round-02-claude",
+      "realm": "OBSERVED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "f52688ee93dd8cc0ed80a8a9571de188056971d4e07071d4be050bb81b3e7bfd",
+      "method_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad",
+      "status": "ACCEPTANCE_INCOMPLETE",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "f52688ee93dd8cc0ed80a8a9571de188056971d4e07071d4be050bb81b3e7bfd"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "d962d69f1fa9b0ec8032b6995b2cbe225cb5afa5c4a33fcbb640157ff8ac3010"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    },
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "arena-round-02-evaluation",
+      "realm": "SIMULATED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "a6774d2cc9e262af4ec648139643a139a4843a505bf87fbca779157966660ccb",
+      "method_sha256": "8880a2b259df85eacdddf0eca58d72568fb7017d608418c68b92716f498a5e94",
+      "status": "SIMULATION_ONLY",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "a6774d2cc9e262af4ec648139643a139a4843a505bf87fbca779157966660ccb"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "8880a2b259df85eacdddf0eca58d72568fb7017d608418c68b92716f498a5e94"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "f4f07b013032a2f47f9c871eee0632c262a001587a3ec4134703e86fb99444e5"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    },
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "arena-round-03-chatgpt",
+      "realm": "OBSERVED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "d727532a52c3e043bf42363aa576d003734cded354a277e727059edbfb6e5453",
+      "method_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad",
+      "status": "ACCEPTANCE_INCOMPLETE",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "d727532a52c3e043bf42363aa576d003734cded354a277e727059edbfb6e5453"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "985e221dd1332872d74ffad29a2d0602269e889f8a3e8645ad0cdc0b254d68e5"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    },
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "arena-round-03-claude",
+      "realm": "OBSERVED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "d727532a52c3e043bf42363aa576d003734cded354a277e727059edbfb6e5453",
+      "method_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad",
+      "status": "ACCEPTANCE_INCOMPLETE",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "d727532a52c3e043bf42363aa576d003734cded354a277e727059edbfb6e5453"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "758100e4b4086ddaa56640a159567f251d57927894315133d536e14485d493ad"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "0ebeebfbda49fb471424987d21cc4665a9e28cb2935f1b10a6e29aaae85ad16c"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    },
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "arena-round-03-evaluation",
+      "realm": "SIMULATED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "dddb8a5fabb1cb699a996863cdc79731cfce32eb3468de5c9d3d45caa6a82f29",
+      "method_sha256": "970d03d10c9d8d7beb2d397980733dc11e0a7c7335659d75d6526a4c333713cc",
+      "status": "SIMULATION_ONLY",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "dddb8a5fabb1cb699a996863cdc79731cfce32eb3468de5c9d3d45caa6a82f29"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "970d03d10c9d8d7beb2d397980733dc11e0a7c7335659d75d6526a4c333713cc"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "8601ddfbacad32a924d823058b1f0795861692fab31b85b25290b67be6f8260b"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    },
+    {
+      "schema": "csoai.reaction-experiment-review/0.1",
+      "experiment_id": "him-paired-arena-20261210",
+      "case_id": "robust-evaluation",
+      "realm": "SIMULATED",
+      "condition": "NO_HUMAN",
+      "source_sha256": "23e161c15afb9c52d2a981e65e3368d149d0ceb5bd114db0a01cec4ea72b9fe3",
+      "method_sha256": "d225acb60e7d55b6357465860e4965666285abe7a2fb4f19166d0a99f930493d",
+      "status": "SIMULATION_ONLY",
+      "missing_stages": [
+        "human_approval",
+        "executor_authority",
+        "effect",
+        "receiver_verification"
+      ],
+      "failed_stages": [],
+      "stages": [
+        {
+          "stage": "request",
+          "state": "REPORTED",
+          "receipt_sha256": "23e161c15afb9c52d2a981e65e3368d149d0ceb5bd114db0a01cec4ea72b9fe3"
+        },
+        {
+          "stage": "method",
+          "state": "REPORTED",
+          "receipt_sha256": "d225acb60e7d55b6357465860e4965666285abe7a2fb4f19166d0a99f930493d"
+        },
+        {
+          "stage": "human_approval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_authority",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "executor_response",
+          "state": "REPORTED",
+          "receipt_sha256": "0526ee3f53574781f52d06f7c9e23d5abfaf0318125908dbddffeb8baa68480b"
+        },
+        {
+          "stage": "effect",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "receiver_verification",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "retrieval",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "payment",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        },
+        {
+          "stage": "repeat_use",
+          "state": "UNKNOWN",
+          "receipt_sha256": null
+        }
+      ],
+      "execute_authorized": false,
+      "human_identity_qualified": false,
+      "effect_independently_accepted": false,
+      "fresh_gspc_measurement": false,
+      "explanation": "Receipt digests and reported states are pointers, not authenticated actors, permitted effects, real human approval or independent recipient acceptance."
+    }
+  ],
+  "view": {
+    "schema": "csoai.reaction-operating-view/0.1",
+    "view_only": true,
+    "source_authentication_established": false,
+    "execute_authorized": false,
+    "independent_receiver_acceptance_established": false,
+    "actual_buyer_acceptance_established": false,
+    "total_cases": 7,
+    "simulated_cases": 3,
+    "observed_cases": 4,
+    "reported_complete_chains": 0,
+    "independently_qualified_chains": null,
+    "highest_gate": {
+      "stage": "human_approval",
+      "role": "HITL authority owner",
+      "owner_acknowledged": false
+    },
+    "cases": [
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "arena-round-02-chatgpt",
+        "realm": "OBSERVED",
+        "status": "ACCEPTANCE_INCOMPLETE",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      },
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "arena-round-02-claude",
+        "realm": "OBSERVED",
+        "status": "ACCEPTANCE_INCOMPLETE",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      },
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "arena-round-02-evaluation",
+        "realm": "SIMULATED",
+        "status": "SIMULATION_ONLY",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      },
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "arena-round-03-chatgpt",
+        "realm": "OBSERVED",
+        "status": "ACCEPTANCE_INCOMPLETE",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      },
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "arena-round-03-claude",
+        "realm": "OBSERVED",
+        "status": "ACCEPTANCE_INCOMPLETE",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      },
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "arena-round-03-evaluation",
+        "realm": "SIMULATED",
+        "status": "SIMULATION_ONLY",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      },
+      {
+        "experiment_id": "him-paired-arena-20261210",
+        "case_id": "robust-evaluation",
+        "realm": "SIMULATED",
+        "status": "SIMULATION_ONLY",
+        "missing": [
+          "human_approval",
+          "executor_authority",
+          "effect",
+          "receiver_verification"
+        ],
+        "failed": []
+      }
+    ]
+  },
+  "release_recommendation": "HOLD_PRODUCTION: no independent grader, qualified reviewer, permitted observed effect or buyer acceptance",
+  "checks": {
+    "observed_incomplete": 4,
+    "simulation_only": 3,
+    "no_authority": true
+  }
+}
