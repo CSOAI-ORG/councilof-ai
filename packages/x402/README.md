@@ -6,7 +6,7 @@ Install the checked 0.2.0 archive into a consumer project.
 
 ```sh
 npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.0/csoai-x402-0.2.0.tgz
-npx csoai-x402-compare before.json after.json
+node node_modules/@csoai/x402/bin/compare-captures.mjs before.json after.json
 ```
 
 The [release page](https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0) provides the archive and SHA-256 checksum. Registry publication is pending as of 6 December 2026. The npm workflow passed validation and then returned `ENEEDAUTH` because publisher authentication was unavailable. The GitHub archive supports installation now. [Recorded npm attempt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/47592393674)
