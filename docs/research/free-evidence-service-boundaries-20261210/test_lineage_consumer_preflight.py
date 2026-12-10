@@ -108,6 +108,11 @@ class TestPreflight(unittest.TestCase):
         d["components"][0]["hashes"].append(copy.deepcopy(d["components"][0]["hashes"][0]))
         self.check(d, "HOLD_AMBIGUOUS_OR_INVALID_SHA256")
 
+    def test_nonlist_hash_collection_holds(self):
+        d = sample()
+        d["components"][0]["hashes"] = {"alg": "SHA-256", "content": SUBJECT}
+        self.check(d, "HOLD_AMBIGUOUS_OR_INVALID_SHA256")
+
     def test_missing_binding(self):
         d = sample()
         prop(d, "k8s-aibom:lineage:binding")["value"] = "name"
