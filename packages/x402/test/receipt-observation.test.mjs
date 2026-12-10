@@ -58,3 +58,41 @@ test("contradictory response status and delivery label fail closed",()=>{
   assert.equal(r.settlement_cryptographically_verified,false);
  }
 });
+
+
+test("explicitly failed or pending settlement cannot be labelled BOUGHT transport",()=>{
+ const inconsistent=[
+  {status:"COMMISSIONED",delivery_state:"DELIVERED",settlement_state:"FAILED"},
+  {status:"SUCCESS",delivery_state:"READY",settlement_state:"PENDING"},
+  {status:"DELIVERED",settlement_state:"REJECTED"},
+  {status:"DELIVERED",settlement_state:"UNKNOWN"},
+  {status:"DELIVERED",settlement_state:null},
+  {status:"DELIVERED",settlement_state:{state:"SETTLED"}},
+ ];
+ for(const body of inconsistent){
+  const r=classifyPaidResponse(body);
+  assert.equal(r.state,"DELIVERY_UNKNOWN",JSON.stringify(body));
+  assert.equal(r.receipt_state,null);
+  assert.match(r.reason,/inconsistent settlement claim/);
+  assert.equal(r.receipt_signature_cryptographically_verified,false);
+  assert.equal(r.settlement_cryptographically_verified,false);
+  assert.equal(r.delivered_artifact_bytes_verified,false);
+  assert.equal(r.recipient_acceptance_verified,false);
+ }
+});
+
+test("a consistent settlement claim is still unverified transport only",()=>{
+ const response=classifyPaidResponse({status:"COMMISSIONED",delivery_state:"DELIVERED",
+   settlement_state:"SETTLED",sig_ed25519:"not-proof"});
+ assert.equal(response.state,"HTTP_200_DELIVERY_RESPONSE_OBSERVED");
+ assert.equal(response.receipt_signature_present,true);
+ assert.equal(response.receipt_signature_cryptographically_verified,false);
+ assert.equal(response.settlement_cryptographically_verified,false);
+ assert.equal(response.delivered_artifact_bytes_verified,false);
+ assert.equal(response.recipient_acceptance_verified,false);
+});
+
+test("settlement alone never establishes delivery",()=>{
+ const response=classifyPaidResponse({settlement_state:"SETTLED"});
+ assert.equal(response.state,"DELIVERY_UNKNOWN");
+});
