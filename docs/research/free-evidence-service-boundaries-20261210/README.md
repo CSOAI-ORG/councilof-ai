@@ -44,3 +44,26 @@ The 36-case factorial is *3 lineage x 3 declared mandate x 2 freshness x 2 payme
 - [Red Hat Research lineage-verdict draft](https://github.com/RedHatResearch/aibom-security/pull/100)
 
 Review owners should independently classify **free verification, source acceptance, human authority, delivery, payment and repeat use**, not promote one status from another.
+
+
+## 10 December consumer-gate ambiguity follow-up (R-007/W28)
+
+The **illustrative** [GoogleCloudPlatform/k8s-aibom lineage consumer gate](https://github.com/GoogleCloudPlatform/k8s-aibom/blob/52856dcdd112929363ffcd3a59d1a8da21badcdd/docs/integrations/fixtures/lineage-verdict/gate.sh) uses `jq ... | first` to read a property. On M2 and M4, the [known-parent example](https://github.com/GoogleCloudPlatform/k8s-aibom/blob/52856dcdd112929363ffcd3a59d1a8da21badcdd/docs/integrations/fixtures/lineage-verdict/case-1-known-parent.cdx.json) returned `pass` / exit 0 even after either (a) appending a *second* contradictory `k8s-aibom:lineage:issuer:status=unverified` property, or (b) appending a *second* `outcome=contradicted`. Replacing the *first* issuer status with `unverified` correctly returned HOLD / exit 2. This is a **property-selection ambiguity in a demonstration script**, not a verified production vulnerability or a trust-root verdict. The illustrative script says its controller should already have authenticated the record.
+
+The small `lineage_consumer_preflight.py` is an **original research-only structural guard** for the separate consumer mapping. It rejects ambiguous repeated model components and duplicate critical properties, missing/malformed hashes, conflicting subject declarations and unverified *claimed* statuses. It intentionally returns `DECLARATIONS_UNAMBIGUOUS_BUT_UNVERIFIED`, never cryptographic or lineage PASS. It does not verify external signatures, certificates, issuer roots, underlying weights or genuine human authority. It neither replaces the published gate nor changes any production route.
+
+### Actual exact-revision test receipt
+
+Against exact Council commit `cb16a30b4e70158cd39a4d753ad90fd3cb794996`, **M2 and M4 independently ran 22/22 passing Python negative/positive controls each**. Both returned `DECLARATIONS_UNAMBIGUOUS_BUT_UNVERIFIED` for the original external fixture and `HOLD_DUPLICATE_CRITICAL_PROPERTY` for both modified duplicates. Identical SHA-256 on both machines: preflight `519c2554eaad83bb864f9236ede43fabcb1e2d443026627ed0daaf4e39386e3a`; tests `5b8d78fec666991443d14824e363f8a68b97306905939cafc30ebae30e0bca08`.
+
+The original public gate and known-parent JSON used in those controls also matched on M2/M4: `f163e3dc5b69b305c83bc8b2ccdfc8d4868bd89a0ecc229dfb70c6d916293050` and `c99b0fe2270a8e59c959b72f37c17fd1bcbacad739154d57a8d4195e66386f89`, respectively. Both modified fixtures were generated locally, not attributed to Google, and remain unsigned.
+
+To rerun in the existing checkout, where no third-party script is vendored:
+
+```sh
+cd docs/research/free-evidence-service-boundaries-20261210
+python3 -m unittest -v test_lineage_consumer_preflight.py
+python3 lineage_consumer_preflight.py /path/to/known-parent.cdx.json example/x
+```
+
+An attempted factual comment on [Red Hat Research issue #78](https://github.com/RedHatResearch/aibom-security/issues/78) returned GitHub 403 `Resource not accessible by integration`. No external comment, third-party commit, signature, payment or institution acceptance resulted; **do not route around the denied permission**. The normal upstream maintainers own whether unique-property validation belongs in their producer, their consumer gate or both.
