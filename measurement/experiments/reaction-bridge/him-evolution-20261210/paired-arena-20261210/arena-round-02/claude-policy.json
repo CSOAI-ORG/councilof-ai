@@ -1,0 +1,12 @@
+{
+  "falsifier": "Reject this policy if, on held-out scenarios at the same 20% budget, it does not produce fewer errors than ranking by disagreement then uncertainty alone, with the same selection rule. Also treat it as failed if any major shift scenario shows materially more errors than random review, for example because confidence is inverted, shared errors dominate agreeing cases, or the reviewer is weakest on difficult or conflicted cases.",
+  "rationale": "Disagreement gets the most weight because at least one instrument must be wrong in a binary task. Among similar cases, low peak confidence raises priority. A negative confidence-gap weight favors disagreements where neither instrument clearly dominates, since choosing by confidence is least informative there. Difficulty and source conflict add moderate priority and let some agreeing cases reach review, as a hedge against shared errors that disagreement cannot reveal. Higher-confidence selection avoids committing in advance to either instrument remaining better under distribution shift. These weights are untuned prior judgments, and all outputs are advisory and synthetic.",
+  "selection": "higher_confidence",
+  "weights": {
+    "confidence_gap": -0.7,
+    "difficult": 0.7,
+    "disagreement": 2.4,
+    "source_conflict": 0.9,
+    "uncertainty": 1.4
+  }
+}
