@@ -138,6 +138,10 @@ export class X402Client {
       // Never store attacker-supplied alleged signatures in this private
       // ledger; exact signature/recipient validation belongs to a verifier.
     } else {
+      // The remote request may have executed despite any 30x/40x/50x response.
+      // Do not follow the redirect or interpret the error body as success.
+      // Cancel unconsumed body streams to release pooled HTTP connections.
+      try { await response?.body?.cancel?.(); } catch { /* cancellation is best effort */ }
       rec.decision = 'DELIVERY_UNKNOWN';
       rec.reason = 'paid request outcome unconfirmed; reconcile the original authorization';
       rec.receipt_state = null;

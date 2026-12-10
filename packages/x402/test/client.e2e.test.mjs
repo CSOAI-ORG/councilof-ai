@@ -240,3 +240,20 @@ test('E2E: fabricated signature-looking bytes are never reported as verified', a
   assert.equal(result.recipient_acceptance_verified,false);
   assert.equal(result.receipt_sig,undefined);
 });
+
+test('E2E: non-200 paid response body is cancelled without retry or inferred settlement', async()=>{
+  let cancelled=0,paidRequests=0;
+  const client=mkClient({
+    fetchImpl:async(url,options)=>{
+      if(!options?.headers?.['x-payment'])return fetch(url,options);
+      paidRequests++;
+      return {status:503,body:{cancel:async()=>{cancelled++;}}};
+    },
+  });
+  const result=await client.buy({url:CLIENT_URL(),subject:'mistral:7b'});
+  assert.equal(result.decision,'DELIVERY_UNKNOWN');
+  assert.equal(result.http_status,503);
+  assert.equal(paidRequests,1);
+  assert.equal(cancelled,1);
+  assert.equal(result.settlement_cryptographically_verified,false);
+});
