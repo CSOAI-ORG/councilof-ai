@@ -71,7 +71,7 @@ const MODULES = [
     name: "GPAI Evidence Pack",
     href: "/gpai-evidence",
     tag: "Ledger module",
-    what: "Independent third-party evidence a GPAI provider can hand the AI Office. Evidence, never a conformity mark.",
+    what: "Scoped published evidence a GPAI provider can review and use where relevant. Coverage and limitations travel with the record; not a conformity mark or regulatory acceptance.",
   },
   {
     name: "CRA Readiness Kit",
@@ -119,7 +119,7 @@ const MODULES = [
 
 const AUDIENCES = [
   { who: "Anyone", deal: "Verify and Council OS. Free, loginless, forever." },
-  { who: "Insurers & relying parties", deal: "Council Ledger — a feed you can price against, from a body that will never underwrite." },
+  { who: "Insurers & relying parties", deal: "Council Ledger — dated evidence to inform your own review; no underwriting, risk price or assurance of completeness." },
   { who: "Deployers & GPAI teams", deal: "An evidence pack for a system you asked us to measure. Not a purchased public rank." },
   { who: "Researchers & AI teams", deal: "Council Data — licensed traces. Data, never a score." },
   { who: "Regulators & the public", deal: "The whole public rail, free. Boards, cards, proofs, the API." },
@@ -135,12 +135,13 @@ export default function Products() {
         Council of AI — verification, measurement and evidence services
       </p>
       <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-4xl">
-        Verify for free. Choose the work you need.
+        Verify AI evidence. Choose the work you need.
       </h1>
       <p className="mt-5 max-w-3xl text-lg leading-relaxed text-slate-300">
-        Retrieve existing evidence, inspect provider history, or discuss a scoped
-        measurement requirement. Each service identifies its deliverable and coverage.
-        Payment does not change a measurement result.
+        Check a signed result yourself, retrieve evidence for a named system or review period,
+        or discuss a scoped measurement. We help you inspect what was observed, how it
+        was measured and what remains unknown. Verification is free; payment does not
+        change a measurement result or establish legal compliance.
       </p>
 
       <section aria-labelledby="products-buying-h" className="mt-8 rounded-2xl border border-emerald-400/30 bg-emerald-950/30 p-6">
