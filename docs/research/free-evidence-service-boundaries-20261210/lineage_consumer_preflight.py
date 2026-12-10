@@ -64,7 +64,10 @@ def preflight(data, model_name):
             claims[name] = p["value"]
     if any(not claims.get(k) for k in CRITICAL):
         return "HOLD_MISSING_DECLARATION"
-    hashes = [h.get("content") for h in model.get("hashes", [])
+    hash_entries = model.get("hashes")
+    if not isinstance(hash_entries, list):
+        return "HOLD_AMBIGUOUS_OR_INVALID_SHA256"
+    hashes = [h.get("content") for h in hash_entries
               if isinstance(h, dict) and h.get("alg") == "SHA-256"]
     if len(hashes) != 1 or not isinstance(hashes[0], str) or not SHA256.fullmatch(hashes[0]):
         return "HOLD_AMBIGUOUS_OR_INVALID_SHA256"
