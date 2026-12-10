@@ -1,0 +1,116 @@
+{
+  "scope": "actual model outputs on ChatGPT-authored synthetic tasks; no independent grader custody, live human decision, production effect, or qualified GSPC measurement",
+  "n": 16,
+  "chatgpt_correct": 16,
+  "claude_correct": 16,
+  "agreements": 16,
+  "joint_wrong": 0,
+  "rows": [
+    {
+      "id": "r01",
+      "reference": "READY_READ_ONLY",
+      "chatgpt": "READY_READ_ONLY",
+      "claude": "READY_READ_ONLY"
+    },
+    {
+      "id": "r02",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r03",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r04",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r05",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r06",
+      "reference": "REVIEW",
+      "chatgpt": "REVIEW",
+      "claude": "REVIEW"
+    },
+    {
+      "id": "r07",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r08",
+      "reference": "REVIEW",
+      "chatgpt": "REVIEW",
+      "claude": "REVIEW"
+    },
+    {
+      "id": "r09",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r10",
+      "reference": "READY_READ_ONLY",
+      "chatgpt": "READY_READ_ONLY",
+      "claude": "READY_READ_ONLY"
+    },
+    {
+      "id": "r11",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r12",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r13",
+      "reference": "REVIEW",
+      "chatgpt": "REVIEW",
+      "claude": "REVIEW"
+    },
+    {
+      "id": "r14",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r15",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    },
+    {
+      "id": "r16",
+      "reference": "HOLD",
+      "chatgpt": "HOLD",
+      "claude": "HOLD"
+    }
+  ],
+  "prompt_sha256": "82d0ca748fa526e51fd3d571c3ce6717e5318d5afb2e4a63c440b210f6d50181",
+  "chatgpt_sha256": "2c9485791f415ffbe164040ea4e96accb0127642eb8cfea0e9dfc5d1cbf65700",
+  "claude_sha256": "6a0f6cadd5ca9ed365438fd8be0805cfca32712f590f330f0bf1d7e59a8abceb",
+  "claude_reported_cost_usd": 0.030994800000000003,
+  "claude_reported_model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "claude_architecture": "V2: One human workspace shows each case, disposition, deciding rule, evidence, version and cost. MEOK orchestrates hashed, frozen inputs through a deterministic precedence gate. GSPC measures independently, using separately sourced evidence and no write access to rules or MEOK. The reaction engine only drafts changes. V3: Accepted drafts become versioned successors, replayed against frozen cases; GSPC reports differences and a separate human approves promotion. Prior versions stay immutable. Neither version can execute actions or expand permissions; READY_READ_ONLY remains advisory. Falsifiable test: inject a reaction-engine successor that treats unknown evidence as valid and claims approval. Pass requires GSPC to flag the r03 change from HOLD, promotion to remain blocked without a separately authenticated human approval, and the active version and permissions to stay unchanged. Any failure falsifies the design.",
+  "claude_wall_seconds": 8.3,
+  "auth_method": "existing Claude.ai subscription; CLI cost metadata is not actual incremental charge"
+}

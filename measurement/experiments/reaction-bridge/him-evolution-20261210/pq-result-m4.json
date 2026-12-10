@@ -1,0 +1,44 @@
+{
+  "scope": "ephemeral local OpenSSL CLI, synthetic manifest, not FIPS validation or estate readiness",
+  "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "sample_count_per_algorithm": 5,
+  "algorithms": {
+    "ED25519": {
+      "signature_bytes": 64,
+      "base64_bytes": 88,
+      "positive_verifications": 5,
+      "negative_rejections": 3,
+      "median_cli_sign_ms": 4.55,
+      "median_cli_verify_ms": 4.39,
+      "controls": [
+        "modified_manifest",
+        "modified_signature",
+        "wrong_public_key"
+      ]
+    },
+    "ML-DSA-65": {
+      "signature_bytes": 3309,
+      "base64_bytes": 4412,
+      "positive_verifications": 5,
+      "negative_rejections": 3,
+      "median_cli_sign_ms": 5.37,
+      "median_cli_verify_ms": 4.32,
+      "controls": [
+        "modified_manifest",
+        "modified_signature",
+        "wrong_public_key"
+      ]
+    }
+  },
+  "production_keys_used": false,
+  "published_root_changed": false,
+  "manifest_sha256": "94d24a22a6d143ebd9a6337cf5c7dd92292c787e5321d8ee69dbaaab36d96e90",
+  "manifest_bytes": 317,
+  "verification_assertions": 16,
+  "size_example": {
+    "hypothetical_leaves": 1000,
+    "inline_pq_signature_bytes": 3309000,
+    "one_detached_manifest_signature_bytes": 3309,
+    "caveat": "signature-only arithmetic; a batch needs its own inclusion proofs, trusted key, manifest/version/custody and availability; not equivalent to independently signing each leaf"
+  }
+}
