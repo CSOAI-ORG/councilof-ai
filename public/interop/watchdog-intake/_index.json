@@ -1,8 +1,8 @@
 {
  "schema": "csoai.watchdog-signal-index/0.1",
- "as_of": "2026-12-08T21:34:59Z",
- "run_id": "20261208T213459Z",
- "run_artifact": "/interop/watchdog-intake/20261208T213459Z.json",
+ "as_of": "2026-12-10T00:21:53Z",
+ "run_id": "20261210T002153Z",
+ "run_artifact": "/interop/watchdog-intake/20261210T002153Z.json",
  "measure": "PUBLIC SOURCE REACHABILITY AND PARSEABILITY — a count of sources probed",
  "count_grammar": "n counts SOURCES PROBED, the same grammar as effect-binding's 'tool-call servers probed'. It is never pooled with bank-item n and never appears in a mean. REACHABLE means the source answered 200 with a documented shape; UNCHECKABLE means it answered but the body was not the documented shape; UNREACHABLE means it did not answer. These are DIFFERENT facts and are never summed into a single figure that would read like a score.",
  "not_a": [
@@ -16,8 +16,8 @@
  "totals": {
   "sources_pinned": 18,
   "sources_probed": 18,
-  "reachable": 17,
-  "unreachable": 1,
+  "reachable": 18,
+  "unreachable": 0,
   "uncheckable": 0,
   "grid_hits": 12
  },
@@ -92,42 +92,42 @@
    "name": "CISA Known Exploited Vulnerabilities catalog",
    "kind": "advisory-feed",
    "state": "REACHABLE",
-   "count": 1815,
+   "count": 1821,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "9d3982cc8fc0afcd9911e4e17d11277024bd1e8467d2df3d61a71d2442f5c801"
+   "body_sha256": "7228122a57127d8b3c34851c9b7848351383c3b72fe76664c0be64951e95e55b"
   },
   {
    "source_id": "nvd-cve-api",
    "name": "NIST National Vulnerability Database CVE API 2.0",
    "kind": "advisory-feed",
    "state": "REACHABLE",
-   "count": 442551,
+   "count": 444165,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "3b3dd2f655c338ac5831b975d350c560e87c41884c9f932d4e5003c71b1fc776"
+   "body_sha256": "a40f9544050d652aafeca32d64fa021b42260302fd88cbfbf93a670206a09814"
   },
   {
    "source_id": "ghsa-api",
    "name": "GitHub Security Advisory Database API",
    "kind": "advisory-feed",
-   "state": "UNREACHABLE",
-   "count": null,
-   "count_kind": "absent",
-   "http_status": 403,
+   "state": "REACHABLE",
+   "count": 30,
+   "count_kind": "count",
+   "http_status": 200,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": null
+   "body_sha256": "742bfc9e1a157b84320bfeb5944a57f494e9d8ec539884d04407b6d967d63e6c"
   },
   {
    "source_id": "osv-query",
@@ -141,7 +141,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "9235c5389c397bdac9257c80cffa14a1e7a78a420da0500148267eaea2678b10"
+   "body_sha256": "78c76abb3e2c6ee66d226df0dbcfe4d706c3e13938a3e78328503434b64f50e4"
   },
   {
    "source_id": "mitre-cve",
@@ -195,20 +195,20 @@
     "serving-fidelity",
     "provenance"
    ],
-   "body_sha256": "899e0d866b37e77aac73be93113c4ef2ee651d88f49be4ec94cc20d0efaef993"
+   "body_sha256": "628b70287e9faad0ce3d9083b1a5545a9f003341174a8159d8889b8ccb2cb2cc"
   },
   {
    "source_id": "openrouter",
    "name": "OpenRouter model catalog API",
    "kind": "model-registry",
    "state": "REACHABLE",
-   "count": 476,
+   "count": 475,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "serving-fidelity"
    ],
-   "body_sha256": "7e40ce6d015015bd133f8c5ed2d69842384b26400dd1b2a738b2b5e74b0c0598"
+   "body_sha256": "05a2e46e3a26d7deb014089c86a49f1f7ae5b7da2c7c5269a310e0b3103c9aca"
   },
   {
    "source_id": "atlas-current",
@@ -275,14 +275,14 @@
    "name": "Sigstore Rekor transparency log",
    "kind": "transparency-log",
    "state": "REACHABLE",
-   "count": 4179686731,
+   "count": 4198661325,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "provenance",
     "provenance-controls"
    ],
-   "body_sha256": "bb7c7883174f4ef8ecddba2a6224c9f5559865b9b9fe7fbce4a3cf07e043ab91"
+   "body_sha256": "38991932fae17edb4c2025f1e9910dc005aaaad97336b871eed0c28bb587adf5"
   },
   {
    "source_id": "openssf-scorecard",
