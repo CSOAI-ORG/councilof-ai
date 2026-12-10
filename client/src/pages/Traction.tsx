@@ -149,6 +149,7 @@ export default function Traction() {
           <a href="/pilots/agent-authority/membership/" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Try the evidence comparison</a>
           <a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5121" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Replay a protected case</a>
           <a href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5124" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Replay a collateral decision</a>
+          <a href="/interop/granite-claim-replay-2026-12-03/" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Replay a Granite configuration claim</a>
           <Link href="/contact/?arm=pilot&source=traction" className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">Discuss one evidence pilot</Link>
         </div>
       </div>
