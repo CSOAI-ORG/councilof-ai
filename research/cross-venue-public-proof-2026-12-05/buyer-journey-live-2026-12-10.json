@@ -1,0 +1,188 @@
+{
+  "schema": "csoai.buyer-journey-readback/0.1",
+  "observed_at": "2026-12-10T00:38:27.719Z",
+  "source_publisher": "CLOUDFLARE_SERVED_COUNCIL",
+  "method": "BOUNDED_FIXED_PUBLIC_GET_ONLY_NO_REDIRECTS_NO_CREDENTIALS",
+  "verdict": "HOLD_BUYER_ACCEPTANCE_PRECONDITIONS",
+  "issues": [
+    {
+      "id": "membership",
+      "code": "HOLD_UNAPPROVED_RECURRING_CLAIM_CAP"
+    },
+    {
+      "id": "catalogue",
+      "code": "HOLD_CATALOGUE_BROKEN"
+    },
+    {
+      "id": "root",
+      "code": "HOLD_ROOT_STALE"
+    },
+    {
+      "id": "preview-article-50",
+      "code": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D"
+    },
+    {
+      "id": "preview-article-53",
+      "code": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D"
+    },
+    {
+      "id": "preview-dora",
+      "code": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D"
+    },
+    {
+      "id": "preview-cra",
+      "code": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D"
+    }
+  ],
+  "states": {
+    "home": {
+      "state": "PAGE_REACHABLE",
+      "http": 200,
+      "source_sha256": "e9a650356ef8d946078d942fea524bda4188076f277a6f4acadf424ad3eb2f88",
+      "bytes": 173029
+    },
+    "products": {
+      "state": "PAGE_REACHABLE",
+      "http": 200,
+      "source_sha256": "71dce078dfde31f1e56eda64db6950f31832e0003e9b84068fc2888d6f3ec913",
+      "bytes": 113320
+    },
+    "pilot": {
+      "state": "PAGE_REACHABLE",
+      "http": 200,
+      "source_sha256": "8f1e175c24ae1da4b23f05c64b539a2b863c4c3025f62c2c9643f7ecb29f140e",
+      "bytes": 31002
+    },
+    "membership": {
+      "state": "HOLD_UNAPPROVED_RECURRING_CLAIM_CAP",
+      "http": 200,
+      "source_sha256": "8cf9fadd91096009ac772bed8404159bbfaae7c6cbca0a4d29d18ad96ac4cb27",
+      "bytes": 9193
+    },
+    "contact": {
+      "state": "PAGE_REACHABLE",
+      "http": 200,
+      "source_sha256": "96c6b35291b22f4544171768094db09cd8d07c5195f810516f5e97039aae64d0",
+      "bytes": 105915
+    },
+    "verify": {
+      "state": "PAGE_REACHABLE",
+      "http": 200,
+      "source_sha256": "273c56f6025df3192b740b30b3a3dbff046a591512975b5c47492e01f2df629b",
+      "bytes": 124354
+    },
+    "catalogue": {
+      "state": "HOLD_CATALOGUE_BROKEN",
+      "redirect_target": null,
+      "http": 404,
+      "source_sha256": "e9ae52fbcc34cd34b9d26e3709fe899dffc69c7cdb70ad00b756aa06f1b5075f",
+      "bytes": 14376
+    },
+    "gspc": {
+      "state": "DECLARED_AXES_NOT_INDEPENDENT_MODEL_REPLAY",
+      "declared_axes": 34,
+      "http": 200,
+      "source_sha256": "b053824089562cfa83c9c2d78c089d907bfc34d3e3f0191af22883db28e62a87",
+      "bytes": 184318
+    },
+    "root": {
+      "state": "HOLD_ROOT_STALE",
+      "as_of": "2026-11-21T23:11:50Z",
+      "age_hours": 433.44,
+      "signer_and_merkle_independently_verified": false,
+      "http": 200,
+      "source_sha256": "a15cd5566ea015badfc9ec7e284595fb7da29468e3fdd819cba24fe625a82fee",
+      "bytes": 35089
+    },
+    "proof": {
+      "state": "ASSERTED_PROOF_PARITY_ONLY_NOT_VERIFIED",
+      "http": 200,
+      "source_sha256": "65944281386a0d7165b4c4f9403c47313718dfa674729a655205882bb28e9c6f",
+      "bytes": 1169
+    },
+    "capsules": {
+      "state": "INDEX_ACCESSIBLE_ORIGINAL_SOURCE_FRESHNESS_UNQUALIFIED",
+      "index_as_of": "2026-12-08T20:15:31Z",
+      "n_capsules": 10629,
+      "pending_sources": 10,
+      "http": 200,
+      "source_sha256": "d5946b8e14aaa16b527e5e11a6ac528c8ea2752d77f3a1f0fd8cd7a02a3df14c",
+      "bytes": 47252
+    },
+    "preview-article-50": {
+      "state": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D",
+      "obligation": "article-50",
+      "relevant_count": 19,
+      "returned_count": 19,
+      "truncated": false,
+      "newest_relevant_as_of": "2026-11-02T13:39:46Z",
+      "age_days": 37.46,
+      "legal_applicability_independently_verified": false,
+      "http": 200,
+      "source_sha256": "f30bde889b50c051a3cd249ea655a67c2f1473d2815e52a9f8a3c06e28e750f7",
+      "bytes": 7987
+    },
+    "preview-article-53": {
+      "state": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D",
+      "obligation": "article-53",
+      "relevant_count": 269,
+      "returned_count": 40,
+      "truncated": true,
+      "newest_relevant_as_of": "2026-11-02T13:40:15Z",
+      "age_days": 37.46,
+      "legal_applicability_independently_verified": false,
+      "http": 200,
+      "source_sha256": "96bce572d548a9aeacdce45805a8282b7eeca865cb660440ef17a0d8c8535d42",
+      "bytes": 15183
+    },
+    "preview-dora": {
+      "state": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D",
+      "obligation": "dora",
+      "relevant_count": 269,
+      "returned_count": 40,
+      "truncated": true,
+      "newest_relevant_as_of": "2026-11-02T13:40:15Z",
+      "age_days": 37.46,
+      "legal_applicability_independently_verified": false,
+      "http": 200,
+      "source_sha256": "8afda459695458f20ffd17064ed92884a0f9120841bd58f0dc97ce1034d24ea0",
+      "bytes": 14941
+    },
+    "preview-cra": {
+      "state": "HOLD_RELEVANT_CARDS_OLDER_THAN_14D",
+      "obligation": "cra",
+      "relevant_count": 67,
+      "returned_count": 40,
+      "truncated": true,
+      "newest_relevant_as_of": "2026-11-02T13:39:54Z",
+      "age_days": 37.46,
+      "legal_applicability_independently_verified": false,
+      "http": 200,
+      "source_sha256": "5dbc8b6cb0f6f12972ed5a5ef478acbf2ece400be833011bac2d02b706119b07",
+      "bytes": 14947
+    },
+    "paid": {
+      "state": "UNPAID_CHALLENGE_ONLY",
+      "settlement_performed": false,
+      "delivered_artifact_received": false,
+      "http": 402,
+      "source_sha256": "8fe06c7e0a434a1322835b023d3539e873b816e6a545c964321e5c6c19af0a12",
+      "bytes": 12518
+    },
+    "hitl": {
+      "state": "PUBLIC_STATUS_NOT_QUALIFIED_HUMAN_AUTHORITY",
+      "person_identity_verified": false,
+      "mandate_verified": false,
+      "observed_effect": false,
+      "http": 200,
+      "source_sha256": "aa81a7b99c35e087cd0df327d8c67184ba9a2b6a1b7ac3dc2f85871478724114",
+      "bytes": 45131
+    }
+  },
+  "independent_root_signature_verified": false,
+  "real_customer_acceptance": false,
+  "paid_transaction_performed": false,
+  "legal_certification_or_endorsement": false,
+  "no_personal_data_submitted": true,
+  "no_external_mutation": true
+}
