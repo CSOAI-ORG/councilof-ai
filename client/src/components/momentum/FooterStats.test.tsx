@@ -33,4 +33,11 @@ describe("compact footer evidence", () => {
     expect(renderToStaticMarkup(<FooterStats injected={{ kind: "failed" }} />)).toBe("");
     expect(renderToStaticMarkup(<FooterStats injected={{ kind: "ready", origin: "live", payload: payload([]) }} />)).toBe("");
   });
+  it("names the newest item beside the signing date when the source says it is older", () => {
+    const f = { ...figure("capsules", "Measurement capsules in the signed index", "10.6K"), newest_item_date: "2026-11-04" };
+    const html = renderToStaticMarkup(<FooterStats injected={{ kind: "ready", origin: "live", payload: payload([f]) }} />);
+    expect(html).toContain("newest batch 2026-11-04");
+    expect(html).toContain("index signed 2026-11-29, newest item 2026-11-04");
+    expect(html).toContain("newest item dated 2026-11-04");
+  });
 });
