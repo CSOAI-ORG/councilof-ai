@@ -1,0 +1,39 @@
+# Candidate-only x402 buyer-client QA, no mainnet credentials and no paid requests.
+name: x402 buyer response boundary QA
+
+on:
+  pull_request:
+    paths:
+      - "packages/x402/src/client.js"
+      - "packages/x402/src/receipt-observation.mjs"
+      - "packages/x402/test/client.e2e.test.mjs"
+      - "packages/x402/test/receipt-observation.test.mjs"
+      - "packages/x402/README.md"
+      - ".github/workflows/x402-buyer-receipt-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-buyer-response-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: packages/x402/package-lock.json
+      - name: Install pinned package dependencies (no postinstall scripts)
+        working-directory: packages/x402
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run all package tests including receipt authentication boundaries
+        working-directory: packages/x402
+        run: npm test
+      - name: Force unknown outcomes to remain unverified
+        working-directory: packages/x402
+        run: node --test test/receipt-observation.test.mjs
