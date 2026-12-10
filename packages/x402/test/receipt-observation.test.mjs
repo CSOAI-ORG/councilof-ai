@@ -47,3 +47,14 @@ test("a response-only arbitrary object with schema cannot settle payment",()=>{
  const a=classifyPaidResponse({schema:"csoai.evidence-bundle/0.1",result:{"abc":1}});
  assert.equal(a.state,"DELIVERY_UNKNOWN");
 });
+
+test("contradictory response status and delivery label fail closed",()=>{
+ for(const body of [{status:"PENDING",delivery_state:"DELIVERED"},
+                    {status:"COMMISSIONED",delivery_state:"FAILED"},
+                    {status:"ERROR",delivery_state:"SETTLED"}]){
+  const r=classifyPaidResponse(body);
+  assert.equal(r.state,"DELIVERY_UNKNOWN");
+  assert.equal(r.receipt_state,null);
+  assert.equal(r.settlement_cryptographically_verified,false);
+ }
+});

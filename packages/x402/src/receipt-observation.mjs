@@ -9,7 +9,11 @@ const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 export function classifyPaidResponse(body) {
   const status=isObj(body)&&typeof body.status==="string"?body.status.trim().toUpperCase():"";
   const delivery=isObj(body)&&typeof body.delivery_state==="string"?body.delivery_state.trim().toUpperCase():"";
-  const claimed=POSITIVE.has(status)||POSITIVE.has(delivery);
+  // A positive delivery label never overrides an explicit contradictory
+  // PENDING/FAILED status. Require every present outcome field to agree on
+  // a recognised positive acknowledgement; conflicts remain unknown.
+  const outcomeFields=[status,delivery].filter(Boolean);
+  const claimed=outcomeFields.length>0&&outcomeFields.every(x=>POSITIVE.has(x));
   const evidence=claimed?(status||delivery):null;
   const signaturePresent=isObj(body)&&typeof body.sig_ed25519==="string"&&body.sig_ed25519.length>0;
   return {
