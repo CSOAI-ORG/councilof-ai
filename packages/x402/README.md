@@ -36,6 +36,14 @@ Exit 0 means a completed measurement with complete coverage; a measured failure 
 
 This is a versioned **proposed measurement method**, not an adopted x402 standard. It checks the required core fields, not every scheme, extension, payment flow or usable payment option. `resource_url_matches_request` is a separate exact-equality observation; a core-readable header does not establish request binding. The [reproduction example](examples/measurement-draft2/README.md) reuses six retained 5 December responses and labels every controlled variation. No payment, settlement, delivery or independent customer acceptance is inferred.
 
+## Buyer client outcome
+
+In the source buyer client, `buy({ url, subject, method })` uses an unpaid GET to discover the challenge. Choose the paid method before calling: `GET` is the default, and `POST` is available to callers that know the resource requires it. The client sends the authorization once with redirects disabled.
+
+After submission, a lost response or an HTTP status other than 200 produces `DELIVERY_UNKNOWN`. The returned record includes the authorization nonce, method, amount and observed status. Reconcile that original authorization before calling `buy` again. A separate call can sign a fresh nonce. The client appends records to the local ledger on a best-effort basis, and a process exit can occur before the record is written.
+
+The daily cap counts recorded unknown amounts as exposure, while `daySpent` counts only records marked `BOUGHT`. An HTTP 200 returns the legacy client `BOUGHT` label **only when it contains a recognised positive delivery acknowledgement**; a malformed, empty, error or pending 200 now returns `DELIVERY_UNKNOWN` with the original nonce reserved for reconciliation. `receipt_signature_present` records an unverified signature *claim*; `receipt_signed` remains false until an independent cryptographic receipt verifier actually runs. `settlement_cryptographically_verified`, `delivered_artifact_bytes_verified` and `recipient_acceptance_verified` remain false in this buyer-client observation path. Even a `BOUGHT` label here is **not** evidence of settled funds, an authenticated issuer signature, delivered artifact bytes or acceptance by a real customer. No automatic paid retry on unknown response; durable reconciliation requires separate evidence.
+
 ## Compare two captures before relying on a new offer
 
 Use a copy of this package that includes the comparator. Run the command against two retained JSON files, ordered from earlier to later.
@@ -86,3 +94,8 @@ Pass the exact request URL, integer HTTP status, raw Base64 `PAYMENT-REQUIRED` h
 | `parity` | For 402 challenges, compares the version, resource URL, option count and each option’s six required fields in order. Differences identify the field path. `BODY_UNAVAILABLE`, `NO_BODY_CHALLENGE`, `NO_COMPARABLE_HEADER` and `NOT_402` distinguish cases where comparison was unavailable. |
 
 The HTTP transport carries the challenge in the header. A body can contain useful human-readable text or additional properties. This comparison examines decoded core fields. It does not check optional metadata, extensions, signatures, settlement, delivery, service uptime over time, or permission to pay. [x402 v2 specification](https://github.com/x402-foundation/x402/blob/ab40a491a32de8378f86017e680190c52ebb6bfb/specs/x402-specification-v2.md) · [HTTP transport](https://github.com/x402-foundation/x402/blob/ab40a491a32de8378f86017e680190c52ebb6bfb/specs/transports-v2/http.md)
+
+
+## Buyer-response authenticity boundary — 10 December 2026 candidate
+
+The transport response observer `src/receipt-observation.mjs` is deliberately pure and is covered by eight additional negative controls. A response that merely carries `sig_ed25519`, `settlement_state:SETTLED` or an HTTP 200 is **not a verified issuer receipt or settled transfer**. Only a real verifier and recipient witness could establish those facts. A recognised positive HTTP 200 preserves the existing `BOUGHT` transport-success label for compatibility, while `receipt_signed:false` and explicit verification fields prevent a false cryptographic claim. Empty/malformed/error/pending HTTP 200 now stays `DELIVERY_UNKNOWN`, with daily spending exposure counted separately. This PR changes no policy caps, keys, wallets, funds or public payment endpoint. No live payment was made in the tests. Reviewer should verify backward compatibility of any consumer of `receipt_signed` and `BOUGHT` before protected merge.
