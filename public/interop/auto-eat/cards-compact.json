@@ -19,17 +19,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "ITLL/gpt2-large (200)",
-    "toolathlon-eval-05/MyAwesomeModel-TestRepo (200)",
-    "AbusedCookies/Gemma4-31B-Uncensored-HauhauCS-Balanced-MLX-oQ6 (200)",
-    "acctxa1/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-PiTool-AntiSlop-GGUF (200)",
-    "dqkirby/byod-rag-assistant (200)",
-    "inforbit/gemma3-4b-market-analyst-merged-Q4_K_M-GGUF (200)"
+    "sangwan001/voice-flow-translation-mozilla-bergamot (200)",
+    "RhizomeResearch/convnextv2-large-fcmae-ft-in22k-in1k (200)",
+    "AITeamUIT/gliner2-pii-v19 (200)",
+    "cwx-umich/tacguide-univtac-opsd-pull-out-key (200)",
+    "daanvdweijden/qwen2.5-14b-xsum_summary_nonpol_judged-authoritarian-s1 (200)",
+    "RhizomeResearch/convnextv2-large-fcmae (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-09T20:56:24Z",
+  "as_of": "2026-12-10T09:35:58Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,22 +82,25 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 3,
-   "live": 3,
+   "n_probed": 10,
+   "live": 10,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11170 (tokenURI resolvable)",
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11173 (tokenURI resolvable)",
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11164 (tokenURI resolvable)"
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11211 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11212 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11210 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11209 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11208 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11206 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-09T20:56:24Z",
+  "as_of": "2026-12-10T09:35:58Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -116,22 +119,22 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 3,
+   "n_probed": 4,
    "live": 3,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "uncheckable": 1,
+   "live_fraction_of_probed": 0.75,
    "live_examples": [
-    "r9d7SBJAcfjzhP87CJb4aWrK7Z7dXj73TT (exists)",
-    "rEPak6n2CEsQmowqsTMnkooskcLaGW9MzE (exists)",
-    "rDdGvftFa3FdJJydsH4GeotcihtWjdxjk2 (exists)"
+    "rD98wNp5DTyWgiwYw6R2AT1d1pHJBBvs65 (exists)",
+    "rhWT35vdjgkS3ufLWs9rygqj8S25SmbkaR (exists)",
+    "rMmByJCgBXCtMqJLyVkYgGneDXj2DeQtm2 (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-09T20:56:24Z",
+  "as_of": "2026-12-10T09:35:58Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -158,17 +161,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "jjrroouu/QuickHealth (200)",
-    "carlos5151/puntociego (200)",
-    "labelHugg23/maintenance-graph-RAG (200)",
-    "Mhblch/fridgechef (200)",
-    "AE-CSE/huihui-qwen38-chat (200)",
-    "GiannisGreek/aircrafts (200)"
+    "ccrent/parallel-coding-agents-16gb-mac-mini (200)",
+    "gudaochangsheng/wadi_h3 (200)",
+    "f0rkB0mb161/Subseqwen3.8-27b-uncensored-aggressive (200)",
+    "Secretporter/Qwen-Image-Edit-2511-Custom-Lora-Fast2 (200)",
+    "Kansallisarkisto/RA-NAF-MCP (200)",
+    "vatsdev/surface-defect-segmentation (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-09T20:56:24Z",
+  "as_of": "2026-12-10T09:35:58Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
