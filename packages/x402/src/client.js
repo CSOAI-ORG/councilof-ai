@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { ethers } from 'ethers';
 import { evaluate } from './policy.js';
 import { verifyOfferJws } from './offer-jws.js';
+import { classifyPaidResponse } from './receipt-observation.mjs';
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const X402_RESOURCE_FIELDS = ['url', 'description'];
@@ -119,16 +120,32 @@ export class X402Client {
     rec.payTo = acc.payTo;
     rec.http_status = response?.status ?? null;
     if (rec.http_status === 200) {
-      const body = await response.json().catch(() => ({}));
-      rec.decision = 'BOUGHT';
-      rec.receipt_state = body?.status || body?.delivery_state || null;
-      rec.receipt_signed = !!body?.sig_ed25519;
-      if (body?.sig_ed25519) rec.receipt_sig = String(body.sig_ed25519).slice(0, 24) + '…';
+      // Transport and service acknowledgement are distinct from cryptographic
+      // settlement, an authenticated receipt and a buyer-accepted deliverable.
+      // A malformed or error 200 is still DELIVERY_UNKNOWN and must reserve cap
+      // exposure under the original nonce (no blind paid retry).
+      const body = await response.json().catch(() => null);
+      const observation = classifyPaidResponse(body);
+      rec.decision = observation.state === 'HTTP_200_DELIVERY_RESPONSE_OBSERVED'
+        ? 'BOUGHT' : 'DELIVERY_UNKNOWN'; // legacy successful-response label, NOT settled funds
+      rec.receipt_state = observation.receipt_state;
+      rec.receipt_signature_present = observation.receipt_signature_present;
+      rec.receipt_signed = observation.receipt_signature_cryptographically_verified;
+      rec.settlement_cryptographically_verified = false;
+      rec.delivered_artifact_bytes_verified = false;
+      rec.recipient_acceptance_verified = false;
+      if (observation.reason) rec.reason = observation.reason;
+      // Never store attacker-supplied alleged signatures in this private
+      // ledger; exact signature/recipient validation belongs to a verifier.
     } else {
       rec.decision = 'DELIVERY_UNKNOWN';
       rec.reason = 'paid request outcome unconfirmed; reconcile the original authorization';
       rec.receipt_state = null;
+      rec.receipt_signature_present = false;
       rec.receipt_signed = false;
+      rec.settlement_cryptographically_verified = false;
+      rec.delivered_artifact_bytes_verified = false;
+      rec.recipient_acceptance_verified = false;
     }
     this.#append(rec);
     return rec;

@@ -89,7 +89,11 @@ test('E2E: route BUY → 402 → policy → JWS verify → sign → settle → B
   assert.equal(rec.decision, 'BOUGHT', JSON.stringify(rec));
   assert.equal(rec.amount_atomic, '10000');
   assert.equal(rec.offer_verified, true);
-  assert.equal(rec.receipt_signed, true);
+  assert.equal(rec.receipt_signed, false); // signature presence alone is not verification
+  assert.equal(rec.receipt_signature_present, true);
+  assert.equal(rec.settlement_cryptographically_verified, false);
+  assert.equal(rec.delivered_artifact_bytes_verified, false);
+  assert.equal(rec.recipient_acceptance_verified, false);
   assert.equal(routeCalls.length, 1);
   const lines = fs.readFileSync(ledger, 'utf8').trim().split('\n').map(JSON.parse);
   assert.equal(lines.length, 1);
@@ -195,4 +199,44 @@ test('E2E: an explicit POST submits only that paid method; other methods refuse 
   assert.equal(result.decision, 'BOUGHT');
   assert.equal(result.method, 'POST');
   assert.deepEqual(paidMethods, ['POST']);
+});
+
+test('E2E: HTTP 200 with no verified service completion stays DELIVERY_UNKNOWN', async () => {
+  for (const body of [{}, { status: 'FAILED' }, { status: 'PENDING' }]) {
+    let paidRequests=0;
+    const client=mkClient({
+      fetchImpl:async(url,options)=>{
+        if(!options?.headers?.['x-payment']) return fetch(url,options);
+        paidRequests++;
+        return Response.json(body,{status:200});
+      },
+    });
+    const result=await client.buy({url:CLIENT_URL(),subject:'mistral:7b'});
+    assert.equal(result.decision,'DELIVERY_UNKNOWN');
+    assert.equal(result.http_status,200);
+    assert.match(result.reason,/reconcile/i);
+    assert.equal(paidRequests,1);
+    assert.match(result.authorization_nonce,/^0x[0-9a-f]{64}$/);
+    assert.equal(result.receipt_signed,false);
+    assert.equal(result.settlement_cryptographically_verified,false);
+    assert.equal(result.recipient_acceptance_verified,false);
+  }
+});
+
+test('E2E: fabricated signature-looking bytes are never reported as verified', async()=>{
+  const client=mkClient({
+    fetchImpl:(url,options)=>{
+      if(!options?.headers?.['x-payment'])return fetch(url,options);
+      return Response.json({status:'COMMISSIONED',delivery_state:'DELIVERED',
+        sig_ed25519:'ff'.repeat(64),settlement_state:'SETTLED'},{status:200});
+    },
+  });
+  const result=await client.buy({url:CLIENT_URL(),subject:'mistral:7b'});
+  assert.equal(result.decision,'BOUGHT'); // legacy transport-success label only
+  assert.equal(result.receipt_signature_present,true);
+  assert.equal(result.receipt_signed,false);
+  assert.equal(result.settlement_cryptographically_verified,false);
+  assert.equal(result.delivered_artifact_bytes_verified,false);
+  assert.equal(result.recipient_acceptance_verified,false);
+  assert.equal(result.receipt_sig,undefined);
 });
