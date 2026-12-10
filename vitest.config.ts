@@ -129,6 +129,12 @@ export const NODE_TEST_FILES = [
   'scripts/research/project_turkish_reaction.test.mjs',
   'scripts/research/project_actual_host_reaction.test.mjs',
   'scripts/research/turkish_councilos_import.test.mjs',
+  // Public cross-venue readback files use node:test and are run by pr-gates.
+  'research/cross-venue-public-proof-2026-12-05/buyer-journey-readback.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/make-openshift-proof-job.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/public-proof-readback.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/verify-hf-capsule-index.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/verify-two-venues.test.mjs',
   // Reaction-bridge engine node:test files. measurement/experiments is outside every vitest run path
   // and was not listed here, so until 2026-11-24 its 59 tests ran in no CI job (engine audit).
   'measurement/experiments/reaction-bridge/councilos-integration.test.mjs',
