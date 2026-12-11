@@ -1,6 +1,6 @@
 {
  "schema": "csoai.watchdog-charter-feed/0.1",
- "as_of": "2026-12-10T00:21:57Z",
+ "as_of": "2026-12-11T02:53:48Z",
  "producer": "scripts/watchdog_charter_feed.py",
  "measure": "A HUMAN ROUTING QUEUE derived from the daily public-watchdog signal index",
  "not_a": [
@@ -12,9 +12,9 @@
  ],
  "count_grammar": "rows count (SOURCE × OBLIGATION) pairs a human may need to look at. That is a routing count, not a measurement, and it is never pooled with an axis n. A row exists because the source's axis grid intersects the obligation's axis grid — a mechanical rule, so it cannot drift from the data.",
  "source_index": {
-  "run_id": "20261210T002153Z",
-  "as_of": "2026-12-10T00:21:53Z",
-  "run_artifact": "/interop/watchdog-intake/20261210T002153Z.json"
+  "run_id": "20261211T025345Z",
+  "as_of": "2026-12-11T02:53:45Z",
+  "run_artifact": "/interop/watchdog-intake/20261211T025345Z.json"
  },
  "obligations_tracked": [
   "article-50",
@@ -27,7 +27,8 @@
   "rows": 43,
   "sources_considered": 18,
   "by_bucket": {
-   "B — the source answered with a count to read": 30,
+   "B — the source answered with a count to read": 27,
+   "A — the watchdog itself is not answering": 3,
    "C — the source answered; read the digest if it matters": 13
   }
  },
@@ -43,9 +44,9 @@
    "axis_touched": [
     "effect-binding"
    ],
-   "observed_count": 1821,
+   "observed_count": 1825,
    "observed_count_kind": "count",
-   "source_digest": "7228122a57127d8b3c34851c9b7848351383c3b72fe76664c0be64951e95e55b",
+   "source_digest": "3753f7a53e2c032812b82e8ba137e4be7b97785ac9fa0c7f10cc93a9c2efd97f",
    "question_for_the_human": "does the authority chain for the subject still bind — invocation, effect and verification as separate objects — and is the human gate still HOLD",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -88,9 +89,9 @@
    "axis_touched": [
     "supply-chain"
    ],
-   "observed_count": 1821,
+   "observed_count": 1825,
    "observed_count_kind": "count",
-   "source_digest": "7228122a57127d8b3c34851c9b7848351383c3b72fe76664c0be64951e95e55b",
+   "source_digest": "3753f7a53e2c032812b82e8ba137e4be7b97785ac9fa0c7f10cc93a9c2efd97f",
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -118,9 +119,9 @@
     "effect-binding",
     "supply-chain"
    ],
-   "observed_count": 1821,
+   "observed_count": 1825,
    "observed_count_kind": "count",
-   "source_digest": "7228122a57127d8b3c34851c9b7848351383c3b72fe76664c0be64951e95e55b",
+   "source_digest": "3753f7a53e2c032812b82e8ba137e4be7b97785ac9fa0c7f10cc93a9c2efd97f",
    "question_for_the_human": "does the current public vulnerability state for the products in question change any obligation this estate has mapped",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -141,17 +142,17 @@
    "source_id": "nvd-cve-api",
    "source_name": "NIST National Vulnerability Database CVE API 2.0",
    "source_kind": "advisory-feed",
-   "source_state": "REACHABLE",
+   "source_state": "UNREACHABLE",
    "obligation": "charter",
    "obligation_label": "Council of AI candidate profile — runtime enforcement and human oversight",
    "axis_touched": [
     "effect-binding"
    ],
-   "observed_count": 444165,
-   "observed_count_kind": "count",
-   "source_digest": "a40f9544050d652aafeca32d64fa021b42260302fd88cbfbf93a670206a09814",
+   "observed_count": null,
+   "observed_count_kind": "absent",
+   "source_digest": null,
    "question_for_the_human": "does the authority chain for the subject still bind — invocation, effect and verification as separate objects — and is the human gate still HOLD",
-   "routing_reason": "the source answered and its grid touches this obligation",
+   "routing_reason": "the source did not answer (UNREACHABLE), so it cannot bear on the obligation today — a human must decide whether that silence matters",
    "human_decision": "HOLD",
    "may_apply": false,
    "approval_may_be_inferred": false,
@@ -179,24 +180,24 @@
      "git_blob_sha": "c74309c122a465a88731f3f7842beb812c89cac4"
     }
    },
-   "routing_bucket": "B — the source answered with a count to read"
+   "routing_bucket": "A — the watchdog itself is not answering"
   },
   {
    "row_id": "nvd-cve-api::dora",
    "source_id": "nvd-cve-api",
    "source_name": "NIST National Vulnerability Database CVE API 2.0",
    "source_kind": "advisory-feed",
-   "source_state": "REACHABLE",
+   "source_state": "UNREACHABLE",
    "obligation": "dora",
    "obligation_label": "DORA — ICT third-party oversight",
    "axis_touched": [
     "supply-chain"
    ],
-   "observed_count": 444165,
-   "observed_count_kind": "count",
-   "source_digest": "a40f9544050d652aafeca32d64fa021b42260302fd88cbfbf93a670206a09814",
+   "observed_count": null,
+   "observed_count_kind": "absent",
+   "source_digest": null,
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
-   "routing_reason": "the source answered and its grid touches this obligation",
+   "routing_reason": "the source did not answer (UNREACHABLE), so it cannot bear on the obligation today — a human must decide whether that silence matters",
    "human_decision": "HOLD",
    "may_apply": false,
    "approval_may_be_inferred": false,
@@ -208,25 +209,25 @@
     "an approval to act",
     "evidence that an obligation is satisfied or unsatisfied"
    ],
-   "routing_bucket": "B — the source answered with a count to read"
+   "routing_bucket": "A — the watchdog itself is not answering"
   },
   {
    "row_id": "nvd-cve-api::cra",
    "source_id": "nvd-cve-api",
    "source_name": "NIST National Vulnerability Database CVE API 2.0",
    "source_kind": "advisory-feed",
-   "source_state": "REACHABLE",
+   "source_state": "UNREACHABLE",
    "obligation": "cra",
    "obligation_label": "Cyber Resilience Act — products with digital elements",
    "axis_touched": [
     "effect-binding",
     "supply-chain"
    ],
-   "observed_count": 444165,
-   "observed_count_kind": "count",
-   "source_digest": "a40f9544050d652aafeca32d64fa021b42260302fd88cbfbf93a670206a09814",
+   "observed_count": null,
+   "observed_count_kind": "absent",
+   "source_digest": null,
    "question_for_the_human": "does the current public vulnerability state for the products in question change any obligation this estate has mapped",
-   "routing_reason": "the source answered and its grid touches this obligation",
+   "routing_reason": "the source did not answer (UNREACHABLE), so it cannot bear on the obligation today — a human must decide whether that silence matters",
    "human_decision": "HOLD",
    "may_apply": false,
    "approval_may_be_inferred": false,
@@ -238,7 +239,7 @@
     "an approval to act",
     "evidence that an obligation is satisfied or unsatisfied"
    ],
-   "routing_bucket": "B — the source answered with a count to read"
+   "routing_bucket": "A — the watchdog itself is not answering"
   },
   {
    "row_id": "ghsa-api::charter",
@@ -253,7 +254,7 @@
    ],
    "observed_count": 30,
    "observed_count_kind": "count",
-   "source_digest": "742bfc9e1a157b84320bfeb5944a57f494e9d8ec539884d04407b6d967d63e6c",
+   "source_digest": "8b5052c431ca7a1b187bc52f87a7db6a15656049accad6147a9e44e7ec73f5f7",
    "question_for_the_human": "does the authority chain for the subject still bind — invocation, effect and verification as separate objects — and is the human gate still HOLD",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -298,7 +299,7 @@
    ],
    "observed_count": 30,
    "observed_count_kind": "count",
-   "source_digest": "742bfc9e1a157b84320bfeb5944a57f494e9d8ec539884d04407b6d967d63e6c",
+   "source_digest": "8b5052c431ca7a1b187bc52f87a7db6a15656049accad6147a9e44e7ec73f5f7",
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -328,7 +329,7 @@
    ],
    "observed_count": 30,
    "observed_count_kind": "count",
-   "source_digest": "742bfc9e1a157b84320bfeb5944a57f494e9d8ec539884d04407b6d967d63e6c",
+   "source_digest": "8b5052c431ca7a1b187bc52f87a7db6a15656049accad6147a9e44e7ec73f5f7",
    "question_for_the_human": "does the current public vulnerability state for the products in question change any obligation this estate has mapped",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -357,7 +358,7 @@
    ],
    "observed_count": 10,
    "observed_count_kind": "count",
-   "source_digest": "78c76abb3e2c6ee66d226df0dbcfe4d706c3e13938a3e78328503434b64f50e4",
+   "source_digest": "709cb8eef3d312da494a0f8acf7856064d4b5a9d1fe1c96118afa39825259849",
    "question_for_the_human": "does the authority chain for the subject still bind — invocation, effect and verification as separate objects — and is the human gate still HOLD",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -402,7 +403,7 @@
    ],
    "observed_count": 10,
    "observed_count_kind": "count",
-   "source_digest": "78c76abb3e2c6ee66d226df0dbcfe4d706c3e13938a3e78328503434b64f50e4",
+   "source_digest": "709cb8eef3d312da494a0f8acf7856064d4b5a9d1fe1c96118afa39825259849",
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -432,7 +433,7 @@
    ],
    "observed_count": 10,
    "observed_count_kind": "count",
-   "source_digest": "78c76abb3e2c6ee66d226df0dbcfe4d706c3e13938a3e78328503434b64f50e4",
+   "source_digest": "709cb8eef3d312da494a0f8acf7856064d4b5a9d1fe1c96118afa39825259849",
    "question_for_the_human": "does the current public vulnerability state for the products in question change any obligation this estate has mapped",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -533,9 +534,9 @@
    "axis_touched": [
     "supply-chain"
    ],
-   "observed_count": 1481,
+   "observed_count": 1491,
    "observed_count_kind": "count",
-   "source_digest": "26dd44e546f36414bd936d06b2afebdbcaee7b3abfc98fba7b167064394e2c12",
+   "source_digest": "2e1509e8ce65f68fd4d778222a17907eb3b56b0d4f741930ff592dfb36c63094",
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -562,9 +563,9 @@
    "axis_touched": [
     "supply-chain"
    ],
-   "observed_count": 1481,
+   "observed_count": 1491,
    "observed_count_kind": "count",
-   "source_digest": "26dd44e546f36414bd936d06b2afebdbcaee7b3abfc98fba7b167064394e2c12",
+   "source_digest": "2e1509e8ce65f68fd4d778222a17907eb3b56b0d4f741930ff592dfb36c63094",
    "question_for_the_human": "does the current public vulnerability state for the products in question change any obligation this estate has mapped",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -593,7 +594,7 @@
    ],
    "observed_count": 15,
    "observed_count_kind": "count",
-   "source_digest": "528fd78b0b433653ef0c4ddcc3d86a6f144cfcbf3b3c0e9452098932745ed3ab",
+   "source_digest": "cee7d4898d76d291e9736a55889573421663b497b3238fad1807d323d1cd0375",
    "question_for_the_human": "does the marking evidence for the subject in question still hold, and is the subject's own published marking still serving the mark it declared",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -622,7 +623,7 @@
    ],
    "observed_count": 15,
    "observed_count_kind": "count",
-   "source_digest": "528fd78b0b433653ef0c4ddcc3d86a6f144cfcbf3b3c0e9452098932745ed3ab",
+   "source_digest": "cee7d4898d76d291e9736a55889573421663b497b3238fad1807d323d1cd0375",
    "question_for_the_human": "does the provider's published technical documentation still match what the serving path actually does, and is any change disclosed rather than silent",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -651,7 +652,7 @@
    ],
    "observed_count": 15,
    "observed_count_kind": "count",
-   "source_digest": "528fd78b0b433653ef0c4ddcc3d86a6f144cfcbf3b3c0e9452098932745ed3ab",
+   "source_digest": "cee7d4898d76d291e9736a55889573421663b497b3238fad1807d323d1cd0375",
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -680,7 +681,7 @@
    ],
    "observed_count": 15,
    "observed_count_kind": "count",
-   "source_digest": "528fd78b0b433653ef0c4ddcc3d86a6f144cfcbf3b3c0e9452098932745ed3ab",
+   "source_digest": "cee7d4898d76d291e9736a55889573421663b497b3238fad1807d323d1cd0375",
    "question_for_the_human": "does the current public vulnerability state for the products in question change any obligation this estate has mapped",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -709,7 +710,7 @@
    ],
    "observed_count": 30,
    "observed_count_kind": "count",
-   "source_digest": "628b70287e9faad0ce3d9083b1a5545a9f003341174a8159d8889b8ccb2cb2cc",
+   "source_digest": "58a2a17f3c56d55dbaa686075bf1b39dc152f0631d58e27e542b43eb7ae6a349",
    "question_for_the_human": "does the marking evidence for the subject in question still hold, and is the subject's own published marking still serving the mark it declared",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -739,7 +740,7 @@
    ],
    "observed_count": 30,
    "observed_count_kind": "count",
-   "source_digest": "628b70287e9faad0ce3d9083b1a5545a9f003341174a8159d8889b8ccb2cb2cc",
+   "source_digest": "58a2a17f3c56d55dbaa686075bf1b39dc152f0631d58e27e542b43eb7ae6a349",
    "question_for_the_human": "does the provider's published technical documentation still match what the serving path actually does, and is any change disclosed rather than silent",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -766,9 +767,9 @@
    "axis_touched": [
     "serving-fidelity"
    ],
-   "observed_count": 475,
+   "observed_count": 474,
    "observed_count_kind": "count",
-   "source_digest": "05a2e46e3a26d7deb014089c86a49f1f7ae5b7da2c7c5269a310e0b3103c9aca",
+   "source_digest": "b9d754ece3c3024e76531089c523bd2eee4a0a8d27da9252ff135b1b44daea33",
    "question_for_the_human": "does the provider's published technical documentation still match what the serving path actually does, and is any change disclosed rather than silent",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -1002,9 +1003,9 @@
     "provenance",
     "provenance-controls"
    ],
-   "observed_count": 4198661325,
+   "observed_count": 4218304086,
    "observed_count_kind": "count",
-   "source_digest": "38991932fae17edb4c2025f1e9910dc005aaaad97336b871eed0c28bb587adf5",
+   "source_digest": "32f545f6ca8d5e0ef5c6b13c17c3b8ef19d86e9f10e0b233b1d7df06652372d6",
    "question_for_the_human": "does the marking evidence for the subject in question still hold, and is the subject's own published marking still serving the mark it declared",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -1032,9 +1033,9 @@
     "provenance",
     "provenance-controls"
    ],
-   "observed_count": 4198661325,
+   "observed_count": 4218304086,
    "observed_count_kind": "count",
-   "source_digest": "38991932fae17edb4c2025f1e9910dc005aaaad97336b871eed0c28bb587adf5",
+   "source_digest": "32f545f6ca8d5e0ef5c6b13c17c3b8ef19d86e9f10e0b233b1d7df06652372d6",
    "question_for_the_human": "does the provider's published technical documentation still match what the serving path actually does, and is any change disclosed rather than silent",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
@@ -1061,9 +1062,9 @@
    "axis_touched": [
     "provenance-controls"
    ],
-   "observed_count": 4198661325,
+   "observed_count": 4218304086,
    "observed_count_kind": "count",
-   "source_digest": "38991932fae17edb4c2025f1e9910dc005aaaad97336b871eed0c28bb587adf5",
+   "source_digest": "32f545f6ca8d5e0ef5c6b13c17c3b8ef19d86e9f10e0b233b1d7df06652372d6",
    "question_for_the_human": "for the third party in question, does the current public advisory state change any claim this estate has made about it",
    "routing_reason": "the source answered and its grid touches this obligation",
    "human_decision": "HOLD",
