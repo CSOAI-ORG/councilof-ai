@@ -1,0 +1,52 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "provider-diff daily capture 2026-12-10: 7 changed, 0 uncheckable, 1 unknown of 51",
+ "as_of": "2026-12-10T21:00:47Z",
+ "source_urls": [
+  "https://councilof.ai/feeds/provider-diff/index.json"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms.daily/0.1",
+  "state": "PROBED",
+  "run_at": "2026-12-10T21:00:47Z",
+  "normaliser": "csoai-norm-v1",
+  "n_targets": 51,
+  "n_ok": 50,
+  "n_unchanged": 7,
+  "n_changed": 7,
+  "n_bytes_only": 24,
+  "n_first_capture": 0,
+  "n_uncheckable": 0,
+  "n_unknown": 1,
+  "changed": [
+   "openai/terms",
+   "openai/safety_policy",
+   "anthropic/usage_policy",
+   "meta/art50_marking",
+   "alibaba-qwen/usage_policy",
+   "amazon/usage_policy",
+   "amazon/safety_policy"
+  ],
+  "uncheckable": [],
+  "unknown": [
+   "alibaba-qwen/pricing"
+  ],
+  "attests": "for each target listed as unchanged, the normalised sha256 of this capture equals the previous OK capture — an observation of two captures, nothing about the document between them",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "c26902031c5ab2d1d88e6f789467fed3d7c7e7c22694f85a8c57ee14277a2067",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "targets listed as uncheckable/unknown (nothing observed; never 'unchanged')",
+  "what changed on any changed target",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "daily",
+  "hash-only"
+ ]
+}
