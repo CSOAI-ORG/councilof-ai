@@ -19,17 +19,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "hipsterbrown/vosk-model-small-en-us (200)",
-    "forkjoin-ai/lfm3-1.7b-seedtest-a (200)",
-    "Radoslavradorado/qwen-ui-designer (200)",
-    "xiaoguang1791/MyAwesomeModel-TestRepo (200)",
-    "JGrhino/Qwen4-35B-A3B-OmniQ3-MLX (200)",
-    "mradermacher/flipper-one-assistant-gemma-4-e4b-i1-GGUF (200)"
+    "sukii-20/neuroscan-onnx (200)",
+    "pitcany/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF (200)",
+    "Axam-industries/Condor-3B (200)",
+    "learner1119/act-plate1211-plate-bliid-ra-s3 (200)",
+    "Xylolabs/Qwen3.5-9B-NVFP4 (200)",
+    "aloisDeLaComble/ptcg-rl-models (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-11T03:26:54Z",
+  "as_of": "2026-12-11T20:51:58Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,20 +82,21 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 1,
-   "live": 1,
+   "n_probed": 9,
+   "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "uncheckable": 7,
+   "live_fraction_of_probed": 0.2222,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11220 (tokenURI resolvable)"
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11227 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11226 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-11T03:26:54Z",
+  "as_of": "2026-12-11T20:51:58Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -114,20 +115,22 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 1,
-   "live": 1,
+   "n_probed": 3,
+   "live": 3,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "r123QZphcAocEj6k9E3biWxcQACNKVHLz (exists)"
+    "rLEKYTq4fDK5qBjt6KfvVJDCqVjTFVg59K (exists)",
+    "rUVjAgBHv2dCnSTrBU69e3GWZMAsJX3yGM (exists)",
+    "rnNbFWYwXe3ugjrxLKZ92wPb8Y95AN5eKa (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-11T03:26:54Z",
+  "as_of": "2026-12-11T20:51:58Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -154,17 +157,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "cmpatino/inkm-l2-3834-board (200)",
-    "Hamblett/Evisalud (200)",
-    "chiro1217/resume (200)",
-    "cmpatino/inkm-l1-6751-board (200)",
-    "cmpatino/inkm-l1-3834-board (200)",
-    "ml-intern-internal/mnist-from-scratch-1min (200)"
+    "teaple/impiccato-a-tavola (200)",
+    "farhanmunshi/google-ai-search-share (200)",
+    "baka999/ideogram-4.6_1 (200)",
+    "daciaatthebeach/dose-plan-4wk (200)",
+    "ldjflsajr3/busbound (200)",
+    "HotDogTomatoMan123/wan222 (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-11T03:26:54Z",
+  "as_of": "2026-12-11T20:51:58Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
