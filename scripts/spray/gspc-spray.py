@@ -784,8 +784,8 @@ def _hf_snapshot_bytes_match(page: str, built: dict[str, bytes]) -> bool:
     return remote == built.get("SNAPSHOT.json")
 
 
-def _hf_dataset_bytes_match(page: str, built: dict[str, bytes]) -> bool:
-    """Confirm the public dataset's snapshot, viewer, and provenance companions together."""
+def _hf_public_files_match(page: str, built: dict[str, bytes]) -> bool:
+    """Confirm public files against the bytes staged for publication."""
     try:
         return all(fetch_ok(f"{page}/resolve/main/{path}?download=true", timeout=60) == data
                    for path, data in built.items())
@@ -1163,7 +1163,7 @@ def spray_hf(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict]:
         except Exception as e:  # noqa: BLE001
             out.append(result(name, "FAILED", page, detail=f"atomic commit or upload_folder: {e}"))
             continue
-        seen = wait_for(lambda: _hf_dataset_bytes_match(page, bundle) if bundle is not None
+        seen = wait_for(lambda: _hf_public_files_match(page, bundle) if bundle is not None
                         else _hf_snapshot_bytes_match(page, built))
         out.append(result(name, "PUBLISHED" if seen else "PUBLISHED-UNCONFIRMED",
                           f"{page}/tree/main/{HF_PATH_IN_REPO}", seen or None,
@@ -2127,17 +2127,37 @@ SURFACES = {"hf": spray_hf, "kaggle": spray_kaggle, "github": spray_github, "zen
             "pypi": spray_pypi, "npm": spray_npm}
 
 
+def require_hf_pair_before_kaggle(snap: Path, results: list[dict]) -> None:
+    """Require both HF destinations to carry the exact pending Kaggle archive."""
+    confirmed = {row["surface"] for row in results if row["status"] in ("PUBLISHED", "UNCHANGED")}
+    if not {"hf-dataset", "hf-space"} <= confirmed:
+        raise Refused("Kaggle publish requires confirmed Hugging Face dataset and Space results")
+
+    expected = {f"{HF_PATH_IN_REPO}/{name}": (snap / name).read_bytes() for name in SNAPSHOT_FILES}
+    for prefix, repo_id in (("datasets", HF_DATASET), ("spaces", HF_SPACE)):
+        page = f"https://huggingface.co/{prefix}/{repo_id}"
+        if not _hf_public_files_match(page, expected):
+            raise Refused(f"Kaggle publish requires an exact readback from {page}")
+
+
 def publish_surfaces(chosen: list[str], tr: dict, snap, options: dict) -> list[dict]:
-    """Push the one snapshot to each chosen surface, and let each failure stay where it happened.
+    """Push the one snapshot to each chosen surface and isolate independent failures.
 
     Refused is a SystemExit, which is a BaseException and NOT an Exception: a plain
     `except Exception` let one surface's refusal escape the loop and abort the WHOLE spray, so a
     Kaggle licence conflict took GitHub, Zenodo, PyPI and npm down with it. 19 consecutive runs died
-    that way. Catch the refusal HERE, name it in that surface's row, and let the others publish.
+    that way. Report the refusal and let independent surfaces publish. When both Hugging Face and
+    Kaggle are selected for publication, confirm Hugging Face before sending any Kaggle write.
     """
+    paired_publish = "hf" in chosen and "kaggle" in chosen and not options["dry_run"]
+    if paired_publish:
+        chosen = ["hf", *(surface for surface in chosen if surface != "hf")]
+
     results: list[dict] = []
     for s in chosen:
         try:
+            if paired_publish and s == "kaggle":
+                require_hf_pair_before_kaggle(snap, results)
             surface_options = dict(options)
             if s != "kaggle":
                 surface_options.pop("metadata_only", None)
