@@ -1,0 +1,93 @@
+{
+  "name": "Council read-only MCP evidence intake (candidate)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "read-board",
+      "name": "Read Council board",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://councilof.ai/mcp/free",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"board_totals\",\"arguments\":{\"detail\":\"summary\"}}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "validate-response",
+      "name": "Fail-closed readback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const value=$input.first().json;\nconst raw=value.data??value.body;\nif(typeof raw!=='string')throw Error('Expected raw JSON or SSE text');\nconst line=raw.split(/\\r?\\n/).find(l=>l.startsWith('data: '));\nconst msg=JSON.parse(line?line.slice(6):raw);\nif(msg.jsonrpc!=='2.0'||msg.id!==1||msg.error||!msg.result||msg.result.isError)throw Error('Invalid MCP response');\nreturn [{json:{state:'RETRIEVAL_REPORTED',tool:'board_totals',response_bytes:Buffer.byteLength(raw),execute_authorized:false,human_identity_qualified:false,effect_independently_accepted:false,fresh_gspc_measurement:false,claim_boundary:'Read-only response; not verified authority, accepted effect or fresh measurement'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Council board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Council board": {
+      "main": [
+        [
+          {
+            "node": "Fail-closed readback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
