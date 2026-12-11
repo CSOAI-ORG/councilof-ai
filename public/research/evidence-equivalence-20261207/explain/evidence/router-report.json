@@ -1,0 +1,52 @@
+{
+  "claim_boundary": "Small supervised routing model trained on real public guidance. NIST functions are not GSPC pillars. No external dataset validation, LLM training, or authority. Related subcategories and paraphrases can overlap.",
+  "confusion": {
+    "GOVERN": {
+      "GOVERN": 18,
+      "MANAGE": 2,
+      "MAP": 4,
+      "MEASURE": 2
+    },
+    "MANAGE": {
+      "GOVERN": 4,
+      "MANAGE": 5,
+      "MAP": 5,
+      "MEASURE": 1
+    },
+    "MAP": {
+      "GOVERN": 2,
+      "MANAGE": 4,
+      "MAP": 6,
+      "MEASURE": 3
+    },
+    "MEASURE": {
+      "GOVERN": 0,
+      "MANAGE": 4,
+      "MAP": 29,
+      "MEASURE": 31
+    }
+  },
+  "majority_class": "MEASURE",
+  "majority_correct": 64,
+  "method": "Multinomial naive Bayes; alpha=1; training-only vocabulary; group split by NIST subcategory; exact duplicates excluded; explicit numbered function references masked",
+  "method_sha256": "1af0d5158033c83ab636a96a62d7460e9dd4974d3d1b1f4e8030ad9175778479",
+  "model_sha256": "3fa9f72713e47d9f4dc691aa9f470f20a82737aeacd19ada01a38ede4549af4a",
+  "per_class_recall": {
+    "GOVERN": 0.6923076923076923,
+    "MANAGE": 0.3333333333333333,
+    "MAP": 0.4,
+    "MEASURE": 0.484375
+  },
+  "promotion": "HOLD_BELOW_MAJORITY_BASELINE",
+  "realm": "OBSERVED",
+  "source": "https://airc.nist.gov/docs/playbook.csv",
+  "source_sha256": "3cee552201b18192e042fb94b72fe8da9395c91d36877ac7d9afb9cccb352b3a",
+  "stage": "TRAINED",
+  "test_accuracy": 0.5,
+  "test_correct": 60,
+  "test_groups": 17,
+  "test_rows": 120,
+  "train_groups": 54,
+  "train_rows": 334,
+  "vocabulary": 697
+}
