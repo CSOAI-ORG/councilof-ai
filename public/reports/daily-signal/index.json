@@ -1,6 +1,6 @@
 {
-  "latest_report_day": "2026-12-09",
-  "latest_report_id": "54f25ce1db3ff8d48a52d1593af32f2e8ad86db6ec8752e7bf29bec6b4d4f7d1",
+  "latest_report_day": "2026-12-11",
+  "latest_report_id": "f9e5c05205d3519ef6fcfc99c4d552133e6a6acb10717eba001323da9641c8cc",
   "maintenance_metadata": {
     "comparison": {
       "byte_changed_roles": [],
@@ -29,7 +29,7 @@
         "board": {
           "bytes_sha256": "792873fbc2a14f86e566a350994f9eefef0b0d245a374972e70532796f3c738c",
           "declared_date_check": {
-            "as_of_report_day": "2026-12-09",
+            "as_of_report_day": "2026-12-11",
             "freshness": "NOT_ASSESSED",
             "state": "NOT_AFTER_REPORT_DAY"
           },
@@ -209,7 +209,7 @@
         "claims": {
           "bytes_sha256": "79b309d07570938d97cc8d59a046a8c6e0c12c366037ce8da6cd27cce3924e9d",
           "declared_date_check": {
-            "as_of_report_day": "2026-12-09",
+            "as_of_report_day": "2026-12-11",
             "freshness": "NOT_ASSESSED",
             "state": "NOT_AFTER_REPORT_DAY"
           },
@@ -258,8 +258,43 @@
     }
   },
   "measurement_count": null,
-  "report_count": 34,
+  "report_count": 35,
   "reports": [
+    {
+      "comparison": {
+        "added_event_ids": [],
+        "changed_event_ids": [],
+        "changed_source_roles": [],
+        "previous_report_id": "54f25ce1db3ff8d48a52d1593af32f2e8ad86db6ec8752e7bf29bec6b4d4f7d1",
+        "removed_event_ids": [
+          "385e9b34f127966db907a03e1ef4027549c8f3029562d549f21aee051e3d0416"
+        ],
+        "scope": "Changes in retained reports and source references. Window entry/exit is not a legal amendment; no new measurement is implied.",
+        "state": "COMPARED_RETAINED_REPORTS"
+      },
+      "counts": {
+        "clock_events": 19,
+        "events_in_horizon": 5,
+        "excluded_events": 14,
+        "invalid_events": 0,
+        "mapped_events": 0,
+        "unmapped_events": 5
+      },
+      "json_path": "/reports/daily-signal/2026-12-11.json",
+      "maintenance": {
+        "byte_changed_roles": [],
+        "parsed_content_changed_roles": [],
+        "previous_semantic_snapshot_id": "5247fef1278b2285390cb34f5d25994fa568267722066070184d685918ac571a",
+        "recheck_candidates": [],
+        "scope": "Semantic comparison covers only the named metadata fields. Unchanged metadata does not mean unchanged source claims or safe operation.",
+        "semantic_changed_roles": [],
+        "semantic_snapshot_id": "5247fef1278b2285390cb34f5d25994fa568267722066070184d685918ac571a",
+        "state": "UNCHANGED"
+      },
+      "markdown_path": "/reports/daily-signal/2026-12-11.md",
+      "report_day": "2026-12-11",
+      "report_id": "f9e5c05205d3519ef6fcfc99c4d552133e6a6acb10717eba001323da9641c8cc"
+    },
     {
       "comparison": {
         "added_event_ids": [],
