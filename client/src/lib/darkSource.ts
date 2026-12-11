@@ -1,14 +1,14 @@
 /**
- * The GitHub organisations that held our MCP server sources are unavailable (CSOAI-ORG flagged since
- * 2 Sep 2026). A link into them is a dead end for a reader, so pages show the source as not publicly
- * hosted instead of linking it. The registry data keeps the recorded URL unchanged.
+ * The legacy GitHub account CouncilofAI-CSOAI is unavailable (HTTP 404).
+ * CSOAI-ORG is live and publicly reachable to anonymous readers (HTTP 200),
+ * so CSOAI-ORG source URLs link directly while CouncilofAI-CSOAI stays suppressed.
  */
-const DARK = /^https:\/\/github\.com\/(CSOAI-ORG|CouncilofAI-CSOAI)(\/|$)/i;
+const DARK = /^https:\/\/github\.com\/CouncilofAI-CSOAI(\/|$)/i;
 
 export const DARK_SOURCE_NOTE =
-  "Source not publicly hosted at present: the GitHub organisation that held it is unavailable.";
+  "Source not publicly hosted at present: the legacy GitHub account recorded on this entry is unavailable.";
 
-/** The URL to link, or null when it points into an unavailable organisation. */
+/** The URL to link, or null when it points into an unavailable account. */
 export function publicSourceUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   return DARK.test(url) ? null : url;
