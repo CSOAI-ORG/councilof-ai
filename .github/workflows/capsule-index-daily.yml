@@ -7,11 +7,11 @@
 # workflow runs the same code (packages/venturi-capsule: venturi_capsule.py and chain.py, the index host's copy) on a
 # runner: packages/venturi-capsule/actions_daily.py says step by step what it does.
 #
-# WHAT IT DOES NOT DO. No adapter source is produced on a runner yet (self-parity, xl-daily, the tool-drift probe,
-# public-signals, claim-watch and the build-pod snapshots all ran on oracle-micro-2 or a pod). So every batch is
-# carried from the chain's head, and the index says so: freshness NOT_UPDATED for the daily adapters, with their
-# last good date, and one pending_source line per adapter naming where its source is produced. Only the index is
-# dated today. No Rekor submission is made here (the index host did that); the weekly chain head is written on Sundays.
+# WHAT IT DOES NOT DO. Since 12 Dec 2026 self-parity is produced on this runner (step `selfparity`) and built as a fresh
+# batch. No other adapter source is produced on a runner yet (xl-daily, the tool-drift probe, public-signals,
+# claim-watch and the build-pod snapshots all ran on oracle-micro-2 or a pod). Those batches are carried from the
+# chain's head, and the index says so: freshness NOT_UPDATED with their last good date, and one pending_source line
+# per adapter naming where its source is produced. No Rekor submission is made here (the index host did that); the weekly chain head is written on Sundays.
 #
 # SIGNING. Job `index` asks GitHub for its own OIDC token and posts each payload to https://councilof.ai/api/board-sign.
 # The signer admits this file only at refs/heads/master (functions/api/board-sign.ts, EXACT_WORKFLOW_REFS), so a branch
@@ -84,6 +84,21 @@ jobs:
           sudo mkdir -p /evac-bulk && sudo chown "$(id -u):$(id -g)" /evac-bulk
           mkdir -p "$HOME/.config/csoai/approvals"
           cp packages/venturi-capsule/approvals/measurement-index-hf-publish.APPROVED "$HOME/.config/csoai/approvals/"
+      - name: Produce today's self-parity source on this runner (signed through this job's OIDC token unless dry run)
+        # 12 Dec 2026: self-parity ran on oracle-micro-2 (cron 05:10Z) until that disk filled. It reads public
+        # listings with GET only (and our own MCP endpoint with initialize and tools/list), registers and posts
+        # nothing, and is signed by this same workflow file, which board-sign already admits. A failure here never
+        # stops the index: the step continues and the index carries the old batch and says why.
+        id: selfparity
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          D=$(date -u +%F)
+          SP=(run --out-root "$RUNNER_TEMP/self-parity" --date "$D" --status "$RUNNER_TEMP/self-parity-status.json"
+              --floor-mb 512 --no-http-cache --token github-oidc)
+          [ "$DRY_RUN" = true ] && SP+=(--no-sign --no-ots)
+          timeout 25m python scripts/self-parity/self_parity.py "${SP[@]}" 2>&1 | tail -n 40
+          echo "src=$RUNNER_TEMP/self-parity/$D" >> "$GITHUB_OUTPUT"
       - name: Build the day's chained index (and, unless dry run, sign, stamp and publish it)
         id: run
         env:
@@ -93,6 +108,8 @@ jobs:
           ARGS=(run --bulk /evac-bulk --work "$RUNNER_TEMP/capsule-daily" --site "$GITHUB_WORKSPACE/public/measurement-capsules"
                 --hf-approval "$HOME/.config/csoai/approvals/measurement-index-hf-publish.APPROVED")
           [ "$DRY_RUN" = true ] && ARGS+=(--dry-run)
+          SRC='${{ steps.selfparity.outputs.src }}'
+          [ -n "$SRC" ] && [ -f "$SRC/record.json" ] && ARGS+=(--fresh "self_parity=$SRC")
           python packages/venturi-capsule/actions_daily.py "${ARGS[@]}" > "$RUNNER_TEMP/result.json" 2> "$RUNNER_TEMP/steps.log"
           rc=$?
           tail -n 80 "$RUNNER_TEMP/steps.log"
@@ -183,7 +200,7 @@ jobs:
           git push -q origin "HEAD:$BR"
           BODY=$(printf '%s\n\n%s\n\n%s\n' \
             "Daily measurement-capsule index ${SUBJ}, built and signed by capsule-index-daily (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). The day's index, signature and OpenTimestamps proof are also at https://huggingface.co/datasets/csoai/evidence-index/tree/main/measurement-index/${DAY}." \
-            "Every batch is carried from the chain head: no adapter source is produced on a runner yet, so the daily adapters read NOT_UPDATED with their last good date, and pending_source names where each source is produced. Only the index is dated today." \
+            "self_parity is produced on this runner each day and built as a fresh batch when its signed record verifies; every other batch is carried from the chain head, reads NOT_UPDATED with its last good date, and pending_source names where its source is produced." \
             "The staged bytes are the laid-out tree under public/measurement-capsules/ and the regenerated public/mechanism/vc.json. Measurement, not endorsement.")
           URL=$(gh pr create --base master --head "$BR" --title "measurement capsules: daily index ${DAY}" --body "$BODY")
           gh workflow run pr-gates.yml --ref "$BR"

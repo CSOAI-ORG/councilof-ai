@@ -1365,12 +1365,42 @@ def tamper_controls(pk, sig_hex, payload, canon, artifact_sha):
     return out
 
 
+# --token github-oidc (12 Dec 2026): the caller is the capsule-index-daily GitHub Actions job, whose workflow file the
+# board signer already admits (functions/api/board-sign.ts EXACT_WORKFLOW_REFS). The bearer is the job's own short-lived
+# OIDC token, requested when the signature is requested and held in memory only, as in venturi_capsule.py. Any other
+# --token value is the path of a static caller-token file, as on the scheduled host before.
+OIDC = "github-oidc"
+
+
+def signer_line(token_path):
+    if token_path != OIDC:
+        return "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (pod caller token)"
+    ref = os.environ.get("GITHUB_WORKFLOW_REF", "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml@refs/[A-Za-z0-9_./-]+", ref):
+        raise SystemExit("NO_OIDC: --token github-oidc runs only inside a GitHub Actions job (GITHUB_WORKFLOW_REF unset or malformed)")
+    return f"did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, {ref})"
+
+
+def github_oidc_token(audience=SIGN_URL):
+    """The job's OIDC token for `audience` (needs permissions id-token: write). Never printed or written."""
+    url, req_tok = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"), os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
+    if not url or not req_tok:
+        raise SystemExit("NO_OIDC: ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN absent (a job without id-token: write, or not GitHub Actions)")
+    sep = "&" if "?" in url else "?"
+    req = urllib.request.Request(url + sep + "audience=" + urllib.parse.quote(audience, safe=""),
+                                 headers={"authorization": "Bearer " + req_tok, "accept": "application/json", "user-agent": UA})
+    tok = json.load(urllib.request.urlopen(req, timeout=30)).get("value") or ""
+    if tok.count(".") != 2:
+        raise SystemExit("NO_OIDC: the runner returned no JWT")
+    return tok
+
+
 def sign_record(out, record, token_path=TOKEN, pk=None, poster=None):
     raw = (out / "record.json").read_bytes()
     payload = {
         "schema": "csoai.signed-artifact/0.1",
         "artifact": {"path": f"self-parity/{record['date']}/record.json", "sha256": sha(raw), "schema": SCHEMA_RECORD, "as_of": record["as_of"]},
-        "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (pod caller token)",
+        "signer": signer_line(token_path),
         "not_a_grade": ("The signature proves these bytes were signed by the board key on the date below; it does not prove any claim "
                         "inside beyond what the record's own instruments measured."),
         "states": record["counts"]["by_state"], "n_cells": record["counts"]["n_cells"],
@@ -1382,12 +1412,17 @@ def sign_record(out, record, token_path=TOKEN, pk=None, poster=None):
     if len(canon) > 3072:
         raise SystemExit(f"SIGN_REFUSED: payload {len(canon)} bytes > 3072")
     if poster is None:
-        tok = pathlib.Path(os.path.expanduser(token_path)).read_text().strip()
+        if token_path == OIDC:
+            tok = github_oidc_token()
+        else:
+            tok = pathlib.Path(os.path.expanduser(token_path)).read_text().strip()
         req = urllib.request.Request(SIGN_URL, data=json.dumps({"payload": payload}).encode(),
                                      headers={"content-type": "application/json", "authorization": "Bearer " + tok,
                                               "user-agent": "Mozilla/5.0 csoai-pod-signer " + UA})
         r = json.load(urllib.request.urlopen(req, timeout=40))
         del tok
+        if token_path == OIDC and r.get("signer_auth") != "github-oidc":
+            raise SystemExit(f"SIGNER_AUTH_MISMATCH: asked by OIDC, the signer answered signer_auth={r.get('signer_auth')!r}")
     else:
         r = poster(payload)
     if r.get("payload_sha256") != sha(canon):
@@ -1645,7 +1680,7 @@ def run(a):
     log(f"record.json sha256={rsha} cells={rec['counts']['by_state']} own={rec['own_surface_parity']['counts']}")
     result, sig, side = "RECORDED_UNSIGNED", None, None
     if not a.no_sign:
-        sig = sign_record(out, rec)
+        sig = sign_record(out, rec, token_path=a.token)
         log(f"signed: VERIFIES under did:web:csoai.org#board-attestation-1; controls {sig['controls']}")
         result = "SIGNED"
     if not a.no_ots:
@@ -1678,6 +1713,7 @@ def main(argv=None):
     r.add_argument("--floor-mb", type=int, default=2048)
     r.add_argument("--force", action="store_true")
     r.add_argument("--no-sign", action="store_true")
+    r.add_argument("--token", default=TOKEN, help="a static caller-token file, or github-oidc inside the capsule-index-daily job")
     r.add_argument("--no-ots", action="store_true")
     r.add_argument("--no-http-cache", action="store_true", help="unconditional GETs (no If-None-Match / If-Modified-Since)")
     c = sp.add_parser("catalog")

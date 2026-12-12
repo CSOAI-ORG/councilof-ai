@@ -94,3 +94,51 @@ class Seed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Fresh(unittest.TestCase):
+    """12 Dec 2026: an adapter source produced on the runner replaces only that adapter's main carried batch."""
+
+    def dirs(self):
+        return [pathlib.Path(b["dir"]) for b in HEAD["batches"]]
+
+    def test_fresh_adapter_gets_no_not_updated_line(self):
+        lines = ad.pending_lines(HEAD, fresh={"self_parity"})
+        self.assertFalse(any(l.startswith("self_parity_") for l in lines))
+        self.assertTrue(any(l.startswith("tool_drift_") for l in lines))
+
+    def test_swap_replaces_the_main_batch_only(self):
+        new = pathlib.Path(f"{B}2026-12-12-self_parity")
+        out = ad.apply_fresh(self.dirs(), HEAD, {"self_parity": new})
+        names = [p.name for p in out]
+        self.assertNotIn("measurement-capsules-v0.2-2026-10-25-self_parity", names)
+        self.assertIn(new.name, names)
+        self.assertEqual(len(out), len(HEAD["batches"]))
+
+    def test_siblings_and_revisions_of_other_adapters_stay(self):
+        new = pathlib.Path(f"{B}2026-12-12-mill_cross_runtime")
+        out = [p.name for p in ad.apply_fresh(self.dirs(), HEAD, {"mill_cross_runtime": new})]
+        self.assertIn("measurement-capsules-v0.2-2026-09-26-mill_cross_runtime-batch2", out)
+        self.assertNotIn("measurement-capsules-v0.2-2026-09-26-mill_cross_runtime", out)
+        self.assertIn("measurement-capsules-v0.2-2026-09-26-contract_parity.r2", out)
+
+    def test_nothing_fresh_changes_nothing(self):
+        self.assertEqual(ad.apply_fresh(self.dirs(), HEAD, {}), self.dirs())
+
+    def test_bad_spec_stops(self):
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaises(ad.Stop):
+                ad.build_fresh("unknown_adapter=/x", "2026-12-12", t, t, True, "github-oidc")
+            with self.assertRaises(ad.Stop):
+                ad.build_fresh("self_parity", "2026-12-12", t, t, True, "github-oidc")
+
+    def test_unsigned_source_is_carried_with_a_stated_reason(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = pathlib.Path(t) / "sp" / "2026-12-12"; src.mkdir(parents=True)
+            (src / "record.json").write_text("{}\n")
+            adapter, dst, why = ad.build_fresh(f"self_parity={src}", "2026-12-12", pathlib.Path(t) / "bulk",
+                                               pathlib.Path(t) / "work", False, "github-oidc")
+            self.assertEqual(adapter, "self_parity")
+            self.assertIsNone(dst)
+            self.assertTrue(why.startswith("FRESH_BUILD_FAILED"), why)
+            self.assertFalse((pathlib.Path(t) / "bulk").exists() and any((pathlib.Path(t) / "bulk").iterdir()))

@@ -378,3 +378,56 @@ class McpPaginationBoundary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OidcSigner(unittest.TestCase):
+    """12 Dec 2026: --token github-oidc names the workflow that signed, and refuses outside Actions."""
+
+    def test_static_token_keeps_the_pod_wording(self):
+        self.assertIn("pod caller token", sp.signer_line("~/.secrets/board-sign-pod-token"))
+
+    def test_oidc_names_the_workflow_ref(self):
+        import os
+        ref = "CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master"
+        old = os.environ.get("GITHUB_WORKFLOW_REF")
+        os.environ["GITHUB_WORKFLOW_REF"] = ref
+        try:
+            self.assertIn(ref, sp.signer_line(sp.OIDC))
+        finally:
+            os.environ.pop("GITHUB_WORKFLOW_REF") if old is None else os.environ.__setitem__("GITHUB_WORKFLOW_REF", old)
+
+    def test_oidc_outside_actions_refuses(self):
+        import os
+        old = os.environ.pop("GITHUB_WORKFLOW_REF", None)
+        try:
+            with self.assertRaises(SystemExit):
+                sp.signer_line(sp.OIDC)
+            for k in ("ACTIONS_ID_TOKEN_REQUEST_URL", "ACTIONS_ID_TOKEN_REQUEST_TOKEN"):
+                os.environ.pop(k, None)
+            with self.assertRaises(SystemExit):
+                sp.github_oidc_token()
+        finally:
+            if old is not None:
+                os.environ["GITHUB_WORKFLOW_REF"] = old
+
+    def test_signer_auth_mismatch_is_refused(self):
+        rec = {"date": "2026-12-12", "as_of": "2026-12-12T05:10:00Z", "counts": {"by_state": {}, "n_cells": 0},
+               "own_surface_parity": {"counts": {}}, "files": {"catalog.json": {"sha256": "0" * 64}, "CHANGES.json": {"sha256": "1" * 64}},
+               "indices": []}
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as t:
+            out = pathlib.Path(t); (out / "record.json").write_text("{}")
+            os.environ["GITHUB_WORKFLOW_REF"] = "CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master"
+            orig = sp.github_oidc_token
+            sp.github_oidc_token = lambda *a, **k: "a.b.c"
+            orig_open = sp.urllib.request.urlopen
+            class R:
+                def read(self): return json.dumps({"signer_auth": "pod-token", "payload_sha256": "x", "sig_ed25519": "00"}).encode()
+            sp.urllib.request.urlopen = lambda *a, **k: R()
+            try:
+                with self.assertRaises(SystemExit) as cm:
+                    sp.sign_record(out, rec, token_path=sp.OIDC)
+                self.assertIn("SIGNER_AUTH_MISMATCH", str(cm.exception))
+            finally:
+                sp.github_oidc_token = orig; sp.urllib.request.urlopen = orig_open
+                os.environ.pop("GITHUB_WORKFLOW_REF", None)
