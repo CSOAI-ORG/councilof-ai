@@ -77,6 +77,9 @@ export interface Figure {
   source_label: string;
   detail?: string;
   detail_url?: string;
+  /** Date of the newest item the figure counts, when that is older than `as_of` (e.g. the newest capsule
+   *  batch under a daily re-signed index). Absent when the source does not state it. */
+  newest_item_date?: string;
   trend?: Trend;
   lower_bound?: boolean;
   /** Parts of what this figure counts that are not measured. Each stays UNMEASURED with its reason and
@@ -368,6 +371,15 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
   if (!isPositive(n)) return { ok: false, reason: `${indexFile}: n_capsules_total unreadable` };
   const asOf = isIsoDate(idx.value?.as_of) ? idx.value.as_of : null;
   if (!asOf) return { ok: false, reason: `${indexFile}: as_of unreadable` };
+  // The index is re-signed every day, also on days when no adapter delivers a new batch. `as_of` is the
+  // signing time, so say how old the newest batch is. Read from the index's own freshness block.
+  const lastGood: string[] = Object.values((idx.value?.freshness?.adapters ?? {}) as Record<string, { last_good_date?: unknown }>)
+    .map((a) => a?.last_good_date)
+    .filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+  const newestBatch = lastGood.length ? lastGood[lastGood.length - 1] : null;
+  const notUpdated: string[] = Array.isArray(idx.value?.freshness?.not_updated) ? idx.value.freshness.not_updated.filter((s: unknown) => typeof s === "string") : [];
+  const stale = newestBatch && newestBatch < day ? ` · newest capsule batch ${newestBatch}${notUpdated.length ? ` · ${notUpdated.length} daily sources not updated` : ""}` : "";
 
   // Reported date/block pairs do not bind a timestamp to the current index bytes. Even a
   // matching day may contain several index revisions; this read does not verify an OTS proof.
@@ -441,8 +453,9 @@ export async function capsulesFigure(deps: Deps): Promise<Got<CapsuleRead>> {
         as_of_basis: "source",
         source_url: blob(indexFile),
         source_label: `Hugging Face ${EVIDENCE_INDEX} · measurement-index ${day}`,
-        detail: `index of ${day} · Bitcoin timestamp binding to these index bytes not established${reportedAnchor ? ` · publisher reports index ${reportedAnchor.date} in Bitcoin block ${reportedAnchor.height}` : ""}`,
+        detail: `index of ${day}${stale} · Bitcoin timestamp binding to these index bytes not established${reportedAnchor ? ` · publisher reports index ${reportedAnchor.date} in Bitcoin block ${reportedAnchor.height}` : ""}`,
         detail_url: "/measurement-capsules/",
+        ...(newestBatch && newestBatch < day ? { newest_item_date: newestBatch } : {}),
       },
     },
   };
