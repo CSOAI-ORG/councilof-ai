@@ -1,0 +1,44 @@
+{
+  "source": "Desktop Commander tool output, transcribed from observed M2 replay; no raw credentials or private paths",
+  "observed_date": "2026-12-10",
+  "scope": "same-operator cross-device replay, not external independent implementation or production qualification",
+  "replayed_commit": "eecba999180e82a054a8718b6c236fb729f54e1c",
+  "m2": {
+    "node": "v22.16.0",
+    "checks": 14,
+    "result_byte_match": true,
+    "view_byte_match": true,
+    "result_sha256": "2bb43666deb8be4be40ae1fc6737162dcb431574e3b099ae61c0541c963b6783",
+    "openssl": "OpenSSL 3.6.1 27 Jan 2026",
+    "manifest_sha256": "94d24a22a6d143ebd9a6337cf5c7dd92292c787e5321d8ee69dbaaab36d96e90",
+    "signature_bytes": {
+      "ED25519": 64,
+      "ML-DSA-65": 3309
+    },
+    "positive_verifications": 10,
+    "negative_rejections": 6,
+    "verification_assertions": 16,
+    "median_cli_sign_ms": {
+      "ED25519": 5.55,
+      "ML-DSA-65": 6.35
+    },
+    "median_cli_verify_ms": {
+      "ED25519": 5.54,
+      "ML-DSA-65": 5.5
+    }
+  },
+  "m4": {
+    "node": "v26.0.0",
+    "checks": 14,
+    "openssl": "OpenSSL 3.6.5 29 Sep 2026",
+    "positive_verifications": 10,
+    "negative_rejections": 6,
+    "verification_assertions": 16
+  },
+  "limitations": [
+    "identical retained responses, not new model inference on M2",
+    "disposable keys and synthetic manifest",
+    "CLI timings include process startup and are not direct primitive measurements",
+    "no production signing, model promotion, human approval, buyer acceptance, or GSPC admission"
+  ]
+}
