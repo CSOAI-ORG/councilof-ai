@@ -142,3 +142,48 @@ class Fresh(unittest.TestCase):
             self.assertIsNone(dst)
             self.assertTrue(why.startswith("FRESH_BUILD_FAILED"), why)
             self.assertFalse((pathlib.Path(t) / "bulk").exists() and any((pathlib.Path(t) / "bulk").iterdir()))
+
+
+class RestoreFromDataBranch(unittest.TestCase):
+    """12 Dec 2026: a head batch present only on an unmerged data branch is restored from it, pinned by record_sha256."""
+
+    def _head_with_one_batch(self, t, record_bytes, capsules_bytes):
+        import hashlib
+        name = "measurement-capsules-v0.2-2026-12-13-self_parity"
+        rec = {"capsules_file": {"path": "capsules.jsonl", "sha256": hashlib.sha256(capsules_bytes).hexdigest()}}
+        record = json.dumps(rec).encode() if record_bytes is None else record_bytes
+        head = {"batches": [{"adapter": "self_parity", "dir": f"/x/{name}", "record_sha256": hashlib.sha256(record).hexdigest()}]}
+        return head, name, record
+
+    def _layout(self):
+        class L:
+            @staticmethod
+            def batch_slug(batches, b):
+                return "self_parity"
+        return L
+
+    def test_restored_from_extra_tree(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t); caps = b'{"c":1}\n'
+            head, name, record = self._head_with_one_batch(t, None, caps)
+            br = t / "branch" / "v0.2" / "self_parity"; br.mkdir(parents=True)
+            (br / "record.json").write_bytes(record); (br / "capsules.jsonl").write_bytes(caps)
+            out = ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout(), extra=[t / "branch" / "v0.2"])
+            self.assertEqual([p.name for p in out], [name])
+            self.assertEqual((out[0] / "record.json").read_bytes(), record)
+
+    def test_altered_bytes_on_extra_tree_are_refused(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t); caps = b'{"c":1}\n'
+            head, name, record = self._head_with_one_batch(t, None, caps)
+            br = t / "branch" / "v0.2" / "self_parity"; br.mkdir(parents=True)
+            (br / "record.json").write_bytes(record + b" "); (br / "capsules.jsonl").write_bytes(caps)
+            with self.assertRaises(ad.Stop):
+                ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout(), extra=[t / "branch" / "v0.2"])
+
+    def test_without_extra_the_old_stop_still_applies(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            head, name, record = self._head_with_one_batch(t, None, b"x")
+            with self.assertRaises(ad.Stop):
+                ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout())
