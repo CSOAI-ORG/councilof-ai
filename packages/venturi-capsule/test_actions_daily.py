@@ -94,3 +94,96 @@ class Seed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Fresh(unittest.TestCase):
+    """12 Dec 2026: an adapter source produced on the runner replaces only that adapter's main carried batch."""
+
+    def dirs(self):
+        return [pathlib.Path(b["dir"]) for b in HEAD["batches"]]
+
+    def test_fresh_adapter_gets_no_not_updated_line(self):
+        lines = ad.pending_lines(HEAD, fresh={"self_parity"})
+        self.assertFalse(any(l.startswith("self_parity_") for l in lines))
+        self.assertTrue(any(l.startswith("tool_drift_") for l in lines))
+
+    def test_swap_replaces_the_main_batch_only(self):
+        new = pathlib.Path(f"{B}2026-12-12-self_parity")
+        out = ad.apply_fresh(self.dirs(), HEAD, {"self_parity": new})
+        names = [p.name for p in out]
+        self.assertNotIn("measurement-capsules-v0.2-2026-10-25-self_parity", names)
+        self.assertIn(new.name, names)
+        self.assertEqual(len(out), len(HEAD["batches"]))
+
+    def test_siblings_and_revisions_of_other_adapters_stay(self):
+        new = pathlib.Path(f"{B}2026-12-12-mill_cross_runtime")
+        out = [p.name for p in ad.apply_fresh(self.dirs(), HEAD, {"mill_cross_runtime": new})]
+        self.assertIn("measurement-capsules-v0.2-2026-09-26-mill_cross_runtime-batch2", out)
+        self.assertNotIn("measurement-capsules-v0.2-2026-09-26-mill_cross_runtime", out)
+        self.assertIn("measurement-capsules-v0.2-2026-09-26-contract_parity.r2", out)
+
+    def test_nothing_fresh_changes_nothing(self):
+        self.assertEqual(ad.apply_fresh(self.dirs(), HEAD, {}), self.dirs())
+
+    def test_bad_spec_stops(self):
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaises(ad.Stop):
+                ad.build_fresh("unknown_adapter=/x", "2026-12-12", t, t, True, "github-oidc")
+            with self.assertRaises(ad.Stop):
+                ad.build_fresh("self_parity", "2026-12-12", t, t, True, "github-oidc")
+
+    def test_unsigned_source_is_carried_with_a_stated_reason(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = pathlib.Path(t) / "sp" / "2026-12-12"; src.mkdir(parents=True)
+            (src / "record.json").write_text("{}\n")
+            adapter, dst, why = ad.build_fresh(f"self_parity={src}", "2026-12-12", pathlib.Path(t) / "bulk",
+                                               pathlib.Path(t) / "work", False, "github-oidc")
+            self.assertEqual(adapter, "self_parity")
+            self.assertIsNone(dst)
+            self.assertTrue(why.startswith("FRESH_BUILD_FAILED"), why)
+            self.assertFalse((pathlib.Path(t) / "bulk").exists() and any((pathlib.Path(t) / "bulk").iterdir()))
+
+
+class RestoreFromDataBranch(unittest.TestCase):
+    """12 Dec 2026: a head batch present only on an unmerged data branch is restored from it, pinned by record_sha256."""
+
+    def _head_with_one_batch(self, t, record_bytes, capsules_bytes):
+        import hashlib
+        name = "measurement-capsules-v0.2-2026-12-13-self_parity"
+        rec = {"capsules_file": {"path": "capsules.jsonl", "sha256": hashlib.sha256(capsules_bytes).hexdigest()}}
+        record = json.dumps(rec).encode() if record_bytes is None else record_bytes
+        head = {"batches": [{"adapter": "self_parity", "dir": f"/x/{name}", "record_sha256": hashlib.sha256(record).hexdigest()}]}
+        return head, name, record
+
+    def _layout(self):
+        class L:
+            @staticmethod
+            def batch_slug(batches, b):
+                return "self_parity"
+        return L
+
+    def test_restored_from_extra_tree(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t); caps = b'{"c":1}\n'
+            head, name, record = self._head_with_one_batch(t, None, caps)
+            br = t / "branch" / "v0.2" / "self_parity"; br.mkdir(parents=True)
+            (br / "record.json").write_bytes(record); (br / "capsules.jsonl").write_bytes(caps)
+            out = ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout(), extra=[t / "branch" / "v0.2"])
+            self.assertEqual([p.name for p in out], [name])
+            self.assertEqual((out[0] / "record.json").read_bytes(), record)
+
+    def test_altered_bytes_on_extra_tree_are_refused(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t); caps = b'{"c":1}\n'
+            head, name, record = self._head_with_one_batch(t, None, caps)
+            br = t / "branch" / "v0.2" / "self_parity"; br.mkdir(parents=True)
+            (br / "record.json").write_bytes(record + b" "); (br / "capsules.jsonl").write_bytes(caps)
+            with self.assertRaises(ad.Stop):
+                ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout(), extra=[t / "branch" / "v0.2"])
+
+    def test_without_extra_the_old_stop_still_applies(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            head, name, record = self._head_with_one_batch(t, None, b"x")
+            with self.assertRaises(ad.Stop):
+                ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout())
