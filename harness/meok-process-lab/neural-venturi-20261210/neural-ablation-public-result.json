@@ -1,0 +1,80 @@
+{
+  "result": {
+    "status": "PUBLISHED_SYNTHETIC_TEST_REPLAY",
+    "model_pin": "c30e043aa08ca9bd3752fd913851f1b5e8092acce87ff60cdb8dc25454db5965",
+    "test_pin": "191c6f0ec609d8e0a99f0a8d6c8368e606b32b1129cbbe4f607b59dc2e9f84dc",
+    "metrics": {
+      "persistence": {
+        "n": 560,
+        "mae": 0.0613514225,
+        "worst": 1,
+        "rows_over_0_10": 79,
+        "active_n": 341,
+        "active_mae": 0.1007530691
+      },
+      "member0_raw": {
+        "n": 560,
+        "mae": 0.0430400251,
+        "worst": 0.5990098691,
+        "rows_over_0_10": 114,
+        "active_n": 341,
+        "active_mae": 0.0451346212
+      },
+      "member0_constrained": {
+        "n": 560,
+        "mae": 0.0234502373,
+        "worst": 0.567755637,
+        "rows_over_0_10": 61,
+        "active_n": 341,
+        "active_mae": 0.0385106536
+      },
+      "ensemble_raw": {
+        "n": 560,
+        "mae": 0.0350163693,
+        "worst": 0.5243661352,
+        "rows_over_0_10": 77,
+        "active_n": 341,
+        "active_mae": 0.0362278768
+      },
+      "ensemble_constrained": {
+        "n": 560,
+        "mae": 0.0188549189,
+        "worst": 0.5234664583,
+        "rows_over_0_10": 54,
+        "active_n": 341,
+        "active_mae": 0.0309640896
+      },
+      "without_member0": {
+        "n": 560,
+        "mae": 0.0209499494,
+        "worst": 0.5090224231,
+        "rows_over_0_10": 59,
+        "active_n": 341,
+        "active_mae": 0.0344046091
+      },
+      "without_member1": {
+        "n": 560,
+        "mae": 0.0206766877,
+        "worst": 0.6151844352,
+        "rows_over_0_10": 52,
+        "active_n": 341,
+        "active_mae": 0.0339558507
+      },
+      "without_member2": {
+        "n": 560,
+        "mae": 0.0198248389,
+        "worst": 0.4622958407,
+        "rows_over_0_10": 57,
+        "active_n": 341,
+        "active_mae": 0.0325569203
+      }
+    },
+    "rounding_decimal_places": 10,
+    "limits": [
+      "No new training or blind test",
+      "No real-world outcome, runtime authority or GSPC admission",
+      "Ablations measure contribution on this bank only"
+    ]
+  },
+  "comparison_digest": "5e49a25c19fd5bbaf5238295d04d2e1f6a8ff9584427f8054358a4db6773acb5"
+}
