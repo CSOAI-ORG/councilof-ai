@@ -928,7 +928,16 @@ def hf_dataset_companions(readme: bytes, manifest: bytes, tr: dict, changed: dic
         seen.add(path)
         if path in changed:
             data = changed[path]
-            row.update(bytes=len(data), sha256=sha256_hex(data), blob_id=None, as_of=tr["read_at"])
+            digest = sha256_hex(data)
+            if path == f"{HF_PATH_IN_REPO}/root.json.ots":
+                if row.get("sha256") != digest:
+                    # This proof came from the root witness, not the older mirror revision.
+                    root_digest = sha256_hex(changed[f"{HF_PATH_IN_REPO}/root.json"])
+                    row.update(url=f"https://councilof.ai/interop/root-{root_digest[:8]}.json.ots",
+                               source_commit=None, blob_id=None, as_of=tr["read_at"])
+                row.update(bytes=len(data), sha256=digest)
+            else:
+                row.update(bytes=len(data), sha256=digest, blob_id=None, as_of=tr["read_at"])
         inventory.append(row)
     missing = set(changed) - seen
     if missing:
@@ -1040,6 +1049,23 @@ def unchanged(remote: dict | None, tr: dict, force: bool) -> str | None:
 
 # -------------------------------------------------------------------------------------------- surfaces
 
+def hf_root_timestamp(root_bytes: bytes) -> bytes:
+    """Fetch the canonical detached proof and bind it to the exact dataset root bytes."""
+    from opentimestamps.core.op import OpSHA256
+    from opentimestamps.core.serialize import BytesDeserializationContext
+    from opentimestamps.core.timestamp import DetachedTimestampFile
+
+    digest = sha256_hex(root_bytes)
+    url = f"https://councilof.ai/interop/root-{digest[:8]}.json.ots"
+    proof = fetch_ok(url)
+    detached = DetachedTimestampFile.deserialize(BytesDeserializationContext(proof))
+    if not isinstance(detached.file_hash_op, OpSHA256) or detached.timestamp.msg.hex() != digest:
+        raise ValueError(f"timestamp at {url} does not bind the captured root SHA-256 {digest}")
+    if not any(detached.timestamp.all_attestations()):
+        raise ValueError(f"timestamp at {url} contains no attestations")
+    return proof
+
+
 def spray_hf(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict]:
     out = []
     try:
@@ -1081,6 +1107,14 @@ def spray_hf(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict]:
             if built.get("board.json") != tr["board_bytes"]:
                 raise Refused("built snapshot board bytes differ from the captured live GET")
             changed = {f"{HF_PATH_IN_REPO}/{path}": data for path, data in built.items()}
+            if built["root.json"] != tr["root_bytes"]:
+                raise Refused("built snapshot root differs from the verified live root")
+            try:
+                proof = hf_root_timestamp(built["root.json"])
+            except Exception as exc:
+                out.append(result(name, "BLOCKED", page, detail=f"root timestamp: {exc}"))
+                continue
+            changed[f"{HF_PATH_IN_REPO}/root.json.ots"] = proof
             changed.update(viewer)
             changed.update({"board.json": tr["board_bytes"], "living-board.json": tr["board_bytes"]})
             companions = hf_dataset_companions(
@@ -1896,6 +1930,14 @@ def spray_zenodo(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[di
 
     # 1. new version draft
     status, body, _ = http(f"{Z}/deposit/depositions/{latest['id']}/actions/newversion", method="POST", headers=auth, timeout=120)
+    if status in (401, 403):
+        # The credential cannot write here: the token, its scopes or the account's standing. That is
+        # an owner action, as for every other surface without a working credential, so it is BLOCKED,
+        # not FAILED. This is the first write, so nothing was changed. It used to fail every scheduled
+        # run, which hid the runs that failed for a real reason.
+        return [result("zenodo", "BLOCKED", concept_url,
+                       detail=f"Zenodo refused to create a new version (HTTP {status}: {body[:200]!r}). The credential "
+                              "cannot write to this concept, which only the owner can fix. Nothing was written.")]
     if status not in (200, 201):
         return [result("zenodo", "FAILED", concept_url, detail=f"newversion HTTP {status}: {body[:300]!r}")]
     draft_url = json.loads(body)["links"]["latest_draft"]
@@ -2041,16 +2083,25 @@ def spray_pypi(tr: dict, snap: Path, *, dry_run: bool, force: bool) -> list[dict
         (pkg / "README.md").write_text(readme.rstrip() + "\n" + block)
         if BANNED.search((pkg / "README.md").read_text()):
             return [result("pypi", "FAILED", page, detail="README would carry a banned word")]
+        dist = Path(d) / "dist"
         try:
-            run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(Path(d) / "dist"), str(pkg)])
+            run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(dist), str(pkg)])
         except RuntimeError as e:
             return [result("pypi", "FAILED", page, detail=f"build: {e}")]
+        try:
+            wheel, = dist.glob("*.whl")
+            aliases = "csoai_gspc/axis_aliases.json"
+            with zipfile.ZipFile(wheel) as archive:
+                if archive.read(aliases) != (pkg / aliases).read_bytes():
+                    raise ValueError("wheel axis aliases differ from the source")
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
+            return [result("pypi", "FAILED", page, detail=f"wheel alias check: {e}")]
         env = {**os.environ}
         if token:
             env.update(TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
         try:
             up = run([sys.executable, "-m", "twine", "upload", "--non-interactive", "--skip-existing",
-                      *[str(p) for p in sorted((Path(d) / "dist").iterdir())]], env=env)
+                      *[str(p) for p in sorted(dist.iterdir())]], env=env)
         except RuntimeError as e:
             return [result("pypi", "FAILED", page, detail=f"twine: {str(e).replace(token or '∅', '***')}")]
         if "Skipping" in up.stdout + up.stderr:   # PyPI's JSON lagged behind an upload this run did not make

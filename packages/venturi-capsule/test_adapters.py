@@ -159,6 +159,45 @@ ALL_FIXTURES["busabase"] = lambda: _snap_caps(__import__("adapters.busabase").bu
 ALL_FIXTURES["meok"] = lambda: _snap_caps(__import__("adapters.meok").meok, _MK)
 
 
+def _eee_caps():
+    """eee_record (1 Dec 2026): two synthetic frozen manifests, read in fluid mode (one ADDED, one CHANGED, one REMOVED)."""
+    import gzip, pathlib, tempfile
+    from adapters import eee_record
+    t = pathlib.Path(tempfile.mkdtemp())
+    def mf(name, commit, rows):
+        d = t / name; d.mkdir()
+        with gzip.open(d / "manifest.jsonl.gz", "wt") as f:
+            for path, oid in sorted(rows.items()):
+                f.write(json.dumps({"path": path, "oid": oid, "size": 1, "lfs": False}) + "\n")
+        (d / "manifest.meta.json").write_text(json.dumps({"repo": "evaleval/EEE_datastore", "commit": commit, "frozen_at": "t"}))
+        return str(d / "manifest.jsonl.gz")
+    a = mf("a", "a" * 40, {"data/x/1.json": "1" * 40, "data/x/2.json": "2" * 40})
+    b = mf("b", "b" * 40, {"data/x/2.json": "9" * 40, "data/x/3.json": "3" * 40})
+    return list(eee_record.capsules(a, {}, aux=b))
+
+
+ALL_FIXTURES["eee_record"] = _eee_caps
+
+
+def _subject_caps():
+    """subject_refetch (1 Dec 2026): two synthetic snapshots by one reader, read in fluid mode (one CHANGED)."""
+    import gzip, pathlib, tempfile
+    from adapters import subject_refetch
+    t = pathlib.Path(tempfile.mkdtemp())
+    def sn(name, text):
+        d = t / name; d.mkdir()
+        with gzip.open(d / "snapshot.jsonl.gz", "wt") as f:
+            f.write(json.dumps({"axis": "regulator-transparency", "item_id": "x-1", "url": "https://example.org/", "state": "REACHABLE",
+                                "http_status": 200, "text_sha256": text, "content_sha256": text, "bank_file_sha256": "c" * 64,
+                                "fetched_at": "t"}) + "\n")
+        (d / "snapshot.meta.json").write_text(json.dumps({"reader": "r/1", "taken_at": "t"}))
+        return str(d / "snapshot.jsonl.gz")
+    return list(subject_refetch.capsules(sn("a", "a" * 64), {}, aux=sn("b", "b" * 64)))
+
+
+ALL_FIXTURES["subject_refetch"] = _subject_caps
+
+
 def _td_caps():
     from adapters import tool_drift as td
     from test_tool_drift import row, obs, tools, BASE, E
@@ -345,7 +384,7 @@ class EveryAdapter(unittest.TestCase):
         import tempfile, pathlib, gzip as gz
         with tempfile.TemporaryDirectory() as d:
             caps = ALL_FIXTURES["cross_ledger"]()
-            v.write_batch(d, "cross_ledger", cross_ledger.KIND, caps, {})
+            v.write_batch(d, "cross_ledger", cross_ledger.KIND, caps, {}, capture_for_run=None)
             res, rec, ids = v.verify_batch(d, check_signature=False)
             self.assertEqual(res["capsules"], 3)
             lines = gz.decompress((pathlib.Path(d) / "capsules.jsonl.gz").read_bytes()).replace(b'"100"', b'"999"')

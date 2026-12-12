@@ -1,0 +1,53 @@
+{
+  "authority": null,
+  "cases": {
+    "future_statement": {
+      "decision": "HOLD",
+      "reason": "OUTSIDE_FRESHNESS_WINDOW"
+    },
+    "match": {
+      "decision": "SIMULATED_MATCH",
+      "reason": "VALUES_AGREE_IN_TEST"
+    },
+    "missing": {
+      "decision": "HOLD",
+      "reason": "STATEMENT_MISSING"
+    },
+    "quantity_mismatch": {
+      "decision": "HOLD",
+      "reason": "QUANTITY_MISMATCH"
+    },
+    "stale": {
+      "decision": "HOLD",
+      "reason": "OUTSIDE_FRESHNESS_WINDOW"
+    },
+    "wrong_asset_or_unit": {
+      "decision": "HOLD",
+      "reason": "WRONG_SUBJECT_OR_LEDGER"
+    },
+    "wrong_ledger": {
+      "decision": "HOLD",
+      "reason": "WRONG_SUBJECT_OR_LEDGER"
+    }
+  },
+  "evidence_class": "public_rpc_observation_and_simulated_statements",
+  "ledger": {
+    "closed_at": "2026-12-03T04:39:01Z",
+    "hash": "9AC893A6ECDFA626CDDDB95D2FDD082765BCEBD07E32DCB7F793847B7D0BE779",
+    "index": "108730276",
+    "network": "xrpl:mainnet",
+    "reported_total_coins_drops": "99985528596849500"
+  },
+  "real_collateral_status": "UNASSESSED",
+  "schema": "csoai.public-ledger-replay/0.1",
+  "sources": {
+    "xrpl-a.raw": {
+      "endpoint": "https://xrplcluster.com/",
+      "sha256": "38cc9cc41ef863166de263fadd04156b39cd40d0f09cec7298c8130a35437c6f"
+    },
+    "xrpl-b.raw": {
+      "endpoint": "https://s1.ripple.com:51234/",
+      "sha256": "0d4f91cdadaedb1592c40f762a7051b1c96a8c9a6ce811bfc240520ba6642f01"
+    }
+  }
+}

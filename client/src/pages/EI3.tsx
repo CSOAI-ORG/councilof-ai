@@ -28,7 +28,7 @@ export default function EI3() {
             EI3
           </h1>
           <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
-            EI3 described an emotional-intelligence substrate built by a separate business. Council of AI
+            EI3 described an emotional-intelligence substrate built under MEOK, another trading name of CSOAI Ltd. Council of AI
             measures AI systems. It does not host, sell or promote any system, including systems built by
             businesses that share its founder.
           </p>

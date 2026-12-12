@@ -371,7 +371,11 @@ class Http:
 
 def jsonrpc_result(r, want_id):
     """Parse a JSON-RPC answer that may arrive as JSON or as an SSE stream."""
+    if not r.ok or r.get("error"):
+        return None
     t = r.text()
+    def matching(m):
+        return isinstance(m, dict) and m.get("jsonrpc") == "2.0" and m.get("id") == want_id
     if "text/event-stream" in (r.get("content_type") or ""):
         for line in t.splitlines():
             if line.startswith("data:"):
@@ -379,14 +383,14 @@ def jsonrpc_result(r, want_id):
                     m = json.loads(line[5:].strip())
                 except Exception:
                     continue
-                if m.get("id") == want_id:
+                if matching(m):
                     return m
         return None
     try:
         m = json.loads(t)
     except Exception:
         return None
-    return m if isinstance(m, dict) else None
+    return m if matching(m) else None
 
 
 # ------------------------------------------------------------------ step 1: catalogue
@@ -416,6 +420,8 @@ def read_mcp(http):
         if res and server is None:
             server, first = res, r
     tools, cursor, pages, last = [], None, 0, None
+    seen_cursors, seen_names = set(), set()
+    read_state, reason = "PARTIAL", "PAGE_LIMIT"
     while pages < 10:
         params = {"cursor": cursor} if cursor else {}
         r = http.post_json(ep, {"jsonrpc": "2.0", "id": 200 + pages, "method": "tools/list", "params": params},
@@ -424,14 +430,32 @@ def read_mcp(http):
         last = r
         m = jsonrpc_result(r, 200 + pages) if r.ok else None
         res = (m or {}).get("result")
-        if not res:
-            tools = None
+        if not isinstance(res, dict) or not isinstance(res.get("tools"), list):
+            reason = "INVALID_OR_UNAVAILABLE_PAGE"
             break
-        tools += [t.get("name") for t in res.get("tools", [])]
+        page_names = [t.get("name") if isinstance(t, dict) else None for t in res["tools"]]
+        if any(not isinstance(n, str) or not n for n in page_names):
+            reason = "INVALID_TOOL_NAME"
+            break
+        if len(set(page_names)) != len(page_names) or seen_names.intersection(page_names):
+            reason = "DUPLICATE_TOOL_NAME"
+            break
+        seen_names.update(page_names)
+        tools.extend(page_names)
         pages += 1
-        cursor = res.get("nextCursor")
-        if not cursor:
+        if "nextCursor" not in res:
+            read_state, reason = "COMPLETE", None
             break
+        cursor = res["nextCursor"]
+        if not isinstance(cursor, str) or not cursor:
+            reason = "INVALID_CURSOR"
+            break
+        if cursor in seen_cursors:
+            reason = "REPEATED_CURSOR"
+            break
+        seen_cursors.add(cursor)
+    if read_state != "COMPLETE":
+        tools = None
     si = (server or {}).get("serverInfo") or {}
     names = sorted(tools) if tools is not None else None
     facts = {"server_name": si.get("name"), "protocol_negotiation": nego,
@@ -439,6 +463,7 @@ def read_mcp(http):
              "tools": names, "n_tools": len(names) if names is not None else None,
              "tools_sha256": sha(canon_json(names)) if names is not None else None,
              "tools_list_sha256": last.get("sha256") if last else None,
+             "tools_list_read_state": read_state, "tools_list_reason": reason, "tools_list_pages": pages,
              "instructions_sha256": sha((server or {}).get("instructions", "").encode()) if server else None}
     live = "LIVE" if server and names is not None else "UNREACHABLE"
     o = offering("mcp:councilof.ai/mcp", "mcp-remote", CANON_MCP, ep + " (POST initialize + tools/list)", first or last,
@@ -1340,12 +1365,42 @@ def tamper_controls(pk, sig_hex, payload, canon, artifact_sha):
     return out
 
 
+# --token github-oidc (12 Dec 2026): the caller is the capsule-index-daily GitHub Actions job, whose workflow file the
+# board signer already admits (functions/api/board-sign.ts EXACT_WORKFLOW_REFS). The bearer is the job's own short-lived
+# OIDC token, requested when the signature is requested and held in memory only, as in venturi_capsule.py. Any other
+# --token value is the path of a static caller-token file, as on the scheduled host before.
+OIDC = "github-oidc"
+
+
+def signer_line(token_path):
+    if token_path != OIDC:
+        return "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (pod caller token)"
+    ref = os.environ.get("GITHUB_WORKFLOW_REF", "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml@refs/[A-Za-z0-9_./-]+", ref):
+        raise SystemExit("NO_OIDC: --token github-oidc runs only inside a GitHub Actions job (GITHUB_WORKFLOW_REF unset or malformed)")
+    return f"did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, {ref})"
+
+
+def github_oidc_token(audience=SIGN_URL):
+    """The job's OIDC token for `audience` (needs permissions id-token: write). Never printed or written."""
+    url, req_tok = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"), os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
+    if not url or not req_tok:
+        raise SystemExit("NO_OIDC: ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN absent (a job without id-token: write, or not GitHub Actions)")
+    sep = "&" if "?" in url else "?"
+    req = urllib.request.Request(url + sep + "audience=" + urllib.parse.quote(audience, safe=""),
+                                 headers={"authorization": "Bearer " + req_tok, "accept": "application/json", "user-agent": UA})
+    tok = json.load(urllib.request.urlopen(req, timeout=30)).get("value") or ""
+    if tok.count(".") != 2:
+        raise SystemExit("NO_OIDC: the runner returned no JWT")
+    return tok
+
+
 def sign_record(out, record, token_path=TOKEN, pk=None, poster=None):
     raw = (out / "record.json").read_bytes()
     payload = {
         "schema": "csoai.signed-artifact/0.1",
         "artifact": {"path": f"self-parity/{record['date']}/record.json", "sha256": sha(raw), "schema": SCHEMA_RECORD, "as_of": record["as_of"]},
-        "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (pod caller token)",
+        "signer": signer_line(token_path),
         "not_a_grade": ("The signature proves these bytes were signed by the board key on the date below; it does not prove any claim "
                         "inside beyond what the record's own instruments measured."),
         "states": record["counts"]["by_state"], "n_cells": record["counts"]["n_cells"],
@@ -1357,12 +1412,17 @@ def sign_record(out, record, token_path=TOKEN, pk=None, poster=None):
     if len(canon) > 3072:
         raise SystemExit(f"SIGN_REFUSED: payload {len(canon)} bytes > 3072")
     if poster is None:
-        tok = pathlib.Path(os.path.expanduser(token_path)).read_text().strip()
+        if token_path == OIDC:
+            tok = github_oidc_token()
+        else:
+            tok = pathlib.Path(os.path.expanduser(token_path)).read_text().strip()
         req = urllib.request.Request(SIGN_URL, data=json.dumps({"payload": payload}).encode(),
                                      headers={"content-type": "application/json", "authorization": "Bearer " + tok,
                                               "user-agent": "Mozilla/5.0 csoai-pod-signer " + UA})
         r = json.load(urllib.request.urlopen(req, timeout=40))
         del tok
+        if token_path == OIDC and r.get("signer_auth") != "github-oidc":
+            raise SystemExit(f"SIGNER_AUTH_MISMATCH: asked by OIDC, the signer answered signer_auth={r.get('signer_auth')!r}")
     else:
         r = poster(payload)
     if r.get("payload_sha256") != sha(canon):
@@ -1620,7 +1680,7 @@ def run(a):
     log(f"record.json sha256={rsha} cells={rec['counts']['by_state']} own={rec['own_surface_parity']['counts']}")
     result, sig, side = "RECORDED_UNSIGNED", None, None
     if not a.no_sign:
-        sig = sign_record(out, rec)
+        sig = sign_record(out, rec, token_path=a.token)
         log(f"signed: VERIFIES under did:web:csoai.org#board-attestation-1; controls {sig['controls']}")
         result = "SIGNED"
     if not a.no_ots:
@@ -1653,6 +1713,7 @@ def main(argv=None):
     r.add_argument("--floor-mb", type=int, default=2048)
     r.add_argument("--force", action="store_true")
     r.add_argument("--no-sign", action="store_true")
+    r.add_argument("--token", default=TOKEN, help="a static caller-token file, or github-oidc inside the capsule-index-daily job")
     r.add_argument("--no-ots", action="store_true")
     r.add_argument("--no-http-cache", action="store_true", help="unconditional GETs (no If-None-Match / If-Modified-Since)")
     c = sp.add_parser("catalog")

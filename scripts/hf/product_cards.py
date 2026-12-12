@@ -20,6 +20,62 @@ BLOCKS = (
 )
 MARKER = "<!-- council-product-guide:v1 -->"
 
+# Reviewed README-only repairs. Neither repository distributes weights. The
+# pinned public input and exact output prevent this exception becoming a broad
+# rewrite of unrelated model cards or newly published training artifacts.
+MODEL_RECORD_FILES = frozenset({".gitattributes", "README.md"})
+MODEL_RECORD_REPAIRS = {
+    "csoai/council-safe": {
+        "parent": "1edbca00b7dc4dd5e8341b259e1e0fb7d3d605a8",
+        "before_sha256": "dbd2c4ba8c2ba5a91d1563bd08dd0c1b82f639047586ad332d32a4ae2951c9f7",
+        "after_sha256": "1cb67fc5405d59c71092cdfe60d22cf75df919e6d82c86ed164be137d174b768",
+    },
+    "csoai/clan-csoai-plain": {
+        "parent": "82ed7db574ac22d0c39b0e7499831dee07fc6eae",
+        "before_sha256": "4bbf6257b3c62a8b4843dd7125956947c76830980c6ac482589b37266ef7b199",
+        "after_sha256": "12c54fb0d40c8cf49768b7b5ee813764c2f640d91b1d229e5041eec8ff8bf0be",
+    },
+}
+
+
+def render_model_record(row: dict) -> str:
+    repair = MODEL_RECORD_REPAIRS[row["id"]]
+    current = row["readme"]
+    if (row["kind"] != "model" or row.get("private") is not False
+            or set(row.get("files", [])) != MODEL_RECORD_FILES
+            or not re.fullmatch(r"[0-9a-f]{40}", row["sha"])):
+        raise ValueError("reviewed public model-record inventory required")
+    digest = hashlib.sha256(current.encode()).hexdigest()
+    if digest == repair["after_sha256"]:
+        return current
+    if row["sha"] != repair["parent"] or digest != repair["before_sha256"]:
+        raise ValueError("model record changed since review; review a new pinned source")
+    fm = re.match(r"\A---\n.*?\n---(?:\n|$)", current, re.S)
+    if not fm:
+        raise ValueError("reviewed metadata missing")
+    prefix, body = fm.group(0), current[fm.end():]
+    prefix, count = re.subn(r"(?m)^pipeline_tag: text-generation\n", "", prefix)
+    if count != 1:
+        raise ValueError("unexpected task metadata")
+    title = row["id"].split("/")[1] + " — measurement record"
+    prefix, count = re.subn(r"(?m)^pretty_name: [^\n]+", lambda _: "pretty_name: " + json.dumps(title, ensure_ascii=False), prefix)
+    if count != 1:
+        raise ValueError("unexpected display-name metadata")
+    heading = re.search(r"(?m)^# [^\n]+\n", body)
+    retained = body.index("> **No weights are published in this repository.**")
+    if not heading or retained < heading.end():
+        raise ValueError("reviewed introduction missing")
+    intro = (
+        f"# {title}\n\n"
+        f"This is a measurement record for the historical subject `{row['id'].split('/')[1]}`.\n"
+        "It links to retained GSPC results, not downloadable model weights or a runnable inference model.\n"
+        "This repository does not establish a training run or fine-tuning. Read the dated records and the current board separately; weak results remain in the table below.\n\n"
+    )
+    result = prefix + body[:heading.start()] + intro + body[retained:]
+    if hashlib.sha256(result.encode()).hexdigest() != repair["after_sha256"]:
+        raise ValueError("rendered model-record bytes differ from review")
+    return result
+
 
 def remove_block(text: str, start: str, end: str, replacement=None) -> tuple[str, int]:
     a, b = f"<!-- {start} -->", f"<!-- {end} -->"
@@ -67,6 +123,8 @@ def render_hf(row: dict) -> tuple[str, int]:
     current = row["readme"]
     if row.get("private") is not False:
         raise ValueError("only verified public repositories may enter this renderer")
+    if row.get("id") in MODEL_RECORD_REPAIRS:
+        return render_model_record(row), 0
     if MARKER in current:
         return current, 0
     # YAML is retained byte for byte. No broad brand/identifier replacement.
@@ -100,8 +158,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--audit", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--model-records-only", action="store_true",
+                    help="require the two reviewed model-record repairs, with no skipped entries")
     args = ap.parse_args()
     rows = {(r["kind"], r["id"]): r for r in (json.loads(l) for l in args.audit.read_text().splitlines())}
+    if args.model_records_only and set(rows) != {("model", repo) for repo in MODEL_RECORD_REPAIRS}:
+        raise ValueError("exactly the two reviewed model-record inputs are required")
     args.out.mkdir(parents=True, exist_ok=True)
     entries = []
     for key, row in sorted(rows.items()):
@@ -120,6 +182,10 @@ def main():
                         "before_bytes": len(row["readme"].encode()), "after_bytes": len(body.encode()),
                         "before_sha256": hashlib.sha256(row["readme"].encode()).hexdigest(),
                         "after_sha256": hashlib.sha256(body.encode()).hexdigest()})
+        if row["id"] in MODEL_RECORD_REPAIRS:
+            entries[-1].update(record_role=True, expected_files=sorted(MODEL_RECORD_FILES))
+    if args.model_records_only and any(e["status"] != "PREVIEW" for e in entries):
+        raise ValueError("all reviewed model-record previews must be complete")
     (args.out / "manifest.json").write_text(json.dumps(entries, indent=2) + "\n")
     print(json.dumps({"audited": len(entries), "changed": sum(x["status"] == "PREVIEW" for x in entries),
                       "review_required": [x for x in entries if x["status"] in ("REVIEW_REQUIRED", "READ_FAILED")]}))

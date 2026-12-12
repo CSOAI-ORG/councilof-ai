@@ -47,8 +47,8 @@ def bundle(lane_scripts, dest):
                  claim={"statement": "the agent card is signed by the key it references"}, measurement_state=["VERIFIED", "FAILED"][i % 2])
         c["capsule_id"] = v.capsule_id(c)
         a2a.append(c)
-    v.write_batch(tmp / "b-cp", "contract_parity", "measurement.contract_parity", v02, {"what_this_is": "fixture"})
-    v.write_batch(tmp / "b-a2a", "a2a_card", "measurement.a2a_card_signature", a2a, {"what_this_is": "fixture"})
+    v.write_batch(tmp / "b-cp", "contract_parity", "measurement.contract_parity", v02, {"what_this_is": "fixture"}, capture_for_run=None)
+    v.write_batch(tmp / "b-a2a", "a2a_card", "measurement.a2a_card_signature", a2a, {"what_this_is": "fixture"}, capture_for_run=None)
     v.index(argparse.Namespace(file=str(tmp / "index.json"), batches=[str(tmp / "b-cp"), str(tmp / "b-a2a")], pending=None))
     subprocess.run([sys.executable, lane_scripts + "/measurement_capsule_layout.py", "--index", str(tmp / "index.json"),
                     "--out", str(tmp / "site"), "--no-capsules"], check=True, capture_output=True)
@@ -64,8 +64,8 @@ def bundle_split(lane_scripts, dest):
     capsule in whichever batch holds it."""
     import argparse, pathlib, subprocess, tempfile
     tmp = pathlib.Path(tempfile.mkdtemp())
-    v.write_batch(tmp / "b-1", "contract_parity", "measurement.contract_parity", v02[:6], {"what_this_is": "fixture"})
-    v.write_batch(tmp / "b-2", "contract_parity", "measurement.contract_parity", v02[6:], {"what_this_is": "fixture"})
+    v.write_batch(tmp / "b-1", "contract_parity", "measurement.contract_parity", v02[:6], {"what_this_is": "fixture"}, capture_for_run=None)
+    v.write_batch(tmp / "b-2", "contract_parity", "measurement.contract_parity", v02[6:], {"what_this_is": "fixture"}, capture_for_run=None)
     v.index(argparse.Namespace(file=str(tmp / "index.json"), batches=[str(tmp / "b-1"), str(tmp / "b-2")], pending=None))
     subprocess.run([sys.executable, lane_scripts + "/measurement_capsule_layout.py", "--index", str(tmp / "index.json"),
                     "--out", str(tmp / "site"), "--no-capsules"], check=True, capture_output=True)

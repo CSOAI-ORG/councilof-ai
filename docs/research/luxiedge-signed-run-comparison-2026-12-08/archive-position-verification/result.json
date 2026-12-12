@@ -1,0 +1,44 @@
+{
+  "checkpoint": {
+    "authority": "NONE_RESEARCH_ONLY",
+    "combined_root": "e7999ae1823ea3cf2ea1471e2424a9c92bfec6a11b5309ba029326cc2fda557a",
+    "epoch": 1,
+    "lanes": {
+      "admission": "608a6ecd7054f3565a1085afbd1f872c9c786bd2a989adfc312a279ec50934bf",
+      "appraisal": "f454d44ca455b1a4778a2ba69847d75546a963a97ad4a0cd7086b213724c163f",
+      "observation": "137804f37244b3ea38f6fc460093eda8968d6b22db60c4d4c353344f164c95e5"
+    },
+    "profile": "csoai-lab-three-lanes-v1",
+    "schema": "csoai.research-three-lane-checkpoint/0.1",
+    "size": 96
+  },
+  "checkpoint_sha256": "ec0864a9e3c684778076b7a257ed841ab41f455c95eeb81f128e6c27b398a68a",
+  "controls": {
+    "same_components_A1_position_rejected_at_A2": 32,
+    "valid_prefix_memberships": 384,
+    "wrong_content_at_correct_position_rejections": 192,
+    "wrong_position_rejections": 384
+  },
+  "distinct_position_bound_combined_leaves": 96,
+  "distinct_signed_envelopes": 64,
+  "distinct_signed_payloads": 64,
+  "mapping_sha256": "3a1ba41cd7a5125a6ae6d6cac8b95766bb6687402fc11c42d4b5bfbb558b6863",
+  "meaning": "A deterministic research import of the supplier's 96 retained entries; original execution count and time remain unverified by this checkpoint.",
+  "proof_scope": "Last leaf of each growing prefix. Prefix sizes 1 through 96.",
+  "selection": [
+    "A1",
+    "A2",
+    "B1"
+  ],
+  "signature_verified_import_rows": 96,
+  "source_sha256": {
+    "app.py": "b7b2783703c55918a53248512024338a27320c3e381d6d3055d14861fb2bcc85",
+    "expected.json": "7257c5b5e52c55b4b6670dec2e06d2091b73fdec50361e8c450cad71d2993b42",
+    "seeds.json": "d394fc8fe83dbaa8ac3041cac376a7661ff0a867caac5ab7570cee718ed289ac",
+    "signed-statements.json.gz": "b4bae704c99dd7c074df783291ec3a49f4a6e26249332330f5765f3ccff6aa96",
+    "verify.py": "f4c57198fe6ea2f7da3e45719a9001eab99966dd1330242c03b7cc80b4061b82"
+  },
+  "study_source": "8cebfea00dde142e6f65de29945894038d9fba93",
+  "w16_published_24_entry_checkpoint_sha256": "42ee95b705614890e48e011783455869bb8bdd44fe89e2ca7c9ecd3bdf742471",
+  "w16_source": "e26cdd9462d6df364c1a31633f542e10d5eedec6"
+}

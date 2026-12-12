@@ -287,6 +287,8 @@ const EXCLUDE_EXACT = new Set([
 ]);
 
 const EXCLUDE_PREFIX = [
+  // Withdrawn 2026-11-24 (public-exposure audit): internal catalogue, kept in the repo, not deployed.
+  "/jewels/",
   "/settings",
   "/dashboard/",
   "/certification/exam",
@@ -561,6 +563,16 @@ const DELISTED = new Map([
   ["/assess", "canonical: /dashboard/"],
   ["/assessment", "canonical: /dashboard/"],
   ["/library/axes", "canonical: /library/"],
+  // Site credibility audit 2026-12-01 (P0-4): internal, speculative or placeholder pages. Each carries
+  // <meta name="robots" content="noindex, follow"> in its source (the native panel gets the same from
+  // public/_headers, which this generator already reads). The pages stay served; they leave the sitemap.
+  ...["/prosperity-fund", "/jewels/master-catalogue", "/government", "/battlecards", "/www-csoai-org-tombstone",
+      "/minds", "/founding-council-agreement", "/membership-agreement", "/soai-pdca", "/features/pdca-framework",
+      "/pdca-simulator", "/genai-mil", "/globe3d", "/tour-globe", "/j-space", "/mcps"]
+    .map((p) => [p, "noindex: site audit 2026-12-01"]),
+  // Planned leaderboard classes with no rows yet (scripts/gspc-one/build_pages.py marks them noindex).
+  ...["ai-company", "harness", "humanoid-lab", "interop-group", "interpretability-group"]
+    .map((c) => [`/leaderboards/${c}`, "noindex: no rows yet (site audit 2026-12-01)"]),
 ]);
 // Exact served forms whose twin at the other slash form is the canonical one. DELISTED above
 // matches with the trailing slash stripped, so it cannot hold a slash-form-only entry.

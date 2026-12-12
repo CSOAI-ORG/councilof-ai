@@ -24,6 +24,13 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // every PR. They are named one by one, not globbed, and pr-gates.yml runs exactly this list under
 // `node --test` in its own step, so excluding them here removes no coverage.
 export const NODE_TEST_FILES = [
+  // Existing cross-venue research tests use node:test and must run in the protected runner.
+  'research/cross-venue-public-proof-2026-12-05/buyer-journey-readback.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/make-openshift-proof-job.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/public-proof-readback.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/verify-hf-capsule-index.test.mjs',
+  'research/cross-venue-public-proof-2026-12-05/verify-two-venues.test.mjs',
+  'client/src/lib/paired-forecast-revision.node-test.mjs',
   'scripts/build-external-use-feed.test.mjs',
   'scripts/build-daily-signal.node-test.mjs',
   'scripts/daily-maintenance-metadata.node-test.mjs',
@@ -100,6 +107,8 @@ export const NODE_TEST_FILES = [
   'scripts/experiments/gspc-dataset-mutation-probe.node-test.mjs',
   'scripts/measurements/gspc-evidence-engine-index.node-test.mjs',
   'scripts/measurements/gspc-trusted-run.node-test.mjs',
+  // Versioned receipt-gap controls use node:test and are excluded from Vitest.
+  'scripts/hitl/receipt-gap-bank-v2.test.mjs',
   // Claim-bounded proof cards use the same standalone node:test runner.
   'scripts/pilot/render-approval-proof-card.test.mjs',
   // 2026-11-02: seven more node:test files that no gate ran. mcp/gspc-server/wired-tools was
@@ -126,6 +135,17 @@ export const NODE_TEST_FILES = [
   'scripts/research/project_turkish_reaction.test.mjs',
   'scripts/research/project_actual_host_reaction.test.mjs',
   'scripts/research/turkish_councilos_import.test.mjs',
+  // Reaction-bridge engine node:test files. measurement/experiments is outside every vitest run path
+  // and was not listed here, so until 2026-11-24 its 59 tests ran in no CI job (engine audit).
+  'measurement/experiments/reaction-bridge/councilos-integration.test.mjs',
+  'measurement/experiments/reaction-bridge/hitl-candidate-canonical-fixture.test.mjs',
+  'measurement/experiments/reaction-bridge/hitl-candidate-projection.test.mjs',
+  'measurement/experiments/reaction-bridge/operating-view.test.mjs',
+  'measurement/experiments/reaction-bridge/preview.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-bridge.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-review-cli.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-engine-negative-controls.test.mjs',
+  'measurement/experiments/reaction-bridge/reaction-engine-object-integrity.test.mjs',
 ];
 
 export default defineConfig({

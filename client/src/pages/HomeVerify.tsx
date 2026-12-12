@@ -1,6 +1,5 @@
 /** Council of AI front door: one proposition, one results surface, distinct next steps. */
 import { HomeWatchdog, HomeLearningJourney, HomeJourneyQuestions } from "@/components/home/HomePublicJourney";
-import HomeDistribution from "@/components/home/HomeDistribution";
 import HomeHero from "@/components/home/HomeHero";
 import HomeResults from "@/components/home/HomeResults";
 import HomeMine from "@/components/home/HomeMine";
@@ -47,11 +46,20 @@ export default function HomeVerify() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_LD) }}
       />
       <HomeHero />
-      <HomeWatchdog />
       <HomeResults />
-      {/* Public distribution figures (own artifact + 48h staleness guard).
-          Restored 2026-11-16 after the Sep rebuild left it composed nowhere. */}
-      <HomeDistribution />
+      <section className="hp-section" aria-labelledby="home-evidence-pilot-h" data-testid="home-evidence-pilot">
+        <div className="section-shell">
+          <div className="hp-section-heading">
+            <div><p className="hp-eyebrow">Released software · a buyer-led next step</p><h2 id="home-evidence-pilot-h">When the evidence changes,<br /><span>revisit the decision.</span></h2></div>
+            <p className="hp-heading-aside">Run the released x402 comparison, inspect outside reuse of Council evaluation records and test one change in your own workflow. Every example keeps its inputs, scope and open questions visible.</p>
+          </div>
+          <div className="hp-actions">
+            <a href="/pilots/agent-authority/" className="hp-button hp-button-primary">Inspect the product and proof →</a>
+            <a href="/pilots/agent-authority/#pilot-plan" className="hp-button hp-button-dark">Scope a buyer pilot →</a>
+          </div>
+        </div>
+      </section>
+      <HomeWatchdog />
       <HomeMine />
       <HomeProducts />
       <HomeLearningJourney />
@@ -62,3 +70,4 @@ export default function HomeVerify() {
     </div>
   );
 }
+

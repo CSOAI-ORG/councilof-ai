@@ -292,6 +292,29 @@ function scope(kv,route){
 async function emit(expr,globals){
  return vm.runInNewContext(stripTypeScriptTypes('(async()=>('+expr+'))()',{mode:'strip'}),globals,{timeout:1000});
 }
+
+// 29 Nov 2026: the historical fixture remains immutable. Its Article50 note claimed
+// independent signing/timestamping even when signed=false. Correct only that expected
+// top-level note; every other emitted byte and the existing delivery/header checks remain exact.
+// Expected prose is deliberately independent of the implementation under test.
+const ART50_LEGACY_NOTE="Independently signed, timestamped measurement of mark detection at fetched_at, by C2PA and IPTC metadata methods only (see scope). Not a conformity opinion, not a guarantee, not a certificate. Root inclusion follows the public-root workflow.";
+const ART50_CURRENT_NOTE="Point-in-time C2PA and IPTC metadata observations at the reported fetched_at (see scope). The signed field reports whether this record carries a signature; verify it under the stated key. A signature or reported time does not establish independent observation, signer identity, or an independently verified timestamp. Root inclusion requires separate evidence. Not a conformity opinion, not a guarantee, not a certificate.";
+function expectedSuccessfulBytes(path,baseline){
+ if(path!=='functions/api/art50/marking-evidence.ts')return baseline;
+ const text=baseline.toString('utf8');
+ assert.equal(JSON.parse(text).note,ART50_LEGACY_NOTE,'historical Article50 note must remain pinned');
+ const before='"note": '+JSON.stringify(ART50_LEGACY_NOTE);
+ assert.equal(text.split(before).length,2,'migrate exactly one top-level note occurrence');
+ return Buffer.from(text.replace(before,'"note": '+JSON.stringify(ART50_CURRENT_NOTE)));
+}
+await test('Article50 declared note migration preserves all surrounding bytes',async()=>{
+ const raw=Buffer.from(' \n'+JSON.stringify({card:{sha256:'unchanged',sig_ed25519:'unchanged'},note:ART50_LEGACY_NOTE,other:'café 雪'},null,2)+'\n');
+ const expected=expectedSuccessfulBytes('functions/api/art50/marking-evidence.ts',raw);
+ assert.deepEqual(expected,Buffer.from(raw.toString().replace(JSON.stringify(ART50_LEGACY_NOTE),JSON.stringify(ART50_CURRENT_NOTE))));
+ assert.equal(expectedSuccessfulBytes('functions/api/another-route.ts',raw),raw);
+ assert.throws(()=>expectedSuccessfulBytes('functions/api/art50/marking-evidence.ts',Buffer.from(JSON.stringify({note:'unexpected note'}))));
+ assert.throws(()=>expectedSuccessfulBytes('functions/api/art50/marking-evidence.ts',Buffer.from(JSON.stringify({note:ART50_LEGACY_NOTE,nested:{note:ART50_LEGACY_NOTE}},null,2))));
+});
 for(const route of ROUTES.filter(r=>!r.documented_zero_amount)){
  await test('exact successful source-emission seam '+route.path,async()=>{
   const p=route.implementation,old=original(p),fresh=current(p),expr=FROZEN_SEAMS[p];
@@ -305,7 +328,7 @@ for(const route of ROUTES.filter(r=>!r.documented_zero_amount)){
    const marker='const prepared = ',start=fresh.indexOf(marker);assert.ok(start>=0);
    globals.prepared=await emit(fresh.slice(start+marker.length,matchingParen(fresh,fresh.indexOf('(',start))+1),globals);
   }
-  const baseline=await emit(expr,globals),expected=await bytes(baseline),out=await emit(paidExpression(fresh),globals);
+  const baseline=await emit(expr,globals),expected=expectedSuccessfulBytes(p,await bytes(baseline)),out=await emit(paidExpression(fresh),globals);
   await verifyRow(kv,out,expected,{...options(kv),resource:globals.resourceUrl});
   assert.equal(kv.puts,2);assert.equal(out.status,baseline.status);assert.equal(out.headers.get(STATE),'WRITTEN');
   for(const [key,value] of baseline.headers){
@@ -317,16 +340,16 @@ for(const route of ROUTES.filter(r=>!r.documented_zero_amount)){
   }
  });
 }
-await test('Article50 invoice emission stays unchanged and creates no paid row',async()=>{
+await test('Article50 invoice emission changes only the declared note and creates no paid row',async()=>{
  const p='functions/api/art50/marking-evidence.ts',kv=new Kv(),globals=scope(kv,'/api/art50/marking-evidence');
  globals.payment={mode:'invoice-gbp',reference:'fixture-reference'};globals.paymentResponseHeader=undefined;
- const expected=await bytes(await emit(FROZEN_SEAMS[p],globals)),out=await emit(paidExpression(current(p)),globals);
+ const expected=expectedSuccessfulBytes(p,await bytes(await emit(FROZEN_SEAMS[p],globals))),out=await emit(paidExpression(current(p)),globals);
  assert.deepEqual(await bytes(out),expected);assert.equal(kv.puts,0);assert.equal(out.headers.get(STATE),null);
 });
-await test('Article50 non-string transaction preserves output without a row',async()=>{
+await test('Article50 non-string transaction preserves the declared output without a row',async()=>{
  const p='functions/api/art50/marking-evidence.ts',kv=new Kv(),globals=scope(kv,'/api/art50/marking-evidence');
  globals.payment.transaction={invalid:'not a settlement token'};
- const expected=await bytes(await emit(FROZEN_SEAMS[p],globals)),out=await emit(paidExpression(current(p)),globals);
+ const expected=expectedSuccessfulBytes(p,await bytes(await emit(FROZEN_SEAMS[p],globals))),out=await emit(paidExpression(current(p)),globals);
  assert.deepEqual(await bytes(out),expected);assert.equal(kv.puts,0);assert.equal(out.headers.get(STATE),'UNRECORDED_NO_TRANSACTION');
 });
 for(const route of ROUTES.filter(r=>r.documented_zero_amount)){

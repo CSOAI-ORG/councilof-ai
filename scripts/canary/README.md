@@ -95,6 +95,14 @@ then reject non-fast-forward history. That remains an explicit failure with
 a retained safe capture. Existing-PR tests qualify matching pushed-head
 readback, not a real-Git rerun experiment. Existing work is never force-replaced.
 
+With `--rolling` the helper pushes to the single branch `canary-push/rolling` and
+reuses its open pull request instead of opening one per run. The workflow first
+appends to the checkout the rows that branch holds and master lacks
+(`.github/scripts/rolling-pr.sh carry-lines`), so the push is a fast-forward and
+each unmerged row is in the pull request once. The push is still never forced,
+and the pull request must still be open, not a draft, with no automatic merge
+enabled. Without the flag the helper behaves as before.
+
 The regression uses synthetic errors corresponding to the 23 October push
 rejection, plus missing-retention and failed-publication controls. It does not
 read failed provider logs/artifacts, use real credentials, rewrite historical

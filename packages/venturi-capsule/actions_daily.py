@@ -128,15 +128,19 @@ def verify_chain(bulk, out_json):
 SEED = HERE / "seed"
 
 
-def restore_batches(head_doc, bulk, site_v02, layout):
-    """Copy every batch the head index names from the site tree (or the seed) into BULK/<dir name>. Returns the dirs."""
+def restore_batches(head_doc, bulk, site_v02, layout, extra=()):
+    """Copy every batch the head index names from the site tree (or the seed) into BULK/<dir name>. Returns the dirs.
+    `extra` (12 Dec 2026): further site trees to look in, e.g. the v0.2 tree of an unmerged capsule-index data branch.
+    A batch built fresh on a runner exists only on that day's data branch until its PR is merged; without this, the
+    next day's run stopped at HEAD_BATCH_NOT_ON_SITE. A candidate is used only if its record.json bytes match the
+    record_sha256 that the signed chain head names, so an extra tree can supply bytes but never change them."""
     dirs = []
     for b in head_doc["batches"]:
         slug = layout.batch_slug(head_doc["batches"], b)
         name = pathlib.Path(b["dir"]).name
         dst = pathlib.Path(bulk) / name
         src = None
-        for cand in (pathlib.Path(site_v02) / slug, SEED / name):
+        for cand in (pathlib.Path(site_v02) / slug, *(pathlib.Path(e) / slug for e in extra), SEED / name):
             if (cand / "record.json").exists() and sha_file(cand / "record.json") == b["record_sha256"]:
                 src = cand
                 break
@@ -157,7 +161,7 @@ def restore_batches(head_doc, bulk, site_v02, layout):
 BATCH_DIR_RE = re.compile(r"^measurement-capsules-v0\.2-(\d{4}-\d{2}-\d{2})-(.+)$")
 
 
-def pending_lines(head_doc):
+def pending_lines(head_doc, fresh=()):
     """One pending_source line per carried adapter (capsule-daily's wording: ADAPTER_daily_source=why; the DATE batch is
     carried). Siblings (e.g. mill_cross_runtime-batch2) and mill_cross_runtime itself get none, as in capsule-daily."""
     newest = {}
@@ -170,7 +174,7 @@ def pending_lines(head_doc):
         newest[b["adapter"]] = max(newest.get(b["adapter"], ""), m.group(1))
     out = []
     for a in ORDER:
-        if a not in newest or a == "mill_cross_runtime":
+        if a not in newest or a == "mill_cross_runtime" or a in fresh:
             continue
         d = newest[a]
         out.append(f"{a}_daily_source=NOT_UPDATED: no {a} source newer than the one in the {d} batch is available to this "
@@ -179,6 +183,52 @@ def pending_lines(head_doc):
     if unknown:
         raise Stop("plan", f"adapters with no stated source host: {unknown}")
     return out
+
+
+# ---------------------------------------------------------------- 3b. fresh sources produced on this runner
+# (12 Dec 2026) An adapter whose source the same job produced (FRESH: ADAPTER=SRC) is built as today's batch instead of
+# being carried: build, then sign (job OIDC), OTS and verify, exactly as capsule-daily.sh did on the index host. Any
+# failure keeps the carried batch and states why in that adapter's pending_source line: nothing is invented and a
+# failed fresh build never blocks the day's index.
+def build_fresh(spec, D, bulk, work, dry_run, token):
+    adapter, _, src = spec.partition("=")
+    if adapter not in WHERE or not src:
+        raise Stop("plan", f"FRESH_SPEC {spec!r}: expected ADAPTER=SRC with ADAPTER one of {sorted(WHERE)}")
+    out = pathlib.Path(work) / f"fresh-{D}" / f"measurement-capsules-v0.2-{D}-{adapter}"
+    if out.exists():
+        shutil.rmtree(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = vc("build", "--adapter", adapter, "--src", src, "--out", str(out))
+    if r.returncode != 0:
+        return adapter, None, f"FRESH_BUILD_FAILED: {(r.stderr or r.stdout).strip()[-240:]}"
+    if dry_run:
+        return adapter, None, "FRESH_BUILT_NOT_SIGNED: built on this runner in a dry run; the carried batch is used"
+    for step, args in (("sign", ("sign", "--out", str(out), "--token", token)), ("ots", ("ots", "--out", str(out))),
+                       ("verify", ("verify", "--out", str(out)))):
+        r = vc(*args)
+        if r.returncode != 0:
+            return adapter, None, f"FRESH_{step.upper()}_FAILED: {(r.stderr or r.stdout).strip()[-240:]}"
+    if "VERIFIES" not in json.dumps(last_json(r.stdout) or {}):
+        return adapter, None, "FRESH_VERIFY_FAILED: signature not VERIFIES"
+    dst = pathlib.Path(bulk) / out.name
+    if dst.exists():
+        return adapter, None, f"FRESH_DIR_EXISTS: {dst.name} is already in the chain directory; a signed batch dir is never overwritten"
+    shutil.move(str(out), str(dst))
+    return adapter, dst, None
+
+
+def apply_fresh(dirs, head_doc, built):
+    """Swap each adapter's main carried batch for its fresh one; siblings (name.batchN / .rN) stay carried."""
+    by_dir = {pathlib.Path(b["dir"]).name: b["adapter"] for b in head_doc["batches"]}
+    out = []
+    for d in dirs:
+        a = by_dir.get(d.name)
+        m = BATCH_DIR_RE.match(d.name)
+        main = bool(m) and m.group(2).split(".r")[0] == a
+        if a in built and main:
+            continue
+        out.append(d)
+    return out + [built[a] for a in sorted(built)]
 
 
 # ---------------------------------------------------------------- 6. site layout
@@ -263,8 +313,18 @@ def run(a):
     pre = verify_chain(bulk, work / f"chain-verify-pre-{D}.json")
     res["chain_before"] = {k: pre.get(k) for k in ("result", "chain_length", "gap_days_declared")}
     head_doc = json.loads(days[head].read_bytes())
-    dirs = restore_batches(head_doc, bulk, site / "v0.2", layout)
-    pend = pending_lines(head_doc)
+    dirs = restore_batches(head_doc, bulk, site / "v0.2", layout, extra=a.restore_from or [])
+    built, fresh_notes = {}, []
+    for spec in a.fresh or []:
+        adapter, dst, why = build_fresh(spec, D, bulk, work, a.dry_run, a.token)
+        if dst is not None:
+            built[adapter] = dst
+        else:
+            fresh_notes.append(f"{adapter}_daily_source={why}")
+    dirs = apply_fresh(dirs, head_doc, built)
+    noted = {n.split("_daily_source=")[0] for n in fresh_notes}
+    pend = [p for p in pending_lines(head_doc, fresh=set(built) | noted)] + fresh_notes
+    res["fresh"] = {"built": sorted(built), "not_built": fresh_notes}
     stage = work / f"idx-{D}"
     if stage.exists():
         shutil.rmtree(stage)
@@ -328,6 +388,10 @@ def main():
     q.add_argument("--token", default="github-oidc", help="board-sign caller (venturi_capsule.py sign --token)")
     q.add_argument("--hf-approval", default=None, help="the owner's publication approval record (required unless --dry-run)")
     q.add_argument("--no-fetch", action="store_true", help="use the chain already in --bulk (tests)")
+    q.add_argument("--restore-from", action="append", default=[], metavar="V02_TREE",
+                   help="another v0.2 site tree to restore head batches from (an unmerged data branch); bytes are pinned by the head")
+    q.add_argument("--fresh", action="append", default=[], metavar="ADAPTER=SRC",
+                   help="an adapter source produced earlier in this job: build it as today's batch instead of carrying")
     q.add_argument("--dry-run", action="store_true", help="stop after the unsigned index and a scratch layout")
     q = sp.add_parser("layout", help="lay out one chained day already in --bulk onto the site tree")
     q.add_argument("--date", required=True); q.add_argument("--bulk", default="/evac-bulk")

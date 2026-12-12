@@ -57,6 +57,7 @@ Shared working agreement for ALL agents on this repo. Read this first.
 - **A push rejection means pull-and-reconcile — never counter-revert.**
 - Land work in **one gated merge**, not a stream of `fix:` commits.
 - **Bytes adjudicate.**
+- **Coordinate in private.** Lane notices, owner asks, lane requests and handoffs go to the private repo `CSOAI-ORG/councilof-ai-internal` (`from-public-repo/LANE_COORDINATION.md`, `from-public-repo/OWNER_ASKS.md`), never into this public repo (moved 2026-12-01; the old names are in `.gitignore`).
 
 ## Guardrails
 - GitHub: `gh` + MCP as `CSOAI-ORG` work for repo writes. No `user` scope (cannot PATCH bio/emails).

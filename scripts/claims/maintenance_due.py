@@ -236,10 +236,21 @@ def build_latest(rows: list[dict], outcomes: list[dict], today: str, run_at: str
     last = latest_outcomes(outcomes)
     checks = []
     for r in rows:
-        o = last.get(key(r)) or {}
+        o = last.get(key(r), {})
+        correction_status = o.get("correction_status", "NONE")
+        claim_work = None
+        if o:
+            candidate_prefix, _, candidate_ids = (correction_status or "").partition(" ")
+            claim_work = {
+                "confirmed_source_changes": len(o.get("claims_changed") or []),
+                "failed_reads_to_retry": len(o.get("claims_fetch_failed") or []),
+                "unconfirmed_reads_to_retry": len(o.get("claims_unconfirmed") or []),
+                "review_candidate_ids": list(dict.fromkeys(candidate_ids.split())) if candidate_prefix == "CANDIDATE" else [],
+            }
         checks.append({"registry_id": r["registry_id"], "check": r["check"], "due": r["due"],
                        "outcome": state_of(r, last, today), "producer_outcome": o.get("outcome"), "checked_at": o.get("checked_at"),
-                       "row_sha256": o.get("row_sha256"), "correction_status": o.get("correction_status", "NONE")})
+                       "row_sha256": o.get("row_sha256"), "correction_status": correction_status,
+                       "claim_work": claim_work})
     counts: dict[str, int] = {}
     for c in checks:
         counts[c["outcome"]] = counts.get(c["outcome"], 0) + 1

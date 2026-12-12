@@ -191,7 +191,7 @@ FREE_TIER_OP_NOTE: dict[str, str] = {
     "/api/feeds/provider-diff": "Bare path is free recent diffs (HTTP 200). Paid historical batch requires history=1 (HTTP 402).",
     "/api/evidence-bundle": "A recognized obligation without bundle=1 selects the free preview. Paid OSCAL assembly requires a recognized obligation + bundle=1 (HTTP 402 without payment). Missing or unknown obligations without a payment header return a 402 discovery listing, not an assembled bundle; with a payment header they return 400 or 404 respectively before settlement. For EU obligations, format=procurement is a separate free view returning Article 53 and Article 50 rows together; it rejects bundle=1 and non-EU obligations with HTTP 400. This combined free view does not change the single-obligation paid assembly contract.",
     "/api/rwa/evidence": "preview=1 is free unsigned. Paid signed card requires asset (HTTP 402).",
-    "/api/art50/marking-evidence": "preview=1 is free unsigned. Paid signed card requires url (HTTP 402).",
+    "/api/art50/marking-evidence": "preview=1 is free unsigned. Paid evidence pack requires url (HTTP 402).",
     "/api/receipts/batch": "preview=1 is free digest. Paid leaves require from (HTTP 402).",
     "/api/wrapper": "preview=1 is free unsigned. Paid signed card requires id (HTTP 402 when the pair is readable; an UNMEASURED pair answers HTTP 200 preview-only and is never sold).",
     **{f"/api/wrapper/asset/{a}": "preview=1 is free unsigned. The unpaid GET answers HTTP 402 when at least one pair is readable, HTTP 200 preview-only when every pair is UNMEASURED." for a in (d["asset"] for d in json.loads(WRAPPER_ASSET_DOORS.read_text())["doors"])},

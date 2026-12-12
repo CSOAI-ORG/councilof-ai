@@ -6,6 +6,7 @@ import type { DistributionArtifact, DistributionPackage } from "./useHomeReads";
 import SELF_READ_IDS from "@/data/hf-self-read-ids.json";
 import { SELF_READ_DATASETS } from "../../../../functions/api/_momentum";
 import committed from "../../../../public/interop/distribution-latest.json";
+import milestone from "../../../../public/interop/distribution-2026-11-28.json";
 
 // Every CSOAI figure expected here is summed from the census's package rows, never typed: CSOAI's
 // headline is its rows without the ten Hugging Face datasets our own services read, and those ten are
@@ -61,6 +62,21 @@ const render = (p: DistributionArtifact, now = fresh) =>
   renderToStaticMarkup(<HomeDistribution injected={{ kind: "ready", payload: p }} now={now} />);
 
 describe("homepage distribution evidence", () => {
+
+  it("shows the dated cumulative milestone when the current distribution feed cannot answer", () => {
+    const html = renderToStaticMarkup(<HomeDistribution injected={{ kind: "failed", reason: "HTTP 503" }} />);
+    const timestamp = milestone.as_of;
+    const lifetime = milestone.by_entity.downloads_all_time;
+    expect(html).toContain('data-testid="distribution-milestone"');
+    expect(html.match(/datetime="([^"]+)"/i)?.[1]).toBe(timestamp);
+    expect(html).toContain(`>${nf.format(lifetime.csoai.value)}<`);
+    expect(html).toContain(`>≥ ${nf.format(lifetime.meok.value)}<`);
+    expect(html).toContain(`>≥ ${nf.format(milestone.totals.downloads_all_time.value)}<`);
+    expect(html).toContain("Shared publishing account");
+    expect(html).toContain("joint and unattributed packages");
+    expect(html).toContain('href="/interop/distribution-2026-11-28.json"');
+  });
+
   it("heads with CSOAI's rows without the datasets our own services read, and prints those apart", () => {
     const p = census();
     const html = render(p);
@@ -79,7 +95,7 @@ describe("homepage distribution evidence", () => {
 
   it("gives MEOK AI Labs its own line, never added in", () => {
     const html = render(census());
-    expect(html).toContain("MEOK AI Labs, a separate entity publishing from the same account, is counted on its own");
+    expect(html).toContain("Packages labelled MEOK AI Labs in the same publishing account are counted separately");
     expect(html).toContain(`≥ ${nf.format(meok.downloads_all_time.value)} since first release (317 of 318 counters answered)`);
     expect(html).toContain(`≥ ${nf.format(meok.downloads_30d.value)} in 30-day windows (317 of 318)`);
     expect(html).toContain("Packages labelled joint or unattributed are in neither figure.");

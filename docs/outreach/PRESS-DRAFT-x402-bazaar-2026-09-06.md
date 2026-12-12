@@ -13,8 +13,9 @@ Dataset:
 
 ## The measurement
 
-On 6 September 2026 we paid **316** conformant x402 hosts on Base (`eip155:8453`) with a correctly
-signed USDC payment, one purchase each, and recorded what came back.
+On 6 September 2026 we attempted purchases at **316** eligible x402 hosts on Base
+(`eip155:8453`) and recorded the immediate responses. The archive calls this population
+`eligible_probed`, including two hosts that returned no payment challenge.
 
 | Outcome | Hosts | Share |
 |---|---:|---:|
@@ -25,13 +26,18 @@ signed USDC payment, one purchase each, and recorded what came back.
 
 Total spend **1.3398 USDC**, all of it ours. 316 rows, and the four outcomes sum to 316.
 
-**Two in three conformant hosts refused a correctly signed payment.** Being listed and conformant
-is not the same as taking money and answering, and that gap is what the Bazaar indexes do not carry.
+**The archive classified 213 of 316 immediate responses as REFUSED.** This response category
+describes the recorded request. Its interpretation requires the request conditions and later
+buyer evidence.
 
-## Thirteen hosts took the money and delivered nothing
+## Thirteen recorded transfers accompanied HTTP errors
 
-**13 hosts recorded an on-chain settlement in their own PAYMENT-RESPONSE and then answered the
-retried request with 402/4xx** (`summary-2026-09-06.json` → `took_a_settlement_and_still_refused`)**.** Money moved; nothing came back. Total **0.193 USDC**.
+**13 archived cases carry a settlement transaction hash and an immediate HTTP 4xx response**
+(`summary-2026-09-06.json` → `took_a_settlement_and_still_refused`). On 5 December, two Base
+providers returned matching finalised receipts for all thirteen. Each contained a USDC transfer
+matching the recorded payer, challenge payee and quoted amount. Total **0.193 USDC**.
+The inspected records leave eventual delivery, recovery and refunds unobserved.
+[December replay and source interpretation](../research/x402-buyer-reconciliation-2026-12-06/README.md).
 
 Every one of those rows carries its settlement transaction hash, so a reader checks the chain
 rather than taking our word for it.
@@ -60,11 +66,11 @@ few operators rather than spread evenly across the market.
   host is named here.
 - **REFUSED is not proof of bad faith.** A host may rate-limit, require an account, or have changed
   its terms between the challenge and the retry.
-- **One purchase per host, at one moment.** A single refusal is not a pattern. The second round is
+- **One attempted purchase per host, at one moment.** A single refusal is not a pattern. The second round is
   what would make it one.
-- **Not revenue.** Every USDC here left our own wallet. Paying people is a cost. Our own
-  `/api/revenue` reports **0** distinct non-self payers, status MEASURED — we have never been paid
-  by a stranger, and we say so in the same breath as this.
+- **Research spend.** Every USDC in this round left our buyer wallet. Council revenue requires
+  separately dated evidence of third-party payments to Council. The zero-payer figure previously
+  quoted in this September draft has not been refreshed for this December clarification.
 - **Not certification.** We measure; we do not certify, accredit, or assess conformity.
 
 ## Reproduce it

@@ -1,8 +1,128 @@
 {
   "schema": "csoai.external-use-review/0.1",
-  "reviewed_at": "2026-11-16",
+  "reviewed_at": "2026-12-05",
   "scope": "Curated dated external-source evidence, not an adoption census or a certification register.",
   "records": [
+    {
+      "id": "evaleval-per-item-maintainer-validation",
+      "category": "Upstream data validation",
+      "title": "EvalEval accepted replayable GSPC per-item records",
+      "event": "Maintainer merge: 29 November 2026",
+      "summary": "The Every Eval Ever datastore maintainer merged a Council submission containing 66 paired evaluation records and per-item sidecars.",
+      "detail": "On 29 November, the maintainer reported checking 132 files and 4,509 binary-result rows locally and with the datastore validator: all files passed, with no warnings, duplicates against PR 234 or checksum/score mismatches reported. The public collection contains 66 aggregate JSON files and 66 JSONL sidecars. At a pinned upstream dataset revision, a 30 November first-party readback matched all 66 unique generated-index entries to the source aggregate path set. One 237-row sidecar and its aggregate matched flat and source bytes; the reported score was recomputed and a changed-byte hash failed.",
+      "boundary": "This establishes scoped external data validation and acceptance into the datastore. It does not establish a new model evaluation, independent validation of the measurement method, regulatory endorsement, paid delivery or customer adoption. Existing scientific quotation holds remain in force.",
+      "revision": "PR 241, validator fingerprint a6edde8419848df434a2076cfdf433d94a7a93df2bb3c66f94e18c1fa83c47c7",
+      "sources": [
+        {
+          "label": "Upstream maintainer decision and validator result",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/241"
+        },
+        {
+          "label": "Published collection",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/tree/main/data/councilof-ai__gspc-peritem-rows"
+        },
+        {
+          "label": "Pinned upstream flat index (66 aggregate records)",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/resolve/b7049f2953955fe1ef28f28a6b5729ce95180f7b/flat/indexes/by_collection/councilof-ai__gspc-peritem-rows.jsonl"
+        }
+      ],
+      "stage": "EXTERNAL_RERUN",
+      "stage_label": "Outside data validation and upstream merge",
+      "source_event_date": "2026-11-29",
+      "what_it_enables": "Researchers can retrieve the reported results and recompute the per-item score denominators from their companion records.",
+      "next_gate": "A separate operator can reuse the admitted files in a new, dated analysis and report the scope, revision and result.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "figure-statements-scitt-citation",
+      "category": "Technical citation",
+      "title": "Measurement capsules cited in the Figure Statements draft",
+      "event": "Individual Internet-Draft version 00: 24 November 2026",
+      "summary": "The Figure Statements profile by Yetiş references Templeman's declared-versus-observed measurement capsule profile when distinguishing a third party's observation from an agent-side receipt.",
+      "detail": "Section 1 cites the measurement-capsule draft as complementary work. Figure Statements focuses on a publisher's figure, its source and revision, rather than the truth of the figure itself.",
+      "boundary": "The citation is in an individual Internet-Draft, not an adopted IETF standard or RFC, an IETF endorsement, an implementation of the Council's service or customer acceptance.",
+      "revision": "draft-yetis-scitt-figure-receipts-00",
+      "sources": [
+        {
+          "label": "Dated individual draft, introduction and references",
+          "href": "https://datatracker.ietf.org/doc/html/draft-yetis-scitt-figure-receipts-00"
+        },
+        {
+          "label": "IETF archive text",
+          "href": "https://www.ietf.org/archive/id/draft-yetis-scitt-figure-receipts-00.txt"
+        }
+      ],
+      "stage": "EXTERNAL_CITATION",
+      "stage_label": "Referenced by another author",
+      "source_event_date": "2026-11-24",
+      "what_it_enables": "Readers can trace the separation between published figures, third-party measurements and agent receipts across the two profiles.",
+      "next_gate": "A separately reviewed interoperability fixture can test the complementary records without implying either profile is an adopted standard.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "evaleval-signed-card-conversion",
+      "category": "Outside data conversion",
+      "title": "EvalEval contributor converted 24 signed measurement cards",
+      "event": "Upstream merge: 23 November 2026",
+      "summary": "An EvalEval contributor, j-chim, submitted 24 aggregate records derived from Council's signed-card corpus, spanning eight open-weight models and three 30-item banks.",
+      "detail": "The contributor described re-verifying the cards' IDs, signatures, scores and model/bank identity. The upstream validator reported 24 of 24 files passing with no warnings or failures before the maintainer merged the contribution. At the same pinned revision, a 30 November first-party readback matched all 24 unique generated-index entries to the source aggregate path set and verified one matching flat/source aggregate.",
+      "boundary": "This is a contributor's conversion and schema validation of published card records. It does not establish a new model run, correctness of the underlying method, an institutional endorsement or paid customer use.",
+      "revision": "PR 234, validator fingerprint 37fbeb78cb73488a441c6a1580d7c9a4940a7bf245d4e667aa9047ebf3726b18",
+      "sources": [
+        {
+          "label": "Contributor source details and upstream merge",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/234"
+        },
+        {
+          "label": "Published collection",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/tree/main/data/councilof-ai__gspc-card-corpus"
+        },
+        {
+          "label": "Pinned upstream flat index (24 aggregate records)",
+          "href": "https://huggingface.co/datasets/evaleval/EEE_datastore/resolve/b7049f2953955fe1ef28f28a6b5729ce95180f7b/flat/indexes/by_collection/councilof-ai__gspc-card-corpus.jsonl"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Outside data conversion merged",
+      "source_event_date": "2026-11-23",
+      "what_it_enables": "Consumers can inspect standardized records alongside the provenance of the originally published cards.",
+      "next_gate": "Record an independent downstream use of the converted records with explicit measurement and comparison limits.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "independent-a2a-capsule-reconstruction",
+      "category": "Separate implementation",
+      "title": "Specification-based reconstruction of one A2A capsule batch",
+      "event": "Pinned reproduction published 24 November 2026",
+      "summary": "Xinghua Zhao published a specification-based checker for the Council’s 33-record A2A measurement capsule batch.",
+      "detail": "The published run reconstructed all 33 identifiers, confirmed the exact canonical lines and their order, and matched the batch root, compressed archive hash and recorded outcome counts.",
+      "boundary": "The author also wrote the messages citing these checks and describes them as a second implementation from specification text, not independent third-party validation. This run checks the identified batch and four reported comparisons; it does not verify signatures, timestamp proofs or the signed index, or re-verify checks reported inside the capsules.",
+      "revision": "5a20a98a9553fe3a007f500ddf204ff1567d6efe",
+      "sources": [
+        {
+          "label": "Pinned checker and instructions",
+          "href": "https://github.com/zhaoxinghua09-cell/independent-recomputations/tree/5a20a98a9553fe3a007f500ddf204ff1567d6efe#2-a-measurement-capsule-batch"
+        },
+        {
+          "label": "Exact published run log",
+          "href": "https://github.com/zhaoxinghua09-cell/independent-recomputations/blob/5a20a98a9553fe3a007f500ddf204ff1567d6efe/expected/run.log"
+        },
+        {
+          "label": "Council batch and archive links",
+          "href": "https://councilof.ai/measurement-capsules/v0.2/"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Specification-based reconstruction",
+      "source_event_date": "2026-11-24",
+      "what_it_enables": "An engineer can rebuild the batch root from the pinned archive and compare it with the published record.",
+      "next_gate": "Record an external recipient’s verification of a scoped evidence delivery, with permission to cite their result.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
     {
       "id": "r7-rerun",
       "category": "External execution",
@@ -108,6 +228,68 @@
       "source_event_date": "2026-10-26",
       "what_it_enables": "Readers can trace the experiment through another author's dated analysis.",
       "next_gate": "Independent implementation or reproducible downstream use is not yet established by a citation.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "folio-board-reader",
+      "category": "Downstream implementation",
+      "title": "Folio uses the board in a company-research interface",
+      "event": "Source commit: 2026-10-24",
+      "summary": "Folio publishes a server-side board reader and a panel that links measurements to their source.",
+      "detail": "Council replayed the published reader with a frozen December board. Its five-row overview and all 34 individually requested axis names and statuses were reproduced. An unknown axis produced an argument error. On 5 December the Council replay preserved the board source URL for all 34 requests. The structured rows omitted all 22 available dataset URLs and all 18 available limitations.",
+      "boundary": "No deployment, customer identity or paid use was verified.",
+      "revision": "551f7db408f5e78f0b9216f9a0b3dc36eb7efa93",
+      "sources": [
+        {
+          "label": "Server implementation",
+          "href": "https://github.com/Shriniwas410/2026-Fall-MSAI-630-Project/blob/551f7db408f5e78f0b9216f9a0b3dc36eb7efa93/server/sources.js"
+        },
+        {
+          "label": "Display panel",
+          "href": "https://github.com/Shriniwas410/2026-Fall-MSAI-630-Project/blob/551f7db408f5e78f0b9216f9a0b3dc36eb7efa93/web/src/components/Panels.jsx"
+        },
+        {
+          "label": "Inspect the 5 December field comparison",
+          "href": "https://github.com/CSOAI-ORG/councilof-ai/tree/d7f7426ca83beccd32ac16263c452dbd414a51b9/docs/standards/osaia-safe-reverification/managed-receiver-20261205"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Published consumer code",
+      "source_event_date": "2026-10-24",
+      "what_it_enables": "Developers can trace a measured axis from its public source to a reader interface.",
+      "next_gate": "An external operator can confirm a dated deployment or report a different result.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "aura-skygrid-board-reader",
+      "category": "Downstream implementation",
+      "title": "Aura-core implements a read-only GSPC route",
+      "event": "Source commit: 2026-09-15",
+      "summary": "The SKYGRID project in MVPuknowme/Aura-core merged a route that checks the board schema and prevents execution.",
+      "detail": "Council replayed the pinned reader against the December board. It accepted the schema and returned no axis rows for the full-board request. A schema-only fixture also passed the reader check. On 5 December all 34 individual responses from the Council included the requested row. The reader marked each read verified and returned zero axis objects. Its projection expects a singular axis field while the upstream response carries an axes array.",
+      "boundary": "No affiliation with an aviation company, production traffic or purchase was established.",
+      "revision": "c6b0ee5384970e435067afe4a709fe4957dec3d2",
+      "sources": [
+        {
+          "label": "Implementation and maintainer merge",
+          "href": "https://github.com/MVPuknowme/Aura-core/pull/199"
+        },
+        {
+          "label": "Pinned reader",
+          "href": "https://github.com/MVPuknowme/Aura-core/blob/b8c474970df9b5436f5ece265c999d9d8d0ebbec/api/skygrid/gspc.mjs"
+        },
+        {
+          "label": "Inspect the 5 December field comparison",
+          "href": "https://github.com/CSOAI-ORG/councilof-ai/tree/d7f7426ca83beccd32ac16263c452dbd414a51b9/docs/standards/osaia-safe-reverification/managed-receiver-20261205"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Published consumer code",
+      "source_event_date": "2026-09-15",
+      "what_it_enables": "A consumer can distinguish a successful schema check from preservation of the requested rows.",
+      "next_gate": "An operator can rerun the full-board case and confirm the contents received.",
       "buyer_acceptance": "NOT_ESTABLISHED",
       "repeat_use": "NOT_ESTABLISHED"
     }

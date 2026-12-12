@@ -375,7 +375,7 @@
         "http"
       ],
       "title": "Art50 marking evidence",
-      "description": "Art. 50 marking evidence: one signed pack for one generative output at a named URL, measured from its bytes. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
+      "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
       "endpoint": "/api/art50/marking-evidence",
       "method": "GET",
       "lifecycle": "LIVE",
@@ -2577,6 +2577,19 @@
       "method": "POST",
       "lifecycle": "LIVE",
       "audience": "both",
+      "payment": "free"
+    },
+    {
+      "id": "api-research-commons",
+      "protocols": [
+        "http"
+      ],
+      "title": "Research commons",
+      "description": "GET /api/research-commons — read-only CouncilOS/H.I.M. consumer of the isolated EAT feed's daily source metadata.",
+      "endpoint": "/api/research-commons",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
       "payment": "free"
     },
     {

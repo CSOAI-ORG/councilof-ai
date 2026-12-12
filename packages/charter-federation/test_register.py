@@ -19,6 +19,12 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(len(self.data['provisions']), 417)
         self.assertEqual(self.data['frozen_corpus']['coverage'], {'PREDICATE': 1, 'RELATED_MEASURE': 12, 'CROSSWALK_ONLY': 38, 'HASH_ONLY': 366})
         self.assertTrue(all(p['source_bytes'] == 'UNRESOLVED' for p in self.data['provisions']))
+        self.assertTrue(all(p['legal_applicability'] == 'NOT_DETERMINED' for p in self.data['provisions']))
+        recovery = self.data['frozen_corpus']['historical_source_recovery']
+        self.assertEqual(recovery['verified'], 417)
+        self.assertEqual(recovery['capped'], 11)
+        self.assertEqual(recovery['source_sha256'], self.data['inputs']['recovered_source_texts']['sha256'])
+        self.assertEqual(sum(p['historical_source_status'] == 'HASH_VERIFIED_CAPPED' for p in self.data['provisions']), 11)
 
     def test_changed_record_is_rejected_even_when_outer_digest_is_recomputed(self):
         changed = copy.deepcopy(self.data)
@@ -47,7 +53,25 @@ class RegisterTests(unittest.TestCase):
 
     def test_missing_legal_text_cannot_be_promoted_to_verified(self):
         d = copy.deepcopy(self.data); d['provisions'][0]['source_bytes'] = 'VERIFIED'
-        with self.assertRaisesRegex(ValueError, 'no recovered'): validate(d)
+        with self.assertRaisesRegex(ValueError, 'status and legal applicability'): validate(d)
+
+    def test_historical_recovery_cannot_claim_missing_or_mismatched_sources(self):
+        corrupted = copy.deepcopy(self.data)
+        corrupted['provisions'][0].pop('historical_source_status')
+        with self.assertRaisesRegex(ValueError, 'Historical source recovery'):
+            validate(corrupted)
+        corrupted = copy.deepcopy(self.data)
+        corrupted['inputs']['recovered_source_texts']['sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Historical source recovery'):
+            validate(corrupted)
+
+    def test_previous_register_remains_readable(self):
+        previous = copy.deepcopy(self.data)
+        previous['frozen_corpus'].pop('historical_source_recovery')
+        previous['inputs'].pop('recovered_source_texts')
+        for row in previous['provisions']:
+            row.pop('historical_source_status')
+        self.assertEqual(validate(previous), previous)
 
     def test_exact_provision_unknown_and_invalid(self):
         p = provision(self.data, '32024R1689:50')

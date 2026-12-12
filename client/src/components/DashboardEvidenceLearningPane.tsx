@@ -53,6 +53,9 @@ export default function DashboardEvidenceLearningPane() {
         </div>
       )}
       {state === "ready" && createElement("council-evidence-learning")}
+      <a href="/pilots/agent-authority/membership/" className="mb-4 inline-block underline">
+        Compare charter controls and explore Evidence Membership
+      </a>
       <ReactionResearchReview />
       <SafeExportReview />
     </section>

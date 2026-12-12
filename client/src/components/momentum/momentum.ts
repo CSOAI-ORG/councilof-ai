@@ -2,11 +2,12 @@
  * momentum.ts — the client half of GET /api/momentum (schema csoai.momentum/0.1).
  *
  * ONE READ PER PAGE LOAD, SHARED. The strip, the footer row and the proof blocks read the same
- * payload, so the request is made once. The live endpoint is tried first; if it does not answer
+ * payload, so the request is made once. In a visitor's browser the live endpoint is tried first; if it does not answer
  * with the schema, the build-time snapshot (/interop/momentum-snapshot.json, written by
  * scripts/momentum-snapshot.mjs from the SAME producer, functions/api/_momentum.ts) is read
  * instead and every surface says it is a snapshot and prints its date. The prerender bakes that
- * snapshot into the HTML, so the page is not empty without JavaScript.
+ * snapshot into the HTML by reading that snapshot alone during the site build, so an older live
+ * API representation cannot replace this build's figures and the page is not empty without JavaScript.
  *
  * NOTHING HERE HOLDS A NUMBER. If neither read answers, the surfaces render nothing at all: a
  * placeholder figure is a lie with a nice font.
@@ -110,7 +111,8 @@ export function isMomentum(p: unknown): p is MomentumPayload {
 
 async function readOne(url: string): Promise<MomentumPayload | null> {
   try {
-    const r = await fetch(url, { headers: { accept: "application/json" } });
+    // Revalidate the canonical URL so a prior browser response cannot mask a deployed correction.
+    const r = await fetch(url, { cache: "no-cache", headers: { accept: "application/json" } });
     if (!r.ok) return null;
     const t = (await r.text()).trim();
     if (!t || t.startsWith("<")) return null;
@@ -126,8 +128,14 @@ let shared: Promise<MomentumRead> | null = null;
 export function loadMomentum(): Promise<MomentumRead> {
   if (!shared) {
     shared = (async (): Promise<MomentumRead> => {
-      const live = await readOne(MOMENTUM_URL);
-      if (live) return { kind: "ready", payload: live, origin: "live" };
+      // The site build has just generated this snapshot with the matching producer.
+      // Its public origin may still serve the previous release until deployment finishes.
+      const prerender = typeof window !== "undefined"
+        && (window as Window & { __CSOAI_PRERENDER__?: boolean }).__CSOAI_PRERENDER__ === true;
+      if (!prerender) {
+        const live = await readOne(MOMENTUM_URL);
+        if (live) return { kind: "ready", payload: live, origin: "live" };
+      }
       const snap = await readOne(MOMENTUM_SNAPSHOT_URL);
       if (snap) return { kind: "ready", payload: snap, origin: "snapshot" };
       return { kind: "failed" };
@@ -191,3 +199,4 @@ export function fmtStamp(iso: string): string {
 export function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
+

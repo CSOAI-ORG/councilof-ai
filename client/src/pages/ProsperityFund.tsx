@@ -5,6 +5,7 @@
  * Economic redistribution and UBI system tracking
  */
 
+import { Helmet } from "react-helmet-async";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
@@ -74,6 +75,8 @@ export default function ProsperityFund() {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Audit 2026-12-01 (P0-4): not for search indexes; the page stays served and the sitemap leaves it out. */}
+      <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-emerald-900 via-teal-800 to-cyan-900 text-white py-24">
         <div className="container max-w-6xl">
@@ -82,99 +85,19 @@ export default function ProsperityFund() {
               Article 8: The Prosperity Covenant
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-              AI Prosperity Fund
+              AI Prosperity Fund — an idea, not a fund
             </h1>
-            <p className="text-2xl text-gray-300 leading-relaxed mb-4 max-w-4xl mx-auto">
-              AI creates wealth. The Prosperity Fund ensures that wealth is shared with all of humanity—
-              not just shareholders. This is the economic engine of the Maternal Covenant.
-            </p>
-            <p className="text-xl text-emerald-300 font-semibold mb-10">
-              When AI takes jobs, it also funds Universal Basic Income.
+            {/* Site audit 2026-12-01 (P0-4): the hero and the "live fund" figures are gone. */}
+            <p className="text-2xl text-gray-300 leading-relaxed mb-10 max-w-4xl mx-auto">
+              No fund exists, no money has been collected, and no organisation has committed to contribute.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Live Fund Dashboard */}
+      {/* Illustrative mechanics (no fund exists; site audit 2026-12-01) */}
       <section className="py-16 bg-gray-50">
         <div className="container max-w-6xl">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Live Fund Status</h2>
-            <p className="text-gray-600">Real-time tracking of contributions and distributions</p>
-          </div>
-
-          <div className="grid md:grid-cols-4 gap-6 mb-12">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Card className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                <CardContent className="p-6 text-center">
-                  <Wallet className="h-10 w-10 mx-auto mb-3 opacity-80" />
-                  {/* This read "Current Fund Size … Updated in real-time" over a hardcoded
-                      847293 that the code itself calls a demo value, animated upward so a
-                      visitor watched a fund appear to accumulate. No fund holds this money and
-                      nothing updates. A fabricated live counter is the most misleading thing a
-                      page can do, because motion reads as evidence. */}
-                  <p className="text-sm opacity-80">Illustrative fund size</p>
-                  <p className="text-3xl font-bold mt-2">{formatCurrency(animatedSize)}</p>
-                  <p className="text-xs mt-2 opacity-70">
-                    Worked example, not a balance. No fund holds this money and this figure does not update.
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-            >
-              <Card className="bg-white border-2 border-emerald-100">
-                <CardContent className="p-6 text-center">
-                  <Building2 className="h-10 w-10 mx-auto mb-3 text-emerald-600" />
-                  <p className="text-sm text-gray-600">Contributing Organizations</p>
-                  <p className="text-3xl font-bold mt-2 text-gray-900">47</p>
-                  <p className="text-xs mt-2 text-emerald-600">+12 this month</p>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.2 }}
-            >
-              <Card className="bg-white border-2 border-emerald-100">
-                <CardContent className="p-6 text-center">
-                  <Globe2 className="h-10 w-10 mx-auto mb-3 text-teal-600" />
-                  <p className="text-sm text-gray-600">Countries Represented</p>
-                  <p className="text-3xl font-bold mt-2 text-gray-900">23</p>
-                  <p className="text-xs mt-2 text-teal-600">Global reach</p>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.3 }}
-            >
-              <Card className="bg-white border-2 border-emerald-100">
-                <CardContent className="p-6 text-center">
-                  <Users className="h-10 w-10 mx-auto mb-3 text-cyan-600" />
-                  <p className="text-sm text-gray-600">Oversight analysts</p>
-                  <p className="text-3xl font-bold mt-2 text-gray-900">—</p>
-                  <p className="text-xs mt-2 text-cyan-600">
-                    Unmeasured. The previous figure (2,847) counted nobody — there is no register
-                    behind it. A dash is honest where a number is not.
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-
           {/* UBI Trigger Progress */}
           <Card className="mb-12">
             <CardHeader>
@@ -285,10 +208,7 @@ export default function ProsperityFund() {
           <Card className="bg-emerald-50 border-emerald-200">
             <CardContent className="p-8 text-center">
               <p className="text-lg text-emerald-800 mb-4">
-                <strong>CSOAI leads by example:</strong> We contribute 2% of our own net profit to the Prosperity Fund.
-              </p>
-              <p className="text-gray-600">
-                If we profit from AI safety, humanity shares in that prosperity. No exceptions.
+                <strong>An idea, not a commitment:</strong> no fund exists, so nothing has been contributed to one.
               </p>
             </CardContent>
           </Card>

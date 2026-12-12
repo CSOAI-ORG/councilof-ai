@@ -52,7 +52,7 @@ function planFor(row: Row, previousRecorded: string | undefined): ClaimReaction 
   } else if (
     change === "CORRECTED" ||
     change === "QUARANTINED" ||
-    (recorded && previousRecorded !== undefined && recorded !== previousRecorded)
+    (row.checks_all_pass !== false && recorded && previousRecorded !== undefined && recorded !== previousRecorded)
   ) {
     reaction_state = "RECHECK_REQUIRED";
     reason =
@@ -112,12 +112,14 @@ export function deriveClaimReactions(lines: string[], since = -1): ClaimReaction
     const claim = str(row.claim);
     const subject = str(row.subject_sealed_id);
     const recorded = str(row.recorded_state);
-    const key = claim && claim !== "*" ? (subject ?? "unknown") + ":" + claim : null;
+    const key = subject && claim && claim !== "*" ? JSON.stringify([subject, claim]) : null;
     const prior = key ? previous.get(key) : undefined;
     const seq = Number.isInteger(row.seq) ? Number(row.seq) : -1;
     if (seq > since) out.push(planFor(row, prior));
-    // A failed/unconfirmed read cannot establish the prior state for a later comparison.
-    if (key && recorded && !sourceReadIncomplete(row)) previous.set(key, recorded);
+    // Incomplete reads and failed checks cannot establish a later comparison baseline.
+    if (key && recorded && row.checks_all_pass !== false && !sourceReadIncomplete(row)) {
+      previous.set(key, recorded);
+    }
   }
   return out;
 }

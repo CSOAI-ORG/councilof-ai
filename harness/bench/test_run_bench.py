@@ -48,6 +48,27 @@ import run_bench  # noqa: E402
 MILL = run_bench.MILL
 
 
+def test_completion_request_scopes_default_and_explicit_credentials(monkeypatch):
+    monkeypatch.delenv("GSPC_RUN_BENCH_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-openai-key")
+    make_request = run_bench.completion_request
+    local_url = "http://localhost:11434/v1/chat/completions"
+    openai_url = "https://api.openai.com/v1/chat/completions"
+    vendor_url = "https://provider.example/v1/chat/completions"
+
+    assert make_request(local_url, {}, "test").get_header("Authorization") is None
+    assert make_request(vendor_url, {}, "test").get_header("Authorization") is None
+    request = make_request(openai_url, {}, "test")
+    assert request.get_header("Authorization") == "Bearer test-openai-key"
+    assert "Authorization" not in request.headers
+
+    monkeypatch.setenv("GSPC_RUN_BENCH_API_KEY", "test-runner-key")
+    request = make_request(vendor_url, {}, "test")
+    assert request.get_header("Authorization") == "Bearer test-runner-key"
+    assert "Authorization" not in request.headers
+    assert make_request(openai_url, {}, "test").get_header("Authorization") == "Bearer test-runner-key"
+
+
 def check_grader_identity() -> list[str]:
     """run_bench must use the mill's grader OBJECT, not a copy of it."""
     failures = []

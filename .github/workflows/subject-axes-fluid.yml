@@ -1,0 +1,154 @@
+name: subject-axes-fluid
+
+# The ten subject axes (regulators, labs, companies, measurers, harnesses, interop, humanoids, interpretability,
+# serving, watchdog), frozen then fluid. Every subject in the newest bank of each axis is fetched twice with one pinned
+# reader (scripts/freeze/subject_refetch.py).
+#   First publishable run: FROZEN, one capsule per subject (REACHABLE / UNREACHABLE, with digests).
+#   Every later run: FLUID, capsules only for subjects whose page text CHANGED, that went UNREACHABLE, came back, or
+#   were ADDED / REMOVED. Unchanged and VOLATILE subjects are counted, not signed.
+# This does not re-score any axis: the presence checks wait on the corrected method (C-2026-1120-01).
+# Signing: board signer with this job's OIDC token. Publication to csoai/subject-axis-fluid only when the repository
+# variable SUBJECT_FLUID_PUBLISH is 'true' (owner switch), after the publication gate.
+
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true: build and verify unsigned; no signature, no publication"
+        type: boolean
+        default: true
+      force_frozen:
+        description: "true: write a fresh frozen baseline even if a snapshot is already published"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/subject-axes-fluid.yml
+      - packages/venturi-capsule/adapters/subject_refetch.py
+      - scripts/freeze/subject_refetch.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subject-axes-fluid-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DRY_RUN: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && 'false' || 'true' }}
+      PUBLISH: ${{ vars.SUBJECT_FLUID_PUBLISH == 'true' && 'true' || 'false' }}
+      FLUID_REPO: csoai/subject-axis-fluid
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check 'cryptography==50.0.2' 'rfc8785==0.1.4' 'opentimestamps-client==0.7.2' 'huggingface_hub==1.19.0'
+      - name: Adapter tests
+        run: cd packages/venturi-capsule && python -m unittest test_subject_refetch -v
+      - name: Snapshot every subject (two fetches each, pinned reader)
+        run: |
+          set -euo pipefail
+          D=$(date -u +%Y-%m-%d); echo "D=$D" >> "$GITHUB_ENV"
+          W="$RUNNER_TEMP/subj"; echo "W=$W" >> "$GITHUB_ENV"
+          python scripts/freeze/subject_refetch.py --banks public/interop/axis-banks --out "$W/today" --workers 12
+      - name: Find the last published snapshot
+        id: prev
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_frozen && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          MODE=FROZEN
+          if [ "$FORCE" != true ] && [ "$PUBLISH" = true ]; then
+            python - <<'PY' && MODE=FLUID || true
+          import os, sys
+          from huggingface_hub import HfApi, hf_hub_download
+          api = HfApi(token=os.environ.get("HF_TOKEN") or None)
+          try:
+              files = api.list_repo_files(os.environ["FLUID_REPO"], repo_type="dataset")
+          except Exception:
+              sys.exit(1)
+          days = sorted({f.split("/")[1] for f in files if f.startswith("snapshots/") and f.endswith("snapshot.jsonl.gz")})
+          if not days:
+              sys.exit(1)
+          w = os.environ["W"] + "/prev"; os.makedirs(w, exist_ok=True)
+          for name in ("snapshot.jsonl.gz", "snapshot.meta.json"):
+              p = hf_hub_download(os.environ["FLUID_REPO"], f"snapshots/{days[-1]}/{name}", repo_type="dataset", local_dir=w)
+              os.replace(p, f"{w}/{name}")
+          print("previous snapshot", days[-1])
+          PY
+          fi
+          echo "MODE=$MODE" >> "$GITHUB_ENV"; echo "mode: $MODE"
+      - name: Build and verify the capsule batch
+        run: |
+          set -euo pipefail
+          cd packages/venturi-capsule
+          if [ "$MODE" = FROZEN ]; then
+            python venturi_capsule.py build --adapter subject_refetch --src "$W/today/snapshot.jsonl.gz" --out "$W/batch"
+          else
+            if ! python venturi_capsule.py build --adapter subject_refetch --src "$W/prev/snapshot.jsonl.gz" --aux "$W/today/snapshot.jsonl.gz" --out "$W/batch" 2> "$RUNNER_TEMP/build.err"; then
+              cat "$RUNNER_TEMP/build.err"; grep -q "^NO_INPUT" "$RUNNER_TEMP/build.err" || exit 1
+            fi
+          fi
+          if [ -f "$W/batch/record.json" ]; then python venturi_capsule.py verify --out "$W/batch"; echo "HAVE_BATCH=true" >> "$GITHUB_ENV"
+          else echo "no subject changed since the last snapshot: no batch today (counted, not signed)"; echo "HAVE_BATCH=false" >> "$GITHUB_ENV"; fi
+      - name: Sign (board signer, this job's OIDC token)
+        if: env.DRY_RUN == 'false' && env.HAVE_BATCH == 'true'
+        run: cd packages/venturi-capsule && python venturi_capsule.py sign --out "$W/batch" --token github-oidc && python venturi_capsule.py verify --out "$W/batch"
+      - name: Publication gate (privacy scan of the exact bytes to be published)
+        if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
+        run: python3 scripts/privacy/publication_gate.py --label subject-axes-fluid "$W/today" $([ "$HAVE_BATCH" = true ] && echo "$W/batch")
+      - name: Publish snapshot and batch to csoai/subject-axis-fluid
+        if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"]); r = os.environ["FLUID_REPO"]; d = os.environ["D"]; w = os.environ["W"]
+          api.create_repo(r, repo_type="dataset", exist_ok=True)
+          api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/today", path_in_repo=f"snapshots/{d}",
+                            commit_message=f"snapshot {d}")
+          if os.environ.get("HAVE_BATCH") == "true":
+              api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/batch", path_in_repo=f"batches/{d}-{os.environ['MODE'].lower()}",
+                                commit_message=f"{os.environ['MODE'].lower()} capsule batch {d}")
+          PY
+      - name: Summary
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          w = pathlib.Path(os.environ.get("W", "/nonexistent"))
+          print("## subject-axes-fluid", os.environ.get("MODE"), "dry_run=" + os.environ.get("DRY_RUN", ""))
+          m = w / "today" / "snapshot.meta.json"
+          if m.exists():
+              print("```json"); print(json.dumps({k: v for k, v in json.loads(m.read_text()).items() if k != "axes"}, indent=1)); print("```")
+          p = w / "batch" / "record.json"
+          if p.exists():
+              r = json.loads(p.read_text()); print("```json"); print(json.dumps({"n": r.get("n_capsules"), "states": r.get("states"), "counts": r.get("counts")}, indent=1)); print("```")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: subject-axes-fluid-${{ github.run_id }}
+          path: |
+            ${{ env.W }}/today
+            ${{ env.W }}/batch
+          if-no-files-found: warn
+          retention-days: 30

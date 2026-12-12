@@ -84,7 +84,7 @@ type Anchors = {
     verification?: { result?: string; at?: string };
     bitcoin_attested_days?: { date: string; heights: number[] }[];
   } | null;
-  rekor: { subject: string; logIndex: number }[];
+  rekor: { path: string; subject: string; logIndex: number | null; error: string | null }[];
   commit: { id: string; title: string; date: string } | null;
 };
 
@@ -114,36 +114,59 @@ async function loadIndex(): Promise<Loaded> {
 }
 
 type TreeEntry = { type: string; path: string };
-const tree = (p: string) => getJson<TreeEntry[]>(`${HF}/api/datasets/${HF_DS}/tree/main/${p}`);
+async function tree(p: string): Promise<TreeEntry[]> {
+  const entries = await getJson<unknown>(`${HF}/api/datasets/${HF_DS}/tree/main/${p}`);
+  if (!Array.isArray(entries) || entries.some((e) => !e || typeof e.type !== "string" || typeof e.path !== "string")) {
+    throw new Error(`The measurement-index listing for ${p} is malformed`);
+  }
+  return entries as TreeEntry[];
+}
 const resolve = (p: string) => `${HF}/datasets/${HF_DS}/resolve/main/${p}`;
 
-async function loadAnchors(): Promise<Anchors> {
-  const days = (await tree("measurement-index"))
-    .filter((e) => e.type === "directory")
-    .map((e) => e.path)
+/** Only real calendar dates immediately below measurement-index are candidate publication days. */
+function indexDay(path: string): string | null {
+  const match = /^measurement-index\/(\d{4}-\d{2}-\d{2})$/.exec(path);
+  if (!match) return null;
+  const day = match[1];
+  const parsed = new Date(`${day}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day ? day : null;
+}
+
+export async function loadAnchors(): Promise<Anchors> {
+  const days = [...new Set((await tree("measurement-index"))
+    .filter((e) => e.type === "directory" && indexDay(e.path) !== null)
+    .map((e) => e.path))]
     .sort()
     .reverse();
   const out: Anchors = { day: null, indexFile: null, headFile: null, head: null, rekor: [], commit: null };
   for (const dir of days) {
-    const files = (await tree(dir)).map((e) => e.path);
-    if (!out.day) {
-      out.day = dir.split("/").pop() ?? dir;
-      out.indexFile = files.find((f) => /measurement-index-v[\d.]+-\d{4}-\d{2}-\d{2}\.json$/.test(f)) ?? null;
-      for (const f of files.filter((x) => x.endsWith(".rekor-receipt.json"))) {
+    const day = indexDay(dir)!;
+    const files = (await tree(dir)).filter((e) => e.type === "file").map((e) => e.path);
+    const indexPattern = new RegExp(`^${dir}/measurement-index-v\\d+(?:\\.\\d+)*-${day}\\.json$`);
+    const indexFile = files.find((f) => indexPattern.test(f));
+    // A named directory alone is not a published index. Keep searching past incomplete or mismatched days.
+    if (!out.day && indexFile) {
+      out.day = day;
+      out.indexFile = indexFile;
+      for (const f of files.filter((x) => x.startsWith(`${dir}/`) && x.endsWith(".rekor-receipt.json"))) {
         try {
           const rc = await getJson<{ subject?: string; logIndex?: number }>(resolve(f));
-          if (typeof rc.logIndex === "number") out.rekor.push({ subject: rc.subject ?? f.split("/").pop()!, logIndex: rc.logIndex });
+          if (!rc || typeof rc.logIndex !== "number" || !Number.isSafeInteger(rc.logIndex) || rc.logIndex < 0) throw new Error("Rekor log index is unavailable or malformed");
+          out.rekor.push({ path: f, subject: typeof rc.subject === "string" && rc.subject.trim() ? rc.subject : f.split("/").pop()!, logIndex: rc.logIndex, error: null });
         } catch {
-          /* a receipt that cannot be read is simply not listed */
+          out.rekor.push({ path: f, subject: f.split("/").pop()!, logIndex: null, error: "Receipt unavailable or malformed; its contents could not be checked." });
         }
       }
     }
-    const head = files.find((f) => /measurement-index-chain-head-\d{4}-\d{2}-\d{2}\.json$/.test(f));
-    if (head) {
+    const head = files.find((f) => f === `${dir}/measurement-index-chain-head-${day}.json`);
+    if (!out.headFile && head) {
+      const recorded = await getJson<unknown>(resolve(head));
+      if (!recorded || typeof recorded !== "object" || Array.isArray(recorded)) throw new Error("Listed chain head is unavailable or malformed");
       out.headFile = head;
-      out.head = await getJson<Anchors["head"]>(resolve(head));
-      break;
+      out.head = recorded as NonNullable<Anchors["head"]>;
     }
+    // The newest published index and newest available chain head can be in different dated folders.
+    if (out.day && out.headFile) break;
   }
   try {
     const commits = await getJson<{ id: string; title: string; date: string }[]>(`${HF}/api/datasets/${HF_DS}/commits/main`);
@@ -152,6 +175,23 @@ async function loadAnchors(): Promise<Anchors> {
     out.commit = null;
   }
   return out;
+}
+
+export function RekorReceiptList({ anchors }: { anchors: Anchors }) {
+  if (!anchors.day) return <>No published dated measurement index was found; Rekor publication is uncheckable.</>;
+  if (!anchors.rekor.length) return <>No Rekor receipt was listed for the newest published index day.</>;
+  return <ul className="space-y-1">
+    {anchors.rekor.map((receipt) => <li key={receipt.path} className="break-all">
+      {receipt.logIndex !== null ? <>
+        <a className="underline underline-offset-4" href={`https://search.sigstore.dev/?logIndex=${receipt.logIndex}`}>
+          logIndex {receipt.logIndex}
+        </a>{" "}<span className="text-slate-600">— {receipt.subject}</span>
+      </> : <>
+        <a className="underline underline-offset-4" href={resolve(receipt.path)}>{receipt.subject}</a>
+        <span className="text-amber-800"> — Listed, but {receipt.error?.toLowerCase()}</span>
+      </>}
+    </li>)}
+  </ul>;
 }
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
@@ -217,7 +257,8 @@ export default function MeasurementCapsules() {
           </li>
           <li>
             <strong>Bound and signed.</strong> Capsules are grouped into batches with a Merkle root each; one daily index binds
-            every batch, is signed with the board key <code>did:web:csoai.org#board-attestation-1</code> and is timestamped.
+            every batch and is signed with the board key <code>did:web:csoai.org#board-attestation-1</code>. Published timestamp
+            records require separate checks of their proof, completion and exact subject bytes.
           </li>
           <li>
             <strong>Correctable.</strong> A capsule we got wrong is not edited; a later one points back to it, and the change is
@@ -280,9 +321,9 @@ export default function MeasurementCapsules() {
       <section aria-labelledby="chain-heading" className="mt-10">
         <h2 id="chain-heading" className="text-xl font-bold text-slate-900">The current index, its chain and its anchors</h2>
         <p className="mt-3 text-slate-700">
-          Each day's index commits to the day before, so the days form a hash chain that cannot be rewritten quietly. The chain
-          is published on Hugging Face and anchored in public logs that show <em>when</em> the bytes existed. The anchors say
-          nothing about what the capsules measured.
+          Each day's index commits to the day before. This page reads the publisher's chain and anchor records from Hugging Face;
+          it does not verify timestamp proofs or establish their binding to the current index. Check the exact proof and
+          subject bytes before making a timestamp claim. Historical anchor records say nothing about what the capsules measured.
         </p>
         <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
           <dt className="font-semibold text-slate-900">Index root</dt>
@@ -316,8 +357,8 @@ export default function MeasurementCapsules() {
               <dd className="text-slate-800">
                 {anc.head ? (
                   <>
-                    {anc.head.chain_length ?? "?"} day{anc.head.chain_length === 1 ? "" : "s"} from genesis ({anc.head.genesis_date ?? "?"}) to the head of{" "}
-                    {anc.head.head_date ?? "?"}; last check <code>{anc.head.verification?.result ?? "not stated"}</code> at {when(anc.head.verification?.at)}.{" "}
+                    Publisher reports {anc.head.chain_length ?? "?"} day{anc.head.chain_length === 1 ? "" : "s"} from genesis ({anc.head.genesis_date ?? "?"}) to the head of{" "}
+                    {anc.head.head_date ?? "?"}; last reported check <code>{anc.head.verification?.result ?? "not stated"}</code> at {when(anc.head.verification?.at)}.{" "}
                     {anc.headFile ? (
                       <a className="underline underline-offset-4" href={resolve(anc.headFile)}>Chain head</a>
                     ) : null}
@@ -326,7 +367,7 @@ export default function MeasurementCapsules() {
                   "No weekly chain head found yet."
                 )}
               </dd>
-              <dt className="font-semibold text-slate-900">Newest day</dt>
+              <dt className="font-semibold text-slate-900">Newest published index day</dt>
               <dd className="text-slate-800">
                 {anc.day ?? "—"}
                 {anc.indexFile ? (
@@ -335,7 +376,7 @@ export default function MeasurementCapsules() {
                   </>
                 ) : null}
               </dd>
-              <dt className="font-semibold text-slate-900">Bitcoin</dt>
+              <dt className="font-semibold text-slate-900">Bitcoin · reported historical records</dt>
               <dd className="text-slate-800">
                 {heights.length ? (
                   heights.map((x, n) => (
@@ -345,25 +386,12 @@ export default function MeasurementCapsules() {
                     </span>
                   ))
                 ) : (
-                  "No Bitcoin attestation recorded in the chain head yet (OpenTimestamps proofs wait for a block)."
+                  "No historical Bitcoin attestation is reported in this chain head. Current-index timestamp binding is not established here."
                 )}
               </dd>
               <dt className="font-semibold text-slate-900">Rekor (Sigstore)</dt>
               <dd className="text-slate-800">
-                {anc.rekor.length ? (
-                  <ul className="space-y-1">
-                    {anc.rekor.map((r) => (
-                      <li key={r.logIndex} className="break-all">
-                        <a className="underline underline-offset-4" href={`https://search.sigstore.dev/?logIndex=${r.logIndex}`}>
-                          logIndex {r.logIndex}
-                        </a>{" "}
-                        <span className="text-slate-600">— {r.subject}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  "No Rekor receipt published for the newest day."
-                )}
+                <RekorReceiptList anchors={anc} />
               </dd>
               <dt className="font-semibold text-slate-900">Hugging Face</dt>
               <dd className="break-all text-slate-800">
@@ -391,6 +419,15 @@ export default function MeasurementCapsules() {
           <Link href="/verify-server/" className="font-semibold underline underline-offset-4">Verify a server</Link>. You get every
           capsule we hold about that URL, and a button on each that recomputes its id, its Merkle path and the index signature in
           your browser.
+        </p>
+        <h3 className="mt-5 text-base font-bold text-slate-900">Try a published example</h3>
+        <p className="mt-1 text-slate-700">
+          Start with the A2A batch on the{" "}
+          <a className="underline underline-offset-4" href="/measurement-capsules/v0.2/">published files page</a>.
+          Its batch entry links the independent checker, the pinned input archive and the scope of the reproduction.
+          The{" "}
+          <a className="underline underline-offset-4" href="/measurement-capsules/v0.2/anchors.json">anchor manifest</a>{" "}
+          gives the index and timestamp-proof digests for this release.
         </p>
         <h3 className="mt-5 text-base font-bold text-slate-900">From the command line</h3>
         <ol className="mt-1 list-decimal space-y-1.5 pl-5 text-slate-700">

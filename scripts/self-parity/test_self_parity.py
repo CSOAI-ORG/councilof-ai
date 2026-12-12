@@ -312,5 +312,122 @@ class ConditionalGet(unittest.TestCase):
             self.assertNotIn("if-none-match", seen[-1]); self.assertNotIn("if-modified-since", seen[-1])
 
 
+
+
+class McpPaginationBoundary(unittest.TestCase):
+    """Constructed transport controls only, not empirical server observations."""
+    class Http:
+        def __init__(self, pages):
+            self.pages = iter(pages)
+        def post_json(self, url, obj, headers=None, note=None):
+            if obj["method"] == "initialize":
+                result = {"protocolVersion": obj["params"]["protocolVersion"],
+                          "serverInfo": {"name": "fixture", "version": "1"}}
+                response = {"jsonrpc": "2.0", "id": obj["id"], "result": result}
+            else:
+                page = next(self.pages)
+                response = {"jsonrpc": "2.0", "id": obj["id"], "result": page}
+                if "_wrong_id" in page:
+                    response["id"] = -1
+            body = json.dumps(response).encode()
+            return sp.Resp(status=200, body=body, content_type="application/json",
+                           sha256=sp.sha(body), fetched_at="fixture", error=None)
+
+    def test_complete_two_pages(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "nextCursor": "1"},
+                                     {"tools": [{"name": "b"}]}]))
+        self.assertEqual(got["live_state"], "LIVE")
+        self.assertEqual(got["facts"]["tools"], ["a", "b"])
+
+    def test_cap_with_continuation_is_held(self):
+        pages = [{"tools": [{"name": str(i)}], "nextCursor": str(i)} for i in range(10)]
+        got = sp.read_mcp(self.Http(pages))
+        self.assertNotEqual(got["live_state"], "LIVE")
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_exact_cap_without_continuation_is_complete(self):
+        pages = [{"tools": [{"name": str(i)}], "nextCursor": str(i)} for i in range(9)]
+        pages.append({"tools": [{"name": "9"}]})
+        got = sp.read_mcp(self.Http(pages))
+        self.assertEqual(got["facts"]["n_tools"], 10)
+
+    def test_repeated_cursor_is_held(self):
+        pages = [{"tools": [{"name": "a"}], "nextCursor": "same"},
+                 {"tools": [{"name": "b"}], "nextCursor": "same"},
+                 {"tools": [{"name": "c"}]}]
+        got = sp.read_mcp(self.Http(pages))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_duplicate_tools_are_held(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "nextCursor": "1"},
+                                     {"tools": [{"name": "a"}]}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_wrong_rpc_id_is_held(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "_wrong_id": True}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_missing_tools_is_held(self):
+        got = sp.read_mcp(self.Http([{"unexpected": True}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+    def test_invalid_cursor_is_held(self):
+        got = sp.read_mcp(self.Http([{"tools": [{"name": "a"}], "nextCursor": 0}]))
+        self.assertIsNone(got["facts"]["n_tools"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class OidcSigner(unittest.TestCase):
+    """12 Dec 2026: --token github-oidc names the workflow that signed, and refuses outside Actions."""
+
+    def test_static_token_keeps_the_pod_wording(self):
+        self.assertIn("pod caller token", sp.signer_line("~/.secrets/board-sign-pod-token"))
+
+    def test_oidc_names_the_workflow_ref(self):
+        import os
+        ref = "CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master"
+        old = os.environ.get("GITHUB_WORKFLOW_REF")
+        os.environ["GITHUB_WORKFLOW_REF"] = ref
+        try:
+            self.assertIn(ref, sp.signer_line(sp.OIDC))
+        finally:
+            os.environ.pop("GITHUB_WORKFLOW_REF") if old is None else os.environ.__setitem__("GITHUB_WORKFLOW_REF", old)
+
+    def test_oidc_outside_actions_refuses(self):
+        import os
+        old = os.environ.pop("GITHUB_WORKFLOW_REF", None)
+        try:
+            with self.assertRaises(SystemExit):
+                sp.signer_line(sp.OIDC)
+            for k in ("ACTIONS_ID_TOKEN_REQUEST_URL", "ACTIONS_ID_TOKEN_REQUEST_TOKEN"):
+                os.environ.pop(k, None)
+            with self.assertRaises(SystemExit):
+                sp.github_oidc_token()
+        finally:
+            if old is not None:
+                os.environ["GITHUB_WORKFLOW_REF"] = old
+
+    def test_signer_auth_mismatch_is_refused(self):
+        rec = {"date": "2026-12-12", "as_of": "2026-12-12T05:10:00Z", "counts": {"by_state": {}, "n_cells": 0},
+               "own_surface_parity": {"counts": {}}, "files": {"catalog.json": {"sha256": "0" * 64}, "CHANGES.json": {"sha256": "1" * 64}},
+               "indices": []}
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as t:
+            out = pathlib.Path(t); (out / "record.json").write_text("{}")
+            os.environ["GITHUB_WORKFLOW_REF"] = "CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master"
+            orig = sp.github_oidc_token
+            sp.github_oidc_token = lambda *a, **k: "a.b.c"
+            orig_open = sp.urllib.request.urlopen
+            class R:
+                def read(self): return json.dumps({"signer_auth": "pod-token", "payload_sha256": "x", "sig_ed25519": "00"}).encode()
+            sp.urllib.request.urlopen = lambda *a, **k: R()
+            try:
+                with self.assertRaises(SystemExit) as cm:
+                    sp.sign_record(out, rec, token_path=sp.OIDC)
+                self.assertIn("SIGNER_AUTH_MISMATCH", str(cm.exception))
+            finally:
+                sp.github_oidc_token = orig; sp.urllib.request.urlopen = orig_open
+                os.environ.pop("GITHUB_WORKFLOW_REF", None)

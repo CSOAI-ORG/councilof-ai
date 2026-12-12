@@ -1,14 +1,14 @@
 {
   "schema_version": "2026-07-28",
   "name": "csoai",
-  "description": "Council of AI measurement tools exposed over MCP. Independent AI-governance measurement body — not certification, not accreditation. Live board: GET /api/gspc (quote totals.public_count).",
+  "description": "Council of AI measurement tools exposed over MCP. Independent UK AI-measurement company — not certification, not accreditation. Live board: GET /api/gspc (quote totals.public_count).",
   "servers": [
     {
       "name": "csoai-gspc-mcp",
       "display_name": "GSPC Measurement Tools",
       "url": "https://councilof.ai/mcp",
       "version": "1.5.0",
-      "stdio": "npx -y csoai-gspc-mcp@0.2.8",
+      "stdio": "npx -y csoai-gspc-mcp@0.2.9",
       "auth_required": false,
       "registry": {
         "name": "ai.councilof/gspc",

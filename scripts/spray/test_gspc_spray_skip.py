@@ -3,6 +3,8 @@ import base64
 import io
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -262,17 +264,32 @@ def test_hf_dataset_card_removes_stale_counts_and_alias_inventory():
     assert rows[1]["sha256"] == spray.sha256_hex(tr["board_bytes"])
 
 
-def test_hf_dataset_snapshot_and_viewer_are_one_optimistic_commit(monkeypatch, tmp_path):
+def timestamp_for(data):
+    from opentimestamps.core.notary import PendingAttestation
+    from opentimestamps.core.op import OpSHA256
+    from opentimestamps.core.serialize import BytesSerializationContext
+    from opentimestamps.core.timestamp import DetachedTimestampFile, Timestamp
+
+    stamp = Timestamp(bytes.fromhex(spray.sha256_hex(data)))
+    stamp.attestations.add(PendingAttestation("https://calendar.example.test"))
+    serialized = BytesSerializationContext()
+    DetachedTimestampFile(OpSHA256(), stamp).serialize(serialized)
+    return serialized.getbytes()
+
+
+@pytest.mark.parametrize("timestamp_case", ["matching", "previous", "unreadable"])
+def test_hf_dataset_snapshot_and_viewer_are_one_optimistic_commit(monkeypatch, tmp_path, timestamp_case):
     import huggingface_hub
 
-    tr = _viewer_truth()
+    tr = {**_viewer_truth(), "root_bytes": b"snapshot"}
+    matching_proof = timestamp_for(tr["root_bytes"])
     for name in spray.SNAPSHOT_FILES:
         (tmp_path / name).write_bytes(tr["board_bytes"] if name == "board.json" else b"snapshot")
     old = {"as_of": "2026-09-22T10:00:00Z"}
     readme = ("# Board\n\nThe default viewer files (`board.parquet` and `board.jsonl`) "
               "were old.\n\n## Other work\nKeep me.\n").encode()
     paths = ([f"snapshot/{name}" for name in spray.SNAPSHOT_FILES]
-             + ["board.parquet", "board.jsonl", "board.json", "living-board.json"])
+             + ["board.parquet", "board.jsonl", "board.json", "living-board.json", "snapshot/root.json.ots"])
     manifest = "".join(json.dumps({"file": path, "sha256": None, "bytes": None, "blob_id": None}) + "\n"
                        for path in paths).encode()
     public = {"snapshot/SNAPSHOT.json": json.dumps(old).encode(), "README.md": readme,
@@ -307,11 +324,24 @@ def test_hf_dataset_snapshot_and_viewer_are_one_optimistic_commit(monkeypatch, t
     monkeypatch.setattr(spray, "_hf_snapshot_bytes_match", lambda page, built: True)
 
     def fake_fetch(url, timeout=60):
+        if url == f"https://councilof.ai/interop/root-{spray.sha256_hex(tr['root_bytes'])[:8]}.json.ots":
+            if timestamp_case == "unreadable":
+                raise RuntimeError("HTTP 404")
+            return matching_proof if timestamp_case == "matching" else timestamp_for(b"previous root")
         path = url.split("/resolve/", 1)[1].split("/", 1)[1].split("?", 1)[0]
         return public[path]
 
     monkeypatch.setattr(spray, "fetch_ok", fake_fetch)
     results = spray.spray_hf(tr, tmp_path, dry_run=False, force=False)
+    if timestamp_case != "matching":
+        assert calls == ["space"]
+        assert [r["status"] for r in results] == ["BLOCKED", "PUBLISHED"]
+        return
+    assert public["snapshot/root.json.ots"] == matching_proof
+    inventory = [json.loads(line) for line in public["manifest.jsonl"].splitlines()]
+    proof_row = next(row for row in inventory if row["file"] == "snapshot/root.json.ots")
+    assert proof_row["sha256"] == spray.sha256_hex(matching_proof)
+    assert proof_row["url"].endswith(f"/root-{spray.sha256_hex(tr['root_bytes'])[:8]}.json.ots")
     assert calls == ["dataset-atomic", "space"]
     assert [r["status"] for r in results] == ["PUBLISHED", "PUBLISHED"]
     assert public["board.jsonl"].count(b"\n") == 2
@@ -669,3 +699,86 @@ def test_pypi_same_root_date_release_that_bundles_this_board_says_so(monkeypatch
     [row] = spray.spray_pypi(tr, tmp_path, dry_run=True, force=False)
     assert row["status"] == "UNCHANGED" and row["as_of_seen"] == "2026-11-19T13:03:53Z"
     assert "already bundles fingerprint 9999999999999999" in row["detail"]
+
+
+@pytest.mark.parametrize("wheel_aliases", [None, b'{}', b'{"axes":{"governance":["gov"]}}'])
+def test_pypi_checks_the_wheel_alias_bytes_before_upload(monkeypatch, tmp_path, wheel_aliases):
+    aliases = "csoai_gspc/axis_aliases.json"
+    correct_aliases = b'{"axes":{"governance":["gov"]}}'
+    src = tmp_path / "pypi" / "csoai-gspc"
+    (src / "csoai_gspc").mkdir(parents=True)
+    (src / aliases).write_bytes(correct_aliases)
+    (src / "csoai_gspc" / "__init__.py").write_text('__version__ = "0.2.20261120"\n')
+    (src / "pyproject.toml").write_text('version = "0.2.20261120"\n')
+    (src / "README.md").write_text("# GSPC reader\n")
+    for name in ("board.json", "root.json", "SNAPSHOT.json"):
+        (tmp_path / name).write_text("{}")
+    monkeypatch.setattr(spray, "HERE", tmp_path)
+    monkeypatch.setenv("PYPI_API_TOKEN", "test-token")
+    tr = {"as_of": "2026-11-22T13:03:53Z", "fingerprint": "a" * 64, "lid": "reader", "read_at": "x"}
+    served = _proj("0.2.20261121", "spray-source-version: 0.2.20261120")
+    surfaced = {"info": {"description": tr["as_of"]}}
+    uploads = []
+
+    def fake_http(url, **kwargs):
+        response = surfaced if url.endswith("/0.2.20261122/json") else served
+        return 200, json.dumps(response).encode(), {}
+
+    def fake_run(args, **kwargs):
+        if args[2] == "build":
+            dist = Path(args[args.index("--outdir") + 1])
+            dist.mkdir()
+            with ZipFile(dist / "reader.whl", "w") as wheel:
+                if wheel_aliases is not None:
+                    wheel.writestr(aliases, wheel_aliases)
+        else:
+            assert args[2] == "twine"
+            uploads.append(args)
+        return SimpleNamespace(stdout="", stderr="")
+
+    monkeypatch.setattr(spray, "http", fake_http)
+    monkeypatch.setattr(spray, "run", fake_run)
+    [row] = spray.spray_pypi(tr, tmp_path, dry_run=False, force=False)
+    if wheel_aliases == correct_aliases:
+        assert row["status"] == "PUBLISHED" and len(uploads) == 1
+    else:
+        assert row["status"] == "FAILED" and "wheel alias check" in row["detail"]
+        assert not uploads
+
+
+def _zenodo_run_due(monkeypatch, tmp_path, newversion_status, newversion_body):
+    """A scheduled run that is due to mint a version; Zenodo answers the first write as given."""
+    monkeypatch.setattr(spray, "zenodo_token", lambda: "test-token")
+    hit = _hit("2026-09-05T09:00:28Z")
+    monkeypatch.setattr(spray, "zenodo_versions", lambda: [hit])
+    monkeypatch.setattr(spray, "zenodo_previous", lambda hits: {})
+    monkeypatch.setattr(spray, "zenodo_cadence", lambda hits, as_of, prev, counts: {"state": "DUE", "why": "test"})
+    monkeypatch.setattr(spray, "stage_zenodo", lambda tr, snap, out, hits=None: {"files": [], "metadata": {}})
+    calls = []
+
+    def fake_http(url, *, method="GET", data=None, headers=None, timeout=60.0):
+        calls.append((method, url))
+        assert method == "POST" and url.endswith("/actions/newversion"), f"nothing may follow a refused newversion: {method} {url}"
+        return newversion_status, newversion_body, {}
+
+    monkeypatch.setattr(spray, "http", fake_http)
+    snap = tmp_path / "snap"
+    snap.mkdir()
+    (snap / "SNAPSHOT.json").write_text(json.dumps({"counts": _counts()}))
+    tr = {"as_of": "2026-11-22T00:00:00Z", "fingerprint": "f" * 64}
+    return spray.spray_zenodo(tr, snap, dry_run=False, force=False), calls
+
+
+def test_zenodo_permission_denied_is_blocked_not_failed(monkeypatch, tmp_path):
+    """Every scheduled spray since 29 Sep 2026 ended red on newversion HTTP 403 "Permission denied." (run
+    44927284819, for one). A credential that cannot write is an owner action, so the row is BLOCKED, as for
+    every other surface without a working credential, and the run stops crying wolf over it."""
+    rows, calls = _zenodo_run_due(monkeypatch, tmp_path, 403, b'{"status": 403, "message": "Permission denied."}')
+    assert [r["status"] for r in rows] == ["BLOCKED"]
+    assert "HTTP 403" in rows[0]["detail"] and "Nothing was written" in rows[0]["detail"]
+    assert len(calls) == 1, "the refusal came on the first write; nothing else may be sent"
+
+
+def test_zenodo_server_error_on_newversion_still_fails(monkeypatch, tmp_path):
+    rows, _ = _zenodo_run_due(monkeypatch, tmp_path, 500, b'{"status": 500, "message": "Internal error"}')
+    assert [r["status"] for r in rows] == ["FAILED"]

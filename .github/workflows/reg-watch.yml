@@ -66,6 +66,7 @@ jobs:
       - name: Submit only generated report files to normal gated publication
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }}
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           git config user.name "daily-evidence-product"
@@ -96,16 +97,23 @@ jobs:
             echo "No derived report changes."
             exit 0
           fi
-          BRANCH="automation/daily-evidence-${REPORT_DAY}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Mode latest: the index is rebuilt from the dated reports present in the tree, so the
+          # tree stays exactly what this run built; an earlier unmerged day stays in the branch
+          # history, and the pull request body names the previous branch tip.
+          BRANCH="automation/daily-evidence-rolling"
           git switch -c "$BRANCH"
           git commit -m "Publish derived evidence report ${REPORT_DAY}"
-          git push origin "$BRANCH"
           cat > "$RUNNER_TEMP/daily-evidence-pr.md" <<'BODY'
           Publish the derived daily clock report, source-bound findings and report archive. Only generated daily-signal artifacts are staged. Source dates, exact source hashes, missing mappings and unknown evidence remain explicit. This is report generation from committed source snapshots, not a new measurement or legal assessment.
 
           Publication uses the repository's normal required checks and master deployment. Auto-merge is requested for this bounded generated-data change; no administrator bypass is used. Prior dated source JSON is preserved; Markdown and indexes are reproducible renderings. Changed same-day inputs require a reviewed correction.
           BODY
-          PR_URL=$(gh pr create --base master --head "$BRANCH" --title "Daily evidence report ${REPORT_DAY}" --body-file "$RUNNER_TEMP/daily-evidence-pr.md")
+          PR_URL=$(bash .github/scripts/rolling-pr.sh land --branch "$BRANCH" --mode latest --title "Daily evidence report ${REPORT_DAY}" --body-file "$RUNNER_TEMP/daily-evidence-pr.md")
           gh pr merge "$PR_URL" --auto --merge
   reg-watch:
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.derived_reports_only }}
@@ -115,16 +123,95 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Regulatory corpus watch selftest (offline)
+        run: node --test scripts/reg-watch-coverage.node-test.mjs scripts/reg-watch-impact.node-test.mjs
       - name: Run the detector
         id: watch
-        continue-on-error: true
-        run: node scripts/reg-watch.mjs
+        run: |
+          status=0
+          node scripts/reg-watch.mjs || status=$?
+          if [ "$status" -eq 2 ] && grep -qx 'confirmed_changes=true' "$GITHUB_OUTPUT"; then
+            exit 0
+          fi
+          exit "$status"
+      - name: Route confirmed Cellar changes to provision review
+        if: steps.watch.outputs.confirmed_changes == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/regulatory-impact"
+          {
+            git diff --name-only -z -- reg-watch-events/
+            git ls-files --others --exclude-standard -z -- reg-watch-events/
+          } | while IFS= read -r -d '' event; do
+            if jq -e '.scope == "CELLAR_RELATIONS"' "$event" > /dev/null; then
+              node scripts/reg-watch-impact.mjs "$event" > "$RUNNER_TEMP/regulatory-impact/${event##*/}"
+            fi
+          done
+      - name: Retain regulatory impact candidates for review
+        if: steps.watch.outputs.confirmed_changes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: provision-impact-review
+          path: ${{ runner.temp }}/regulatory-impact
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Capture frozen sources and replay affected dependencies
+        run: |
+          set -euo pipefail
+          bytes="$RUNNER_TEMP/frozen-official-bytes"
+          python3 scripts/mechanism/capture_frozen_live.py --out public/mechanism/frozen-live-comparison.json --retain "$bytes"
+          python3 scripts/mechanism/regulatory_reaction.py --comparison public/mechanism/frozen-live-comparison.json --spine-dir "$bytes" --out public/mechanism/regulatory-reaction.json
+      - name: Retain source evidence for independent replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: frozen-regulatory-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/frozen-official-bytes
+            public/mechanism/frozen-live-comparison.json
+            public/mechanism/regulatory-reaction.json
+          if-no-files-found: error
+          retention-days: 30
       - name: GSPC research source detector selftest (offline)
         run: node --test scripts/research/watch-sources.test.mjs
       - name: Run the GSPC research source detector
         id: research-watch
         continue-on-error: true
         run: node scripts/research/watch-sources.mjs
+      # Reuse this daily run. No additional schedule, signing or board mutation.
+      - name: Economic source qualification (read-only, metadata summary only)
+        id: economic-qualification
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          PYTHONPATH: scripts
+        run: |
+          set -euo pipefail
+          capture_root=$(mktemp -d)
+          trap 'rm -rf -- "$capture_root"' EXIT
+          receipt="$RUNNER_TEMP/economic-receipt-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          failed=0
+          if ! python3 -m adapters.economic_components "$capture_root/core" --capture --out "$capture_root/qualified.json" > "$capture_root/core.log" 2>&1; then
+            failed=1
+          fi
+          if ! python3 -m adapters.economic_context "$capture_root/context" > "$capture_root/context.log" 2>&1; then
+            failed=1
+          fi
+          python3 -m adapters.economic_receipt --core "$capture_root/core" --context "$capture_root/context" --out "$receipt" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' 'receipt_ready=true' >> "$GITHUB_OUTPUT"
+          if [ "$(jq -r '.uncheckable_sources' "$receipt")" != 0 ]; then failed=1; fi
+          if [ "$failed" != 0 ]; then
+            printf '%s\n' 'Economic sources: one or more UNCHECKABLE; successful sources remain distinct. Candidates remain UNMEASURED.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          printf '%s\n' 'Economic sources: PROBED; candidates remain UNMEASURED. No board update.' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain economic qualification metadata receipt only
+        if: always() && steps.economic-qualification.outputs.receipt_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: economic-source-qualification-receipt
+          path: ${{ runner.temp }}/economic-receipt-${{ github.run_id }}-${{ github.run_attempt }}.json
+          retention-days: 30
+          if-no-files-found: error
       - name: Watchdog source status selftest (offline)
         run: node --test scripts/watchdog/source-status.test.mjs
       - name: Run metadata-only incident-source checks
@@ -135,11 +222,26 @@ jobs:
       - name: Commit updated state (and any events)
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }}  # SNAPSHOT_PR_TOKEN: a PR opened with it fires pull_request checks; GITHUB_TOKEN cannot
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           git config user.name "reg-watch"
           git config user.email "nicholas@csoai.org"
-          git add reg-watch-state.json reg-watch-events/ research-watch-state.json research-review-requests/ watchdog-source-status.json watchdog-daily-index.json 2>/dev/null || true
+          # State snapshots are mandatory. Optional event directories may not
+          # exist on a no-event day; never hide a staging error for the snapshots.
+          git add -- public/mechanism/frozen-live-comparison.json public/mechanism/regulatory-reaction.json
+          git add -- reg-watch-state.json research-watch-state.json watchdog-source-status.json watchdog-daily-index.json
+          for entry in reg-watch-events research-review-requests; do
+            if [ -d "$entry" ] || [ -n "$(git ls-files -- "$entry")" ]; then
+              git add -- "$entry"
+            fi
+          done
+          # A live metadata read must refresh its observation timestamp.
+          # Do not label an empty staging result as a successful fresh read.
+          if git diff --cached --quiet -- watchdog-source-status.json; then
+            echo "::error::Watchdog source snapshot was not refreshed and staged."
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "no state change"
             exit 0
@@ -149,9 +251,15 @@ jobs:
           # master is GH006: the required "gates" check applies to pushes too, and
           # a push creates a commit no check has run on yet (red since 2026-09-06).
           STAMP=$(date -u +%Y-%m-%dT%H%MZ)
-          BR="automation/reg-watch-${STAMP}"
-          git push origin "HEAD:$BR"
-          gh pr create --base master --head "$BR" \
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Mode carry: event and review-request files written by an earlier unmerged run stay in
+          # the pull request; the state snapshots are this run's.
+          BR="automation/reg-watch-rolling"
+          bash .github/scripts/rolling-pr.sh land --branch "$BR" --mode carry \
             --title "watch: source-state update ${STAMP}" \
             --body "Automated regulation and GSPC research source-state update. May include provision events under \`reg-watch-events/\` and UNSIGNED, unmeasured human-review requests under \`research-review-requests/\`. The watchdog snapshot and draft daily index report public page availability only; they download no incident records, report text or snapshots. The index keeps rights unknown, case counts not in scope and reviewer status not staffed; it is not a GSPC score or safety decision. A source change is not a legal interpretation, measurement or board update. Opened as a PR because direct pushes cannot satisfy the required \`gates\` check (GH006). Needs human review and merge."
       # Regulator calendar: T-7 / T-2 / T-0 alerts for VERIFIED doors in
@@ -182,12 +290,12 @@ jobs:
               || gh issue create --title "$title" --body "$body"
           done
       - name: Raise the alarm on a provision change
-        if: steps.watch.outcome == 'failure'
+        if: steps.watch.outputs.confirmed_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITLE="Provision change detected — $(date -u +%F)"
-          BODY="reg-watch detected a change in a watched legal instrument. Event files are in reg-watch-events/. Detection only — map to affected provisions and (once passes exist) flip dependent state records to EXPIRED-REGULATION-CHANGED. Not a legal interpretation."
+          BODY="reg-watch confirmed a change in a watched source. Event files are retained under reg-watch-events/ on the source-state review branch. Examine the official document and affected provisions before changing any downstream claim."
           gh issue create --title "$TITLE" --body "$BODY" --label "reg-watch" 2>/dev/null || gh issue create --title "$TITLE" --body "$BODY"
       - name: Raise a human-review alert on a GSPC source change
         if: steps.research-watch.outcome == 'failure'

@@ -71,8 +71,12 @@ def verify_bytes(batch_raw, signed_raw, events_raw, did_doc):
         evs = [json.loads(l) for l in events_raw.decode("utf-8").splitlines() if l.strip()]
     except Exception:
         return "INVALID", "events file unparseable"
-    ids = [E.compute_event_id(ev) for ev in evs]
-    if ids != [ev.get("event_id") for ev in evs] or ids != batch.get("event_ids"):
+    try:
+        ids = [E.compute_event_id(ev) for ev in evs]
+        declared_ids = [ev.get("event_id") for ev in evs]
+    except (TypeError, ValueError, AttributeError, KeyError, OverflowError, RecursionError):
+        return "INVALID", "event payload is not a canonically serialisable record"
+    if ids != declared_ids or ids != batch.get("event_ids"):
         return "INVALID", "an event_id does not recompute or the list differs"
     return "VALID", f"{len(evs)} events; signed by {kid} at {sg.get('signed_at')}"
 
@@ -124,7 +128,18 @@ def _route_doctrine(ev):
 
 def verify_structure(ev):
     """(result, reasons, info) for one record. Never VALID: structure is not a signature."""
-    errs = list(E.validate(ev)) if isinstance(ev, dict) else ["record is not an object"]
+    if not isinstance(ev, dict):
+        errs = ["record is not an object"]
+    elif not isinstance(ev.get("state"), str):
+        # The legacy pinned event reader tests state against an unhashable-value
+        # sensitive frozenset. Reject malformed JSON here, without changing the
+        # historical reader bytes used by SAFE packs and other frozen receipts.
+        errs = ["event state must be a string"]
+    else:
+        try:
+            errs = list(E.validate(ev))
+        except (TypeError, ValueError, AttributeError, KeyError, OverflowError, RecursionError):
+            errs = ["event could not be validated as canonical evidence"]
     if isinstance(ev, dict) and "event_id" not in ev:
         errs.append("record has no event_id")
     limits = []
@@ -135,12 +150,17 @@ def verify_structure(ev):
         else:
             errs += base
         prof = ev.get("profile")
-        if prof in PROFILE_SCHEMAS:
+        if prof is not None and not isinstance(prof, str):
+            errs.append("profile must be a string when present")
+        elif prof in PROFILE_SCHEMAS:
             pe = _schema_errors(ev, PROFILE_SCHEMAS[prof])
             if pe is not None:
                 errs += pe
             if prof == "csoai.route-evidence/0.1":
-                errs += _route_doctrine(ev)
+                try:
+                    errs += _route_doctrine(ev)
+                except (TypeError, ValueError, AttributeError, KeyError, OverflowError, RecursionError):
+                    errs.append("route profile could not be validated")
         elif prof is not None:
             limits.append(f"profile {prof!r} is not shipped here: base rules only")
     info = {"event_id": ev.get("event_id") if isinstance(ev, dict) else None,

@@ -4,6 +4,7 @@
 //
 // Same discipline as subject-axis-live-run.mjs: one frozen frame, every candidate attempted once,
 // content + text digests, a must-fail negative control per item, and a bar declared before scoring.
+import { cardRegulatoryScreen } from "../mechanism/card-regulatory-screen.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -95,6 +96,7 @@ const frameDate = new Date().toISOString();
 // ---- one pass over the frame, two pattern sets ----------------------------
 const live = await pool(rows, (r) => fetchSubject(r.url), CONCURRENCY);
 const observedAt = new Date().toISOString();
+const regulatoryAtMeasurement = cardRegulatoryScreen(true);
 const methodSha = sha256hex(readFileSync(new URL(import.meta.url)));
 
 const summary = {};
@@ -161,6 +163,7 @@ for (const axis of Object.keys(PATTERNS)) {
   }
 
   const bank = {
+    regulatory_at_measurement: regulatoryAtMeasurement,
     schema: "csoai.subject-axis-bank/1.1",
     axis_id: axis, family: "subject",
     subject_class: axis === "claim-maintenance"

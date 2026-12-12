@@ -7,13 +7,14 @@ interface NavItem { name: string; href: string; description: string; external?: 
 interface NavGroup { name: string; href: string; icon: typeof Globe2; description: string; submenu: NavItem[] }
 
 /**
- * The one booking door in the header (desktop button + mobile menu). /assess/ prerenders the
- * measured pane with the ras-booking-cta, whose target comes from /catalog.json via
- * lib/rasBooking.ts (prefilled email until the ras-booking checkout is live). Measurement only,
- * never a certificate; no price here. Kept out of PRIMARY_LINKS so the static-shell header
- * on committed public pages is unchanged.
+ * The one measurement-enquiry door in the header (desktop button + mobile menu). Site audit
+ * 2026-12-01 (P0-6): it was "Book a measurement" -> /assess/, a pay flow, while /measure said
+ * booking is not live. It now opens a conversation on /contact/ (arm=run); the question, method
+ * and deliverable are agreed in writing before any work or payment. Measurement only, never a
+ * certificate; no price here. Kept out of PRIMARY_LINKS so the static-shell header on committed
+ * public pages is unchanged.
  */
-export const BOOK_MEASUREMENT_LINK = { name: "Book a measurement", href: "/assess/" } as const;
+export const DISCUSS_MEASUREMENT_LINK = { name: "Discuss a measurement", href: "/contact/?arm=run" } as const;
 
 export const PRIMARY_LINKS: { name: string; href: string }[] = [
   { name: "Verify", href: "/gspc-verify" },

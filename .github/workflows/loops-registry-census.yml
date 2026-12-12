@@ -75,6 +75,7 @@ jobs:
         id: land
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }} # SNAPSHOT_PR_TOKEN: a PR opened with it fires pull_request checks; GITHUB_TOKEN cannot
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -86,11 +87,17 @@ jobs:
             exit 0
           fi
           STAMP=$(date -u +%Y-%m-%dT%H%MZ)
-          BR="loops/registry-census-${STAMP}"
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Mode carry: an earlier unmerged round's dated census.json stays in the pull request;
+          # the latest pointer is this run's.
+          BR="loops/registry-census-rolling"
           git checkout -b "$BR"
           git commit -m "registry-census: io.github.CSOAI-ORG listings round (${STAMP})"
-          git push origin "HEAD:$BR"
-          URL=$(gh pr create --base master --head "$BR" \
+          URL=$(bash .github/scripts/rolling-pr.sh land --branch "$BR" --mode carry \
             --title "registry-census: MCP registry listings round (${STAMP})" \
             --body "Weekly re-homed round (producer orphaned after the RunPod retirement). Self-published listings in the MCP Registry under \`io.github.CSOAI-ORG\`: a listing says a server is registered, not that anyone runs it. \`servers\` counts distinct names; \`version_rows\` counts distinct name@version listings; the two are never added together and a partial version sum is refused as a total. Repository sweep omitted (\`--no-repo-probe\`). \`mcp-registry-latest.json\` re-pointed at the dated artifact with its own bytes and sha256.")
           gh workflow run pr-gates.yml --ref "$BR"

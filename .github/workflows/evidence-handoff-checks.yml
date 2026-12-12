@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'packages/evidence-fabric/**'
+      - 'scripts/security/dataset_delta_guard.py'
+      - 'scripts/security/test_dataset_delta_guard.py'
+      - 'scripts/security/dataset_delta_pipeline.py'
+      - 'scripts/security/test_dataset_delta_pipeline.py'
       - 'scripts/build-daily-*.mjs'
       - 'scripts/daily-maintenance-*.mjs'
       - 'scripts/build-axis-reports*.mjs'
@@ -11,6 +15,9 @@ on:
       - 'public/interop/regulatory-inventory-latest.json'
       - 'public/interop/regulatory-inventory-2026-10-26-7bc985bfc7c2.json'
       - 'public/interop/frozen-provision-hashes.json'
+      - 'public/interop/frozen-provision-sources-v1.jsonl'
+      - 'scripts/mechanism/verify_frozen_sources.py'
+      - 'scripts/mechanism/normaliser_v1.py'
       - 'functions/api/_obligations.ts'
       - 'functions/api/regulation.ts'
       - 'client/src/data/enforcement.ts'
@@ -37,6 +44,10 @@ on:
     branches: [master]
     paths:
       - 'packages/evidence-fabric/**'
+      - 'scripts/security/dataset_delta_guard.py'
+      - 'scripts/security/test_dataset_delta_guard.py'
+      - 'scripts/security/dataset_delta_pipeline.py'
+      - 'scripts/security/test_dataset_delta_pipeline.py'
       - 'scripts/build-daily-*.mjs'
       - 'scripts/daily-maintenance-*.mjs'
       - 'scripts/build-axis-reports*.mjs'
@@ -44,6 +55,9 @@ on:
       - 'public/interop/regulatory-inventory-latest.json'
       - 'public/interop/regulatory-inventory-2026-10-26-7bc985bfc7c2.json'
       - 'public/interop/frozen-provision-hashes.json'
+      - 'public/interop/frozen-provision-sources-v1.jsonl'
+      - 'scripts/mechanism/verify_frozen_sources.py'
+      - 'scripts/mechanism/normaliser_v1.py'
       - 'functions/api/_obligations.ts'
       - 'functions/api/regulation.ts'
       - 'client/src/data/enforcement.ts'
@@ -145,6 +159,11 @@ jobs:
           packages/evidence-fabric/tests/test_doctrine.py
           packages/evidence-fabric/tests/test_event.py
           packages/evidence-fabric/tests/test_verify_qualification.py
+      - name: Dataset revision integrity and Evidence Fabric boundary (offline, no network)
+        run: |
+          python -B -m unittest discover -s scripts/security -p 'test_dataset_delta_guard.py' -v
+          python -B -m unittest discover -s scripts/security -p 'test_dataset_delta_pipeline.py' -v
+          python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_dataset_delta_in.py' -v
       - name: Held referee continuity and discriminating mutation controls
         run: python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_axis_referee*.py' -v
       - name: Full registry routing and GPAI packet controls

@@ -158,7 +158,7 @@ export function strengthCards({
       n: "01",
       title: "Nobody can buy a place or a score",
       body:
-        "We are an independent measurement body. The tests are frozen and published before a run, the grading is done by a rule rather than by another AI, and no vendor can buy a place on the board, lift a score or have one taken down. Re-checking any result costs nothing and always will.",
+        "We are an independent UK company. The tests are frozen and published before a run, the grading is done by a rule rather than by another AI, and no vendor can buy a place on the board, lift a score or have one taken down. Re-checking any result costs nothing and always will.",
       proof: independenceProof(),
       link: { href: "/methodology", label: "How a measurement is made" },
     },
@@ -179,7 +179,7 @@ export function strengthCards({
       n: "03",
       title: "Every claim we got wrong is written down",
       body:
-        "When something we published turns out to be wrong, we do not reword it. The correction goes in a public ledger that says what was wrong, how it was caught and what changed. Judge a measurement body on what it does on a bad day.",
+        "When something we published turns out to be wrong, we do not reword it. The correction goes in a public ledger that says what was wrong, how it was caught and what changed. Judge anyone who measures on what they do on a bad day.",
       proof: correctionsProof(corrections),
       link: { href: "/refutation-ledger", label: "Read the corrections ledger" },
     },
