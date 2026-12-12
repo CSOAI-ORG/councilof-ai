@@ -108,6 +108,15 @@ jobs:
           ARGS=(run --bulk /evac-bulk --work "$RUNNER_TEMP/capsule-daily" --site "$GITHUB_WORKSPACE/public/measurement-capsules"
                 --hf-approval "$HOME/.config/csoai/approvals/measurement-index-hf-publish.APPROVED")
           [ "$DRY_RUN" = true ] && ARGS+=(--dry-run)
+          # A fresh batch lives only on its day's data branch until that PR is merged. Offer the newest open
+          # capsule-index data branches as extra restore sources; actions_daily.py takes a batch from one only when its
+          # record.json matches the record_sha256 the signed chain head names.
+          for BR in $(git ls-remote --heads origin 'capsule-index/auto-*' | awk '{print $2}' | sed 's#^refs/heads/##' | sort -r | head -n 5); do
+            T="$RUNNER_TEMP/pending/$(echo "$BR" | tr '/' '_')"; mkdir -p "$T"
+            if git fetch -q --depth=1 origin "$BR" && git archive FETCH_HEAD public/measurement-capsules/v0.2 | tar -x -C "$T"; then
+              ARGS+=(--restore-from "$T/public/measurement-capsules/v0.2")
+            fi
+          done
           SRC='${{ steps.selfparity.outputs.src }}'
           [ -n "$SRC" ] && [ -f "$SRC/record.json" ] && ARGS+=(--fresh "self_parity=$SRC")
           python packages/venturi-capsule/actions_daily.py "${ARGS[@]}" > "$RUNNER_TEMP/result.json" 2> "$RUNNER_TEMP/steps.log"

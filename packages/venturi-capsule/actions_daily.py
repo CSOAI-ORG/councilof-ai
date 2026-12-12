@@ -128,15 +128,19 @@ def verify_chain(bulk, out_json):
 SEED = HERE / "seed"
 
 
-def restore_batches(head_doc, bulk, site_v02, layout):
-    """Copy every batch the head index names from the site tree (or the seed) into BULK/<dir name>. Returns the dirs."""
+def restore_batches(head_doc, bulk, site_v02, layout, extra=()):
+    """Copy every batch the head index names from the site tree (or the seed) into BULK/<dir name>. Returns the dirs.
+    `extra` (12 Dec 2026): further site trees to look in, e.g. the v0.2 tree of an unmerged capsule-index data branch.
+    A batch built fresh on a runner exists only on that day's data branch until its PR is merged; without this, the
+    next day's run stopped at HEAD_BATCH_NOT_ON_SITE. A candidate is used only if its record.json bytes match the
+    record_sha256 that the signed chain head names, so an extra tree can supply bytes but never change them."""
     dirs = []
     for b in head_doc["batches"]:
         slug = layout.batch_slug(head_doc["batches"], b)
         name = pathlib.Path(b["dir"]).name
         dst = pathlib.Path(bulk) / name
         src = None
-        for cand in (pathlib.Path(site_v02) / slug, SEED / name):
+        for cand in (pathlib.Path(site_v02) / slug, *(pathlib.Path(e) / slug for e in extra), SEED / name):
             if (cand / "record.json").exists() and sha_file(cand / "record.json") == b["record_sha256"]:
                 src = cand
                 break
@@ -309,7 +313,7 @@ def run(a):
     pre = verify_chain(bulk, work / f"chain-verify-pre-{D}.json")
     res["chain_before"] = {k: pre.get(k) for k in ("result", "chain_length", "gap_days_declared")}
     head_doc = json.loads(days[head].read_bytes())
-    dirs = restore_batches(head_doc, bulk, site / "v0.2", layout)
+    dirs = restore_batches(head_doc, bulk, site / "v0.2", layout, extra=a.restore_from or [])
     built, fresh_notes = {}, []
     for spec in a.fresh or []:
         adapter, dst, why = build_fresh(spec, D, bulk, work, a.dry_run, a.token)
@@ -384,6 +388,8 @@ def main():
     q.add_argument("--token", default="github-oidc", help="board-sign caller (venturi_capsule.py sign --token)")
     q.add_argument("--hf-approval", default=None, help="the owner's publication approval record (required unless --dry-run)")
     q.add_argument("--no-fetch", action="store_true", help="use the chain already in --bulk (tests)")
+    q.add_argument("--restore-from", action="append", default=[], metavar="V02_TREE",
+                   help="another v0.2 site tree to restore head batches from (an unmerged data branch); bytes are pinned by the head")
     q.add_argument("--fresh", action="append", default=[], metavar="ADAPTER=SRC",
                    help="an adapter source produced earlier in this job: build it as today's batch instead of carrying")
     q.add_argument("--dry-run", action="store_true", help="stop after the unsigned index and a scratch layout")
