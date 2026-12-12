@@ -1,0 +1,26 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "synthetic",
+    "process-model",
+    "partial-observation",
+    "meok",
+    "council-of-ai"
+   ],
+   "pretty_name": "MEOK partial-observation process transitions v1",
+   "size_categories": [
+    "1K<n<10K"
+   ],
+   "language": [
+    "en"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `train` (default) | `train.jsonl` | 1600 |\n| `test-predictions` | `test-predictions.jsonl` | 560 |\n| `test` | `test.jsonl` | 560 |\n| `validation` | `validation.jsonl` | 400 |\n| `source` | `SOURCE.json` | 1 |\n| `manifest` | `manifest.json` | 1 |\n| `training-report` | `training-report.json` | 1 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/meok-process-world-partial-transitions-v1\", \"train\", split=\"train\")\n```\n\n## Front door\n\nCouncil of AI publishes its live measurement board and methods at [https://councilof.ai](https://councilof.ai).\n\n## Citation\n\n```bibtex\n@misc{csoai_meok_process_world_partial_transitions_v1_2026,\n  title        = {MEOK partial-observation process transitions v1},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/csoai/meok-process-world-partial-transitions-v1}},\n  url          = {https://huggingface.co/datasets/csoai/meok-process-world-partial-transitions-v1}\n}\n```\n\n"
+}

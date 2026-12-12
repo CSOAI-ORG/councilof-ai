@@ -15,11 +15,16 @@ configs:
   data_files:
   - split: train
     path: timeseries.csv
-size_categories:
-- n<1K
 tags:
 - council-of-ai
+size_categories:
+- n<1K
 ---
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
 # GSPC Live Pulse — public measurement evidence
 
 An append-only series of public-surface observations from the Council of AI's
@@ -97,5 +102,9 @@ of AI (councilof.ai)*.
   url          = {https://huggingface.co/datasets/csoai/gspc-pulse}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

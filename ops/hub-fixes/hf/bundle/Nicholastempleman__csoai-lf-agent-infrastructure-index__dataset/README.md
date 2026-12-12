@@ -6,41 +6,11 @@ tags:
 - provenance
 - policy
 - council-of-ai
-license: cc-by-4.0
-size_categories:
-- n<1K
-configs:
-- config_name: bitcoin-path-readback
-  data_files:
-  - split: train
-    path: bitcoin-path-readback.json
-  default: true
-- config_name: directory-receipt
-  data_files:
-  - split: train
-    path: directory-receipt.json
-- config_name: files
-  data_files:
-  - split: train
-    path: files.json
-- config_name: index
-  data_files:
-  - split: train
-    path: index.json
-- config_name: root-json
-  data_files:
-  - split: train
-    path: wave1-audit.json
-- config_name: root-json-v2
-  data_files:
-  - split: train
-    path: wave2-audit.json
-- config_name: root-json-v3
-  data_files:
-  - split: train
-    path: wave3-audit.json
+viewer: false
 language:
 - en
+size_categories:
+- n<1K
 ---
 
 # Open agent infrastructure: a source-checked capability index
@@ -108,26 +78,6 @@ The [index data](index.json) preserves project IDs, exact source revisions, evid
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `bitcoin-path-readback` (default) | `bitcoin-path-readback.json` | 1 |
-| `directory-receipt` | `directory-receipt.json` | 1 |
-| `files` | `files.json` | 1 |
-| `index` | `index.json` | 1 |
-| `root-json` | `wave1-audit.json` | 1 |
-| `root-json-v2` | `wave2-audit.json` | 1 |
-| `root-json-v3` | `wave3-audit.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("Nicholastempleman/csoai-lf-agent-infrastructure-index", "bitcoin-path-readback", split="train")
-```
-
 ## Limitations
 
 **Measurement is not certification.** Values in this repository are measurements recorded by Council of AI (CSOAI Ltd) under the method, instrument version and observation date stated in each file. They are not a certification, audit opinion, conformity assessment or legal determination (including under the EU AI Act). Results depend on the instrument version, the sampled items and the date, and a re-measurement can change them. Repository updates and download counts are not new measurements.
@@ -144,5 +94,9 @@ ds = load_dataset("Nicholastempleman/csoai-lf-agent-infrastructure-index", "bitc
   url          = {https://huggingface.co/datasets/Nicholastempleman/csoai-lf-agent-infrastructure-index}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

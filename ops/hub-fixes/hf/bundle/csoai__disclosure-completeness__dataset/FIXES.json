@@ -1,0 +1,20 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "measurement",
+    "benchmarks",
+    "disclosure",
+    "provenance",
+    "council-of-ai"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "viewer"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `disclosure-completeness-epoch-date-and-n-record` (default) | `disclosure-completeness-*/epoch-date-and-n/record.json` | 1 |\n| `disclosure-completeness-epoch-date-and-n-record-signed` | `disclosure-completeness-*/epoch-date-and-n/record.signed.json` | 1 |\n| `disclosure-completeness-lmarena-publish-lag-record` | `disclosure-completeness-*/lmarena-publish-lag/record.json` | 1 |\n| `disclosure-completeness-lmarena-publish-lag-record-signed` | `disclosure-completeness-*/lmarena-publish-lag/record.signed.json` | 1 |\n| `disclosure-completeness-openrouter-hf-declared-fields-record` | `disclosure-completeness-*/openrouter-hf-declared-fields/record.json` | 1 |\n| `disclosure-completeness-openrouter-hf-declared-fields-record-json` | `disclosure-completeness-*/openrouter-hf-declared-fields/record.signed.json` | 1 |\n| `disclosure-completeness-swebench-logs-pointer-record` | `disclosure-completeness-*/swebench-logs-pointer/record.json` | 1 |\n| `disclosure-completeness-swebench-logs-pointer-record-signed` | `disclosure-completeness-*/swebench-logs-pointer/record.signed.json` | 1 |\n| `ots-upgraded-ots-upgrade` | `ots-upgraded/*/OTS-UPGRADE.json` | 1 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/disclosure-completeness\", \"disclosure-completeness-epoch-date-and-n-record\", split=\"train\")\n```\n\n"
+}

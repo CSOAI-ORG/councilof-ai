@@ -22,6 +22,11 @@ configs:
     path: test.jsonl
 pretty_name: MEOK synthetic process transitions v0
 ---
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
 # MEOK synthetic process transitions v0
 
 2,560 transition rows from 320 synthetic episodes of the existing deterministic procurement-rehearsal engine. The data does not represent customers, humans, real procurement behaviour or physical dynamics.
@@ -54,5 +59,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/meok-process-world-transitions-v0}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

@@ -1,19 +1,17 @@
 ---
 license: cc-by-4.0
-language: [en]
+language:
+- en
 pretty_name: GSPC axis specialists — registry + in-lane results
-tags: [gspc, council-of-ai, agentic-specialists, measurement, prompt-overlays]
-size_categories: [n<1K]
-configs:
-- config_name: root-json
-  data_files:
-  - split: train
-    path: axis-specialists-registry.json
-  default: true
-- config_name: in-lane-results
-  data_files:
-  - split: train
-    path: in-lane-results.json
+tags:
+- gspc
+- council-of-ai
+- agentic-specialists
+- measurement
+- prompt-overlays
+size_categories:
+- n<1K
+viewer: false
 ---
 
 <p align="center">
@@ -41,21 +39,6 @@ Measurement, not certification. Verify everything: https://councilof.ai/gspc-ver
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `root-json` (default) | `axis-specialists-registry.json` | 1 |
-| `in-lane-results` | `in-lane-results.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/axis-specialists", "root-json", split="train")
-```
-
 ## Citation
 
 ```bibtex
@@ -68,5 +51,9 @@ ds = load_dataset("csoai/axis-specialists", "root-json", split="train")
   url          = {https://huggingface.co/datasets/csoai/axis-specialists}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

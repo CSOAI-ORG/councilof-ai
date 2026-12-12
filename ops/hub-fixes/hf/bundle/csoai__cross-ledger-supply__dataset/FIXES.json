@@ -1,0 +1,28 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "tokenization",
+    "stablecoins",
+    "tokenized-funds",
+    "deposit-tokens",
+    "measurement",
+    "merkle-proofs",
+    "council-of-ai"
+   ],
+   "size_categories": [
+    "n<1K"
+   ],
+   "language": [
+    "en"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "viewer"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `ots-upgraded-ots-upgrade` (default) | `ots-upgraded/*/OTS-UPGRADE.json` | 21 |\n| `xl-daily-assets-bny-digital-cash` | `xl-daily/2026-09-26/assets/bny-digital-cash.json.gz`, `xl-daily/2026-09-27/assets/bny-digital-cash.json.gz`, `xl-daily/2026-09-28/assets/bny-digital-cash.json.gz` … (+18) | 21 |\n| `xl-daily-assets-buidl` | `xl-daily/2026-09-26/assets/buidl.json.gz`, `xl-daily/2026-09-27/assets/buidl.json.gz`, `xl-daily/2026-09-28/assets/buidl.json.gz` … (+18) | 21 |\n| `xl-daily-assets-citi-token-services` | `xl-daily/2026-09-26/assets/citi-token-services.json.gz`, `xl-daily/2026-09-27/assets/citi-token-services.json.gz`, `xl-daily/2026-09-28/assets/citi-token-services.json.gz` … (+18) | 21 |\n| `xl-daily-assets-dai` | `xl-daily/*/assets/dai.json.gz` | 21 |\n| `xl-daily-assets-swift-ledger` | `xl-daily/*/assets/swift-ledger.json.gz` | 21 |\n| `xl-daily-assets-usdc` | `xl-daily/*/assets/usdc.json.gz` | 21 |\n| `xl-daily-assets-usdg` | `xl-daily/*/assets/usdg.json.gz` | 21 |\n| `xl-daily-assets-usds` | `xl-daily/*/assets/usds.json.gz` | 21 |\n| `xl-daily-proofs-rlusd-base-rlusd-proof` | `xl-daily/*/proofs/rlusd-base-RLUSD-proof.json.gz` | 21 |\n| `xl-daily-proofs-sample` | `xl-daily/2026-10-24/proofs/usdg-ethereum-USDG-proof.json.gz`, `xl-daily/2026-10-24/proofs/usdt-ethereum-USDT-proof.json.gz`, `xl-daily/2026-10-24/proofs/ustb-ethereum-USTB-proof.json.gz` … (+21) | 24 |\n| `xl-daily-assets-sample` | `xl-daily/2026-09-27/assets/hsbc-tokenised-deposit-service.json.gz`, `xl-daily/2026-09-28/assets/hsbc-tokenised-deposit-service.json.gz`, `xl-daily/2026-09-29/assets/hsbc-tokenised-deposit-service.json.gz` … (+17) | 20 |\n| `xl-daily-signed-sample` | `xl-daily/2026-09-27/institutional-evidence-links-2026-09-27.signed.json`, `xl-daily/2026-09-28/institutional-evidence-links-2026-09-28.signed.json`, `xl-daily/2026-09-29/institutional-evidence-links-2026-09-29.signed.json` … (+17) | 20 |\n| `xl-daily-assets-ousg-sample` | `xl-daily/2026-09-26/assets/ousg.json.gz`, `xl-daily/2026-09-27/assets/ousg.json.gz`, `xl-daily/2026-09-28/assets/ousg.json.gz` … (+17) | 20 |\n| `xl-daily-assets-usyc-sample` | `xl-daily/2026-09-26/assets/usyc.json.gz`, `xl-daily/2026-09-27/assets/usyc.json.gz`, `xl-daily/2026-09-28/assets/usyc.json.gz` … (+17) | 20 |\n| `xl-daily-assets-usde-sample` | `xl-daily/2026-09-26/assets/usde.json.gz`, `xl-daily/2026-09-27/assets/usde.json.gz`, `xl-daily/2026-09-28/assets/usde.json.gz` … (+16) | 19 |\n| `xl-daily-assets-eurc-sample` | `xl-daily/2026-09-26/assets/eurc.json.gz`, `xl-daily/2026-09-27/assets/eurc.json.gz`, `xl-daily/2026-09-28/assets/eurc.json.gz` … (+15) | 18 |\n| `xl-daily-assets-usdt-sample` | `xl-daily/2026-09-27/assets/usdt.json.gz`, `xl-daily/2026-09-28/assets/usdt.json.gz`, `xl-daily/2026-09-29/assets/usdt.json.gz` … (+15) | 18 |\n| `xl-daily-assets-usdy-sample` | `xl-daily/2026-09-27/assets/usdy.json.gz`, `xl-daily/2026-09-28/assets/usdy.json.gz`, `xl-daily/2026-10-01/assets/usdy.json.gz` … (+14) | 17 |\n| `xl-daily-assets-v2-sample` | `xl-daily/2026-09-27/assets/usd1.json.gz`, `xl-daily/2026-09-28/assets/usd1.json.gz`, `xl-daily/2026-09-29/assets/usd1.json.gz` … (+12) | 15 |\n| `xl-daily-assets-ustb-sample` | `xl-daily/2026-10-06/assets/ustb.json.gz`, `xl-daily/2026-10-07/assets/ustb.json.gz`, `xl-daily/2026-10-08/assets/ustb.json.gz` … (+10) | 13 |\n| `xl-daily-assets-jpmd-sample` | `xl-daily/2026-09-27/assets/jpmd.json.gz`, `xl-daily/2026-09-28/assets/jpmd.json.gz`, `xl-daily/2026-09-29/assets/jpmd.json.gz` … (+9) | 12 |\n| `xl-daily-signed-v2-sample` | `xl-daily/2026-09-27/xl-daily-2026-09-27.signed.json`, `xl-daily/2026-09-28/xl-daily-2026-09-28.signed.json`, `xl-daily/2026-09-29/xl-daily-2026-09-29.signed.json` … (+8) | 11 |\n| `xl-daily-assets-pyusd-sample` | `xl-daily/2026-09-27/assets/pyusd.json.gz`, `xl-daily/2026-09-28/assets/pyusd.json.gz`, `xl-daily/2026-09-29/assets/pyusd.json.gz` … (+7) | 10 |\n| `xl-daily-assets-pyusd-v2-sample` | `xl-daily/2026-10-16/assets/pyusd.json.gz`, `xl-daily/2026-10-17/assets/pyusd.json.gz`, `xl-daily/2026-10-18/assets/pyusd.json.gz` … (+7) | 10 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/cross-ledger-supply\", \"ots-upgraded-ots-upgrade\", split=\"train\")\n```\n\n"
+}

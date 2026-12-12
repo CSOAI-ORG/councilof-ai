@@ -7,12 +7,17 @@ sdk: docker
 app_file: app.py
 pinned: false
 license: mit
-"on":
+on:
   schedule:
     - cron: "7 */6 * * *"
       command: "python /app/app.py"
 short_description: The estate's public-surface watch, on HF CPU
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
 
 # CSOAI public-surface watcher
 
@@ -61,5 +66,9 @@ runs it, it does not re-implement it.
   url          = {https://huggingface.co/spaces/csoai/public-surface-watch}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

@@ -2,10 +2,10 @@
 license: cc-by-4.0
 pretty_name: gspc-axis-effect-binding
 tags: [gspc, measurement, council-of-ai]
-size_categories:
-- n<1K
 language:
 - en
+size_categories:
+- n<1K
 ---
 
 <p align="center">
@@ -33,5 +33,9 @@ Independent measurement of tool-call servers (deterministic facts; no fleet, no 
   url          = {https://huggingface.co/datasets/csoai/gspc-axis-effect-binding}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

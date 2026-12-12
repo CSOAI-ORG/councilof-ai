@@ -1,0 +1,18 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "size_categories": [
+    "n<1K"
+   ],
+   "language": [
+    "en"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `gpai-matrix` (default) | `gpai-matrix.json` | 1 |\n| `regulator-doors` | `regulator-doors.json` | 1 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/gspc-atlas\", \"gpai-matrix\", split=\"train\")\n```\n\n## Citation\n\n```bibtex\n@misc{csoai_gspc_atlas_2026,\n  title        = {GSPC Atlas — Global Regulation mirror (CC0)},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/csoai/gspc-atlas}},\n  url          = {https://huggingface.co/datasets/csoai/gspc-atlas}\n}\n```\n\n"
+}

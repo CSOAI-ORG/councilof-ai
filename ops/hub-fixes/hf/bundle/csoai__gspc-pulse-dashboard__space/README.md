@@ -9,6 +9,11 @@ license: cc0-1.0
 short_description: Verifiable AI-governance evidence timeseries, live.
 ---
 
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
 # GSPC Live Pulse — public evidence dashboard
 
 Renders the append-only GSPC evidence series live from the CC0 dataset.
@@ -33,5 +38,9 @@ Data: https://huggingface.co/datasets/csoai/gspc-pulse
   url          = {https://huggingface.co/spaces/csoai/gspc-pulse-dashboard}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

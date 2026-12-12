@@ -143,3 +143,11 @@ Use the file's observation date, scope and licence when reusing it. Repository u
 
 Measurement is not certification. A repository, signed record or passing software test does not by itself establish current board admission, product acceptance or benchmark leadership.
 <!-- /council-product-guide:v1 -->
+
+<!-- csoai-card-fixes:start -->
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
+
+<!-- csoai-card-fixes:end -->

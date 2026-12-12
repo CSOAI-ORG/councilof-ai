@@ -1,18 +1,33 @@
 ---
 license: cc-by-4.0
-pretty_name: gspc notification events
-size_categories:
-- n<1K
-tags:
-- council-of-ai
 language:
 - en
+pretty_name: CSOAI — gspc-notification-events
+tags:
+- csoai
+- council-of-ai
+- gspc
+- measurement
+- signed-evidence
+size_categories:
+- n<1K
 ---
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
+# gspc-notification-events — Council of AI (CSOAI)
+
+Published artefact from **CSOAI — Council of AI** (operated by **CSOAI Ltd**, UK Companies House 16939677), produced from [`CSOAI-ORG/councilof-ai`](https://github.com/CSOAI-ORG/councilof-ai).
+
+- **Live GSPC board:** <https://councilof.ai/api/gspc>
+- **Free cryptographic verification:** <https://councilof.ai/gspc-verify/>
+- **Corrections ledger:** <https://councilof.ai/api/corrections>
+
+**Measurement, not certification.** Verification is free forever.
+
 <!-- csoai-card-fixes:start -->
-
-# gspc notification events
-
-TODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.
 
 ## Front door
 
@@ -34,5 +49,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/gspc-notification-events}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

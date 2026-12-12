@@ -32,6 +32,8 @@ language:
 
 > **Start here — free verify:** <https://councilof.ai/gspc-verify/> (or the free MCP tool `verify_card` at `https://councilof.ai/mcp`) · **Full catalog:** <https://councilof.ai/catalog.json> · Methodology: <https://councilof.ai/methodology/> · Measurement, not certification.
 
+**Try a free historical capsule replay.** Open the [Council quickstart](https://councilof.ai/quickstart.json) and use the `free_reproduction` entry. Download the pinned record and archive, compare the SHA-256 values, then follow the linked Python 3 checker instructions. This separate historical A2A example checks 33 capsule identifiers, their order, the archive digest, state counts and the batch Merkle root offline. It does not verify the original observations, signatures or timestamp proofs, establish current endpoint behaviour, or establish independent adoption. Keep the actual output or first discrepancy. No account or payment is required for the replay.
+
 Every a2aregistry listing in our 2026-09-25 census frame (443 listings): whether its A2A agent card was served,
 and whether the card's signatures verify under a key the card itself points to, 2026-09-25T07:24:34Z to 2026-09-25T07:25:59Z, from one
 network location. Published by Council of AI (CSOAI). We **measure**. We do not certify, grade, rank or endorse any agent.
@@ -309,3 +311,11 @@ Licence: CC-BY-4.0. Attribute Council of AI, CSOAI Ltd (16939677), https://counc
 **Agents/machines:** every call in this catalogue is priced over [x402](https://www.x402.org) — USDC, pay-per-call, no keys, no subscription. Machine entry: [councilof.ai/mcp](https://councilof.ai/mcp).
 Measurement, not certification.
 <!-- ACCESS-MODEL:END -->
+
+<!-- csoai-card-fixes:start -->
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
+
+<!-- csoai-card-fixes:end -->
