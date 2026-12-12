@@ -102,6 +102,21 @@ def verify_inclusion(leaf, m, n, path, root):
     return sn == 0 and r == root
 
 
+def inclusion_rules(ap, record, root):
+    """Rule ids an audit path breaks. The tree size is n_capsules of the signed batch record; a size
+    carried with the path is untrusted, and one that differs from n_capsules is rejected. (With the
+    rule relaxed the carried size is used, which is the reading RFC 9162 alone permits.)"""
+    size = record["n_capsules"]
+    if "tree-size-from-signed-record" in DISABLED:
+        size = ap.get("tree_size", size)
+    elif ap.get("tree_size", size) != size:
+        return ["tree-size-from-signed-record"]
+    if not verify_inclusion(bytes.fromhex(ap["leaf"]), ap["leaf_index"], size,
+                            [bytes.fromhex(x) for x in ap["path"]], root):
+        return ["audit-path"]
+    return []
+
+
 def mth_iterative(leaves):
     """Merkle Tree Hash by a stack-based construction (differs from the recursive definition)."""
     if not leaves:
@@ -181,9 +196,8 @@ def main(p):
         record["states"] == {s: sum(1 for o, _ in caps if o["measurement_state"] == s)
                              for s in {o["measurement_state"] for o, _ in caps}})
     ap = b["audit_path"]
-    rec("V2 audit path verifies (RFC 9162 2.1.3.2)",
-        verify_inclusion(bytes.fromhex(ap["leaf"]), ap["leaf_index"], ap["tree_size"],
-                         [bytes.fromhex(x) for x in ap["path"]], root))
+    rec("V2 audit path verifies at the signed n_capsules (RFC 9162 2.1.3.2)",
+        inclusion_rules(ap, record, root) == [], ",".join(inclusion_rules(ap, record, root)))
 
     # V3
     v3 = v["V3_cose_sign1_attached"]
@@ -230,6 +244,8 @@ def main(p):
             p5 = cbor2.loads(bytes.fromhex(n["protected_hex"]))
             if 258 in p5 and 3 in p5 and "rfc9995-no-label-3" not in DISABLED:
                 got = ["rfc9995-no-label-3"]
+        elif "audit_path" in n:  # N7, N8: a path that verifies under a size other than n_capsules
+            got = inclusion_rules(n["audit_path"], record, root)
         elif n["id"].startswith("N6"):
             L = [bytes.fromhex(x) for x in n["leaves"]]
             if len(L) != len(set(L)) and "leaf-set-no-duplicates" not in DISABLED:

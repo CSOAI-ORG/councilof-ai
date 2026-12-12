@@ -1,0 +1,55 @@
+# Capsule re-verifier on OpenShift: the Python path, run on a schedule.
+# Reads public files only, signs nothing, publishes nothing. Reports stay on the namespace volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: capsule-reverify-reports
+  labels: {app: capsule-reverify}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: capsule-reverify
+  labels: {app: capsule-reverify}
+  annotations:
+    csoai.org/purpose: "Independent recomputation of the published measurement-capsule index (second code path, same organisation)."
+    csoai.org/owner-ruling: "FREEZE-AMENDMENT-20261204.md item 1 (own infrastructure)"
+spec:
+  schedule: "37 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 4
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels: {app: capsule-reverify}
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: reverify
+              image: registry.access.redhat.com/ubi9/python-312@sha256:6a56afa30bbafbda620f5c72de6b74272fd55efe7a2790432f6f33c1bf214485
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  TS=$(date -u +%Y%m%dT%H%M%SZ);
+                  python3 /code/capsule_reverify.py --out /reports/report-$TS.json;
+                  RC=$?;
+                  ls /reports | wc -l;
+                  exit $RC
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: 500m, memory: 768Mi}
+              volumeMounts:
+                - {name: code, mountPath: /code, readOnly: true}
+                - {name: reports, mountPath: /reports}
+          volumes:
+            - name: code
+              configMap: {name: capsule-reverify-code}
+            - name: reports
+              persistentVolumeClaim: {claimName: capsule-reverify-reports}

@@ -337,6 +337,18 @@ def build():
              "why": "the leaf list repeats its last member; its root differs from V2 and n no longer "
                     "equals n_capsules",
              "leaves": [d.hex() for d in dup_D], "root": mth(dup_D).hex()},
+            {"id": "N7-size-shift-same-index",
+             "expected": {"state": "reject", "rule": "tree-size-from-signed-record"},
+             "why": "the V2 audit path presented with tree size 8; RFC 9162 section 2.1.3.2 accepts it at "
+                    "sizes 5, 6, 7 and 8, and it is rejected because the size is not the signed n_capsules",
+             "audit_path": {"leaf_index": m, "tree_size": 8, "leaf": D[m].hex(),
+                            "path": [h.hex() for h in audit]}},
+            {"id": "N8-size-shift-other-index",
+             "expected": {"state": "reject", "rule": "tree-size-from-signed-record"},
+             "why": "the audit path of leaf index 4 of 5 presented as leaf index 2 of 3; the same entry, "
+                    "path and root verify, and it is rejected because the size is not the signed n_capsules",
+             "audit_path": {"leaf_index": 2, "tree_size": 3, "leaf": D[4].hex(),
+                            "path": [h.hex() for h in path(4, D)]}},
         ],
     }
     return (json.dumps(vectors, indent=1, ensure_ascii=False) + "\n").encode()
