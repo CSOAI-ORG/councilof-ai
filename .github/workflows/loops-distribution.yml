@@ -77,9 +77,13 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          DATED="distribution-$(date -u +%Y-%m-%d).json"
-          test -s "out/distribution/$DATED" || { echo "HALT: no dated artifact" >&2; exit 3; }
           test -s "out/distribution/distribution-latest.json" || { echo "HALT: no latest artifact" >&2; exit 3; }
+          # The dated name comes from the artifact's own measurement_started, by the producer's rule
+          # (scripts/distribution-dated-name.mjs), never from this step's clock: the census takes ~20 min
+          # and the scheduled run has started near midnight UTC, so `date -u` here named a file the
+          # producer had not written (10 and 11 Dec 2026: "HALT: no dated artifact", census went stale).
+          DATED="$(node scripts/distribution-dated-name.mjs out/distribution/distribution-latest.json)"
+          test -s "out/distribution/$DATED" || { echo "HALT: no dated artifact $DATED" >&2; exit 3; }
           cp "out/distribution/$DATED" "out/distribution/distribution-latest.json" public/interop/
           node scripts/llms-txt.mjs
           git add "public/interop/$DATED" public/interop/distribution-latest.json public/llms.txt public/llms-full.txt
