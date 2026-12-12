@@ -1,0 +1,143 @@
+{
+  "authority": "NONE",
+  "beats_both_in_every_session": false,
+  "folds": [
+    {
+      "candidate": {
+        "mae": 0.017089153500379952,
+        "rmse": 0.08082424709599184
+      },
+      "held_out_session": "M10v3",
+      "linear_trend": {
+        "mae": 0.012655306323888976,
+        "rmse": 0.071363797620532
+      },
+      "persistence": {
+        "mae": 0.01345227543168138,
+        "rmse": 0.07525621663949342
+      },
+      "test_examples": 153,
+      "train_examples": 1412,
+      "training_sessions": [
+        "M20v2",
+        "M20v4",
+        "M2v2",
+        "M5v2"
+      ]
+    },
+    {
+      "candidate": {
+        "mae": 0.015886873258851315,
+        "rmse": 0.06668551042709582
+      },
+      "held_out_session": "M20v2",
+      "linear_trend": {
+        "mae": 0.01890150450277597,
+        "rmse": 0.08156859763126902
+      },
+      "persistence": {
+        "mae": 0.017611396543609145,
+        "rmse": 0.07312912298892833
+      },
+      "test_examples": 151,
+      "train_examples": 1414,
+      "training_sessions": [
+        "M10v3",
+        "M20v4",
+        "M2v2",
+        "M5v2"
+      ]
+    },
+    {
+      "candidate": {
+        "mae": 0.01153405451938961,
+        "rmse": 0.06467259740913335
+      },
+      "held_out_session": "M20v4",
+      "linear_trend": {
+        "mae": 0.012942218178568816,
+        "rmse": 0.07473788911093511
+      },
+      "persistence": {
+        "mae": 0.010305921708943738,
+        "rmse": 0.07336714532462782
+      },
+      "test_examples": 418,
+      "train_examples": 1147,
+      "training_sessions": [
+        "M10v3",
+        "M20v2",
+        "M2v2",
+        "M5v2"
+      ]
+    },
+    {
+      "candidate": {
+        "mae": 0.026889419031402535,
+        "rmse": 0.07053557102739913
+      },
+      "held_out_session": "M2v2",
+      "linear_trend": {
+        "mae": 0.013160029561433032,
+        "rmse": 0.07497726863780489
+      },
+      "persistence": {
+        "mae": 0.010995053965900439,
+        "rmse": 0.07379281254811869
+      },
+      "test_examples": 425,
+      "train_examples": 1140,
+      "training_sessions": [
+        "M10v3",
+        "M20v2",
+        "M20v4",
+        "M5v2"
+      ]
+    },
+    {
+      "candidate": {
+        "mae": 0.024369018375265984,
+        "rmse": 0.08082837778841659
+      },
+      "held_out_session": "M5v2",
+      "linear_trend": {
+        "mae": 0.03394313826666237,
+        "rmse": 0.09947161968398774
+      },
+      "persistence": {
+        "mae": 0.022636952360022992,
+        "rmse": 0.08725243237973243
+      },
+      "test_examples": 418,
+      "train_examples": 1147,
+      "training_sessions": [
+        "M10v3",
+        "M20v2",
+        "M20v4",
+        "M2v2"
+      ]
+    }
+  ],
+  "limits": "Five sessions; frames correlated, unequal time intervals, segmentation pipeline effects and abrupt changes included. No generalizable physical forecast, device authentication, LLM training or GSPC admission.",
+  "method": "Leave-one-entire-session-out linear ridge model; fixed features and lambda; all eligible next stored frames retained, no calibrated time interval, no parameter tuning",
+  "n_test_predictions": 1565,
+  "parameters_sha256": "fa1a0254e34153c842b002387a2351be7d97ecb5c68bad60b9fb0566ce6046ea",
+  "pooled": {
+    "candidate": {
+      "mae": 0.02009523700061137,
+      "rmse": 0.07266999653511379
+    },
+    "linear_trend": {
+      "mae": 0.019157495594370518,
+      "rmse": 0.08246920438199046
+    },
+    "persistence": {
+      "mae": 0.01479906601627349,
+      "rmse": 0.07758554000973443
+    }
+  },
+  "predictions_sha256": "6c2eaae9f72f4f79621213ce8e2db1810ebb39cbfed20c03f8d193773f5eccc5",
+  "promotion": "HOLD_BASELINE_NOT_BEATEN_CONSISTENTLY",
+  "realm": "OBSERVED",
+  "source_rows_sha256": "55391a317ef24ae4d7545e3dd3a4bcaa08f98ca48f55c5f7c98ceecd70d5c793"
+}
