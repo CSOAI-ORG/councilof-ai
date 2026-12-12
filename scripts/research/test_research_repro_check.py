@@ -77,6 +77,26 @@ class DiagnosticTests(unittest.TestCase):
                     r=check.check(entry)
                 self.assertEqual(r["status"],expected)
 
+    def test_json_file_informational_paths_do_not_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            (root/"recorded.json").write_text(json.dumps({"mae":0.25,"receipt_sha256":"aa","state":"HOLD"}))
+            entry={"name":"fixture","kind":"json_file","cwd":".","cmd":["fixture","{tmp}/out.json"],
+                   "artifact":"{tmp}/out.json","committed":"recorded.json","ignore":[],
+                   "informational":[r"^/receipt_sha256$",r"^/followup$"]}
+            cases=(({"mae":0.25,"receipt_sha256":"aa","state":"HOLD"},"EXACT"),
+                   ({"mae":0.25,"receipt_sha256":"bb","state":"HOLD"},"VALUES_MATCH"),
+                   ({"mae":0.25,"receipt_sha256":"bb","state":"HOLD","followup":{"x":1}},"VALUES_MATCH"),
+                   ({"mae":0.26,"receipt_sha256":"bb","state":"HOLD"},"DRIFT"),
+                   ({"mae":0.25,"receipt_sha256":"aa","state":"HOLD","extra":1},"DRIFT"))
+            for value,expected in cases:
+                def run(cmd,cwd,value=value):
+                    pathlib.Path(cmd[-1]).write_text(json.dumps(value))
+                    return 0,b"",b""
+                with patch.object(check,"ROOT",d),patch.object(check,"run",run):
+                    r=check.check(entry)
+                self.assertEqual(r["status"],expected)
+
     def test_json_file_digest_mode(self):
         with tempfile.TemporaryDirectory() as d:
             doc={"models":[1],"comparisons":[2],"observed_at":"x"}

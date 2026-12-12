@@ -19,6 +19,11 @@ is compared value by value with the committed JSON ("result" member):
     are NOT reproduced here; their digests and counts are).
 Any other difference is drift and makes the run fail.
 
+  * paths listed in an entry's `informational` are compared and reported
+    (status VALUES_MATCH, list under `informational_diffs`) but cannot fail
+    the run. Used only where a whole-run digest hashes full-precision floats
+    that differ across machines while every committed value matches.
+
 Every entry is strict: drift fails the run on every platform. Nothing is
 gated out. The field `portability` is an observed label only, printed next to
 the status. It never changes pass/fail:
@@ -106,11 +111,13 @@ MANIFEST = [
     # current script adds primary_followup (commit 97db1ccf4) after the original result was committed.
     {"name": "sovos_prior_refresh_original", "kind": "json_file", "cwd": LAB, "portability": "receipt_bytes_unreproduced",
      "cmd": ["python3", "sovos_prior_refresh.py", "--out", "{tmp}/out"], "artifact": "{tmp}/out/report.json",
-     "committed": LAB + "/sovos-prior-refresh-results-20261127.json", "ignore": []},
+     "committed": LAB + "/sovos-prior-refresh-results-20261127.json", "ignore": [],
+     "informational": [r"^/receipt_sha256$", r"^/primary_followup$"]},
     {"name": "sovos_prior_refresh_equal_budget", "kind": "json_file", "cwd": LAB, "portability": "receipt_bytes_unreproduced",
      "cmd": ["python3", "sovos_prior_refresh.py", "--protocol", "equal-budget", "--out", "{tmp}/out"],
      "artifact": "{tmp}/out/report.json",
-     "committed": LAB + "/sovos-prior-refresh-equal-budget-results-20261127.json", "ignore": []},
+     "committed": LAB + "/sovos-prior-refresh-equal-budget-results-20261127.json", "ignore": [],
+     "informational": [r"^/receipt_sha256$"]},
     {"name": "reaction_observation_attempts", "kind": "json_file", "cwd": LAB,
      "cmd": ["python3", "reaction_observation_attempts.py", "--plan", "reaction-observation-attempts-plan-20261127.json",
              "--out", "{tmp}/result.json"], "artifact": "{tmp}/result.json",
@@ -405,10 +412,14 @@ def check(entry):
                 with open(os.path.join(ROOT, entry["committed"])) as f:
                     committed = json.load(f)
                 ignore = entry.get("ignore", [])
-                diffs = compare(got, committed, ignore)
-                exact = not diffs and not compare(got, committed, []) and max_numeric_delta(got, committed) == 0.0
-                st = "EXACT" if exact else ("TOLERANCE" if not diffs else "DRIFT")
+                info = entry.get("informational", [])
+                all_diffs = compare(got, committed, ignore)
+                info_diffs = [d for d in all_diffs if any(re.search(p, d["path"]) for p in info)]
+                diffs = [d for d in all_diffs if d not in info_diffs]
+                exact = not all_diffs and not compare(got, committed, []) and max_numeric_delta(got, committed) == 0.0
+                st = "EXACT" if exact else ("DRIFT" if diffs else ("VALUES_MATCH" if info_diffs else "TOLERANCE"))
                 rec["comparisons"].append({"committed": entry["committed"], "status": st, "ignored_paths": ignore,
+                                           "informational_paths": info, "informational_diffs": info_diffs[:25],
                                            "max_abs_numeric_delta": max_numeric_delta(got, committed, ignore),
                                            "drift": sorted(diffs, key=lambda d: "[" in d["path"])[:25], "drift_count": len(diffs),
                                            "drift_by_subtree": subtree_counts(diffs)})
