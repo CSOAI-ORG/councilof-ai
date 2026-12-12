@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Anthropic — safety_policy: bytes changed 2026-12-12",
+ "as_of": "2026-12-12T20:53:44Z",
+ "source_urls": [
+  "https://www.anthropic.com/responsible-scaling-policy"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "anthropic",
+  "surface": "safety_policy",
+  "url": "https://www.anthropic.com/responsible-scaling-policy",
+  "prev_sha256": "6d91a69aece714fac5a75fc25495b89d0f8a49ae0fb419c9d45d6cfd61ba9760",
+  "new_sha256": "74e861914fdb55de9db4d18194c908072ad0d3fd81df09f0aa27579dda71b5c4",
+  "prev_bytes_sha256": "22d25a005a91063a29240df55a7a4ec8a4793828948a6e6ed5db1b05c4c49192",
+  "new_bytes_sha256": "d9d9d0f2303b5d4f6691c3f92daf42547f75a0a7c8d85e9b9f09135c4dde61d9",
+  "prev_fetched_at": "2026-12-10T21:00:55Z",
+  "fetched_at": "2026-12-12T20:53:44Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 209696,
+   "new": 214715
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "bbc0e3151786eecfc8f449607ba75a2787376adb35a0d452e610409876c83ed8",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:anthropic",
+  "surface:safety_policy",
+  "hash-only"
+ ]
+}
