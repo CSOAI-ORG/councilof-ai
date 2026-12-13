@@ -168,6 +168,10 @@ jobs:
           set -euo pipefail
           node scripts/mechanism/capsule-vc.mjs
           node scripts/mechanism/capsule-vc.mjs --check
+          # The provision-bindings sidecar pins every published batch (record.json bytes, Merkle root), so a batch
+          # built fresh on the runner (since #5459) makes it stale. build-coverage.mjs checks it, so rebuild it first.
+          node scripts/mechanism/backfill-capsule-provisions.mjs
+          node scripts/mechanism/backfill-capsule-provisions.mjs --check
           # /mechanism/coverage.json also reads the capsule tree. Regenerate it here, or `gates`
           # fails on scripts/mechanism/build-coverage.test.ts for every capsule data PR.
           node scripts/mechanism/build-coverage.mjs
@@ -189,7 +193,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A public/measurement-capsules public/mechanism/vc.json public/mechanism/coverage.json \
+          git add -A public/measurement-capsules public/mechanism/vc.json public/mechanism/coverage.json public/mechanism/capsule-provision-bindings.json \
             packages/charter-federation public/charter-register distribution/charter-federation distribution/MANIFEST.json
           if git diff --cached --quiet; then
             echo "laid out; the tree equals master; nothing to land"
