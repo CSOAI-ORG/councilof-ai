@@ -168,6 +168,10 @@ jobs:
           set -euo pipefail
           node scripts/mechanism/capsule-vc.mjs
           node scripts/mechanism/capsule-vc.mjs --check
+          # The provision-bindings sidecar pins every published batch (record.json bytes, Merkle root), so a batch
+          # built fresh on the runner (since #5459) makes it stale. build-coverage.mjs checks it, so rebuild it first.
+          node scripts/mechanism/backfill-capsule-provisions.mjs
+          node scripts/mechanism/backfill-capsule-provisions.mjs --check
           # /mechanism/coverage.json also reads the capsule tree. Regenerate it here, or `gates`
           # fails on scripts/mechanism/build-coverage.test.ts for every capsule data PR.
           node scripts/mechanism/build-coverage.mjs
