@@ -1,0 +1,225 @@
+{
+  "entries": [
+    {
+      "controls": "Random, fixed uncertainty, adaptive, full-view and hindsight oracle",
+      "family": "selective observation",
+      "forward": "Known data \u2192 predictions",
+      "id": "R01",
+      "inverse": "Which extra view reduces uncertainty at fixed budget?",
+      "next": "Next: different dataset; actual acquisition and energy costs",
+      "reference": "Published UCI feature rows; same sample identity",
+      "result": "active-observation/result.json",
+      "status": "LOCAL_EXECUTED"
+    },
+    {
+      "controls": "Two neutral and two explicit framing runs; same-model repeat",
+      "family": "evaluation framing",
+      "forward": "Instruction context \u2192 response",
+      "id": "R02",
+      "inverse": "Does a context change affect the recorded output distribution?",
+      "next": "Next: fresh bank, randomized repeats, independent custodian; no inference about intent",
+      "reference": "Paired PAWS-X source cases; separately held historic labels",
+      "result": "observer-framing/result.json",
+      "status": "LOCAL_EXECUTED"
+    },
+    {
+      "controls": "Human alone, AI alone, human+AI; equal resource and quality constraints",
+      "family": "human-AI complementarity",
+      "forward": "Team arrangement \u2192 outcome",
+      "id": "R03",
+      "inverse": "Which arrangement and task allocation produce genuine benefit?",
+      "next": "Consent, qualified humans, power analysis and budget",
+      "reference": "Fresh human reference tasks and independent scorer",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Size 1/2/4/8; independent before collaboration; cluster randomization",
+      "family": "scale and interference",
+      "forward": "Team size \u2192 output distribution",
+      "id": "R04",
+      "inverse": "Where does coordination overhead or correlated error defeat scale?",
+      "next": "Repeated quarters, fixed task families; no assumed Moore-like law",
+      "reference": "Matched independent teams, distinct model families, recorded costs",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "One view, repeated redundant view, complementary view, rotated/mirrored controls",
+      "family": "geometric tomography",
+      "forward": "Object \u2192 projections",
+      "id": "R05",
+      "inverse": "Which additional angle removes ambiguity?",
+      "next": "Physical apparatus and independent measurements",
+      "reference": "Existing Hydra jig; supervised camera calibration and real fixture labels",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Matched coherence and distinguishability conditions; detector controls",
+      "family": "phase retrieval / double slit",
+      "forward": "Wave state \u2192 intensity",
+      "id": "R06",
+      "inverse": "What phase or path information is recoverable, and what does measurement change?",
+      "next": "No claim that AI follows quantum mechanics",
+      "reference": "Published optical data or supervised optical laboratory",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Compare rival flow models, held-out runs, calibration and nonunique solutions",
+      "family": "viscous inverse problem",
+      "forward": "Mobility and geometry \u2192 interface",
+      "id": "R07",
+      "inverse": "Which parameter ranges explain observed contours?",
+      "next": "Previously read archived data; new inverse fit not performed",
+      "reference": "Cuttle et al. published data https://doi.org/10.5281/zenodo.14222725",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Quiescent baseline, direct digital baseline, time shuffle, unseen patterns, independent camera",
+      "family": "physical reservoir",
+      "forward": "Controlled wave input \u2192 image time series",
+      "id": "R08",
+      "inverse": "Can a fixed readout infer the input or state with useful memory and cost?",
+      "next": "Supervised low-risk bench experiment; no chemical mixtures or new physical runs",
+      "reference": "Water-wave research https://doi.org/10.1038/s41467-026-77661-3",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Frame shift, synonymous codon, changed codon, stop; domain-specific equivalence",
+      "family": "biochemical encoding",
+      "forward": "Sequence and context \u2192 translated product",
+      "id": "R09",
+      "inverse": "Which distinct encodings preserve a defined output?",
+      "next": "Separate chemistry from analogy; no wet-lab genetic work",
+      "reference": "Reviewed genetic-code tables, literature, dry computation",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Wrong anchor, missing dependency, stale revision, opaque-byte control",
+      "family": "regeneration and provenance",
+      "forward": "Recipe + history \u2192 regenerated view",
+      "id": "R10",
+      "inverse": "Which source state and correction reconstruct the target?",
+      "next": "Use prior Hydra fixtures; biological mechanisms not implemented",
+      "reference": "Existing Hydra reconstruction and antler biology literature",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Independent, redundant and shuffled sources; estimator sensitivity and finite-sample controls",
+      "family": "partial information decomposition",
+      "forward": "Sources \u2192 information about Y",
+      "id": "R11",
+      "inverse": "Which contributions are unique, redundant or synergistic?",
+      "next": "Choose a PID definition and uncertainty method; predictive gains alone are not PID",
+      "reference": "Aligned real samples and separately defined target",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Observational versus randomized, sham and reverse temporal checks",
+      "family": "causal discovery",
+      "forward": "Intervention \u2192 effect",
+      "id": "R12",
+      "inverse": "Which competing mechanisms survive an intervention?",
+      "next": "Confounding, feedback and multiple solutions",
+      "reference": "Consented trials or published intervention data",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Holdout trajectories, sensor ablation, residual and stability checks",
+      "family": "dynamical system identification",
+      "forward": "Inputs + parameters \u2192 time series",
+      "id": "R13",
+      "inverse": "Which states or parameters explain the observations?",
+      "next": "No assumption of invertibility",
+      "reference": "Recorded real flow or time-series data",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Negation, role swap, paraphrase, unit change, quantifier, temporal scope",
+      "family": "semantic inversion",
+      "forward": "Text + context \u2192 interpreted proposition",
+      "id": "R14",
+      "inverse": "Which transformations preserve meaning, which change it?",
+      "next": "Reuse completed 2,000-pair and 24-case readbacks; multilingual successor not run",
+      "reference": "PAWS-X, CheckList and domain reference labels",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Repeated instrument, different instrument, altered calibration, uncertainty budget",
+      "family": "inverse metrology",
+      "forward": "Instrument + reference \u2192 measured value",
+      "id": "R15",
+      "inverse": "Does discrepancy come from object, instrument or calibration?",
+      "next": "Reference itself must be qualified",
+      "reference": "Traceable check standard and independent metrologist",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Forward validation, failed designs, tolerance and alternative solutions",
+      "family": "inverse design",
+      "forward": "Design + loads \u2192 performance",
+      "id": "R16",
+      "inverse": "Which admissible design achieves the target?",
+      "next": "No validated new hardware",
+      "reference": "CAD and verified physical engineering constraints",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Omitted-edge, wrong graph, stale source, full recomputation comparator",
+      "family": "reverse dependencies",
+      "forward": "Source revisions + graph \u2192 impacted claims",
+      "id": "R17",
+      "inverse": "Which dependent claims must be rechecked?",
+      "next": "Historical tests exist; current production completeness not established",
+      "reference": "Existing Athena/claim maintenance and independently inventoried source edges",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Repeated independent arms, sham referral, review order, natural variation",
+      "family": "observer intervention in organisations",
+      "forward": "Review or feedback \u2192 behaviour",
+      "id": "R18",
+      "inverse": "How do review, incentives and feedback change work?",
+      "next": "No covert monitoring or recruitment performed",
+      "reference": "Consenting humans and low-risk real workflows",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Countermodel to converse, round-trip laws, alternative witnesses",
+      "family": "formal inverse / equivalence",
+      "forward": "Assumptions \u2192 conclusion",
+      "id": "R19",
+      "inverse": "What follows backward and is the inverse unique?",
+      "next": "Prior scoped Lean properties exist; no new kernel proof in this pass",
+      "reference": "Lean formal model and separate empirical interpretation",
+      "result": null,
+      "status": "PROPOSED"
+    },
+    {
+      "controls": "Wording-only baseline, contamination checks, intervention framing",
+      "family": "inverse evaluation",
+      "forward": "Task, rubric and subject \u2192 score",
+      "id": "R20",
+      "inverse": "Which actual skill or confound explains the score?",
+      "next": "No benchmark-to-deployment inference without external validation",
+      "reference": "Inspect-compatible evals, held-out rubric and independent reference",
+      "result": null,
+      "status": "PROPOSED"
+    }
+  ],
+  "scope": "selected research families, not exhaustive, no production acceptance"
+}
