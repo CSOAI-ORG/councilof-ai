@@ -1,1 +1,413 @@
-{"x402Version":2,"error":"Payment required","resource":{"url":"https://councilof.ai/api/wrapper/asset/usdc","description":"Wrapped-asset parity evidence for USDC: every roster pair of that asset, read live in one request. One signed card per pair: wrapped supply, escrow balance where an escrow exists, finalized blocks whose hash a second RPC operator confirmed. States per pair: ESCROW_PARITY_READ, UNCHECKABLE_NATIVE_ISSUANCE, INDEXED_CUSTODIAL or UNMEASURED. All UNMEASURED answers 200 preview-only and is never sold. Free preview; verification is free.","mimeType":"application/json","serviceName":"SovX Wrapped-Asset Read","tags":["stablecoin","bridge","wrapped","parity","usdc"],"iconUrl":"https://councilof.ai/apple-touch-icon.png"},"accepts":[{"scheme":"exact","network":"eip155:8453","amount":"20000","maxAmountRequired":"20000","asset":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","payTo":"0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31","maxTimeoutSeconds":300,"extra":{"name":"USD Coin","version":"2","decimals":6,"symbol":"USDC"},"csoai_pricing":{"product_id":"csoai.product.wrapper.asset.usdc","sku_id":"request_attestation","pricing_basis":"STANDARD","campaign_id":null,"normal_amount_atomic":"20000","offered_amount_atomic":"20000","fresh_compute_excluded":true},"resource":"https://councilof.ai/api/wrapper/asset/usdc","description":"Wrapped-asset parity evidence for USDC: every roster pair of that asset, read live in one request. One signed card per pair: wrapped supply, escrow balance where an escrow exists, finalized blocks whose hash a second RPC operator confirmed. States per pair: ESCROW_PARITY_READ, UNCHECKABLE_NATIVE_ISSUANCE, INDEXED_CUSTODIAL or UNMEASURED. All UNMEASURED answers 200 preview-only and is never sold. Free preview; verification is free.","mimeType":"application/json"}],"extensions":{"bazaar":{"info":{"input":{"type":"http","method":"GET"},"output":{"type":"json","example":{"schema":"csoai.wrapper-asset-pack/0.1","asset":"USDC","counts":{"ESCROW_PARITY_READ":1},"cards":[{"schema":"https://councilof.ai/schema/card-v0.json","surface":"public.notice","payload":{"kind":"csoai.wrapper.parity/0.1","state":"ESCROW_PARITY_READ"},"sha256":"<hex>","sig_ed25519":"<hex or null>"}],"unmeasured_pairs":[],"pack_sha256":"<hex>"}}},"schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"input":{"type":"object","properties":{"type":{"type":"string","const":"http"},"method":{"type":"string","enum":["GET","HEAD","DELETE"]}},"required":["type","method"],"additionalProperties":false},"output":{"type":"object","properties":{"type":{"type":"string"},"example":{"type":"object"}},"required":["type"]}},"required":["input"]}},"offer-receipt":{"info":{"offers":[{"format":"jws","acceptIndex":0,"signature":"eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6Y3NvYWkub3JnI2JvYXJkLWF0dGVzdGF0aW9uLTEifQ.eyJhbW91bnQiOiIyMDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwibmV0d29yayI6ImVpcDE1NTo4NDUzIiwicGF5VG8iOiIweDIxMjY4NjQwNEE3RDFFMWZEODhGMzVlRDYyMDBjM2FGN0E3OGFlMzEiLCJyZXNvdXJjZVVybCI6Imh0dHBzOi8vY291bmNpbG9mLmFpL2FwaS93cmFwcGVyL2Fzc2V0L3VzZGMiLCJzY2hlbWUiOiJleGFjdCIsInZhbGlkVW50aWwiOjE3OTY3NTc0MDUsInZlcnNpb24iOjF9.pwK8IHB3QAGCnD3LIuxE3A-ejffZRN1uABI_OeXYdTZwuAUKeex9SeBQ2h-9bmZMB6pL_bNjIdvxPtWqkDZUCw"}]},"schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"offers":{"type":"array","items":{"type":"object","properties":{"format":{"type":"string","const":"jws"},"acceptIndex":{"type":"integer"},"signature":{"type":"string","description":"JWS compact serialization containing the offer payload"}},"required":["format","signature"]}}},"required":["offers"]}}},"csoai":{"schema":"csoai.wrapper-asset-pack/0.1","per":"asset-request","lid":"SovX wrapped-asset read · public chain state at pinned blocks · a read, not a measurement · UNMEASURED is never charged · not a rating, a reserve attestation or a certificate.","asset":"USDC","pairs":["usdc.e:arbitrum","usdc.e:optimism","usdbc:base","usdc:base","usdc:arbitrum","usdc.e:polygon","usdc:zksync-era"],"states_at_challenge":{"ESCROW_PARITY_READ":4,"UNCHECKABLE_NATIVE_ISSUANCE":2,"UNMEASURED":1},"states_source":"fresh read","never":["rating","guarantee","verdict","rank","certificate","reserve attestation"],"deliverable":"one signed card-v0 leaf per readable USDC pair (the /api/wrapper card), UNMEASURED pairs listed with reasons and never signed","never_charged_for":"UNMEASURED — an asset whose every pair is unreadable answers 200 preview-only, never 402","free_preview":"https://councilof.ai/api/wrapper/asset/usdc?preview=1","rail":{"mode":"live","pay_to_configured":true,"facilitator_configured":true,"note":"A settled receipt (facilitator /verify then /settle) unlocks the paid artefact. Verification of every artefact stays free."},"not_paid_reason":"no x-payment header","catalog":"https://councilof.ai/api/x402","offer_receipt":{"extension":"offer-receipt","spec":"https://github.com/x402-foundation/x402/blob/69652a69798f0b08f95bef33318896e36e210f7e/specs/extensions/extension-offer-and-receipt.md","spec_commit":"69652a69798f0b08f95bef33318896e36e210f7e","format":"jws","alg":"EdDSA","kid":"did:web:csoai.org#board-attestation-1","signed":true,"reason":"1 of 1 accepts entries signed","verify":"base64url-decode the JWS payload part, fetch https://csoai.org/.well-known/did.json, take the publicKeyJwk.x of the verificationMethod whose id equals the header kid, and verify Ed25519 over `header.payload`. POST the compact string to /api/receipts/verify to have us do it, or run the same-site https://councilof.ai/verifier/verify_receipt.py checker. Default mode reads the public DID document; saved-key replay can be offline. Signature validity is not proof of settlement."}}}
+{
+  "schema": "csoai.wrapper-asset-pack/0.1",
+  "kind": "preview",
+  "asset": "USDC",
+  "counts": {
+    "UNMEASURED": 7
+  },
+  "pairs": [
+    "usdc.e:arbitrum",
+    "usdc.e:optimism",
+    "usdbc:base",
+    "usdc:base",
+    "usdc:arbitrum",
+    "usdc.e:polygon",
+    "usdc:zksync-era"
+  ],
+  "cards": [
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDC.e on arbitrum vs Arbitrum One ERC-20 gateway escrow — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://arb1.arbitrum.io/rpc"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdc.e:arbitrum",
+        "backing_model": "escrow",
+        "wrapped": {
+          "chain": "arbitrum",
+          "symbol": "USDC.e",
+          "address": "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8",
+          "chainId": 42161,
+          "rpc": "https://arb1.arbitrum.io/rpc",
+          "block": {
+            "number": 533057041,
+            "hex": "0x1fc5ce11",
+            "hash": "0x8607132e5f9ae854fb8cc64a553c8c449d69c0a5e969ded729588b0ffc706222",
+            "timestamp": 1797198658,
+            "finality": "RPC_FINALIZED_TAG_HASH_MATCHED_BY_SECOND_OPERATOR_NOT_INDEPENDENTLY_PROVEN_FINAL",
+            "operators": [
+              "arbitrum.io",
+              "publicnode.com"
+            ]
+          }
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": "0xcEe284F754E854890e311e3280b767F80797180d",
+        "escrow_name": "Arbitrum One ERC-20 gateway escrow",
+        "note": null,
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "arbitrum: eth_call to 0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8 failed on every endpoint (arbitrum.io: HTTP 429; 1rpc.io: RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing; drpc.org: HTTP 429; publicnode.com: HTTP 403)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:escrow",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    },
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDC.e on optimism vs OP Mainnet L1StandardBridge — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://mainnet.optimism.io"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdc.e:optimism",
+        "backing_model": "escrow",
+        "wrapped": {
+          "chain": "optimism",
+          "symbol": "USDC.e",
+          "address": "0x7F5c764cBc14f9669B88837ca1490cCa17c31607",
+          "chainId": 10,
+          "rpc": "https://mainnet.optimism.io"
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": "0x99C9fc46f92E8a1c0deC1b1747d010903E884bE1",
+        "escrow_name": "OP Mainnet L1StandardBridge",
+        "note": null,
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "optimism: no second operator confirmed the hash of finalized block 160799913 (optimism.io: HTTP 429; drpc.org: HTTP 429; 1rpc.io: RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing; optimism.io (hash check): HTTP 429; drpc.org (hash check): HTTP 429; 1rpc.io (hash check): RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:escrow",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    },
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDbC on base vs Base L1StandardBridge — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://mainnet.base.org"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdbc:base",
+        "backing_model": "escrow",
+        "wrapped": {
+          "chain": "base",
+          "symbol": "USDbC",
+          "address": "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA",
+          "chainId": 8453,
+          "rpc": "https://mainnet.base.org"
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": "0x3154Cf16ccdb4C6d922629664174b904d80F2C35",
+        "escrow_name": "Base L1StandardBridge",
+        "note": null,
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "base: no second operator confirmed the hash of finalized block 70042610 (base.org: HTTP 429; drpc.org: HTTP 429; base.org (hash check): HTTP 429; drpc.org (hash check): HTTP 429; 1rpc.io (hash check): RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:escrow",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    },
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDC on base vs native issuance — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://mainnet.base.org"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdc:base",
+        "backing_model": "native",
+        "wrapped": {
+          "chain": "base",
+          "symbol": "USDC",
+          "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "chainId": 8453,
+          "rpc": "https://mainnet.base.org"
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": null,
+        "escrow_name": null,
+        "note": "Circle mints USDC natively on Base (CCTP burn-and-mint). No escrow exists to read; the wrapped supply is read, no parity is claimed.",
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "base: no second operator confirmed the hash of finalized block 70042610 (base.org: HTTP 429; drpc.org: HTTP 429; base.org (hash check): HTTP 429; drpc.org (hash check): HTTP 429; 1rpc.io (hash check): RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:native",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    },
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDC on arbitrum vs native issuance — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://arb1.arbitrum.io/rpc"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdc:arbitrum",
+        "backing_model": "native",
+        "wrapped": {
+          "chain": "arbitrum",
+          "symbol": "USDC",
+          "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+          "chainId": 42161,
+          "rpc": "https://arb1.arbitrum.io/rpc",
+          "block": {
+            "number": 533057041,
+            "hex": "0x1fc5ce11",
+            "hash": "0x8607132e5f9ae854fb8cc64a553c8c449d69c0a5e969ded729588b0ffc706222",
+            "timestamp": 1797198658,
+            "finality": "RPC_FINALIZED_TAG_HASH_MATCHED_BY_SECOND_OPERATOR_NOT_INDEPENDENTLY_PROVEN_FINAL",
+            "operators": [
+              "arbitrum.io",
+              "publicnode.com"
+            ]
+          }
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": null,
+        "escrow_name": null,
+        "note": "Circle mints USDC natively on Arbitrum One (CCTP). No escrow exists to read; the wrapped supply is read, no parity is claimed.",
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "arbitrum: eth_call to 0xaf88d065e77c8cC2239327C5EDb3A432268e5831 failed on every endpoint (arbitrum.io: HTTP 429; 1rpc.io: RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing; drpc.org: HTTP 429; publicnode.com: HTTP 403)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:native",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    },
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDC.e on polygon vs Polygon PoS bridge ERC20Predicate — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://polygon-bor-rpc.publicnode.com"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdc.e:polygon",
+        "backing_model": "escrow",
+        "wrapped": {
+          "chain": "polygon",
+          "symbol": "USDC.e",
+          "address": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+          "chainId": 137,
+          "rpc": "https://polygon-bor-rpc.publicnode.com"
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": "0x40ec5B33f54e0E8A33A975908C5BA1c14e5BbbDf",
+        "escrow_name": "Polygon PoS bridge ERC20Predicate",
+        "note": null,
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "polygon: no second operator confirmed the hash of finalized block 98996321 (drpc.org (hash check): HTTP 429; 1rpc.io (hash check): RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:escrow",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    },
+    {
+      "schema": "https://councilof.ai/schema/card-v0.json",
+      "surface": "public.notice",
+      "subject": "wrapped USDC on zksync-era vs zkSync Era L1 USDC Bridge (native bridge) — UNMEASURED",
+      "as_of": "2026-12-13T22:13:22Z",
+      "source_urls": [
+        "https://mainnet.era.zksync.io"
+      ],
+      "payload": {
+        "kind": "csoai.wrapper.parity/0.1",
+        "attests": "point-in-time reads at the pinned blocks named below — a ratio, not a rate, not a grade, not a reserve attestation, not a certificate",
+        "id": "usdc:zksync-era",
+        "backing_model": "escrow",
+        "wrapped": {
+          "chain": "zksync-era",
+          "symbol": "USDC",
+          "address": "0x1d17CBcF0D6D143135aE9C6B21C1fC6D80C59e3E",
+          "chainId": 324,
+          "rpc": "https://mainnet.era.zksync.io"
+        },
+        "canonical": {
+          "chain": "ethereum",
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "chainId": 1,
+          "rpc": "https://eth.drpc.org"
+        },
+        "escrow": "0x5797EA1b374f2A4F1E8BcE5156c3962b78E1C46a",
+        "escrow_name": "zkSync Era L1 USDC Bridge (native bridge)",
+        "note": null,
+        "fetched_at": "2026-12-13T22:13:22Z",
+        "reads": {},
+        "state": "UNMEASURED",
+        "error": "zksync-era: no second operator confirmed the hash of finalized block 73344974 (drpc.org (hash check): HTTP 429; 1rpc.io (hash check): RPC error: You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing)",
+        "unmeasured": [
+          "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+        ]
+      },
+      "tags": [
+        "eater:wrapper-parity",
+        "axis:distribution-integrity",
+        "backing:escrow",
+        "state:UNMEASURED"
+      ],
+      "unmeasured": [
+        "chain reads (rpc failed or the finalized block was not confirmed by a second operator; nothing inferred)"
+      ],
+      "did_intended": "did:web:csoai.org#board-attestation-1",
+      "preview": true,
+      "preview_note": "unsigned preview — no signature, no raw-read hashes. The signed pack (same schema, sig_ed25519 + inputs_sha256 + per-read sha256) is the metered artefact."
+    }
+  ],
+  "preview_only": true,
+  "state": "UNMEASURED",
+  "not_sold": "Nothing is sold while the state is UNMEASURED: this answer is 200, not 402, and no payment is requested. The free preview stays free; read it again later — public RPC endpoints recover on their own.",
+  "payment": {
+    "requested": false,
+    "sent_to_facilitator": false,
+    "settled": false,
+    "presented": false
+  },
+  "rail": {
+    "mode": "live",
+    "pay_to_configured": true,
+    "facilitator_configured": true,
+    "note": "A settled receipt (facilitator /verify then /settle) unlocks the paid artefact. Verification of every artefact stays free."
+  }
+}
