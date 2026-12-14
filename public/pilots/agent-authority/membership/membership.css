@@ -33,14 +33,30 @@ h3{margin-top:0}
 .inspector{margin:1rem 0;padding:clamp(1rem,3vw,1.5rem)}
 .inspector label{font-weight:700;display:block;margin-bottom:.4rem}
 select{background:var(--paper);color:var(--ink);font:inherit;border:1px solid #687b70;padding:.55rem;max-width:100%;border-radius:.35rem}
+input,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #687b70;border-radius:.35rem;padding:.65rem;max-width:100%}
+textarea{display:block;width:100%;resize:vertical}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1.5rem}
+.sample-grid blockquote{margin:0;padding-left:1rem;border-left:3px solid var(--green);font-size:1.13rem}
+.sample-source{margin-top:1rem;color:var(--muted)}
+.sample-source summary{cursor:pointer;font-weight:650}
+.sample-source code{overflow-wrap:anywhere}
+.request-form{max-width:48rem;display:grid;gap:.65rem;margin-top:1.5rem}
+.request-form label{font-weight:650;margin-top:.6rem}
+.request-form .fine{margin:0}
+.request-form button{justify-self:start;margin-top:.6rem}
+#request-result{margin-top:1rem}
+#request-result .actions{margin-top:1rem}
+#request-result label{display:block;margin-block:.5rem}
 .decision{background:var(--pale);padding:.75rem;border-radius:.4rem}
 .fine,.result-note{font-size:.88rem;color:var(--muted)}
 .offer{background:#edf0e8;border-block:1px solid var(--line)}
 .offer-note p{color:var(--muted)}
 footer{color:var(--muted)}
-.embed .masthead,.embed .hero,.embed .offer,.embed .footer{display:none}
+.embed .masthead,.embed .hero,.embed .offer,.embed .footer,.embed #sample-review,.embed #prepare-request{display:none}
 .embed .section{padding-block:1rem}
-@media(max-width:675px){.hero-grid,.offer-grid{grid-template-columns:1fr}.stats,.decisions{grid-template-columns:1fr}.stat strong{display:inline-block;margin-right:.4rem}}
+@media(max-width:675px){.hero-grid,.offer-grid,.sample-grid{grid-template-columns:1fr}.stats,.decisions{grid-template-columns:1fr}.stat strong{display:inline-block;margin-right:.4rem}}
 
 .coverage{border-top:1px solid var(--line)}
 .coverage .button{font:inherit;background:transparent;cursor:pointer}

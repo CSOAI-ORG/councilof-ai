@@ -73,6 +73,19 @@ describe("existing invoice products: buying answer to email draft", () => {
   });
 });
 
+describe('evidence review and annual membership entry points', () => {
+  it.each(['evidence-review', 'evidence-membership'])('preserves the chosen scope for %s', arm => {
+    const preset = enquiryPreset(`?arm=${arm}&to=elsewhere@example.org&subject=Override`)!;
+    expect(preset.subject).toContain(arm === 'evidence-review' ? 'Ten-claim evidence review' : 'Annual evidence membership');
+    expect(preset.message).toContain('Up to ten claims and their public source links');
+    expect(preset.message).toContain('before I order');
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
+    expect(draft.copyText).toContain(preset.message);
+    expect(draft.copyText).not.toContain('elsewhere@example.org');
+    if (draft.mailto) expect(new URL(draft.mailto).pathname).toBe(CONTACT_MAILBOX);
+  });
+});
+
 describe("SovX selected-pair enquiry handoff", () => {
   const observed = "2026-09-14T10:51:51.468Z";
   const fields = { name: "Buyer", email: "buyer@example.org" };

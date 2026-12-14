@@ -1,0 +1,48 @@
+/** A local request draft. Preparing it performs no network or storage operation. */
+export const REVIEW_MAILBOX = 'contact@csoai.org';
+const SERVICES = {
+  review: 'Ten-claim evidence review',
+  membership: 'Annual evidence membership',
+};
+
+function field(value, label, max, required = true) {
+  if (typeof value !== 'string') throw new Error(`Please complete ${label}.`);
+  const text = value.trim();
+  if (required && !text) throw new Error(`Please complete ${label}.`);
+  if (text.length > max) throw new Error(`${label} is too long. Please use the stated limit.`);
+  return text;
+}
+
+export function prepareReviewRequest(input) {
+  if (!Object.hasOwn(SERVICES, input.service)) throw new Error('Please choose a review or annual membership.');
+  const decision = field(input.decision, 'the decision', 500);
+  const claims = field(input.claims, 'the claims and public sources', 3000);
+  if (claims.split(/\r?\n/).filter(line => line.trim()).length > 10) {
+    throw new Error('Please list up to ten claims, one per line.');
+  }
+  const outcome = field(input.outcome, 'a useful outcome', 700);
+  const date = field(input.date, 'the preferred delivery date', 10, false);
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date)) {
+    throw new Error('Please choose a valid delivery date.');
+  }
+  const subject = `${SERVICES[input.service]} — scope and quote request`;
+  const body = [
+    SERVICES[input.service], '', 'The decision or workflow', decision,
+    '', 'Claims and public sources', claims,
+    '', 'What would make this useful', outcome,
+    '', 'Preferred first delivery', date || 'Please suggest an available date.',
+    '', input.service === 'membership'
+      ? 'Please propose an annual scope with the claim limit, recheck dates, reviewer capacity, reports, fees and renewal terms.'
+      : 'Please quote for up to ten claims, one baseline review and one agreed recheck, with a report, source references and open questions.',
+    'Please confirm the scope, total fee, tax treatment, delivery date and review arrangements in writing before I order.',
+    'I will keep private records out of this initial request.',
+  ].join('\n');
+  const copyText = `To: ${REVIEW_MAILBOX}\nSubject: ${subject}\n\n${body}`;
+  let mailto = null;
+  try {
+    const link = `mailto:${REVIEW_MAILBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r\n|\r|\n/g, '\r\n'))}`;
+    if (link.length <= 1800) mailto = link;
+  } catch { /* The complete draft remains available to copy or download. */ }
+  return { subject, body, copyText, mailto };
+}
