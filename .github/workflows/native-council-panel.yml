@@ -8,6 +8,10 @@ on:
       - 'public/academy/exercises/exercises.json'
       - 'scripts/*council*native*panel*'
       - 'scripts/test-council-panel-controls.mjs'
+      - 'scripts/pilot/evalhub-review-event.py'
+      - 'scripts/pilot/test_evalhub_review_event.py'
+      - 'packages/evidence-fabric/event.py'
+      - 'packages/evidence-fabric/schema/evidence-event-0.1.schema.json'
       - 'client/src/lib/aguiTalk.ts'
       - 'functions/_lib/uiTools.ts'
       - 'functions/mcp/**'
@@ -48,6 +52,8 @@ jobs:
         run: node scripts/build-council-native-panel.mjs --check
       - name: Unit, Academy and actual MCP SDK checks
         run: node scripts/test-council-native-panel.mjs
+      - name: EvalHub review-event projection and canonical fixture parity
+        run: python3 -B scripts/pilot/test_evalhub_review_event.py -v
       - name: Deliberate broken-control sensitivity
         run: node scripts/test-council-panel-controls.mjs
       - name: Install Chromium for owned browser fixtures
@@ -56,7 +62,9 @@ jobs:
       - name: Actual bundled panel and native host journeys
         id: panel_browser
         timeout-minutes: 3
-        run: node packages/council-panel/browser.test.cjs
+        run: |
+          node packages/council-panel/browser.test.cjs
+          PANEL_EVALUATION_SCREENSHOT=evidence/browser/evaluation-evidence.png node packages/council-panel/evaluation-evidence.browser.test.cjs
       - name: Retain owned browser journey evidence
         if: ${{ always() && (steps.panel_browser.outcome == 'success' || steps.panel_browser.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
@@ -106,3 +114,4 @@ jobs:
             scripts/serve-council-native-panel.py
             docs/operations/native-panel-acceptance-20261104.json
             native-panel-bundle-manifest.json
+

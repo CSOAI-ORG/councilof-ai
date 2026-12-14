@@ -1,4 +1,5 @@
 import { CorrectionDraft } from './correction.mjs';
+import { readEvaluationEvent, pendingEvaluationReview, EVALUATION_BYTE_LIMIT } from './evaluation-evidence.mjs';
 import { ACADEMY_SOURCE, LESSONS, sourceState, answerLesson, learningRecord, findingDraft, suggestedLesson, type SourceState } from './academy';
 import { App } from './vendor/mcp-apps-2.0.4.mjs';
 import { ORIGIN, RUN_ENDPOINT, SUGGESTIONS, TaskProjection, streamRun, benchmarkRows, publicBoard, rec, clip, safeLink, screenSnapshot, validateScreen } from './core';
@@ -7,6 +8,7 @@ const native = window.parent !== window;
 const displayToken = new URLSearchParams(location.hash.slice(1)).get('display');
 let app: App | null = null, hostReady = false, hostGeneration = 0, task: TaskProjection | null = null;
 let controller: AbortController | null = null, generation = 0, busy = false, importedGeneration = 0;
+let evaluationGeneration = 0, evaluationDraft: string | null = null;
 let channel: BroadcastChannel | null = null, screenWindow: Window | null = null;
 let hostBoard: ReturnType<typeof publicBoard> = null;
 const correction = new CorrectionDraft();
@@ -138,6 +140,38 @@ $('benchmark-file').addEventListener('change',async()=>{
   }catch(e){$('benchmark-status').textContent=e instanceof Error?e.message:'This file could not be read.';}
 });
 $('clear-benchmarks').addEventListener('click',()=>{importedGeneration++;$<HTMLInputElement>('benchmark-file').value='';$('benchmark-rows').replaceChildren();$('benchmark-status').textContent='Local results cleared. No upload, model run or remote deletion occurred.';});
+$('evaluation-file').addEventListener('change',async()=>{
+  const revision=++evaluationGeneration, file=$<HTMLInputElement>('evaluation-file').files?.[0];
+  evaluationDraft=null;$('evaluation-review-save').setAttribute('disabled','');$('evaluation-details').replaceChildren();$('evaluation-preview').textContent='No review draft prepared.';
+  $('evaluation-status').textContent='Reading selected local evidence…';
+  try {
+    if(!file||!file.size||file.size>EVALUATION_BYTE_LIMIT)throw new Error('Choose a non-empty evaluation event up to 2 MiB.');
+    const bytes=await file.arrayBuffer();if(revision!==evaluationGeneration)return;
+    const view=await readEvaluationEvent(bytes);if(revision!==evaluationGeneration)return;
+    const details=txt('dl','','trace');
+    for(const [label,value]of [
+      ['Selected job',view.jobId],['Reported model',view.modelName??'Not supplied'],
+      ['Reported evaluation state',view.reportedRunState??'Not supplied'],['Reported export state',view.reportedExportState??'Not supplied'],
+      ['Producer appraisal',view.evidenceState+' · '+view.producerDisposition],['Human review','HOLD · not established'],
+      ['Manifest digest',view.manifestDigest??'Unavailable'],['Card digest',view.cardDigest??'Unavailable'],
+      ['Imported file SHA-256',view.artifactSha256],['Evidence event',view.eventId],
+    ]){details.append(txt('dt',label),txt('dd',value));}
+    $('evaluation-details').append(details);
+    evaluationDraft=JSON.stringify(pendingEvaluationReview(view),null,2)+'\n';
+    $('evaluation-preview').textContent=evaluationDraft;$('evaluation-review-save').removeAttribute('disabled');
+    $('evaluation-status').textContent='Unsigned local review candidate. File identity and structure checked; producer claims remain unverified. Evaluation, export and human review are separate. No result was added to the board.';
+  } catch(e) {if(revision===evaluationGeneration)$('evaluation-status').textContent=e instanceof Error?e.message:'Evaluation evidence could not be read.';}
+});
+$('evaluation-clear').addEventListener('click',()=>{
+  evaluationGeneration++;evaluationDraft=null;$<HTMLInputElement>('evaluation-file').value='';$('evaluation-details').replaceChildren();
+  $('evaluation-review-save').setAttribute('disabled','');$('evaluation-preview').textContent='No review draft prepared.';
+  $('evaluation-status').textContent='Local evaluation evidence cleared. No evidence was submitted or deleted remotely.';
+});
+$('evaluation-review-save').addEventListener('click',async()=>{
+  if(!evaluationDraft)return;const revision=evaluationGeneration,draft=evaluationDraft;
+  try{await download(draft,'council-evaluation-review.json');if(revision===evaluationGeneration)$('evaluation-status').textContent='Saved the displayed unsent review draft, bound to the exact imported file. Human review and receiver acceptance remain unestablished; execution remains held.';}
+  catch(e){if(revision===evaluationGeneration)$('evaluation-status').textContent=e instanceof Error?e.message:'Review draft download unavailable.';}
+});
 let academyState: SourceState = 'NOT_CHECKED';
 const completedPractice = new Set<string>();
 function renderLessons() {
