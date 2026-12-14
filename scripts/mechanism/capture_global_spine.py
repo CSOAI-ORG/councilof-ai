@@ -2,13 +2,29 @@
 import collections
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import urllib.request
+from urllib.parse import urlsplit
+
+
+class NoCredentialRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError('Authenticated GitHub API redirects are not followed')
 
 
 def read(url, limit, *, allow_empty=False):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'CouncilOfAI-SpineReadback/1'}), timeout=45) as response:
+    headers = {'User-Agent': 'CouncilOfAI-SpineReadback/1'}
+    target = urlsplit(url)
+    token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    # Ref reads share the runner's normal GitHub allowance. Never send that
+    # credential to source publishers, raw files, or a redirected destination.
+    authenticated = token and target.scheme == 'https' and target.netloc == 'api.github.com'
+    if authenticated:
+        headers['Authorization'] = 'Bearer ' + token
+    opener = urllib.request.build_opener(NoCredentialRedirect()).open if authenticated else urllib.request.urlopen
+    with opener(urllib.request.Request(url, headers=headers), timeout=45) as response:
         raw = response.read(limit + 1)
         if response.status != 200 or len(raw) > limit or (not raw and not allow_empty):
             raise ValueError('Unexpected response size or status')
