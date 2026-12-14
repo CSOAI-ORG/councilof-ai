@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Offline maintenance interruption checks; live probes and external effects are not run."""
 import copy
+from datetime import datetime
 import fcntl
 import json
 import os
@@ -206,6 +207,55 @@ class MaintenanceCheckpoints(unittest.TestCase):
         before = self.artifact_bytes()
         with patch.object(maintain.subprocess, "run", side_effect=AssertionError("already complete")):
             self.assertEqual(maintain.run(str(self.root), self.today, None), [])
+        self.assertEqual(before, self.artifact_bytes())
+
+    def test_future_check_today_waits_without_staging_then_runs_at_scheduled_time(self):
+        parent = json.loads((self.src / "batch.json").read_text())
+        parent["as_of"] = "2020-09-01T18:30:00Z"
+        self.write(self.src / "batch.json", parent)
+        maintain.plan(str(self.root))
+        row = dict(self.row, next_read_utc="2020-09-08T18:30:00Z")
+        before = self.artifact_bytes()
+        with patch.object(maintain.datetime, "datetime", wraps=datetime) as clock, \
+                patch.object(maintain.subprocess, "run", side_effect=self.offline_probe) as execute:
+            for now in ("2020-09-08T06:00:00Z", "2020-09-08T18:29:59.999999Z"):
+                with self.subTest(now=now):
+                    clock.now.return_value = datetime.fromisoformat(now.replace("Z", "+00:00"))
+                    result = maintain.run(str(self.root), self.today, None)
+                    self.assertEqual(result[0]["state"], "NOT_YET_DUE", result)
+                    self.assertIsNone(result[0]["out"])
+                    execute.assert_not_called()
+                    self.assertFalse(self.dst.exists())
+                    self.assertEqual(list(self.src.parent.glob(".batch.d7.pending-*")), [])
+                    self.assertEqual(before, self.artifact_bytes())
+                    self.assertEqual(maintain.due(str(self.root), self.today)[0]["state"], "DUE")
+                    self.assertEqual(maintain.pending(str(self.root), self.today)[0]["state"], "DUE")
+            clock.now.return_value = datetime.fromisoformat("2020-09-08T18:30:00+00:00")
+            completed = maintain.run(str(self.root), self.today, None)
+        self.assertEqual(completed[0]["state"], "LOCAL_COMPLETE")
+        self.assertEqual(completed[0]["out"], "example/batch.d7")
+        self.assertEqual(maintain.checkpoint(str(self.root), row)["state"], "LOCAL_COMPLETE")
+        self.assertEqual(list(self.src.parent.glob(".batch.d7.pending-*")), [])
+        self.assertEqual(maintain.due(str(self.root), self.today), [])
+
+    def test_future_schedule_keeps_existing_interrupted_output_visible(self):
+        parent = json.loads((self.src / "batch.json").read_text())
+        parent["as_of"] = "2020-09-01T18:30:00Z"
+        self.write(self.src / "batch.json", parent)
+        maintain.plan(str(self.root))
+        stage = self.src.parent / ".batch.d7.pending-fixture"
+        stage.mkdir()
+        self.write(stage / "batch.json", {"fixture": "interrupted work"})
+        before = self.artifact_bytes()
+        with patch.object(maintain.datetime, "datetime", wraps=datetime) as clock, \
+                patch.object(maintain.subprocess, "run", side_effect=AssertionError("must not rerun")):
+            clock.now.return_value = datetime.fromisoformat("2020-09-08T06:00:00+00:00")
+            result = maintain.run(str(self.root), self.today, None)
+        self.assertEqual(result[0]["state"], "LOCAL_REVIEW_REQUIRED")
+        self.assertIsNone(result[0]["out"])
+        inventory = maintain.pending(str(self.root), self.today)[0]
+        self.assertEqual(inventory["state"], "LOCAL_REVIEW_REQUIRED")
+        self.assertEqual(inventory["staging"][0]["directory"], "example/.batch.d7.pending-fixture")
         self.assertEqual(before, self.artifact_bytes())
 
     def test_missing_census_dependency_does_not_publish_partial_target_coverage(self):

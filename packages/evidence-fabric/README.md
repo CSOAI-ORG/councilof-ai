@@ -156,6 +156,11 @@ only when its parent/check/date binding, saved target copies, event identities, 
 byte count, event count and state counts match the canonical `event.py` validation and
 all retained probe outputs. File existence alone does not complete a check.
 
+`due` and `pending` include checks scheduled through the end of `--today` for planning.
+`run` waits for the actual UTC timestamp: a fresh check scheduled later returns
+`NOT_YET_DUE` with no output or staging directory and can run once that instant arrives.
+Existing interrupted output remains visible for review even before its scheduled time.
+
 New `run` output is assembled in a temporary sibling directory. The complete
 `maintenance_of` metadata is written before that directory is published under its
 scheduled name. A process lock prevents overlapping maintenance workers. A failed or

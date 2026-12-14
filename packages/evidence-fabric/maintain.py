@@ -231,6 +231,11 @@ def _run_locked(root, today, census_dir):
         if r["checkpoint"]["state"] != "MISSING" or os.path.lexists(dst) or _staging_dirs(dst):
             ran.append({**r, "out": None, "state": "LOCAL_REVIEW_REQUIRED", "next_action": "Run maintain.py pending and reconcile retained output; no existing artifact was overwritten."})
             continue
+        # The inventory includes the whole requested day; execution waits for the exact UTC instant.
+        if _utc(r["next_read_utc"]) > datetime.datetime.now(datetime.timezone.utc):
+            ran.append({**r, "out": None, "state": "NOT_YET_DUE",
+                        "next_action": "Wait until next_read_utc before running the scheduled reread."})
+            continue
         if any(os.path.exists(os.path.join(src, f)) for f, _, _ in EXTRA) and not census_dir:
             ran.append({**r, "out": None, "state": "CENSUS_DIR_REQUIRED"})
             continue
