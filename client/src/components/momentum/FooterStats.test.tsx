@@ -41,3 +41,9 @@ describe("compact footer evidence", () => {
     expect(html).toContain("newest item dated 2026-11-04");
   });
 });
+
+it("exposes pending coverage alongside a current capsule batch", () => {
+  const f = { ...figure("capsules", "Measurement capsules", "10.6K"), newest_item_date: "2026-11-29", pending_source_count: 9 };
+  const html = renderToStaticMarkup(<FooterStats injected={{ kind: "ready", origin: "live", payload: payload([f]) }} />);
+  expect(html).toContain("9 pending sources");
+});

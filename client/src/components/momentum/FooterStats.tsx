@@ -32,6 +32,9 @@ export default function FooterStats({ injected }: { injected?: MomentumRead }) {
               <span className="sr-only">{f.display_sr} {f.label}, {f.newest_item_date ? `index signed ${f.as_of.slice(0, 10)}, newest item dated ${f.newest_item_date}` : `as of ${f.as_of.slice(0, 10)}`}. Source: {f.source_label}.</span>
               <span aria-hidden="true" className="mt-0.5 block text-[11px] leading-snug text-slate-700">{SHORT[f.id] ?? f.label}</span>
               {f.newest_item_date ? <span aria-hidden="true" data-testid={`footer-stat-${f.id}-newest`} className="block text-[11px] leading-snug text-slate-600">newest batch {f.newest_item_date}</span> : null}
+              {typeof f.pending_source_count === "number" ? (
+                <span className="block text-[11px] leading-snug text-slate-600">{`${f.pending_source_count} pending source${f.pending_source_count === 1 ? "" : "s"}`}</span>
+              ) : null}
             </a>
           </li>
         ))}

@@ -45,3 +45,15 @@ describe("capsule figure states the date of the newest batch under a daily re-si
     expect(result.value.fig.detail).not.toContain("newest capsule batch");
   });
 });
+
+it("keeps outstanding sources visible even on a same-day batch", async () => {
+  const r = await capsulesFigure(deps({
+    as_of: AS_OF, n_capsules_total: 10635,
+    pending_source: [{ adapter: "a" }, { adapter: "b" }],
+    freshness: { adapters: { self_parity: { state: "FRESH", last_good_date: DAY } }, not_updated: ["a@2026-10-25"] },
+  }));
+  if (!r.ok) throw new Error(r.reason);
+  expect(r.value.fig.newest_item_date).toBe(DAY);
+  expect(r.value.fig.pending_source_count).toBe(2);
+  expect(r.value.fig.detail).toContain("1 daily source not updated");
+});
