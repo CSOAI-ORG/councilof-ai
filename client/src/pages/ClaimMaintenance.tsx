@@ -426,41 +426,36 @@ node claim-capture.mjs --verify artifact.json`}</Code>
 
       <section aria-labelledby="engagements" className="mx-auto max-w-4xl px-5 py-12">
         <h2 id="engagements" className="text-2xl font-bold">Engagements</h2>
-        <p className="mt-3"><a className="underline" href="/pilots/agent-authority/membership/">Explore Evidence Membership and try the charter comparison</a></p>
+        <p className="mt-3"><a className="underline" href="/pilots/agent-authority/membership/#sample-review">See a real review and explore Evidence Membership</a></p>
         <p className="mt-3 leading-7 text-slate-700">
-          We are a RAS — receipts and evidence as a service. We run claim maintenance for organisations that have to keep their public claims defensible: AI labs,
-          regulated firms, procurement teams and standards bodies. Three sizes, one rule.
+          Keep the claims your team relies on connected to their sources, review dates and corrections.
+          Start with a bounded review or request an annual scope for recurring work.
         </p>
         <ul className="mt-5 space-y-3 text-slate-700">
           <li>
-            <strong>Pilot</strong> — ten claims, one full cycle: capture, frozen baseline, one re-read, one signed pack
-            and one adjudication. The cheapest way to see the record before committing to a cadence.
+            <strong>One review and a recheck.</strong> Up to ten claims for one workflow, a dated baseline,
+            source references, a report of the findings and one recheck on the agreed date.
           </li>
           <li>
-            <strong>Standard</strong> — thirty claims, re-read every month, a signed pack per cycle, and an adjudication
-            note for every claim that changed.
-          </li>
-          <li>
-            <strong>Assurance</strong> — one hundred claims, monthly re-read, a 48-hour change notice, and a quarterly
-            standards pack suitable for a SAFE or RFC contribution that a human owns.
+            <strong>Annual evidence membership.</strong> Agree the claim limit, sources, check schedule,
+            human review capacity, reports, annual fees and renewal terms in writing.
           </li>
         </ul>
         <h3 className="mt-10 text-xl font-semibold">The human step is part of the product</h3>
         <p className="mt-3 leading-7 text-slate-700">
-          Machines fetch, hash, diff, sign and package. A named human adjudicates every material change, approves every
-          correction and releases every pack. No automated path may publish a claim about a third party. That is why a
-          standards contribution stays a human act: the service produces the evidence a person needs to make it
-          defensibly, and never makes the act for them.
+          The scope identifies the person responsible for review and what they will check. A report records
+          changed or ageing evidence, the review and any open questions. Where no review is recorded,
+          the report keeps that status visible. The recipient decides what action to take.
         </p>
         <p className="mt-4 leading-7 text-slate-700">
-          Scope, cadence and price are agreed in writing per engagement; nothing here is a public price list. To discuss
-          one, write to <a className="underline" href="mailto:contact@csoai.org?subject=Claim%20maintenance%20engagement">contact@csoai.org</a>{" "}
-          with the claims you want followed and the source you would accept as authoritative.
+          <a className="underline" href="/pilots/agent-authority/membership/#prepare-request">Prepare your request</a>{" "}
+          with the decision, claims, public sources and preferred date. The written quote confirms the scope,
+          total fee, tax treatment, delivery and review arrangements before you order.
         </p>
         <p className="mt-4 leading-7 text-slate-700">
-          Agents do not need an engagement. Every artefact is purchasable per request over{" "}
-          <a className="underline" href="/api/x402">x402</a> — issuance, assembly and cadence — and verification of every
-          artefact stays free forever. Payment never creates a measured board cell and never buys a grade.
+          For machine requests, inspect the existing products and previews in the{" "}
+          <a className="underline" href="/services/">x402 catalogue</a>. Each paid endpoint supplies its own
+          quote and delivery terms. Verification of published records stays free.
         </p>
       </section>
 
