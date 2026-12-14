@@ -1,5 +1,12 @@
 # Changes
 
+## 0.2.1
+
+- Package the merged buyer-response corrections: empty, pending, malformed or conflicting completion claims remain DELIVERY_UNKNOWN, with the original authorization retained for reconciliation.
+- An explicitly failed or pending settlement cannot be labelled successful delivery. A positive HTTP acknowledgement remains transport evidence only.
+- Keep receipt signature presence separate from cryptographic verification, delivered artifact bytes and recipient acceptance. No automatic paid retry is introduced.
+- Preserve the existing offline measurement/comparison APIs and retained examples. This release changes no wallet, payment policy, cap or live endpoint.
+
 ## 0.2.0
 
 - Add the offline `measurement-profile` entry and `csoai-x402-observe` command for declared unpaid HTTP populations.
