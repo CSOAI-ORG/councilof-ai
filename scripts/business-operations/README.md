@@ -19,7 +19,22 @@ Missing observations remain null. Failed source requests retain a dated last-goo
 hash, explicitly separate from the failed current attempt. Revenue uses the endpoint's
 non-listed-wallet, nonzero aggregates and exact six-decimal USDC unit. A wallet absent
 from the configured self-wallet list is not proof of an independent organic customer.
-Repeat payers, ARR, retention and margin remain unmeasured. Snapshots retain at most 1,440 observations;
+The explicit `repeat_nonlisted_payer_wallets_all_time` and
+`repeat_nonlisted_payer_wallets_30d` fields consume the canonical endpoint's
+`one_number.repeat_nonself_payers` metric. They require the revenue schema, a measured
+payer metric, nonnegative integer counts, a stated definition, zero unreadable
+records and an explicit `records_truncated: false`. Missing legacy coverage,
+truncation, unreadable records, malformed counts or contradictory totals leave both
+repeat counts null and report reasons. The observer does not recalculate wallet
+repeats from totals or individual records. The producer requires different recorded
+transaction IDs, and the 30-day count requires both settlements in that window.
+
+Qualified values are source-reported counts for the readable, nontruncated recorded
+population. Missing transaction IDs or times can undercount actual repeats; a
+measured zero is not evidence that no repeat users exist. Wallet repeats do not
+establish repeat customers or independently verified chain activity. The legacy
+ambiguous `repeat_payers` field, ARR, retention and margin remain unmeasured.
+Snapshots retain at most 1,440 observations;
 raw responses keep only the latest attempt and are capped at 4 MiB per endpoint.
 
 ## Run and validate

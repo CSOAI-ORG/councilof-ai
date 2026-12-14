@@ -113,11 +113,66 @@ def nonnegative_int(value):
     return value if type(value) is int and value >= 0 else None
 
 
+def repeat_wallet_metrics(observation, data, one):
+    """Consume the canonical repeat metric; never infer it from settlement totals."""
+    repeat = one.get('repeat_nonself_payers')
+    repeat = repeat if isinstance(repeat, dict) else {}
+    all_time = nonnegative_int(repeat.get('all_time'))
+    recent = nonnegative_int(repeat.get('last_30d'))
+    reasons = []
+    if observation.get('status') != 'OBSERVED':
+        reasons.append('SOURCE_UNAVAILABLE')
+    if data.get('schema') != 'csoai.revenue/0.1':
+        reasons.append('REVENUE_SCHEMA_UNSUPPORTED')
+    if data.get('error'):
+        reasons.append('REVENUE_SOURCE_ERROR')
+    if one.get('id') != 'distinct_nonself_payers' or one.get('status') != 'MEASURED':
+        reasons.append('PAYER_METRIC_UNQUALIFIED')
+    if type(one.get('records_truncated')) is not bool:
+        reasons.append('RECORD_COVERAGE_UNKNOWN')
+    elif one['records_truncated']:
+        reasons.append('RECORDS_TRUNCATED')
+    unreadable = nonnegative_int(one.get('records_unreadable'))
+    if unreadable is None:
+        reasons.append('RECORD_READABILITY_UNKNOWN')
+    elif unreadable:
+        reasons.append('RECORDS_UNREADABLE')
+    if not isinstance(repeat.get('definition'), str) or not repeat['definition'].strip():
+        reasons.append('REPEAT_DEFINITION_MISSING')
+    if all_time is None or recent is None:
+        reasons.append('REPEAT_COUNTS_INVALID_OR_MISSING')
+    totals = [nonnegative_int(one.get(key)) for key in ('all_time', 'last_30d', 'settlements')]
+    if any(value is None for value in totals):
+        reasons.append('PAYER_COUNTS_INVALID_OR_MISSING')
+    elif all_time is not None and recent is not None:
+        if (recent > all_time or all_time > totals[0] or recent > totals[1]
+                or totals[1] > totals[0] or totals[0] > totals[2]
+                or totals[0] + all_time > totals[2]):
+            reasons.append('REPEAT_COUNTS_INCONSISTENT')
+    return {
+        'repeat_nonlisted_payer_wallets_all_time': all_time if not reasons else None,
+        'repeat_nonlisted_payer_wallets_30d': recent if not reasons else None,
+        'repeat_wallets_status': 'SOURCE_REPORTED' if not reasons else 'UNMEASURED',
+        'repeat_wallets_reasons': reasons,
+        'repeat_wallets_definition': repeat.get('definition') if not reasons else None,
+        'repeat_wallets_note': (
+            'Source-reported wallets with at least two different recorded transaction IDs; '
+            'the 30-day count requires both settlements within that window. '
+            'Counts cover the readable, nontruncated recorded population only. '
+            'Missing transaction IDs or times can undercount actual repeats; '
+            'zero does not prove the absence of repeat users. Wallet control, customer '
+            'retention and on-chain amounts are not independently verified.'),
+    }
+
+
 def revenue_metrics(observation):
+    observation = observation if isinstance(observation, dict) else {}
     data = observation.get('data') if observation.get('status') == 'OBSERVED' else None
     data = data if isinstance(data, dict) else {}
-    one = data.get('one_number') or {}
-    settled = data.get('settled_usdc') or {}
+    one = data.get('one_number')
+    one = one if isinstance(one, dict) else {}
+    settled = data.get('settled_usdc')
+    settled = settled if isinstance(settled, dict) else {}
     measured = one.get('status') == 'MEASURED'
     amount = nonnegative_int(settled.get('count')) if settled.get('status') == 'MEASURED' and settled.get('excludes_self') is True and settled.get('unit') == 'USDC atomic (6dp) on Base' else None
     distinct = nonnegative_int(one.get('last_30d')) if measured else None
@@ -130,11 +185,13 @@ def revenue_metrics(observation):
         'self_settlements_excluded': one.get('self_settlements'),
         'zero_value_settlements_excluded': one.get('zero_value_settlements'),
         'records_unreadable': one.get('records_unreadable'),
+        'records_truncated': one.get('records_truncated') if type(one.get('records_truncated')) is bool else None,
         'five_nonlisted_wallets_30d_observed': distinct >= 5 if distinct is not None else None,
         'organic_customer_independence': 'UNVERIFIED' if distinct is not None else None,
         'organic_customer_note': 'A wallet absent from the configured self-wallet list is not proof that its controller is independent, organic, or a customer.',
         'repeat_payers': None,
-        'repeat_payers_note': 'Aggregate totals cannot prove which wallet repeated.',
+        'repeat_payers_note': 'Legacy ambiguous field remains unmeasured. Explicit source-reported wallet repeats are separate and do not establish repeat customers.',
+        **repeat_wallet_metrics(observation, data, one),
         'arr': None, 'gross_margin': None, 'customer_retention': None,
         'source': ENDPOINTS['revenue'],
         'basis': 'Reported settlement aggregates; nonlisted means absent from the configured self-wallet list. This observer does not independently verify the chain or wallet control.',
@@ -179,6 +236,9 @@ def run(state, config, mill=False, force_sources=False):
         alerts.append({'id': 'revenue:unmeasured', 'kind': 'measurement'})
     if revenue.get('records_unreadable'):
         alerts.append({'id': 'revenue:unreadable-records', 'kind': 'measurement'})
+    if revenue['repeat_wallets_status'] != 'SOURCE_REPORTED':
+        alerts.append({'id': 'revenue:repeat-wallets-unmeasured', 'kind': 'measurement',
+                       'detail': ', '.join(revenue['repeat_wallets_reasons'])})
     pipeline = None
     if mill:
         pipeline = {'private_intake_token_provisioned': Path('/workspace/lanes/.secrets/runpod-intake-hf-token').is_file(), 'scheduler_running': False, 'last_upload': None}
@@ -278,6 +338,10 @@ def run(state, config, mill=False, force_sources=False):
              'Status: ' + snapshot['status'], '',
              'Settled USDC: ' + str(revenue['settled_usdc']),
              'Distinct non-listed payer wallets, 30 days: ' + str(revenue['distinct_nonlisted_payer_wallets_30d']),
+             'Reported repeat non-listed payer wallets, all recorded time: ' + str(revenue['repeat_nonlisted_payer_wallets_all_time']),
+             'Reported repeat non-listed payer wallets, 30 days: ' + str(revenue['repeat_nonlisted_payer_wallets_30d']),
+             'Repeat wallet measurement: ' + revenue['repeat_wallets_status'],
+             'Repeat wallet scope: ' + revenue['repeat_wallets_note'],
              'Organic customer independence: ' + str(revenue['organic_customer_independence']),
              'Repeat buyers, ARR, retention and gross margin: unmeasured.', '',
              '## Requires attention', '']

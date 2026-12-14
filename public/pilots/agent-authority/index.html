@@ -27,14 +27,14 @@
       <div class="buttons"><a class="btn primary" href="#released-example">Run the released example</a><a class="btn outline" href="#pilot-plan">Scope a buyer pilot</a></div>
     </div><aside class="receipt-panel" aria-label="Current evidence at a glance">
       <p class="receipt-label">Inspect the basis · outside x402 sources checked 8 December 2026</p><h2>A short path from claim to proof.</h2>
-      <div class="receipt-row"><strong>Released</strong><p>x402 0.2.0, retained inputs and a repeatable comparison.</p><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0">Open the release and checksum</a></div>
+      <div class="receipt-row"><strong>Released</strong><p>x402 0.2.1, retained inputs and a repeatable comparison.</p><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.1">Open the release and checksum</a></div>
       <div class="receipt-row"><strong>Reused outside Council</strong><p>Every Eval Ever accepted evaluation records. Two reviewers independently implemented the x402 checks. A third reran Council’s published checkers.</p><a href="#outside-evidence">Read the outside receipts</a></div>
       <div class="receipt-row"><strong>Next to establish</strong><p>A buyer’s own receiver, authorised decision, acknowledged correction and paid repeat use.</p></div>
     </aside></div></section>
     <nav class="wrap section-nav" aria-label="Evidence pilot sections"><a href="#released-example">Released example</a><a href="#outside-evidence">Outside reuse</a><a href="#change-rehearsal">Change rehearsal</a><a href="#pilot-plan">Buyer test</a><a href="#earlier-results">Earlier measurements</a></nav>
 
     <section class="sec wrap" id="released-example" aria-labelledby="released-h">
-      <p class="section-kicker">Available now · x402 0.2.0</p><h2 id="released-h">Compare an offer before relying on it again.</h2>
+      <p class="section-kicker">Available now · x402 0.2.1</p><h2 id="released-h">Compare an offer before relying on it again.</h2>
       <p class="lede">An agent may see a different payment offer the next time it calls the same resource. The released comparator reads two saved HTTP responses and identifies unchanged terms, changed terms or evidence that needs review.</p>
       <div class="proof-list">
         <article><h3>Exact input</h3><p>Keep the request URL, observation time, HTTP status, payment header and response body. The comparison covers scheme, network, asset, payee, atomic amount and timeout in advertised option order.</p></article>
@@ -42,11 +42,12 @@
         <article><h3>Reproducible example</h3><p>Six retained responses from three Council routes, captured in a Council-operated OpenShift job on 5 December. Three observed pairs and five labelled variations can be replayed locally.</p></article>
       </div>
       <p><strong>Run with Node.js 22 or later:</strong></p>
-      <pre class="light-code" tabindex="0" aria-label="Install and replay the released example"><code>npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.0/csoai-x402-0.2.0.tgz
+      <pre class="light-code" tabindex="0" aria-label="Install and replay the released example"><code>npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.1/csoai-x402-0.2.1.tgz
 node node_modules/@csoai/x402/examples/hosted-20261205/replay.mjs
 node node_modules/@csoai/x402/examples/measurement-draft2/replay-retained.mjs</code></pre>
-      <div class="source-links"><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0">Release and archive checksum</a><a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.2.0/packages/x402/examples/hosted-20261205">Inputs, controls and expected output</a><a href="https://github.com/CSOAI-ORG/councilof-ai/blob/x402-v0.2.0/packages/x402/README.md">API and input format</a></div>
-      <p>Version 0.2.0 also separates reachability, required challenge fields and header/body provenance across a declared population. Missing captures stay unmeasured. A readable header does not prove request binding, successful payment or delivery. <a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.2.0/packages/x402/examples/measurement-draft2">Inspect the additional measurement example</a>.</p>
+      <div class="source-links"><a href="https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.1">Release and archive checksum</a><a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.2.1/packages/x402/examples/hosted-20261205">Inputs, controls and expected output</a><a href="https://github.com/CSOAI-ORG/councilof-ai/blob/x402-v0.2.1/packages/x402/README.md">API and input format</a></div>
+      <p>Version 0.2.1 preserves the 0.2.0 measurement method and the retained comparison outputs. It repairs package delivery so the installed examples include their support files and reject invalid inputs correctly.</p>
+      <p>The measurement method separates reachability, required challenge fields and header/body provenance across a declared population. Missing captures stay unmeasured. A readable header does not prove request binding, successful payment or delivery. <a href="https://github.com/CSOAI-ORG/councilof-ai/tree/x402-v0.2.1/packages/x402/examples/measurement-draft2">Inspect the additional measurement example</a>.</p>
       <p class="digest">Release archive: 36,079 bytes · SHA-256 <code>3617a7e745f8efabe9d899c3dfbc3acb881e0bc3ab34ce4d04ace2eb635eae2c</code>.</p>
       <p class="digest">Expected original comparison output: 4,996 bytes · SHA-256 <code>99e77fcec1888115b511d704e60a25fd74b82e095edb37731a249aa616a3dadf</code>.</p>
       <div class="boundary"><p><strong>What this proves:</strong> the stated comparison can be repeated from the retained bytes. The hosted acquisition and local replay were operated by Council.</p><p>Payment, settlement, delivery, optional extensions, current human authority and outside customer acceptance require their own evidence. The GitHub archive is available; npm registry publication remains pending as of 6 December. No payment is needed to replay the example.</p></div>

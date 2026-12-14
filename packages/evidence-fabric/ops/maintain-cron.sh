@@ -13,10 +13,18 @@ FAB=/workspace/staging/maintain-fabric   # canon master's copy of packages/evide
 TODAY=$(date -u +%F)
 say() { echo "$(date -u +%FT%TZ) $*" >> $LOG; }
 free=$(df -Pm $HOME | awk 'NR==2{print $4}'); [ "${free:-0}" -gt 2048 ] || { say "SKIPPED oracle free=${free}M < 2048M"; exit 0; }
+RUN_STATUS=0
 OUT=$($POD "set -e; M=/workspace/staging/mirror/councilof-ai.git; rm -rf $FAB; mkdir -p $FAB; git -C \$M archive master packages/evidence-fabric scripts/census | tar -x -C $FAB; \
-  /root/venv/bin/python3 $FAB/packages/evidence-fabric/maintain.py run $ROOT --today $TODAY --census-dir $FAB/scripts/census") || { say "FAILED pod re-read"; exit 1; }
+  /root/venv/bin/python3 $FAB/packages/evidence-fabric/maintain.py run $ROOT --today $TODAY --census-dir $FAB/scripts/census") || RUN_STATUS=$?
+# Read retained local checkpoints even when run failed. This never retries signing or uploads.
+if PENDING=$($POD "/root/venv/bin/python3 $FAB/packages/evidence-fabric/maintain.py pending $ROOT --today $TODAY --summary"); then
+  say "PENDING $PENDING"
+else
+  say "FAILED pending inventory; inspect retained maintenance output before retrying"
+fi
+[ "$RUN_STATUS" -eq 0 ] || { say "FAILED pod re-read exit=$RUN_STATUS; pending inventory attempted"; exit 1; }
 DIRS=$(echo "$OUT" | python3 -c 'import json,sys; print(" ".join(r["out"] for r in json.load(sys.stdin) if r.get("out")))')
-[ -n "$DIRS" ] || { say "NOTHING due $TODAY"; exit 0; }
+[ -n "$DIRS" ] || { say "NO_NEW_LOCAL_BATCH $TODAY states=$(echo "$OUT" | python3 -c 'import collections,json,sys; print(dict(collections.Counter(r.get("state", "UNKNOWN") for r in json.load(sys.stdin))))')"; exit 0; }
 for d in $DIRS; do
   W=$HOME/lanes/evidence-fabric/maint/${d//\//_}; mkdir -p $W
   $POD "cat $ROOT/$d/batch.json" > $W/batch.json || { say "FAILED fetch $d"; continue; }

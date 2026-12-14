@@ -2,14 +2,16 @@
 
 ## Install the GitHub release
 
-Install the checked 0.2.0 archive into a consumer project.
+Install the checked 0.2.1 archive into a consumer project.
 
 ```sh
-npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.0/csoai-x402-0.2.0.tgz
-npx csoai-x402-compare before.json after.json
+npm install https://github.com/CSOAI-ORG/councilof-ai/releases/download/x402-v0.2.1/csoai-x402-0.2.1.tgz
+npx --no-install csoai-x402-compare before.json after.json
 ```
 
-The [release page](https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.0) provides the archive and SHA-256 checksum. Registry publication is pending as of 6 December 2026. The npm workflow passed validation and then returned `ENEEDAUTH` because publisher authentication was unavailable. The GitHub archive supports installation now. [Recorded npm attempt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/47592393674)
+`csoai-x402-compare` is the command installed by the archive above, not a separate npm package. `@csoai/x402` is not published on npm yet, so `--no-install` stops `npx` from looking it up in the registry.
+
+The [release page](https://github.com/CSOAI-ORG/councilof-ai/releases/tag/x402-v0.2.1) provides the archive and SHA-256 checksum. Registry publication remains unconfirmed as of 14 December 2026. The npm workflow passed validation and then returned `ENEEDAUTH` because publisher authentication was unavailable. The GitHub archive supports installation now. [Recorded npm attempt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/47592393674)
 
 To reproduce the six retained public responses and five labelled controls with Node 22 or later, run the included example from the installed consumer.
 
@@ -96,6 +98,6 @@ Pass the exact request URL, integer HTTP status, raw Base64 `PAYMENT-REQUIRED` h
 The HTTP transport carries the challenge in the header. A body can contain useful human-readable text or additional properties. This comparison examines decoded core fields. It does not check optional metadata, extensions, signatures, settlement, delivery, service uptime over time, or permission to pay. [x402 v2 specification](https://github.com/x402-foundation/x402/blob/ab40a491a32de8378f86017e680190c52ebb6bfb/specs/x402-specification-v2.md) · [HTTP transport](https://github.com/x402-foundation/x402/blob/ab40a491a32de8378f86017e680190c52ebb6bfb/specs/transports-v2/http.md)
 
 
-## Buyer-response authenticity boundary — 10 December 2026 candidate
+## Buyer-response authenticity boundary — included in 0.2.1
 
-The transport response observer `src/receipt-observation.mjs` is deliberately pure and is covered by eight additional negative controls. A response that merely carries `sig_ed25519`, `settlement_state:SETTLED` or an HTTP 200 is **not a verified issuer receipt or settled transfer**. Only a real verifier and recipient witness could establish those facts. A recognised positive HTTP 200 preserves the existing `BOUGHT` transport-success label for compatibility, while `receipt_signed:false` and explicit verification fields prevent a false cryptographic claim. Empty/malformed/error/pending HTTP 200 now stays `DELIVERY_UNKNOWN`, with daily spending exposure counted separately. This PR changes no policy caps, keys, wallets, funds or public payment endpoint. No live payment was made in the tests. Reviewer should verify backward compatibility of any consumer of `receipt_signed` and `BOUGHT` before protected merge.
+The transport response observer `src/receipt-observation.mjs` is deliberately pure and is covered by eight additional negative controls. A response that merely carries `sig_ed25519`, `settlement_state:SETTLED` or an HTTP 200 is **not a verified issuer receipt or settled transfer**. Only a real verifier and recipient witness could establish those facts. A recognised positive HTTP 200 preserves the existing `BOUGHT` transport-success label for compatibility, while `receipt_signed:false` and explicit verification fields prevent a false cryptographic claim. Empty/malformed/error/pending HTTP 200 now stays `DELIVERY_UNKNOWN`, with daily spending exposure counted separately. The 0.2.1 archive packages these merged corrections without changing policy caps, keys, wallets, funds or public payment endpoints. No live payment was made in the release checks. Consumers of `receipt_signed` and the legacy `BOUGHT` label must preserve the verification limits described above.

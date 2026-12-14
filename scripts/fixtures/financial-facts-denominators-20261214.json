@@ -1,0 +1,224 @@
+{
+ "scope": "Offline denominator regression fixture; rubric states retained from an unpublished public-source capture. It is not a signed measurement or a new board row.",
+ "source_capture_sha256": "b3d04b114f357f4f9b774db4316b6044cb13f503a3ca7d6bcf31eb4d5bd556ff",
+ "captured_at": "2026-12-14T02:07:35Z",
+ "axes": [
+  {
+   "axis": "provenance-controls",
+   "input_n": 6,
+   "status": "MEASURED",
+   "source_field": "control_facts.status",
+   "observed_states": [
+    "MEASURED",
+    "MEASURED",
+    "MEASURED",
+    "MEASURED",
+    "MEASURED",
+    "MEASURED"
+   ],
+   "tally": {
+    "MEASURED": 6
+   },
+   "expected_graded_attempted_missing": [
+    6,
+    6,
+    0
+   ]
+  },
+  {
+   "axis": "reserve-attestation",
+   "input_n": 16,
+   "status": "MEASURED",
+   "source_field": "reserve.third_party_attestation_language",
+   "observed_states": [
+    "PASS",
+    "PASS",
+    "FAIL",
+    "FAIL",
+    "UNCHECKABLE",
+    "FAIL",
+    "FAIL",
+    "UNCHECKABLE",
+    "PASS",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE"
+   ],
+   "tally": {
+    "PASS": 3,
+    "FAIL": 4,
+    "UNCHECKABLE": 9
+   },
+   "expected_graded_attempted_missing": [
+    7,
+    16,
+    9
+   ]
+  },
+  {
+   "axis": "regulatory-framework",
+   "input_n": 16,
+   "status": "MEASURED",
+   "source_field": "regulatory.regime_declared_and_confirmable",
+   "observed_states": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "UNCHECKABLE",
+    "FAIL",
+    "FAIL",
+    "UNCHECKABLE",
+    "FAIL",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE"
+   ],
+   "tally": {
+    "PASS": 4,
+    "FAIL": 3,
+    "UNCHECKABLE": 9
+   },
+   "expected_graded_attempted_missing": [
+    7,
+    16,
+    9
+   ]
+  },
+  {
+   "axis": "distribution-integrity",
+   "input_n": 16,
+   "status": "MEASURED",
+   "source_field": "distribution.classified_distributed_on_reader",
+   "observed_states": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "tally": {
+    "PASS": 16
+   },
+   "expected_graded_attempted_missing": [
+    16,
+    16,
+    0
+   ]
+  },
+  {
+   "axis": "custody-disclosure",
+   "input_n": 16,
+   "status": "MEASURED",
+   "source_field": "custody.custodian_named_confirmable",
+   "observed_states": [
+    "PASS",
+    "FAIL",
+    "FAIL",
+    "FAIL",
+    "UNCHECKABLE",
+    "FAIL",
+    "FAIL",
+    "UNCHECKABLE",
+    "FAIL",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE",
+    "UNCHECKABLE"
+   ],
+   "tally": {
+    "PASS": 1,
+    "FAIL": 6,
+    "UNCHECKABLE": 9
+   },
+   "expected_graded_attempted_missing": [
+    7,
+    16,
+    9
+   ]
+  },
+  {
+   "axis": "ai-adoption-components",
+   "input_n": 2,
+   "status": "MEASURED",
+   "source_field": "status",
+   "observed_states": [
+    "MEASURED",
+    "MEASURED"
+   ],
+   "tally": {
+    "MEASURED": 2
+   },
+   "expected_graded_attempted_missing": [
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "axis": "labour-components",
+   "input_n": 2,
+   "status": "MEASURED",
+   "source_field": "status",
+   "observed_states": [
+    "MEASURED",
+    "MEASURED"
+   ],
+   "tally": {
+    "MEASURED": 2
+   },
+   "expected_graded_attempted_missing": [
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "axis": "humanoid-labour-index",
+   "input_n": 8,
+   "status": "MEASURED",
+   "source_field": "three_state",
+   "observed_states": [
+    "FAIL",
+    "FAIL",
+    "FAIL",
+    "FAIL",
+    "FAIL",
+    "FAIL",
+    "UNCHECKABLE",
+    "FAIL"
+   ],
+   "tally": {
+    "FAIL": 7,
+    "UNCHECKABLE": 1
+   },
+   "expected_graded_attempted_missing": [
+    7,
+    8,
+    1
+   ]
+  }
+ ]
+}

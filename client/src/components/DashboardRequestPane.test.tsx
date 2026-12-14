@@ -125,7 +125,7 @@ describe("request-attestation dashboard pane", () => {
     expect(html).toContain("How the free rail works");
     expect(html).toContain("Verify is free forever");
     expect(html).toContain("A grade is never sold");
-    expect(html).toContain("no SaaS tiers");
+    expect(html).toContain("prices appear in each x402 quote");
     expect(html).toContain("payment never creates a MEASURED cell");
     expect(html).toContain("UNMEASURED");
     expect(html).toContain("Choose the outcome you need");
