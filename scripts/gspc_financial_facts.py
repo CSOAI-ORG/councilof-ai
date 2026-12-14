@@ -577,18 +577,31 @@ def eurostat_latest(payload: Any, selector: dict[str, str] | None = None) -> tup
 # ── assemble ──────────────────────────────────────────────────────────────────
 
 def axis_envelope(axis: str, n: int, status: str, as_of: str, measured: list[Any], extra: dict[str, Any]) -> dict[str, Any]:
-    # DONE WHEN A fix (2026-10-07): every count carries its denominator.
-    # n here is GRADED (cells with a value); attempted counts UNREACHABLE too.
-    n_graded = n
-    n_attempted = extra.get("n_attempted") or len(measured)
+    # Counts come from the existing rubric outcomes, not the size of the roster.
+    # A FAIL is an observed outcome; UNCHECKABLE / UNREACHABLE are missing outcomes.
+    n_attempted = extra.get("n_attempted", len(measured))
+    tally = extra.get("tally")
+    if tally is not None:
+        if not isinstance(tally, dict) or any(type(v) is not int or v < 0 for v in tally.values()):
+            raise ValueError("Invalid financial rubric tally")
+        n_graded = sum(tally.get(state, 0) for state in ("PASS", "FAIL", "MEASURED"))
+    else:
+        n_graded = n
+    if (type(n_attempted) is not int or type(n_graded) is not int
+            or not 0 <= n_graded <= n_attempted
+            or (tally is not None and sum(tally.values()) > n_attempted)):
+        raise ValueError("Financial rubric counts exceed attempted rows")
+    if status == "MEASURED" and n_graded == 0:
+        status = "UNMEASURED"
     body = {
         "schema": "csoai.financial-measure-run/0.4",
         "axis": axis,
         "as_of": as_of,
-        "n": n,
-        "n_semantics": "n = n_graded (cells with a value). n_attempted includes UNREACHABLE, recorded never counted.",
+        "n": n_graded,
+        "n_semantics": "n = n_graded (PASS, FAIL or MEASURED outcomes). n_attempted includes missing outcomes; n_missing counts UNCHECKABLE, UNREACHABLE or otherwise ungraded rows.",
         "n_graded": n_graded,
         "n_attempted": n_attempted,
+        "n_missing": n_attempted - n_graded,
         "n_unit": extra.pop("n_unit", "issuer accounts (not bank items)"),
         "status": status,
         "risk_verdict": "UNMEASURED",

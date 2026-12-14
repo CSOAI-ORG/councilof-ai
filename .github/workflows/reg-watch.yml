@@ -124,7 +124,9 @@ jobs:
         with:
           node-version: "20"
       - name: Regulatory corpus watch selftest (offline)
-        run: node --test scripts/reg-watch-coverage.node-test.mjs scripts/reg-watch-impact.node-test.mjs
+        run: |
+          node --test scripts/reg-watch-coverage.node-test.mjs scripts/reg-watch-impact.node-test.mjs
+          python3 -m unittest discover -s scripts/mechanism -p test_github_capture_read.py
       - name: Run the detector
         id: watch
         run: |
@@ -156,6 +158,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
       - name: Capture frozen sources and replay affected dependencies
+        env:
+          GH_TOKEN: ${{ github.token }} # public GitHub ref reads use the existing reader allowance
         run: |
           set -euo pipefail
           bytes="$RUNNER_TEMP/frozen-official-bytes"

@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { isAllowedAnnualGuidePrice } from "./annual-membership-guide-policy.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SELFTEST = process.argv.includes("--selftest");
@@ -186,7 +187,7 @@ const RULES = [
   },
   {
     id: "pricing_leak",
-    // HO.2 (ruled): no pricing on any public surface — verification is free forever, a grade is
+    // HO.2: unapproved pricing stays blocked — verification is free forever, a grade is
     // never sold. Two priced strings ($0.005/card on /start, $45–150/hr on /about) shipped live
     // and were caught only by the manual qa-sweep 2026-08-19. This makes it a hard build-fail:
     // a currency amount bound to a per-unit or subscription cadence is OUR pricing (distinct from
@@ -194,7 +195,7 @@ const RULES = [
     pattern: /(?:£|\$|€)\s?\d[\d,.]*\s?(?:[-–]\s?(?:£|\$|€)?\s?\d[\d,.]*)?(?:\/|\bper\s)(?:mo\b|month|year|yr\b|card|hr\b|hour|seat|user|assessment|report|query|call|run)/i,
     // A page may DISCLOSE the no-pricing rule ("we never charge £/$ per anything") near the hit.
     nearAllow: /free\s+forever|never\s+(?:sold|charge|priced)|no\s+pricing|not\s+for\s+sale|a\s+grade\s+is\s+never/i,
-    why: 'HO.2: no pricing on public surfaces — verification is free forever, a grade is never sold. Remove the amount.',
+    why: 'HO.2: unapproved public pricing — verification is free forever, a grade is never sold. Only the exact annual guide scope in the shared policy is permitted.',
     allowOn: /^\/corrections\/index\.html$/, // CORRECTIONS_LEDGER_PAGE (inlined: RULES is evaluated standalone)
   },
   {
@@ -1151,6 +1152,24 @@ if (SELFTEST) {
     // The ledger exemption is per rule, not per page: an escaped codename there still fails.
     if (!caught("/corrections/index.html", "<li>&#83;OVOS</li>", "internal_codenames")) { console.error("✖ selftest: corrections ledger escaped codename now passes"); bad++; }
   }
+  // The user-directed annual guide publication permits two complete, conditional
+  // offers, not arbitrary prices or grades on that page. Exercise the actual scanner.
+  {
+    const rel = "/pilots/agent-authority/membership/index.html";
+    const text = visibleText(fs.readFileSync(path.join(REPO, "public", rel), "utf8"));
+    const tripsPrice = (p, t) => scanRendered(p, t).some(h => h.rule === "pricing_leak");
+    if (tripsPrice(rel, text)) { console.error("✖ selftest: exact annual guides no longer pass"); bad++; }
+    for (const [p, t] of [
+      ["/pricing/index.html", text],
+      [rel, text.replace("£7,500", "£8,000")],
+      [rel, text.replaceAll("Eligibility, taxes, source access and reviewer capacity are confirmed before an annual invoice.", "")],
+      [rel, text + " Other service £49/month."],
+      [rel, text + " Result price £7,500 per year."],
+    ]) if (!tripsPrice(p, t)) { console.error("✖ selftest: annual guide exception leaked to an unapproved price or scope"); bad++; }
+    for (const [claim, rule] of [["Buy a grade", "rank_for_sale"], ["CSOAI Certified", "certify_claim"]]) {
+      if (!scanRendered(rel, text + " " + claim).some(h => h.rule === rule)) { console.error(`✖ selftest: annual page no longer catches ${rule}`); bad++; }
+    }
+  }
   if (bad) { console.error(`\u2716 brand-gate selftest FAILED (${bad})`); process.exit(1); }
   const mustAllowCount = Object.values(MUST_ALLOW_TEXT).reduce((n, a) => n + a.length, 0);
   const mustCatchTextCount = Object.values(MUST_CATCH_TEXT).reduce((n, a) => n + a.length, 0);
@@ -1185,6 +1204,7 @@ function scanRendered(rel, text) {
     let m;
     while ((m = re.exec(text)) !== null) {
       const idx = m.index;
+      if (rule.id === "pricing_leak" && isAllowedAnnualGuidePrice(rel, text, m[0], idx)) continue;
       const window = text.slice(Math.max(0, idx - 90), idx + m[0].length + 90);
       if (rule.nearAllow && rule.nearAllow.test(window)) continue; // disclosure, not assertion
       const ctx = text.slice(Math.max(0, idx - 40), idx + 50).trim();

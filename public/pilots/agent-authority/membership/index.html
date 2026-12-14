@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="See how a small team can record a changed quote, hand over AI-assisted work or review an AI supplier change with the Council of AI Evidence Pilot.">
+  <meta name="description" content="Review up to ten AI claims and agree a recheck. See a real evidence-age report, prepare your scope and explore annual Council of AI evidence membership.">
   <title>Evidence Membership | Council of AI</title>
   <link rel="canonical" href="https://councilof.ai/pilots/agent-authority/membership/">
   <link rel="stylesheet" href="./membership.css">
   <script defer src="./membership.js"></script>
   <script type="module" src="./regulatory-readback.js"></script>
+  <script type="module" src="./request-form.js"></script>
 </head>
 <body>
   <header class="shell masthead"><a href="https://councilof.ai/" class="wordmark">Council of AI</a><a href="https://councilof.ai/gspc-verify/">Verify a record</a></header>
@@ -17,18 +18,109 @@
       <div class="shell hero-grid">
         <div>
           <p class="kicker">Evidence Membership</p>
-          <h1>Show customers what changed and who checked it.</h1>
-          <p class="lede">Keep a dated record when an AI-assisted quote, client deliverable or supplier claim changes. Give the people relying on it a clear answer and a way to raise a mistake.</p>
-          <div class="actions"><a class="button primary" href="#business-examples">See business examples</a><a class="button light" href="#replay">Try the charter replay</a><a class="button light" href="https://councilof.ai/contact/?arm=pilot">Discuss a pilot</a></div>
+          <h1>Keep your AI evidence up to date.</h1>
+          <p class="lede">Review the evidence behind one business decision. Start with up to ten claims and one agreed recheck. Continue with an annual membership when those claims need regular attention.</p>
+          <div class="actions"><a class="button primary" href="#sample-review">See a real review</a><a class="button light" href="#prepare-request" data-review-service="review">Prepare your review</a></div>
+          <p class="fine">Written quote before payment. Agree the sources, fee, delivery date and human review for your scope.</p>
         </div>
         <aside aria-label="Pilot workflow" class="workflow">
-          <h2>From claim to decision</h2>
-          <ol><li><strong>Capture</strong><span>Pin the exact claim and source version.</span></li>
-            <li><strong>Re-check</strong><span>Read the source again or replay its test.</span></li>
-            <li><strong>Review</strong><span>Keep, correct or hold the claim, with reasons.</span></li>
-            <li><strong>Deliver</strong><span>Send a verifiable record with its history.</span></li></ol>
+          <h2>Know what you can tell your customer.</h2>
+          <ol><li><strong>Check the claim</strong><span>Keep the source, version and date behind it.</span></li>
+            <li><strong>See what needs attention</strong><span>Identify changed, ageing or unavailable evidence.</span></li>
+            <li><strong>Record the review</strong><span>Show the finding, remaining questions and the responsible reviewer.</span></li>
+            <li><strong>Agree the next check</strong><span>Give the claim a review date and a route for corrections.</span></li></ol>
         </aside>
       </div>
+    </section>
+    <section class="shell section" id="sample-review" aria-labelledby="sample-heading">
+      <p class="kicker">Worked example · 14 December 2026</p>
+      <h2 id="sample-heading">Can we say all our checks are current?</h2>
+      <p class="description">We applied the Council's published evidence-age rule to its own board. The report was new, but some of its underlying results needed a recheck.</p>
+      <div class="sample-grid">
+        <article class="offer-note">
+          <h3>What the dated review found</h3>
+          <p>On 14 December, <strong>20 of 34 results</strong> met the report's 92-day age limit. <strong>Fourteen were overdue.</strong></p>
+          <p><strong>Eleven of those 20 were on correction holds.</strong> Only <strong>nine</strong> were both within the age limit and unheld. Those two checks alone do not establish evidence quality or safety.</p>
+          <p class="fine">One overdue result was also held, making twelve correction holds in total. Refreshing a date cannot resolve a method defect.</p>
+          <p>Eight more would exceed that limit on 19 December if the evidence stayed unchanged. A further result would expire on 24 December.</p>
+          <p class="fine">This self-review separates evidence age from correction holds. The source report, calculation and limitations are linked below.</p>
+        </article>
+        <article class="offer-note">
+          <h3>A suggested customer answer</h3>
+          <blockquote>“We have records for all 34 areas. On 14 December, 20 met our age limit, and 11 of those were on correction holds. Nine were both within the limit and unheld. We need to resolve the holds and refresh overdue evidence before describing the whole board as current.”</blockquote>
+          <p>The full example identifies what to refresh and when. Your own review would use the claims, sources and limits agreed for your business.</p>
+        </article>
+      </div>
+      <div class="resource-links"><a class="button primary" href="./evidence-review-2026-12-14.pdf">Open the one-page review (PDF)</a><a class="button light" href="https://huggingface.co/datasets/csoai/gspc-daily-reports/blob/237009bf0b610b81b9376beeb8fea080fb7a5dd4/reports/2026-12-14/daily-report-2026-12-14.md">Read the source report</a><a href="https://councilof.ai/api/gspc">See the board's latest evidence</a></div>
+      <details class="sample-source"><summary>Check the source and calculation</summary>
+        <p>This example uses the published report at revision <code>237009bf0b610b81b9376beeb8fea080fb7a5dd4</code>. Its data SHA-256 is <code>6fb33f26f1a0276fce219b6ba6c26c311e88cf4a6bc61b7bb08035c1e6ab6cff</code>.</p>
+        <p><a href="https://huggingface.co/datasets/csoai/gspc-daily-reports/blob/237009bf0b610b81b9376beeb8fea080fb7a5dd4/reports/2026-12-14/daily-report-2026-12-14.json">Data file</a> · <a href="https://huggingface.co/datasets/csoai/gspc-daily-reports/blob/237009bf0b610b81b9376beeb8fea080fb7a5dd4/reports/2026-12-14/daily-report-2026-12-14.sig">Signed pointer</a> · <a href="https://csoai.org/.well-known/did.json">Published key</a> · <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/050fe37fdb310c2211901bf884186843ceceaad3/scripts/daily-report/generate_daily_report.py">Age calculation</a></p>
+        <p>Dates are calculated against the report's 92-day limit. The future dates assume the same rule and unchanged evidence. Correction holds are a separate condition: eleven age-current results carry holds C-2026-1120-01 or C-2026-1120-03. A verified signature establishes the signed bytes and key. It does not establish the quality of every underlying measurement.</p>
+      </details>
+    </section>
+    <section class="offer" id="review-options" aria-labelledby="options-heading">
+      <div class="shell section">
+        <p class="kicker">For small businesses, agencies and assurance teams</p>
+        <h2 id="options-heading">Choose your membership.</h2>
+        <div class="pricing-grid">
+          <article class="offer-note"><p class="kicker">Free membership</p><h3 class="guide-price">£0 <span>public evidence access</span></h3>
+            <p>Use the published records and verification tools.</p>
+            <ul><li>Read public evidence and its source references</li><li>Verify published records</li><li>Inspect methods and corrections</li><li>Challenge a published finding</li></ul>
+            <p class="fine">No commissioned human review or scheduled recheck is included. Access the public tools without a payment or membership request.</p>
+            <a class="button light" href="/gspc-verify/">Verify a public record</a>
+            <p class="fine"><a href="/corrections/">Read corrections</a> · <a href="/challenge/">Challenge a finding</a></p>
+          </article>
+          <article class="offer-note"><p class="kicker">SME annual membership</p><h3 class="guide-price">£7,500 <span>per year</span></h3>
+            <p>Annual guide scope for one business workflow.</p>
+            <ul><li>Up to ten active claims</li><li>Monthly checks of the agreed sources</li><li>Named reviewer and up to one hour of exception review per month</li><li>Baseline and quarterly evidence packs</li></ul>
+            <p class="fine">Eligibility, taxes, source access and reviewer capacity are confirmed before an annual invoice.</p>
+            <a class="button primary" href="#prepare-request" data-review-service="membership-sme">Prepare an SME order request</a>
+          </article>
+          <article class="offer-note"><p class="kicker">Enterprise annual membership</p><h3 class="guide-price">£40,000 <span>per year</span></h3>
+            <p>Annual guide scope for up to three workflows.</p>
+            <ul><li>Up to fifty active claims</li><li>Weekly checks of the agreed sources</li><li>Named lead and up to four hours of review per month</li><li>Baseline and monthly evidence packs</li><li>Receiver onboarding</li></ul>
+            <p class="fine">Eligibility, taxes, source access and reviewer capacity are confirmed before an annual invoice.</p>
+            <a class="button light" href="#prepare-request" data-review-service="membership-enterprise">Prepare an Enterprise order request</a>
+          </article>
+        </div>
+        <p class="fine">Annual figures are guide fees for the scopes shown. The written order confirms what can be delivered, the total fee, tax treatment, dates, reviewer capacity and renewal or ending terms. Preparing a request does not start a membership or authorise automatic renewal. Individual x402 calls are separate.</p>
+        <article class="offer-note one-off-review" id="one-off-review">
+          <p class="kicker">A defined first step · written quote</p>
+          <h3>One review and a recheck</h3>
+          <p>Start with one workflow and up to ten claims. Agree the sources and the first review, then compare them again on the agreed date.</p>
+          <ul><li>A dated baseline with source references</li><li>A clear summary of changes, ageing evidence and gaps</li><li>A report of the review and any points still open</li><li>One agreed recheck and a correction route</li></ul>
+          <a class="button primary" href="#prepare-request" data-review-service="review">Prepare a review request</a>
+        </article>
+      </div>
+    </section>
+    <section class="shell section" id="prepare-request" aria-labelledby="request-heading">
+      <p class="kicker">Prepare your scope</p>
+      <h2 id="request-heading">Start with the decision you need to make.</h2>
+      <p class="description">Choose a review or an annual guide scope, then describe the decision and sources. This prepares a request on your device. Send it from your email app to confirm the scope and, for annual membership, request an invoice.</p>
+      <form id="review-request" class="request-form" hidden>
+        <label for="request-service">What do you need?</label>
+        <select name="service" id="request-service"><option value="review">One review and an agreed recheck — written quote</option><option value="membership-sme">SME annual membership — £7,500 guide fee</option><option value="membership-enterprise">Enterprise annual membership — £40,000 guide fee</option></select>
+        <p id="request-plan-summary" class="offer-note fine" hidden></p>
+        <label for="request-decision">What decision or workflow should the evidence support?</label>
+        <textarea name="decision" id="request-decision" rows="2" maxlength="500" required placeholder="For example, answering a customer's question about the AI supplier we use."></textarea>
+        <label for="request-claims" id="request-claims-label">Up to ten claims and their public sources</label>
+        <p class="fine" id="claims-hint">Use one line per claim. Include a public URL where you have one. You can start with a single claim. Keep credentials and private customer details out of this request.</p>
+        <textarea name="claims" id="request-claims" rows="5" maxlength="3000" aria-describedby="claims-hint" required placeholder="The claim we rely on — https://…"></textarea>
+        <label for="request-outcome">What would make the review useful?</label>
+        <textarea name="outcome" id="request-outcome" rows="2" maxlength="700" required placeholder="For example, a dated answer we can attach to a supplier questionnaire."></textarea>
+        <label for="request-date">Preferred first delivery date <span class="fine">(optional)</span></label>
+        <input type="date" name="date" id="request-date">
+        <button type="submit" class="button primary">Prepare the request</button>
+      </form>
+      <p id="request-status" role="status" aria-live="polite" class="fine">Preparing a request does not send it or take payment. No meeting is needed to send your scope.</p>
+      <p class="fine">You can also use the <a href="/contact/?arm=evidence-review">review enquiry form</a>, <a href="/contact/?arm=evidence-membership&amp;tier=sme">SME annual order form</a> or <a href="/contact/?arm=evidence-membership&amp;tier=enterprise">Enterprise annual order form</a>.</p>
+      <section id="request-result" tabindex="-1" hidden class="offer-note" aria-labelledby="request-result-heading">
+        <h3 id="request-result-heading">Review and send your request</h3>
+        <label for="request-copy">Your full request</label>
+        <textarea id="request-copy" rows="12" readonly></textarea>
+        <div class="actions"><a id="request-email" class="button primary" hidden>Open email draft</a><button id="request-copy-button" class="button light" type="button">Copy request</button><button id="request-download" class="button light" type="button">Download request</button></div>
+      </section>
+      <noscript><p><a href="/contact/?arm=evidence-review">Request a ten-claim review</a>, <a href="/contact/?arm=evidence-membership&amp;tier=sme">request the SME annual scope</a> or <a href="/contact/?arm=evidence-membership&amp;tier=enterprise">request the Enterprise annual scope</a>. You can email the decision, claims, public sources and preferred date to contact@csoai.org.</p></noscript>
     </section>
     <section class="shell section" id="business-examples" aria-labelledby="business-heading">
       <h2 id="business-heading">A record your customer can use</h2>
@@ -101,13 +193,12 @@
         <div class="resource-links"><a href="/mechanism/frozen-live-comparison.json">Comparison file</a><a href="/mechanism/regulatory-reaction.json">Reaction file</a><a href="/interop/frozen-provision-hashes.json">Frozen manifest</a><a href="/interop/constitutional-charter-gspc-layer0-crosswalk-v1.json">Charter and GSPC crosswalk</a></div>
       </div>
     </section>
-    <section class="offer">
-      <div class="shell section offer-grid">
-        <div><p class="kicker">For small businesses, agencies and assurance teams</p><h2>Start with one decision.</h2>
-          <p class="description">Bring one workflow or release and up to ten claims to check. Agree the sources and the re-check. The evidence pack shows what changed, the reviewer’s decision and any points still open.</p>
-          <a class="button primary" href="https://councilof.ai/contact/?arm=pilot">Discuss one workflow</a></div>
-        <div class="offer-note"><h3>Continue with membership</h3><p>If the same checks recur, request an annual managed-review plan. Agree the number of claims, re-check cadence, fees and human review capacity in writing before service begins. Receive a change report and review of material changes.</p>
-          <a href="https://councilof.ai/claim-maintenance/">Read Claim Maintenance</a></div>
+    <section class="offer" aria-labelledby="agent-heading">
+      <div class="shell section">
+        <h2 id="agent-heading">Use the evidence inside your AI tools.</h2>
+        <p class="description">Read published records through the Council's existing connections. For a paid machine request, inspect the product preview, read its x402 quote and retain the response for verification.</p>
+        <div class="actions"><a class="button primary" href="/connect/">Connect your AI tools</a><a class="button light" href="/quickstart/">Follow the x402 example</a><a class="button light" href="/services/">Browse previews and paid services</a></div>
+        <p class="fine">An annual review scope is agreed separately from individual machine requests. A payment cannot change a finding. Read the <a href="/claim-maintenance/">claim-maintenance method</a>.</p>
       </div>
     </section>
   </main>
