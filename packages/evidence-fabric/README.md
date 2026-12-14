@@ -142,6 +142,53 @@ maps these handoffs to existing adapters, approval records and remaining runtime
 
 All probes send read-only GET requests, or `initialize` plus `tools/list`. They send no credentials and never call a tool. Anything that needs an account is reported as UNMEASURED, with the reason.
 
+### Inspect interrupted maintenance before retrying
+
+Use the existing maintenance tool to inspect a retained evidence root:
+
+```sh
+python3 packages/evidence-fabric/maintain.py pending /path/to/evidence-root --today YYYY-MM-DD
+```
+
+This command is read-only. It lists due checks, local checkpoint errors, interrupted
+staging directories and downstream reconciliation work. A local checkpoint is complete
+only when its parent/check/date binding, saved target copies, event identities, digest,
+byte count, event count and state counts match the canonical `event.py` validation and
+all retained probe outputs. File existence alone does not complete a check.
+
+New `run` output is assembled in a temporary sibling directory. The complete
+`maintenance_of` metadata is written before that directory is published under its
+scheduled name. A process lock prevents overlapping maintenance workers. A failed or
+interrupted attempt retains its staging output. An existing partial, malformed or
+signed output is never overwritten by an automatic reread; `run` returns a review
+state without an `out` directory for the cron's signing loop.
+This provides atomic visibility across process interruptions; it is not a claim of
+whole-directory durability after storage or power failure.
+
+For an interrupted attempt, inspect the reported checkpoint errors and retained
+staging bytes. Reconcile the parent, schedule and complete probe output before
+authorizing recovery. If a staged checkpoint is complete, preserve and reconcile that
+same output instead of silently replacing it with new observations. A change in the
+parent or target input requires a separately reviewed maintenance plan.
+
+After local completion, `pending` still reports downstream reconciliation. The existing
+`ops/maintain-cron.sh` signs only directories returned by its current `run` invocation;
+it now records a bounded `pending --summary` readback even when the reread fails, and
+logs non-producing run states instead of calling them "nothing due". It does not
+retain an artefact-bound upload receipt. `batch.signed.json`, anchor files
+and `verify.json` are reported as present but unverified. Their presence does not prove
+current signature validity, successful upload or recipient acceptance. Check the
+existing signer, verifier and private destination records for the exact batch before
+retrying any external effect. Local absence can also follow a successful external
+operation whose return was lost. This inventory does not sign, anchor, upload, send,
+or automatically repeat those operations.
+
+Focused offline regression check:
+
+```sh
+python3 -m unittest discover -s packages/evidence-fabric/tests -p test_maintain.py
+```
+
 ### W3C Agent Conformance Reporting Format v0.1 (`render/w3c_acr01.py`)
 
 Re-expresses events, GSPC board axes and signed-card states in the v0.1 per-check record of the W3C Agent Conformance and Benchmarking Community Group (text of 30 September 2026, list message [0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html); a Community Group text, not a W3C Standard). JSON key names are ours; v0.1 fixes fields and values, not a wire format.
