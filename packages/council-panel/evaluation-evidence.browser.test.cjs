@@ -28,6 +28,7 @@ const bytes = value => {
     const ready = () => page.waitForFunction(() => !document.getElementById('evaluation-review-save').disabled);
     const refused = () => page.waitForFunction(() => document.getElementById('evaluation-status').textContent !== 'Reading selected local evidence…' && document.getElementById('evaluation-review-save').disabled);
     await choose(fixture);await ready();
+    await page.getByText('Review exactly what will be saved', {exact: true}).click();
     assert.match(await page.locator('#evaluation-status').innerText(), /Unsigned local review candidate/);
     assert.match(await page.locator('#evaluation-details').innerText(), /HOLD · not established/);
     assert.match(await page.locator('#evaluation-details').innerText(), new RegExp(hash(fixture)));
