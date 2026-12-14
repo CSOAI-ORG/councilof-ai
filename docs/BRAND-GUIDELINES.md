@@ -106,7 +106,7 @@ These rules are enforced in part by the repository's gates: the brand gate, fact
 5. **"Measured" means third-party evidence.** A claim about someone else, or a "used by" or adoption claim about us, is measured only where the evidence is held by someone other than the claimant. Downloads are distribution, not adoption. A listing is not an endorsement.
 6. **Memberships and partners:** name only those with a public third-party record we can link. A pending application is not a membership.
 7. **Licences, per artifact:** site repository MIT; packages Apache-2.0; board data CC-BY-4.0. Never "everything is Apache-2.0".
-8. **Prices:** do not publish a price that is not the live price of a real delivered job or a live x402 challenge. A 402 challenge is an offer. It is not settlement, delivery or revenue.
+8. **Prices:** publish only the current price of a real service or a live x402 challenge. The [14 December annual-guide publication scope](product/annual-membership-guide-publication.md) permits the existing SME and Enterprise annual guide fees on the membership page, with the exact deliverables and pre-invoice conditions. A guide does not establish configured checkout, accepted capacity, a paid membership or automatic renewal. A 402 challenge is an offer. It is not settlement, delivery or revenue.
 
 ---
 

@@ -1,4 +1,5 @@
 import { prepareReviewRequest } from './review-request.js';
+import { annualMembershipPlan, formatAnnualGuideFee } from './membership-offers.js';
 
 const form = document.querySelector('#review-request');
 const result = document.querySelector('#request-result');
@@ -6,6 +7,18 @@ const status = document.querySelector('#request-status');
 const output = document.querySelector('#request-copy');
 const email = document.querySelector('#request-email');
 let current = null;
+
+function showSelectedScope() {
+  const plan = annualMembershipPlan(form.elements.service.value);
+  const limit = plan?.maxClaims || 10;
+  form.elements.claims.maxLength = limit === 50 ? 15000 : 3000;
+  document.querySelector('#request-claims-label').textContent = `Up to ${limit} claims and their public sources`;
+  const summary = document.querySelector('#request-plan-summary');
+  summary.hidden = !plan;
+  summary.textContent = plan
+    ? `${plan.title}: ${formatAnnualGuideFee(plan)} annual guide fee. Up to ${plan.maxClaims} active claims across ${plan.maxWorkflows} workflow${plan.maxWorkflows === 1 ? '' : 's'}, ${plan.schedule} checks. Eligibility, taxes, source access and reviewer capacity must be confirmed before an annual invoice.`
+    : '';
+}
 
 function selectDraft() {
   output.focus();
@@ -33,6 +46,7 @@ form.addEventListener('submit', event => {
 });
 
 form.addEventListener('input', () => {
+  showSelectedScope();
   current = null;
   result.hidden = true;
   email.removeAttribute('href');
@@ -73,4 +87,5 @@ for (const link of document.querySelectorAll('[data-review-service]')) {
 
 // Expose the form only after its local handlers are installed. Without JavaScript
 // the page uses its explicit email fallback and never submits the fields as a URL.
+showSelectedScope();
 form.hidden = false;

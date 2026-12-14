@@ -1,8 +1,11 @@
 /** A local request draft. Preparing it performs no network or storage operation. */
+import { annualMembershipPlan, membershipGuideLines } from './membership-offers.js';
 export const REVIEW_MAILBOX = 'contact@csoai.org';
 const SERVICES = {
   review: 'Ten-claim evidence review',
   membership: 'Annual evidence membership',
+  'membership-sme': 'SME annual evidence membership',
+  'membership-enterprise': 'Enterprise annual evidence membership',
 };
 
 function field(value, label, max, required = true) {
@@ -15,10 +18,12 @@ function field(value, label, max, required = true) {
 
 export function prepareReviewRequest(input) {
   if (!Object.hasOwn(SERVICES, input.service)) throw new Error('Please choose a review or annual membership.');
+  const plan = annualMembershipPlan(input.service);
+  const claimLimit = plan?.maxClaims || 10;
   const decision = field(input.decision, 'the decision', 500);
-  const claims = field(input.claims, 'the claims and public sources', 3000);
-  if (claims.split(/\r?\n/).filter(line => line.trim()).length > 10) {
-    throw new Error('Please list up to ten claims, one per line.');
+  const claims = field(input.claims, 'the claims and public sources', claimLimit === 50 ? 15000 : 3000);
+  if (claims.split(/\r?\n/).filter(line => line.trim()).length > claimLimit) {
+    throw new Error(`Please list up to ${claimLimit === 10 ? 'ten' : claimLimit} claims, one per line.`);
   }
   const outcome = field(input.outcome, 'a useful outcome', 700);
   const date = field(input.date, 'the preferred delivery date', 10, false);
@@ -26,15 +31,15 @@ export function prepareReviewRequest(input) {
       new Date(date).toISOString().slice(0, 10) !== date)) {
     throw new Error('Please choose a valid delivery date.');
   }
-  const subject = `${SERVICES[input.service]} — scope and quote request`;
+  const subject = `${SERVICES[input.service]} — scope and ${plan ? 'invoice' : 'quote'} request`;
   const body = [
     SERVICES[input.service], '', 'The decision or workflow', decision,
     '', 'Claims and public sources', claims,
     '', 'What would make this useful', outcome,
     '', 'Preferred first delivery', date || 'Please suggest an available date.',
-    '', input.service === 'membership'
+    '', ...(plan ? membershipGuideLines(plan) : [input.service === 'membership'
       ? 'Please propose an annual scope with the claim limit, recheck dates, reviewer capacity, reports, fees and renewal terms.'
-      : 'Please quote for up to ten claims, one baseline review and one agreed recheck, with a report, source references and open questions.',
+      : 'Please quote for up to ten claims, one baseline review and one agreed recheck, with a report, source references and open questions.']),
     'Please confirm the scope, total fee, tax treatment, delivery date and review arrangements in writing before I order.',
     'I will keep private records out of this initial request.',
   ].join('\n');

@@ -34,6 +34,28 @@ describe('a review request preserves the chosen scope before any order', () => {
     expect(() => prepareReviewRequest(request({ claims: ten + '\nEleventh claim' }))).toThrow(/up to ten/);
   });
 
+  it.each([
+    ['membership-sme', '£7,500', '10 active claims', 'monthly checks'],
+    ['membership-enterprise', '£40,000', '50 active claims', 'weekly checks'],
+  ])('carries the selected annual guide for %s without taking an amount from the caller', (service, fee, limit, schedule) => {
+    const draft = prepareReviewRequest(request({ service, amount: 1, currency: 'USD' }));
+    expect(draft.subject).toContain('scope and invoice request');
+    for (const value of [fee, limit, schedule, 'subject to confirmed capacity', 'taxes', 'renewal or ending terms']) {
+      expect(draft.body).toContain(value);
+    }
+    expect(draft.body).toContain('does not allocate a reviewer, start service, authorise a payment or activate automatic renewal');
+    expect(draft.body).not.toContain('USD');
+  });
+
+  it('preserves fifty Enterprise claims and rejects a fifty-first without truncation', () => {
+    const claims = Array.from({ length: 50 }, (_, i) => `Claim ${i + 1} — https://example.org/source/${i}`).join('\n');
+    const draft = prepareReviewRequest(request({ service: 'membership-enterprise', claims }));
+    expect(draft.copyText).toContain(claims);
+    expect(draft.mailto).toBeNull();
+    expect(() => prepareReviewRequest(request({ service: 'membership-enterprise', claims: claims + '\nClaim 51' }))).toThrow(/up to 50/);
+    expect(() => prepareReviewRequest(request({ service: 'membership-sme', claims }))).toThrow(/up to ten/);
+  });
+
   it('keeps a complete copy when Unicode and long sources cannot fit an email link', () => {
     const claims = 'Évidence 公開 — https://example.org/' + 'x'.repeat(2400);
     const draft = prepareReviewRequest(request({ claims }));

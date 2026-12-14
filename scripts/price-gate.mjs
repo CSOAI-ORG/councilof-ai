@@ -28,6 +28,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ANNUAL_MEMBERSHIP_GUIDE_PAGE, guideVisibleText, isAllowedAnnualGuidePrice } from "./annual-membership-guide-policy.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2).filter((a) => a !== "--report");
@@ -56,7 +57,7 @@ const DIST = path.resolve(REPO, (args[0] && !args[0].startsWith("--")) ? args[0]
 // but this pattern stopped at the number, so naming the currency after it was enough to pass.
 // Five invented amounts shipped live on /pay in exactly that shape — see the INLINE note in
 // leafTexts for the other half of why they were invisible here.
-const BARE_PRICE = /^\s*(?:from\s+)?[£$€]\s?\d[\d,.]*\s*(?:[kKmM]|bn)?\s*(?:[-–—]\s*(?:[£$€]\s?)?\d[\d,.]*\s*(?:[kKmM]|bn)?\s*)?(?:\s*(?:USDC|USDT|USD|GBP|EUR)\b)?\s*(?:\/\s*(?:mo|yr|month|year|seat|user))?\s*(?:\+\s*VAT)?\s*$/i;
+const BARE_PRICE = /^\s*(?:from\s+)?[£$€]\s?\d[\d,.]*\s*(?:[kKmM]|bn)?\s*(?:[-–—]\s*(?:[£$€]\s?)?\d[\d,.]*\s*(?:[kKmM]|bn)?\s*)?(?:\s*(?:USDC|USDT|USD|GBP|EUR)\b)?\s*(?:(?:\/\s*|per\s+)(?:mo|yr|month|year|seat|user))?\s*(?:\+\s*VAT)?\s*$/i;
 
 // Popularity claims — assertions about what OTHER CUSTOMERS chose.
 // "Recommended" was in this list and was WRONG: on /regulatory-compliance it is a
@@ -232,6 +233,7 @@ const jsonPriceFindings = (obj, rel, at = "$", out = []) => {
 //   node scripts/price-gate.mjs --selftest
 if (SELFTEST) {
   const checks = [
+    ["per-year display prices are checked", () => BARE_PRICE.test("£7,500 per year")],
     ["IS_FREE allows the free-forever commitment", () => IS_FREE.test("$0")],
     ["IS_FREE allows £0.00", () => IS_FREE.test("£0.00")],
     ["IS_FREE does NOT swallow a real price", () => !IS_FREE.test("$49")],
@@ -339,10 +341,15 @@ const findings = [];
 for (const f of files) {
   const rel = path.relative(DIST, f);
   const seen = new Set();
-  for (const { text: t, ctx } of leafTexts(fs.readFileSync(f, "utf8"))) {
+  const html = fs.readFileSync(f, "utf8");
+  const pageText = guideVisibleText(html);
+  for (const { text: t, ctx } of leafTexts(html)) {
     if (seen.has(t)) continue;
     if (BARE_PRICE.test(t) && !IS_FREE.test(t)) {
-      if (FOREIGN_MONEY.test(ctx)) continue; // someone else's money, not our price
+      if (isAllowedAnnualGuidePrice(rel, pageText, t.replace(/\s+/g, ' '))) continue;
+      // On this commercial page, an unrecognised amount must not inherit a nearby
+      // "up to" claim limit as the generic foreign-money exemption.
+      if (rel !== ANNUAL_MEMBERSHIP_GUIDE_PAGE && FOREIGN_MONEY.test(ctx)) continue;
       if (allowedFor(rel)) continue; // named exemption, reason recorded in ALLOW
       seen.add(t);
       findings.push({ rel, text: t, rule: "published_price" });
@@ -387,7 +394,7 @@ for (const rule of ["published_price", "unevidenced_popularity"]) {
   if (!hits.length) continue;
   const why =
     rule === "published_price"
-      ? 'Doctrine: no public prices. Verification is free forever; a grade is never sold. Quote a service privately — never print a tier price on a public page.'
+      ? 'Doctrine: unapproved public prices stay blocked. Verification is free forever; a grade is never sold. The shared annual-guide policy permits only its exact page, amounts and conditions.'
       : 'A popularity claim is a statement about other customers. Without a published customer count it is fabricated social proof.';
   console.error(`\n✗ ${rule} — ${hits.length} finding(s)\n  ${why}`);
   for (const h of hits) console.error(`    ${h.rel}: "${h.text}"`);

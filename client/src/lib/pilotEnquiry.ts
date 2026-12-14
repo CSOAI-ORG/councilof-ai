@@ -1,6 +1,7 @@
 /** Local email-draft preparation only. No fetch, storage, payment or send action. */
 import { BUYING_ENQUIRIES, CONTACT_MAILBOX } from '@/lib/buying';
 import { workingGroupEnquiry } from './workingGroups';
+import { annualMembershipPlan, membershipGuideLines } from '../../../public/pilots/agent-authority/membership/membership-offers.js';
 
 export const ENQUIRY_EMAIL = CONTACT_MAILBOX;
 export const ENQUIRY_LIMITS = { name: 100, email: 254, subject: 160, message: 5000 } as const;
@@ -32,6 +33,22 @@ export function wrapperEnquiryHref(pair: string, asOf: string): string {
 export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | 'message'> | null {
   const params = new URLSearchParams(search);
   const arm = params.get('arm');
+  if (arm === 'evidence-membership' && params.has('tier')) {
+    const plan = annualMembershipPlan(`membership-${params.get('tier')}`);
+    if (!plan) return null;
+    return {
+      subject: `${plan.title} — scope and invoice request`,
+      message: [
+        `Decision or workflows (up to ${plan.maxWorkflows}):`,
+        `Up to ${plan.maxClaims} active claims and their public source links:`,
+        'What would make the review useful?',
+        'Preferred first delivery date:', '',
+        ...membershipGuideLines(plan),
+        'Please confirm the scope, total fee, tax treatment, delivery date and review arrangements in writing before I order.',
+        'I will keep private records out of this initial request.',
+      ].join('\n'),
+    };
+  }
   if (arm === 'evidence-review' || arm === 'evidence-membership') {
     const membership = arm === 'evidence-membership';
     return {

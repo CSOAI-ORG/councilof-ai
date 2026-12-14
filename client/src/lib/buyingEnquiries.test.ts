@@ -74,6 +74,22 @@ describe("existing invoice products: buying answer to email draft", () => {
 });
 
 describe('evidence review and annual membership entry points', () => {
+  it.each([
+    ['sme', '£7,500', '10 active claims'],
+    ['enterprise', '£40,000', '50 active claims'],
+  ])('retains the %s guide in the fallback contact form', (tier, fee, claims) => {
+    const preset = enquiryPreset(`?arm=evidence-membership&tier=${tier}&amount=1&to=elsewhere@example.org`)!;
+    expect(preset.subject).toContain('scope and invoice request');
+    expect(preset.message).toContain(fee);
+    expect(preset.message).toContain(claims);
+    expect(preset.message).toContain('subject to confirmed capacity');
+    expect(preset.message).not.toContain('elsewhere@example.org');
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
+    expect(draft.copyText).toContain(preset.message);
+  });
+  it.each(['', 'constructor', '__proto__', 'custom'])('refuses an unknown annual tier %j', tier => {
+    expect(enquiryPreset(`?arm=evidence-membership&tier=${tier}`)).toBeNull();
+  });
   it.each(['evidence-review', 'evidence-membership'])('preserves the chosen scope for %s', arm => {
     const preset = enquiryPreset(`?arm=${arm}&to=elsewhere@example.org&subject=Override`)!;
     expect(preset.subject).toContain(arm === 'evidence-review' ? 'Ten-claim evidence review' : 'Annual evidence membership');
