@@ -182,6 +182,10 @@ class RepeatWalletObservations(unittest.TestCase):
                 self.assert_unknown(row, 'PAYER_COUNTS_INVALID_OR_MISSING')
         self.row['data']['one_number'].update(all_time=3, last_30d=2, settlements=3)
         self.assert_unknown(self.row, 'REPEAT_COUNTS_INCONSISTENT')
+        # Four distinct wallets plus two repeats require at least six settlements.
+        # This passes the weaker max(distinct, 2 * repeats) bound and must be held.
+        self.row['data']['one_number'].update(all_time=4, last_30d=2, settlements=4)
+        self.assert_unknown(self.row, 'REPEAT_COUNTS_INCONSISTENT')
 
     def test_duplicate_settlement_totals_cannot_create_repeat_wallets(self):
         one = self.row['data']['one_number']

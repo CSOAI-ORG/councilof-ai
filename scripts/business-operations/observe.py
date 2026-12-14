@@ -147,7 +147,7 @@ def repeat_wallet_metrics(observation, data, one):
     elif all_time is not None and recent is not None:
         if (recent > all_time or all_time > totals[0] or recent > totals[1]
                 or totals[1] > totals[0] or totals[0] > totals[2]
-                or 2 * all_time > totals[2]):
+                or totals[0] + all_time > totals[2]):
             reasons.append('REPEAT_COUNTS_INCONSISTENT')
     return {
         'repeat_nonlisted_payer_wallets_all_time': all_time if not reasons else None,
