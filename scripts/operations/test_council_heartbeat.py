@@ -6,6 +6,10 @@ import unittest
 from council_heartbeat import SCHEMA, canonical, summarise, render_markdown, fetch_bytes
 
 AT = "2026-11-24T00:00:00Z"
+HEALTHY_DECLARATION = {"status": "ok", "runtime": "running",
+    "api_scope": "commercial_gateway", "commercial_gateway": "available"}
+STATUS_ONLY = {"status": "degraded", "runtime": "running",
+    "api_scope": "status_only", "commercial_gateway": "unavailable"}
 
 def fixture():
     board = {"schema":"csoai.gspc-axes/0.5", "measured_on":"2026-08-12",
@@ -28,7 +32,7 @@ def fixture():
 
 class PulseTests(unittest.TestCase):
     def test_public_observation_never_authorisation(self):
-        r=summarise(fixture(),{},AT,200)
+        r=summarise(fixture(),{},AT,200,HEALTHY_DECLARATION)
         self.assertEqual(r["schema"],SCHEMA)
         self.assertEqual(r["summary_state"],"PUBLIC_SOURCES_OBSERVED")
         self.assertTrue(all(s=="NOT_ESTABLISHED_BY_THIS_PULSE"
@@ -166,17 +170,67 @@ class PulseTests(unittest.TestCase):
         d=fixture();v=json.loads(d["oversight"]);v["review_queue_summary"]["APPROVED"]=True;d["oversight"]=json.dumps(v).encode()
         self.assertEqual(summarise(d,{},AT,200)["metrics"]["oversight"]["state"],"UNCHECKABLE")
     def test_gateway_probe_is_fixed_and_carries_no_auth(self):
-        from council_heartbeat import gateway_status,GATEWAY_HEALTH
+        from council_heartbeat import gateway_status,GATEWAY_HEALTH,GATEWAY_MAX_BYTES
         from unittest.mock import patch,MagicMock
         response=MagicMock();response.status=200
+        response.read.return_value=json.dumps(STATUS_ONLY).encode()
         opener=MagicMock();opener.open.return_value.__enter__.return_value=response
         with patch("council_heartbeat.urllib.request.build_opener",return_value=opener):
-            self.assertEqual(gateway_status(),200)
+            self.assertEqual(gateway_status(),(200,STATUS_ONLY))
         req=opener.open.call_args.args[0]
         self.assertEqual(req.full_url,GATEWAY_HEALTH)
         self.assertEqual(req.get_method(),"GET")
         self.assertIsNone(req.get_header("Authorization"))
-        response.read.assert_not_called()
+        response.read.assert_called_once_with(GATEWAY_MAX_BYTES + 1)
+    def test_status_only_200_keeps_entire_pulse_partial(self):
+        r=summarise(fixture(),{},AT,200,STATUS_ONLY)
+        g=r["metrics"]["gateway"]
+        self.assertEqual(g["transport_state"],"HTTP_200_OBSERVED")
+        self.assertEqual(g["state"],"SERVICE_DEGRADED")
+        self.assertEqual(r["summary_state"],"READBACK_PARTIAL")
+        self.assertFalse(g["publisher_declares_commercial_gateway_available"])
+        self.assertIn("status_only",render_markdown(r))
+        self.assertIn("commercial gateway: unavailable",render_markdown(r))
+    def test_http_200_without_health_contract_is_unqualified(self):
+        for health in (None,{},[],{"status":"ok"},dict(HEALTHY_DECLARATION,runtime=True)):
+            with self.subTest(health=health):
+                r=summarise(fixture(),{},AT,200,health)
+                self.assertEqual(r["summary_state"],"READBACK_PARTIAL")
+                self.assertEqual(r["metrics"]["gateway"]["state"],"HEALTH_UNQUALIFIED")
+    def test_every_degraded_field_overrides_other_healthy_declarations(self):
+        for key,value in (("status","degraded"),("runtime","stopped"),
+                ("api_scope","status_only"),("commercial_gateway","unavailable")):
+            with self.subTest(key=key):
+                health=dict(HEALTHY_DECLARATION,**{key:value})
+                r=summarise(fixture(),{},AT,200,health)
+                self.assertEqual(r["summary_state"],"READBACK_PARTIAL")
+                self.assertEqual(r["metrics"]["gateway"]["state"],"SERVICE_DEGRADED")
+    def test_healthy_self_report_does_not_verify_function_or_authority(self):
+        g=summarise(fixture(),{},AT,200,HEALTHY_DECLARATION)["metrics"]["gateway"]
+        self.assertEqual(g["state"],"PUBLIC_HEALTH_DECLARED")
+        self.assertTrue(g["publisher_declares_commercial_gateway_available"])
+        for key in ("functional_gateway_verified","authenticated_receiver_qualified","private_case_executed"):
+            self.assertFalse(g[key])
+    def test_invalid_transport_cannot_be_repaired_by_healthy_body(self):
+        for status in (None,True,200.0,"200",530):
+            with self.subTest(status=status):
+                r=summarise(fixture(),{},AT,status,HEALTHY_DECLARATION)
+                self.assertEqual(r["summary_state"],"READBACK_PARTIAL")
+                self.assertFalse(r["metrics"]["gateway"]["publisher_declares_commercial_gateway_available"])
+    def test_health_body_limit_duplicate_fields_and_schema_fail_closed(self):
+        from council_heartbeat import gateway_health_fields,GATEWAY_MAX_BYTES
+        for raw in (b'x'*(GATEWAY_MAX_BYTES+1),b'not json',b'[]',b'null',
+                    b'{"status":"ok","status":"degraded"}'):
+            with self.subTest(raw=raw[:50]):
+                self.assertIsNone(gateway_health_fields(raw))
+    def test_health_keeps_only_allowed_enum_values(self):
+        from council_heartbeat import gateway_health_fields
+        private=dict(STATUS_ONLY,private_path="SHOULD_NOT_LEAK",token="SHOULD_NOT_LEAK")
+        health=gateway_health_fields(json.dumps(private).encode())
+        self.assertEqual(health,STATUS_ONLY)
+        r=summarise(fixture(),{},AT,200,private)
+        self.assertNotIn("SHOULD_NOT_LEAK",json.dumps(r))
+        self.assertIsNone(gateway_health_fields(b'{"status":"ARBITRARY_TEXT"}')["status"])
     def test_utc_required(self):
         with self.assertRaises(ValueError):
             summarise(fixture(),{}, "2026-11-24T00:00:00")
@@ -189,3 +243,4 @@ class PulseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
