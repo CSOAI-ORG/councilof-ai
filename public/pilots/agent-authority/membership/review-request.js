@@ -1,5 +1,5 @@
 /** A local request draft. Preparing it performs no network or storage operation. */
-import { annualMembershipPlan, membershipGuideLines } from './membership-offers.js';
+import { annualMembershipPlan, membershipGuideLines } from './membership-offers.js?v=41897307c316efc1f96366040006be695378e0a5d7d44b2e62ef6f23e26ac3ea';
 export const REVIEW_MAILBOX = 'contact@csoai.org';
 const SERVICES = {
   review: 'Ten-claim evidence review',
