@@ -1,5 +1,5 @@
-import { prepareReviewRequest } from './review-request.js';
-import { annualMembershipPlan, formatAnnualGuideFee } from './membership-offers.js';
+import { prepareReviewRequest } from './review-request.js?v=005bf9a12ef50fc984ef22d3b6667f75c437d3f362ad6cdf02e17bd898eacb8f';
+import { annualMembershipPlan, formatAnnualGuideFee } from './membership-offers.js?v=41897307c316efc1f96366040006be695378e0a5d7d44b2e62ef6f23e26ac3ea';
 
 const form = document.querySelector('#review-request');
 const result = document.querySelector('#request-result');
