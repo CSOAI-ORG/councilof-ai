@@ -220,3 +220,106 @@ def test_no_model_call_or_live_party_conclusion():
     assert x["source_capture_signature_verified"] is False
     assert x["runtime_effectiveness_verified"] is False
     assert all(z["identical"] is True for z in x["records"])
+
+
+def _paired_attribute_control(sent, docs, left, right, key="example.test.type_control"):
+    first = log_records(sent)[0]
+    eid = event_id_attribute(first)["value"]["stringValue"]
+    peer = next(record for doc in docs for record in log_records(doc)
+                if event_id_attribute(record)["value"]["stringValue"] == eid)
+    first["attributes"].append({"key": key, "value": left})
+    peer["attributes"].append({"key": key, "value": right})
+
+
+@pytest.mark.parametrize("left,right", [
+    ({"stringValue": "1"}, {"intValue": "1"}),
+    ({"boolValue": True}, {"doubleValue": 1}),
+    ({"stringValue": "YWJj"}, {"bytesValue": "YWJj"}),
+    ({"arrayValue": {"values": [{"stringValue": "1"}]}},
+     {"arrayValue": {"values": [{"intValue": "1"}]}}),
+])
+def test_anyvalue_union_arms_never_compare_equal(tmp_path, left, right):
+    d, docs = sent_doc(), back_docs()
+    _paired_attribute_control(d, docs, left, right)
+    assert check.compare(write_sent(tmp_path, d), write_back(tmp_path, docs))["result"] == "MISMATCH"
+
+
+@pytest.mark.parametrize("bad", [
+    {"boolValue": 1},
+    {"stringValue": True},
+    {"intValue": True},
+    {"doubleValue": True},
+    {"arrayValue": {"values": [{"boolValue": 1}]}},
+    {"kvlistValue": {"values": [{"key": "x", "value": {"intValue": "1"}},
+                                {"key": "x", "value": {"intValue": "2"}}]}},
+])
+def test_identical_malformed_values_are_not_a_pass(tmp_path, bad):
+    d, docs = sent_doc(), back_docs()
+    _paired_attribute_control(d, docs, bad, copy.deepcopy(bad))
+    with pytest.raises(check.Uncheckable):
+        check.compare(write_sent(tmp_path, d), write_back(tmp_path, docs))
+
+
+def test_event_id_requires_string_union_arm(tmp_path):
+    docs = back_docs()
+    attr = event_id_attribute(log_records(docs[0])[0])
+    attr["value"] = {"bytesValue": attr["value"]["stringValue"]}
+    with pytest.raises(check.Uncheckable, match="invalid csoai.event_id"):
+        check.compare(SENT, write_back(tmp_path, docs))
+
+
+def test_typed_comparison_preserves_correct_nested_value(tmp_path):
+    d, docs = sent_doc(), back_docs()
+    v = {"kvlistValue": {"values": [{"key": "x", "value": {"arrayValue": {
+        "values": [{"intValue": "1"}, {"boolValue": True}, {"stringValue": "1"}]}}}]}}
+    _paired_attribute_control(d, docs, v, copy.deepcopy(v))
+    assert check.compare(write_sent(tmp_path, d), write_back(tmp_path, docs))["result"] == "IDENTICAL"
+
+
+def test_report_hashes_bind_bytes_used_not_a_second_read(tmp_path, monkeypatch):
+    s = write_sent(tmp_path, sent_doc())
+    b = write_back(tmp_path, back_docs())
+    expected_s = hashlib.sha256(s.read_bytes()).hexdigest()
+    expected_b = hashlib.sha256(b.read_bytes()).hexdigest()
+    # The old checker calls sha(path) after parsing; this would attest a
+    # different version if a file had been replaced between the two reads.
+    monkeypatch.setattr(check, "sha", lambda _path: "0" * 64)
+    x = check.compare(s, b)
+    assert x["sent_sha256"] == expected_s and x["readback_sha256"] == expected_b
+
+
+def test_duplicate_json_members_are_uncheckable(tmp_path):
+    sent = tmp_path / "duplicate.json"
+    raw = SENT.read_text()
+    # The duplicate key has the same value, so a permissive parser drops it.
+    raw = raw.replace('"eventName":', '"eventName": "ignored", "eventName":', 1)
+    assert raw != SENT.read_text()
+    sent.write_text(raw)
+    with pytest.raises(check.Uncheckable, match="duplicate JSON object member"):
+        check.compare(sent, READBACK)
+
+
+@pytest.mark.parametrize("v", [
+    {"arrayValue": {}},
+    {"kvlistValue": {"values": []}},
+])
+def test_empty_nested_values_preserve_exact_json_projection(tmp_path, v):
+    d, docs = sent_doc(), back_docs()
+    _paired_attribute_control(d, docs, v, copy.deepcopy(v))
+    assert check.compare(write_sent(tmp_path, d), write_back(tmp_path, docs))["result"] == "IDENTICAL"
+
+
+def test_actual_comparison_opens_each_input_once(tmp_path, monkeypatch):
+    s = write_sent(tmp_path, sent_doc())
+    b = write_back(tmp_path, back_docs())
+    opens = {s: 0, b: 0}
+    original = Path.open
+
+    def watched(self, *args, **kwargs):
+        if self in opens:
+            opens[self] += 1
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", watched)
+    assert check.compare(s, b)["result"] == "IDENTICAL"
+    assert opens == {s: 1, b: 1}
