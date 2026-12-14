@@ -55,6 +55,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      actions: read # read this workflow's retained layouts after an interrupted landing
       id-token: write # the job's own OIDC token is the board-sign caller credential; no stored key
     outputs:
       state: ${{ steps.run.outputs.state }}
@@ -102,6 +103,7 @@ jobs:
       - name: Build the day's chained index (and, unless dry run, sign, stamp and publish it)
         id: run
         env:
+          GH_TOKEN: ${{ github.token }}
           HF_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.HF_TOKEN || '' }}
         run: |
           set -uo pipefail
@@ -117,10 +119,18 @@ jobs:
               ARGS+=(--restore-from "$T/public/measurement-capsules/v0.2")
             fi
           done
+          # An index can be published before its landing job fails. Its fresh batch then exists only
+          # in the retained artifact. Offer trusted master-run layouts as additional restore sources;
+          # actions_daily.py still requires the signed chain head's record and capsule digests.
+          python packages/venturi-capsule/artifact_restore.py --repo "$GITHUB_REPOSITORY" \
+            --current-run "$GITHUB_RUN_ID" --out "$RUNNER_TEMP/retained-capsules" > "$RUNNER_TEMP/capsule-restore-paths"
+          while IFS= read -r T; do
+            ARGS+=(--restore-from "$T")
+          done < "$RUNNER_TEMP/capsule-restore-paths"
           SRC='${{ steps.selfparity.outputs.src }}'
           [ -n "$SRC" ] && [ -f "$SRC/record.json" ] && ARGS+=(--fresh "self_parity=$SRC")
-          python packages/venturi-capsule/actions_daily.py "${ARGS[@]}" > "$RUNNER_TEMP/result.json" 2> "$RUNNER_TEMP/steps.log"
-          rc=$?
+          rc=0
+          python packages/venturi-capsule/actions_daily.py "${ARGS[@]}" > "$RUNNER_TEMP/result.json" 2> "$RUNNER_TEMP/steps.log" || rc=$?
           tail -n 80 "$RUNNER_TEMP/steps.log"
           python - "$RUNNER_TEMP/result.json" <<'PY'
           import json, os, sys

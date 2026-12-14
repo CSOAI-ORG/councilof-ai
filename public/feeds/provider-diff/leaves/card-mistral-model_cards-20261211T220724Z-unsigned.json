@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Mistral AI — model_cards: bytes changed 2026-12-11",
+ "as_of": "2026-12-11T22:07:53Z",
+ "source_urls": [
+  "https://docs.mistral.ai/getting-started/models/models_overview/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "mistral",
+  "surface": "model_cards",
+  "url": "https://docs.mistral.ai/getting-started/models/models_overview/",
+  "prev_sha256": "89ef9cf35f8a3b865f016435d4c81dbe896a223c821eed8ef77443569801833f",
+  "new_sha256": "bb24e7df362a8660f00eddab4b01ffb41577995fa144adc25620314bcac4baf4",
+  "prev_bytes_sha256": "639292dbbd2756cf1b3ca6f23fb50a754a7f0faea0132a557d6918e7a7cd1ff7",
+  "new_bytes_sha256": "91adc59306523c04e03df502bc894fd95cc7899dd81afd8aa89410438ec8f0ee",
+  "prev_fetched_at": "2026-12-09T19:07:27Z",
+  "fetched_at": "2026-12-11T22:07:53Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 1202366,
+   "new": 1173642
+  },
+  "etag": {
+   "prev": "\"mt2qf5fldrproc\"",
+   "new": "\"1hn313sloap5ig\""
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "c5ce8be529f751d11450caf1b5fe09bf40cc46d023e5a1dc0aa402e9d0b43aa6",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:mistral",
+  "surface:model_cards",
+  "hash-only"
+ ]
+}
