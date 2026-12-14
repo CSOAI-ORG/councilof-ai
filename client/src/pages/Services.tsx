@@ -95,7 +95,13 @@ export default function Services() {
       <section aria-labelledby="services-human-buyer" className="mx-auto max-w-6xl px-6 pt-10">
         <div className="rounded-2xl border border-emerald-400/30 bg-emerald-950/30 p-6 sm:p-8">
           <p className="font-mono text-xs uppercase tracking-widest text-emerald-300">For organisations and procurement teams</p>
-          <h2 id="services-human-buyer" className="mt-3 text-2xl font-bold">Need a written scope and a human invoice?</h2>
+          <h2 id="services-human-buyer" className="mt-3 text-2xl font-bold">Check the evidence behind a business decision.</h2>
+          <p className="mt-3 max-w-3xl leading-7 text-slate-300">Start with up to ten claims and one agreed recheck. See a dated sample report, prepare your scope and request a written quote. Annual evidence membership supports recurring checks under an agreed schedule.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href="/pilots/agent-authority/membership/#sample-review" className="inline-flex min-h-11 items-center rounded-lg bg-emerald-400 px-5 py-2 font-semibold text-slate-950 hover:bg-emerald-300">See a real evidence review</a>
+            <a href="/pilots/agent-authority/membership/#prepare-request" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-5 py-2 font-semibold text-slate-100 hover:border-emerald-300">Prepare your review or membership request</a>
+          </div>
+          <h3 className="mt-7 text-lg font-bold">Buy an existing evidence product</h3>
           <p className="mt-3 max-w-3xl leading-7 text-slate-300">
             CSOAI can discuss a GBP invoice for an existing Article 50 evidence pack, evidence bundle
             or provider-diff feed. Describe the named subject, the evidence you need and the desired

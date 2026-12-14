@@ -24,6 +24,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // every PR. They are named one by one, not globbed, and pr-gates.yml runs exactly this list under
 // `node --test` in its own step, so excluding them here removes no coverage.
 export const NODE_TEST_FILES = [
+  'scripts/annual-membership-guide-policy.test.mjs',
   // Existing cross-venue research tests use node:test and must run in the protected runner.
   'research/cross-venue-public-proof-2026-12-05/buyer-journey-readback.test.mjs',
   'research/cross-venue-public-proof-2026-12-05/make-openshift-proof-job.test.mjs',

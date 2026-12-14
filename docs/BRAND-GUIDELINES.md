@@ -47,7 +47,7 @@ We write like a measurement lab writing for a busy reader. Plain English first, 
 2. **Name tasks, not systems.** Navigation reads Get results · My results · Check a result · Leaderboard · Connect · Learn. Jargon (axis, corpus, fleet, separation, attestation, chain head) goes in tooltips, expanders and the glossary. It does not go in headings.
 3. **Measurement, not certification.** We say what we measured, against what, when, and what it does not establish. The phrase "measurement, not certification" belongs in footers, methodology and per-card lines. It is not a header badge.
 4. **States are words, not colours.** UNMEASURED, TIE, UNTESTED, UNCHECKABLE are first-class. An empty cell stays empty. A tie is a tie.
-5. **Results as a service.** Verification is free, always. Paid work is a named, delivered job: run, sign, attach, report. Agents pay per call over x402. There are no subscription tiers, no plans and no "Pro".
+5. **Results as a service.** Verification is free, always. Paid work is a named, delivered job. A bounded evidence review may be followed by annual evidence membership for an agreed claim limit, check schedule and human review capacity. State the available scope and actual payment route. Publish prices only from an approved, current offer. Agents may also pay per call over x402. Payment never changes a measurement result.
 6. **Short sentences, active voice, British spelling** (organisation, measurement, licence for the noun).
 7. **Link the evidence.** Every factual sentence about us or about someone else should be one click from its source: a signed card, an endpoint, a third party's own page.
 
@@ -106,7 +106,7 @@ These rules are enforced in part by the repository's gates: the brand gate, fact
 5. **"Measured" means third-party evidence.** A claim about someone else, or a "used by" or adoption claim about us, is measured only where the evidence is held by someone other than the claimant. Downloads are distribution, not adoption. A listing is not an endorsement.
 6. **Memberships and partners:** name only those with a public third-party record we can link. A pending application is not a membership.
 7. **Licences, per artifact:** site repository MIT; packages Apache-2.0; board data CC-BY-4.0. Never "everything is Apache-2.0".
-8. **Prices:** do not publish a price that is not the live price of a real delivered job or a live x402 challenge. A 402 challenge is an offer. It is not settlement, delivery or revenue.
+8. **Prices:** publish only the current price of a real service or a live x402 challenge. The [14 December annual-guide publication scope](product/annual-membership-guide-publication.md) permits the existing SME and Enterprise annual guide fees on the membership page, with the exact deliverables and pre-invoice conditions. A guide does not establish configured checkout, accepted capacity, a paid membership or automatic renewal. A 402 challenge is an offer. It is not settlement, delivery or revenue.
 
 ---
 
@@ -122,7 +122,7 @@ These rules are enforced in part by the repository's gates: the brand gate, fact
 | "Soft Space." | "SovSpace." |
 | Title: "Measure once. Show the signed card. \| CSOAI" | Title: "Measure once. Show the signed card. \| Council of AI" |
 | A blue "measurement · not certification" pill in the header. | That line in the footer, the methodology and each card's verification line. |
-| "Pro plan £79/month." | "Verification is free. Paid work is a named job; agents pay per call over x402." |
+| An invented price, automatic renewal or review promise. | "Request a bounded evidence review or an annual membership scope. Agree deliverables, fees, dates, review capacity and renewal terms before service begins." |
 | "Used by thousands of developers." | "Package downloads (distribution, not adoption): see the live footprint record." |
 | A gradient or outlined version of the shield. | `public/csoai-icon.svg`, as is. |
 

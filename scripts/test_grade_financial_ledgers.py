@@ -238,5 +238,48 @@ class RiskStaysUnmeasured(unittest.TestCase):
         self.assertEqual(grade_series_values([1.0])["risk_verdict"], "UNMEASURED")
 
 
+class DenominatorCounts(unittest.TestCase):
+    def envelope(self, n, states, tally, status="MEASURED"):
+        from gspc_financial_facts import axis_envelope
+        return axis_envelope("fixture", n, status, "2026-12-14T02:07:35Z",
+                             [{"state": state} for state in states], {"tally": dict(tally)})
+
+    def test_retained_public_source_capture_has_independent_denominators(self):
+        import json
+        from pathlib import Path
+        from gspc_financial_facts import axis_envelope, run_content_id
+        fixture = json.loads((Path(__file__).parent / "fixtures" /
+                              "financial-facts-denominators-20261214.json").read_text())
+        for row in fixture["axes"]:
+            with self.subTest(axis=row["axis"]):
+                observed = [{"state": state} for state in row["observed_states"]]
+                result = axis_envelope(row["axis"], row["input_n"], row["status"],
+                                       fixture["captured_at"], observed, {"tally": dict(row["tally"])})
+                graded, attempted, missing = row["expected_graded_attempted_missing"]
+                self.assertEqual((result["n"], result["n_graded"], result["n_attempted"], result["n_missing"]),
+                                 (graded, graded, attempted, missing))
+                self.assertEqual(result["measured"], observed)
+                self.assertEqual(result["as_of"], fixture["captured_at"])
+                self.assertEqual(result["risk_verdict"], "UNMEASURED")
+                self.assertEqual(result["content_id"], run_content_id(result))
+
+    def test_observed_failures_are_graded(self):
+        result = self.envelope(2, ["FAIL", "FAIL"], {"FAIL": 2})
+        self.assertEqual((result["n"], result["n_missing"], result["status"]), (2, 0, "MEASURED"))
+
+    def test_only_missing_outcomes_cannot_be_measured(self):
+        result = self.envelope(2, ["UNCHECKABLE", "UNREACHABLE"],
+                               {"UNCHECKABLE": 1, "UNREACHABLE": 1})
+        self.assertEqual((result["n"], result["n_attempted"], result["n_missing"], result["status"]),
+                         (0, 2, 2, "UNMEASURED"))
+        unreachable = self.envelope(0, ["UNREACHABLE"], {"UNREACHABLE": 1}, "UNREACHABLE")
+        self.assertEqual(unreachable["status"], "UNREACHABLE")
+
+    def test_invalid_or_overfull_tally_is_refused(self):
+        for tally in ({"PASS": -1}, {"PASS": True}, {"PASS": 3}, {"PASS": 1, "UNCHECKABLE": 2}):
+            with self.subTest(tally=tally), self.assertRaises(ValueError):
+                self.envelope(2, ["PASS", "UNCHECKABLE"], tally)
+
+
 if __name__ == "__main__":
     unittest.main()

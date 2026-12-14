@@ -187,3 +187,23 @@ class RestoreFromDataBranch(unittest.TestCase):
             head, name, record = self._head_with_one_batch(t, None, b"x")
             with self.assertRaises(ad.Stop):
                 ad.restore_batches(head, t / "bulk", t / "site" / "v0.2", self._layout())
+
+
+class ExistingDayArtifactRestore(unittest.TestCase):
+    def test_already_published_day_uses_retained_sources_when_site_lags(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as root:
+            root = pathlib.Path(root)
+            bulk = root / 'bulk'; bulk.mkdir()
+            day = '2026-12-13'
+            (bulk / ad.INDEX_NAME.format(day)).write_text('{}')
+            source = root / 'retained' / 'v0.2'
+            args = SimpleNamespace(date=day, bulk=bulk, work=root/'work', site=root/'site',
+                                   no_fetch=True, dry_run=False, restore_from=[str(source)])
+            with patch.object(ad, 'load_layout'), patch.object(ad, 'verify_chain'), \
+                 patch.object(ad, 'restore_batches') as restore, \
+                 patch.object(ad, 'vc', return_value=SimpleNamespace(returncode=0)), \
+                 patch.object(ad, 'lay_out', return_value={}):
+                self.assertEqual(ad.run(args)['state'], 'LAID_OUT')
+                self.assertEqual(restore.call_args.kwargs['extra'], [str(source)])

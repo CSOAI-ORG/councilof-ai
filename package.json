@@ -82,7 +82,7 @@
     "verifier:publish": "node scripts/build-public-receipt-toolkit.mjs",
     "verifier:check": "node scripts/build-public-receipt-toolkit.mjs --check",
     "test:receipt-chain": "python3 scripts/test_receipt_chain_result.py",
-    "test:feed-delivery": "vitest run functions/api/eunomia-data.delivery.test.ts && node --test scripts/feed-delivery-kit.test.mjs"
+    "test:feed-delivery": "vitest run functions/api/signed-data-feed.delivery.test.ts && node --test scripts/feed-delivery-kit.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.0",

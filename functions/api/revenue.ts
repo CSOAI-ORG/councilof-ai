@@ -172,6 +172,8 @@ async function oneNumber(env: RevenueEnv): Promise<Record<string, unknown>> {
   });
   const base = {
     id: "distinct_nonself_payers",
+    // Unknown until settlement enumeration returns a completeness result.
+    records_truncated: null as boolean | null,
     definition:
       "Count of distinct payer wallets, excluding payTo and X402_SELF_WALLETS, across facilitator-confirmed " +
       "settlements THAT MOVED A NON-ZERO AMOUNT. A wallet we control paying us is recorded but is neither " +
@@ -275,7 +277,10 @@ async function oneNumber(env: RevenueEnv): Promise<Record<string, unknown>> {
       zero_value_note:
         "Non-self settlements that moved 0, or carried no readable amount. Recorded for audit, " +
         "never counted as a payer — paying nothing does not make a buyer. Seeds and probes land here.",
-      records_unreadable: unreadable, source: "REVENUE_KV settled:tx:* records",
+      records_unreadable: unreadable,
+      // Consumers must keep a capped read separate from a complete population.
+      records_truncated: listed.truncated,
+      source: "REVENUE_KV settled:tx:* records",
       indexing: {
         facilitator_bazaar_outcomes: bazaarOutcomes,
         note:
@@ -286,7 +291,11 @@ async function oneNumber(env: RevenueEnv): Promise<Record<string, unknown>> {
           "index — read the index itself: scripts/interop/x402-bazaar-audit.py walks PayAI and " +
           "Coinbase CDP to completion and is the only thing that can say whether we are in one.",
       },
-      gates: { "0 for 30 days": "shape or price is wrong; do not add doors", "≥1 repeat": "open the next door", "≥5 distinct in 30d": "it is a product" } };
+      gates: {
+        "0 for 30 days": "Investigate reach, access, pricing and delivery separately; this count alone does not identify the cause.",
+        "≥1 repeat": "Review the repeat-wallet signal; it does not establish an independent customer, accepted delivery or authority to expand.",
+        "≥5 distinct in 30d": "Review distinct-wallet activity alongside customer and delivery evidence; five wallets do not establish product-market fit.",
+      } };
   } catch (e) {
     return { ...base, status: "UNMEASURED", all_time: null, last_30d: null, settlements: null, self_settlements: null, distinct_payers_by_door: null,
       repeat_nonself_payers: repeatPayers(null, null),

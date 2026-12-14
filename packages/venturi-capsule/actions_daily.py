@@ -303,7 +303,7 @@ def run(a):
             res.update(state="ALREADY_DONE", why=f"the chain holds an index for {D} and the site shows {site_day}; a day is written once")
             return res
         verify_chain(bulk, work / f"chain-verify-{D}.json")
-        restore_batches(json.loads(days[D].read_bytes()), bulk, site / "v0.2", layout)
+        restore_batches(json.loads(days[D].read_bytes()), bulk, site / "v0.2", layout, extra=a.restore_from or [])
         anchors = work / f"anchors-{D}.json"
         r = vc("anchors", "--date", D, "--dir", str(bulk), "--out", str(anchors))
         if r.returncode != 0:

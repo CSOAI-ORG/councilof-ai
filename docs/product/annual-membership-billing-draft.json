@@ -1,0 +1,60 @@
+{
+  "schema": "council.annual-membership-billing-draft/1",
+  "state": "MERCHANT_AND_ORDER_CONFIRMATION_REQUIRED",
+  "checkout_configured": false,
+  "charge_enabled": false,
+  "issuer_expected": "CSOAI Ltd",
+  "merchant_provider": null,
+  "confirmed_merchant_account": null,
+  "tax_treatment": null,
+  "automatic_renewal": null,
+  "activation_requires": [
+    "confirmed merchant identity",
+    "written scope and accepted total fee",
+    "eligibility",
+    "lawful source access",
+    "confirmed named reviewer capacity",
+    "tax treatment",
+    "renewal and ending terms"
+  ],
+  "current_handoff": "Prepare the selected scope and request an annual invoice; payment is not collected by this draft.",
+  "machine_payments": "Individual x402 calls do not create annual membership or allocate human capacity.",
+  "plans": [
+    {
+      "id": "membership-sme",
+      "name": "SME annual evidence membership",
+      "currency": "gbp",
+      "annual_guide_amount_minor": 750000,
+      "billing_interval": "year",
+      "billing_interval_count": 1,
+      "provider_product_id": null,
+      "provider_price_id": null,
+      "max_active_claims": 10,
+      "max_workflows": 1,
+      "source_check_cadence": "monthly",
+      "reviewer_role": "named reviewer",
+      "max_review_hours_per_month": 1,
+      "review_kind": "exception review",
+      "reporting": "baseline and quarterly evidence packs",
+      "receiver_onboarding": false
+    },
+    {
+      "id": "membership-enterprise",
+      "name": "Enterprise annual evidence membership",
+      "currency": "gbp",
+      "annual_guide_amount_minor": 4000000,
+      "billing_interval": "year",
+      "billing_interval_count": 1,
+      "provider_product_id": null,
+      "provider_price_id": null,
+      "max_active_claims": 50,
+      "max_workflows": 3,
+      "source_check_cadence": "weekly",
+      "reviewer_role": "named lead",
+      "max_review_hours_per_month": 4,
+      "review_kind": "review",
+      "reporting": "baseline and monthly evidence packs",
+      "receiver_onboarding": true
+    }
+  ]
+}

@@ -76,22 +76,52 @@ def fetch_bytes(url: str, token: str = "") -> bytes:
         raise ValueError("SOURCE_TOO_LARGE")
     return raw
 
-# Fixed public health GET, no bearer, cookies, redirect or response-body retention.
+# Fixed public health GET, no bearer, cookies, redirect or raw body retention.
 # A response is a transport observation, not a qualified private receiver.
 GATEWAY_HEALTH = "https://api.meok.ai/health"
+GATEWAY_MAX_BYTES = 4096
+GATEWAY_FIELDS = {
+    "status": {"ok", "healthy", "degraded", "unavailable"},
+    "runtime": {"running", "stopped", "unavailable"},
+    "api_scope": {"status_only", "commercial_gateway"},
+    "commercial_gateway": {"available", "unavailable"},
+}
 
-def gateway_status() -> int | None:
+def gateway_health_fields(raw: bytes) -> dict | None:
+    """Keep only bounded enum values. Never retain arbitrary endpoint metadata."""
+    if not isinstance(raw, bytes) or len(raw) > GATEWAY_MAX_BYTES:
+        return None
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("DUPLICATE_HEALTH_FIELD")
+            result[key] = value
+        return result
+    try:
+        value = json.loads(raw, object_pairs_hook=unique_object)
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    return {key: value.get(key) if isinstance(value.get(key), str)
+            and value[key] in allowed else None
+            for key, allowed in GATEWAY_FIELDS.items()}
+
+def gateway_status() -> tuple[int | None, dict | None]:
     try:
         req = urllib.request.Request(GATEWAY_HEALTH, headers={
             "Accept": "application/json", "User-Agent": "CSOAI-ReadOnly-Org-Pulse/0.1"}, method="GET")
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=8) as response:
-            return response.status
+            if response.status != 200:
+                return response.status, None
+            return response.status, gateway_health_fields(response.read(GATEWAY_MAX_BYTES + 1))
     except urllib.error.HTTPError as exc:
         status = exc.code
         exc.close()
-        return status
+        return status, None
     except (ValueError, urllib.error.URLError, TimeoutError, OSError):
-        return None
+        return None, None
 
 def observation(raw: bytes | None, at: str) -> dict:
     if raw is None:
@@ -107,7 +137,8 @@ def observation(raw: bytes | None, at: str) -> dict:
     return {"state": "PUBLIC_BYTES_OBSERVED", "retrieved_at": at,
             "source_sha256": sha256(raw), "object": doc}
 
-def summarise(docs: dict[str, bytes | None], pulls: dict[str, dict | None], at: str, gateway_http: int | None = None) -> dict:
+def summarise(docs: dict[str, bytes | None], pulls: dict[str, dict | None], at: str,
+              gateway_http: int | None = None, gateway_health: dict | None = None) -> dict:
     if not isinstance(at, str) or not valid_utc(at):
         raise ValueError("EXPLICIT_UTC_REQUIRED")
     obs = {name: observation(docs.get(name), at) for name in PUBLIC_URLS}
@@ -226,9 +257,28 @@ def summarise(docs: dict[str, bytes | None], pulls: dict[str, dict | None], at: 
         metrics["working_groups"] = {"state":"UNCHECKABLE","reason":"INVALID_GROUP_CATALOGUE"}
 
     valid_status = type(gateway_http) is int and 100 <= gateway_http <= 599
-    metrics["gateway"] = {"state": "HTTP_200_OBSERVED" if gateway_http == 200 else
-        "HTTP_UNAVAILABLE" if valid_status else "UNCHECKABLE",
+    # HTTP success alone does not make a degraded status-only origin available.
+    # Even an explicit healthy declaration remains publisher self-report.
+    health = gateway_health if isinstance(gateway_health, dict) else {}
+    fields = {key: health.get(key) if isinstance(health.get(key), str)
+              and health[key] in allowed else None for key, allowed in GATEWAY_FIELDS.items()}
+    http_ok = valid_status and gateway_http == 200
+    declared_available = (http_ok and fields["status"] in ("ok", "healthy")
+        and fields["runtime"] == "running" and fields["api_scope"] == "commercial_gateway"
+        and fields["commercial_gateway"] == "available")
+    declared_degraded = (fields["status"] in ("degraded", "unavailable")
+        or fields["runtime"] in ("stopped", "unavailable")
+        or fields["api_scope"] == "status_only" or fields["commercial_gateway"] == "unavailable")
+    state = ("UNCHECKABLE" if not valid_status else "HTTP_UNAVAILABLE" if gateway_http != 200
+        else "SERVICE_DEGRADED" if declared_degraded else "PUBLIC_HEALTH_DECLARED"
+        if declared_available else "HEALTH_UNQUALIFIED")
+    metrics["gateway"] = {"state": state,
+        "transport_state": "HTTP_200_OBSERVED" if http_ok else
+            "HTTP_UNAVAILABLE" if valid_status else "UNCHECKABLE",
         "http_status": gateway_http if valid_status else None,
+        "health_declaration": fields,
+        "publisher_declares_commercial_gateway_available": declared_available,
+        "functional_gateway_verified": False,
         "url": GATEWAY_HEALTH, "authenticated_receiver_qualified":False, "private_case_executed":False}
 
     lanes = {}
@@ -248,7 +298,7 @@ def summarise(docs: dict[str, bytes | None], pulls: dict[str, dict | None], at: 
     metric_key = {"hf_research": "research"}
     partial = any(obs[name]["state"] != "PUBLIC_BYTES_OBSERVED"
                   or metrics[metric_key.get(name, name)]["state"] == "UNCHECKABLE"
-                  for name in PUBLIC_URLS) or metrics["gateway"]["state"] != "HTTP_200_OBSERVED"
+                  for name in PUBLIC_URLS) or not declared_available
     return {"schema": SCHEMA, "observed_at": at,
         "scope": "PUBLIC_READ_ONLY_OBSERVATION; NO_HUMAN_AUTHORITY_OR_SAFETY_CERTIFICATION",
         "summary_state": "READBACK_PARTIAL" if partial else "PUBLIC_SOURCES_OBSERVED",
@@ -286,7 +336,8 @@ def render_markdown(report: dict) -> str:
     a = m["working_groups"]
     lines.append(f"| Working groups | {a.get('group_count', 'unknown')} groups; {a.get('accepted_membership_entries', 'unknown')} membership entries | Not unique people or verified appointments |")
     a = m["gateway"]
-    lines.append(f"| MEOK gateway | HTTP {a.get('http_status') or 'unknown'}; {a['state']} | Public health only; private receiver not qualified |")
+    health = a["health_declaration"]
+    lines.append(f"| MEOK gateway | HTTP {a.get('http_status') or 'unknown'}; {a['state']}; scope: {health['api_scope'] or 'unknown'}; commercial gateway: {health['commercial_gateway'] or 'unknown'} | Public self-report only; functional gateway and private receiver not qualified |")
     lines += ["", "## GitHub review lanes", ""]
     for name, lane in report["github_work_lanes"].items():
         lines.append(f"- #{lane['pr']} {name.replace('_', ' ')}: **{lane['state']}**")
@@ -309,7 +360,7 @@ def main() -> int:
     at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     data: dict[str, bytes | None] = {}
     pulls: dict[str, dict | None] = {}
-    gateway_http = None
+    gateway_http, gateway_health = None, None
     with ThreadPoolExecutor(max_workers=7) as pool:
         jobs = {pool.submit(fetch_bytes, url): ("doc", name) for name, url in PUBLIC_URLS.items()}
         jobs[pool.submit(gateway_status)] = ("health", "gateway")
@@ -321,19 +372,19 @@ def main() -> int:
             try:
                 raw = task.result()
                 if kind == "health":
-                    gateway_http = raw
+                    gateway_http, gateway_health = raw
                 elif kind == "doc":
                     data[name] = raw
                 else:
                     pulls[name] = json.loads(raw)
             except (ValueError, urllib.error.URLError, TimeoutError, OSError, UnicodeError):
                 if kind == "health":
-                    gateway_http = None
+                    gateway_http, gateway_health = None, None
                 elif kind == "doc":
                     data[name] = None
                 else:
                     pulls[name] = None
-    report = summarise(data, pulls, at, gateway_http)
+    report = summarise(data, pulls, at, gateway_http, gateway_health)
     Path(args.output_json).write_text(json.dumps(report, sort_keys=True, indent=2,
         allow_nan=False) + "\n", encoding="utf-8")
     Path(args.output_md).write_text(render_markdown(report), encoding="utf-8")
@@ -343,3 +394,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
