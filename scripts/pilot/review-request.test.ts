@@ -3,9 +3,13 @@ import { prepareReviewRequest, REVIEW_MAILBOX } from '../../public/pilots/agent-
 
 const request = (patch = {}) => ({
   service: 'review',
+  organisation: 'Example project sponsor — https://example.org',
   decision: 'Can we repeat this supplier claim in our customer questionnaire?',
   claims: 'All evidence is current — https://example.org/evidence',
   outcome: 'A dated answer with sources and any open questions.',
+  recipient: 'Procurement review team',
+  acceptance: 'Every agreed claim has a dated source, a finding and any open questions in the report.',
+  recheck: 'The next supplier release, subject to written agreement.',
   date: '2026-12-21',
   ...patch,
 });
@@ -14,10 +18,23 @@ describe('a review request preserves the chosen scope before any order', () => {
   it('carries the actual question, sources, outcome and date into the draft', () => {
     const input = request();
     const draft = prepareReviewRequest(input);
-    for (const key of ['decision', 'claims', 'outcome', 'date']) expect(draft.body).toContain(input[key]);
+    for (const key of ['organisation', 'decision', 'claims', 'outcome', 'recipient', 'acceptance', 'date', 'recheck']) expect(draft.body).toContain(input[key]);
     expect(draft.body).toContain('one baseline review and one agreed recheck');
     expect(draft.body).toContain('before I order');
     expect(draft.copyText).toContain(`To: ${REVIEW_MAILBOX}`);
+    expect(draft.body).toContain('No recipient acceptance or scheduled check is recorded by this request.');
+  });
+
+  it.each(['2027-01-15', 'When the named supplier publishes its next release'])('retains a proposed recheck %j without treating it as agreed', recheck => {
+    const draft = prepareReviewRequest(request({ recheck }));
+    expect(draft.body).toContain('Proposed first recheck — date or trigger to agree\n' + recheck);
+    expect(draft.body).toContain('in writing before I order');
+  });
+
+  it('leaves an unspecified recheck for agreement instead of inventing a date', () => {
+    const draft = prepareReviewRequest(request({ recheck: undefined }));
+    expect(draft.body).toContain('Please propose a first recheck date or trigger.');
+    expect(draft.body).toContain('No recipient acceptance or scheduled check is recorded');
   });
 
   it('keeps annual recurrence explicit without assuming an approved cadence or fee', () => {
@@ -45,6 +62,9 @@ describe('a review request preserves the chosen scope before any order', () => {
     }
     expect(draft.body).toContain('does not allocate a reviewer, start service, authorise a payment or activate automatic renewal');
     expect(draft.body).not.toContain('USD');
+    for (const value of ['Example project sponsor', 'Procurement review team', 'Proposed recipient acceptance criteria', 'The next supplier release']) {
+      expect(draft.body).toContain(value);
+    }
   });
 
   it('preserves fifty Enterprise claims and rejects a fifty-first without truncation', () => {
@@ -87,8 +107,12 @@ describe('a review request preserves the chosen scope before any order', () => {
     expect(() => prepareReviewRequest(request({ date }))).toThrow(/date/);
   });
 
-  it.each(['decision', 'claims', 'outcome'])('requires %s', field => {
+  it.each(['organisation', 'decision', 'claims', 'outcome', 'recipient', 'acceptance'])('requires %s', field => {
     expect(() => prepareReviewRequest(request({ [field]: '  ' }))).toThrow(/complete/);
+  });
+
+  it.each([['organisation', 300], ['recipient', 300], ['acceptance', 1000], ['recheck', 300]])('rejects overlong %s rather than truncating the scope', (field, limit) => {
+    expect(() => prepareReviewRequest(request({ [field]: 'x'.repeat(Number(limit) + 1) }))).toThrow(/too long/);
   });
 
   it('rejects an overlong field and preserves unencodable text in copy recovery', () => {
