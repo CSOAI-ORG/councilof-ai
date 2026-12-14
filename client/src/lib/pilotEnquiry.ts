@@ -39,12 +39,17 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
     return {
       subject: `${plan.title} — scope and invoice request`,
       message: [
+        'Commissioning organisation or project sponsor and public website:',
         `Decision or workflows (up to ${plan.maxWorkflows}):`,
         `Up to ${plan.maxClaims} active claims and their public source links:`,
         'What would make the review useful?',
-        'Preferred first delivery date:', '',
+        'Receiving team or role (no personal contact details):',
+        'Proposed recipient acceptance criteria — required records and format:',
+        'Preferred first delivery date:',
+        'Proposed first recheck date or trigger (to agree):',
+        'These are proposed arrangements. No recipient acceptance or scheduled check is recorded by this request.', '',
         ...membershipGuideLines(plan),
-        'Please confirm the scope, total fee, tax treatment, delivery date and review arrangements in writing before I order.',
+        'Please confirm the scope, total fee, tax treatment, delivery date, recipient acceptance criteria, first recheck and review arrangements in writing before I order.',
         'I will keep private records out of this initial request.',
       ].join('\n'),
     };
@@ -54,15 +59,20 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
     return {
       subject: membership ? 'Annual evidence membership — scope and quote request' : 'Ten-claim evidence review — scope and quote request',
       message: [
+        'Commissioning organisation or project sponsor and public website:',
         'Decision or workflow:',
         'Up to ten claims and their public source links:',
         'What would make the review useful?',
+        'Receiving team or role (no personal contact details):',
+        'Proposed recipient acceptance criteria — required records and format:',
         'Preferred first delivery date:',
+        'Proposed first recheck date or trigger (to agree):',
+        'These are proposed arrangements. No recipient acceptance or scheduled check is recorded by this request.',
         '',
         membership
           ? 'Please propose an annual scope with the claim limit, recheck dates, reviewer capacity, reports, fees and renewal terms.'
           : 'Please quote for up to ten claims, one baseline review and one agreed recheck, with a report, source references and open questions.',
-        'Please confirm the scope, total fee, tax treatment, delivery date and review arrangements in writing before I order.',
+        'Please confirm the scope, total fee, tax treatment, delivery date, recipient acceptance criteria, first recheck and review arrangements in writing before I order.',
         'I will keep private records out of this initial request.',
       ].join('\n'),
     };

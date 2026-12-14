@@ -93,6 +93,18 @@
         </article>
       </div>
     </section>
+    <section class="shell section" id="ecosystem-pilot" aria-labelledby="ecosystem-heading">
+      <p class="kicker">For companies and project sponsors in the Linux Foundation ecosystem</p>
+      <h2 id="ecosystem-heading">Give your team evidence it can act on.</h2>
+      <p class="description">Choose one release, supplier decision or customer questionnaire. Bring the public project or LFX records you rely on, and define what your receiving team needs to check. CSOAI Ltd provides the review directly; participation in an external project is separate from this Council service.</p>
+      <ol class="pilot-steps">
+        <li><strong>Scope the first review</strong><p>Agree one workflow, up to ten claims, the sources, reviewer, fee and delivery date. Start with a dated baseline and its open questions.</p></li>
+        <li><strong>Record the recipient's decision</strong><p>Your receiving team checks the delivery against agreed criteria: accepted, changes requested or still open. Missing evidence can be a valid finding.</p></li>
+        <li><strong>Agree and run a recheck</strong><p>Propose a date or source-change trigger, then agree it in writing. Compare the evidence and retain changes, gaps and corrections.</p></li>
+        <li><strong>Choose an annual scope</strong><p>Use the recurring workload to decide whether an annual guide fits. Confirm capacity, cadence, reporting and renewal or ending terms before ordering.</p></li>
+      </ol>
+      <div class="actions"><a class="button primary" href="#prepare-request" data-review-service="review">Prepare a pilot scope</a><a class="button light" href="#review-options">Compare annual scopes</a></div>
+    </section>
     <section class="shell section" id="prepare-request" aria-labelledby="request-heading">
       <p class="kicker">Prepare your scope</p>
       <h2 id="request-heading">Start with the decision you need to make.</h2>
@@ -101,6 +113,8 @@
         <label for="request-service">What do you need?</label>
         <select name="service" id="request-service"><option value="review">One review and an agreed recheck — written quote</option><option value="membership-sme">SME annual membership — £7,500 guide fee</option><option value="membership-enterprise">Enterprise annual membership — £40,000 guide fee</option></select>
         <p id="request-plan-summary" class="offer-note fine" hidden></p>
+        <label for="request-organisation">Commissioning organisation or project sponsor</label>
+        <input type="text" name="organisation" id="request-organisation" maxlength="300" required placeholder="Organisation or sponsor, and a public website if available">
         <label for="request-decision">What decision or workflow should the evidence support?</label>
         <textarea name="decision" id="request-decision" rows="2" maxlength="500" required placeholder="For example, answering a customer's question about the AI supplier we use."></textarea>
         <label for="request-claims" id="request-claims-label">Up to ten claims and their public sources</label>
@@ -108,8 +122,17 @@
         <textarea name="claims" id="request-claims" rows="5" maxlength="3000" aria-describedby="claims-hint" required placeholder="The claim we rely on — https://…"></textarea>
         <label for="request-outcome">What would make the review useful?</label>
         <textarea name="outcome" id="request-outcome" rows="2" maxlength="700" required placeholder="For example, a dated answer we can attach to a supplier questionnaire."></textarea>
+        <label for="request-recipient">Which team or role will receive and review the report?</label>
+        <p class="fine" id="recipient-hint">A team or role is enough. Keep personal contact details out of this initial request.</p>
+        <input type="text" name="recipient" id="request-recipient" maxlength="300" required aria-describedby="recipient-hint" placeholder="For example, the procurement review team">
+        <label for="request-acceptance">What must that team be able to check before accepting the delivery?</label>
+        <p class="fine" id="acceptance-hint">Describe the required records and format. Acceptance checks whether the agreed work was delivered; findings may include gaps.</p>
+        <textarea name="acceptance" id="request-acceptance" rows="3" maxlength="1000" required aria-describedby="acceptance-hint" placeholder="For example, every agreed claim has a dated source reference, a finding and any open question in a report our team can review."></textarea>
         <label for="request-date">Preferred first delivery date <span class="fine">(optional)</span></label>
         <input type="date" name="date" id="request-date">
+        <label for="request-recheck">Proposed first recheck date or trigger <span class="fine">(optional)</span></label>
+        <p class="fine" id="recheck-hint">This is a preference to agree in writing. Preparing a request does not schedule a check.</p>
+        <input type="text" name="recheck" id="request-recheck" maxlength="300" aria-describedby="recheck-hint" placeholder="For example, 15 January 2027 or the next supplier release">
         <button type="submit" class="button primary">Prepare the request</button>
       </form>
       <p id="request-status" role="status" aria-live="polite" class="fine">Preparing a request does not send it or take payment. No meeting is needed to send your scope.</p>
@@ -120,7 +143,7 @@
         <textarea id="request-copy" rows="12" readonly></textarea>
         <div class="actions"><a id="request-email" class="button primary" hidden>Open email draft</a><button id="request-copy-button" class="button light" type="button">Copy request</button><button id="request-download" class="button light" type="button">Download request</button></div>
       </section>
-      <noscript><p><a href="/contact/?arm=evidence-review">Request a ten-claim review</a>, <a href="/contact/?arm=evidence-membership&amp;tier=sme">request the SME annual scope</a> or <a href="/contact/?arm=evidence-membership&amp;tier=enterprise">request the Enterprise annual scope</a>. You can email the decision, claims, public sources and preferred date to contact@csoai.org.</p></noscript>
+      <noscript><p><a href="/contact/?arm=evidence-review">Request a ten-claim review</a>, <a href="/contact/?arm=evidence-membership&amp;tier=sme">request the SME annual scope</a> or <a href="/contact/?arm=evidence-membership&amp;tier=enterprise">request the Enterprise annual scope</a>. You can email the organisation or sponsor, decision, claims, public sources, recipient role, acceptance criteria and proposed delivery and recheck preferences to contact@csoai.org.</p></noscript>
     </section>
     <section class="shell section" id="business-examples" aria-labelledby="business-heading">
       <h2 id="business-heading">A record your customer can use</h2>

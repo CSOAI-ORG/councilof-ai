@@ -75,6 +75,21 @@ describe("existing invoice products: buying answer to email draft", () => {
 
 describe('evidence review and annual membership entry points', () => {
   it.each([
+    '?arm=evidence-review',
+    '?arm=evidence-membership',
+    '?arm=evidence-membership&tier=sme',
+    '?arm=evidence-membership&tier=enterprise',
+  ])('keeps the commissioning and acceptance handoff in %s', search => {
+    const preset = enquiryPreset(search)!;
+    for (const field of ['Commissioning organisation or project sponsor', 'Receiving team or role', 'Proposed recipient acceptance criteria', 'Proposed first recheck date or trigger']) {
+      expect(preset.message).toContain(field);
+    }
+    expect(preset.message).toContain('No recipient acceptance or scheduled check is recorded by this request.');
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
+    expect(draft.copyText).toContain(preset.message);
+  });
+
+  it.each([
     ['sme', '£7,500', '10 active claims'],
     ['enterprise', '£40,000', '50 active claims'],
   ])('retains the %s guide in the fallback contact form', (tier, fee, claims) => {
