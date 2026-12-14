@@ -40,12 +40,14 @@
         <article class="offer-note">
           <h3>What the dated review found</h3>
           <p>On 14 December, <strong>20 of 34 results</strong> met the report's 92-day age limit. <strong>Fourteen were overdue.</strong></p>
+          <p><strong>Eleven of those 20 were on correction holds.</strong> Only <strong>nine</strong> were both within the age limit and unheld. Those two checks alone do not establish evidence quality or safety.</p>
+          <p class="fine">One overdue result was also held, making twelve correction holds in total. Refreshing a date cannot resolve a method defect.</p>
           <p>Eight more would exceed that limit on 19 December if the evidence stayed unchanged. A further result would expire on 24 December.</p>
-          <p class="fine">This self-review concerns evidence age. The source report, calculation and limitations are linked below.</p>
+          <p class="fine">This self-review separates evidence age from correction holds. The source report, calculation and limitations are linked below.</p>
         </article>
         <article class="offer-note">
           <h3>A suggested customer answer</h3>
-          <blockquote>“We have results for all 34 areas. On 14 December, 20 met our evidence age limit. We need to recheck the other 14 before we call them current.”</blockquote>
+          <blockquote>“We have records for all 34 areas. On 14 December, 20 met our age limit, and 11 of those were on correction holds. Nine were both within the limit and unheld. We need to resolve the holds and refresh overdue evidence before describing the whole board as current.”</blockquote>
           <p>The full example identifies what to refresh and when. Your own review would use the claims, sources and limits agreed for your business.</p>
         </article>
       </div>
@@ -53,7 +55,7 @@
       <details class="sample-source"><summary>Check the source and calculation</summary>
         <p>This example uses the published report at revision <code>237009bf0b610b81b9376beeb8fea080fb7a5dd4</code>. Its data SHA-256 is <code>6fb33f26f1a0276fce219b6ba6c26c311e88cf4a6bc61b7bb08035c1e6ab6cff</code>.</p>
         <p><a href="https://huggingface.co/datasets/csoai/gspc-daily-reports/blob/237009bf0b610b81b9376beeb8fea080fb7a5dd4/reports/2026-12-14/daily-report-2026-12-14.json">Data file</a> · <a href="https://huggingface.co/datasets/csoai/gspc-daily-reports/blob/237009bf0b610b81b9376beeb8fea080fb7a5dd4/reports/2026-12-14/daily-report-2026-12-14.sig">Signed pointer</a> · <a href="https://csoai.org/.well-known/did.json">Published key</a> · <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/050fe37fdb310c2211901bf884186843ceceaad3/scripts/daily-report/generate_daily_report.py">Age calculation</a></p>
-        <p>Dates are calculated against the report's 92-day limit. The future dates assume the same rule and unchanged evidence. A verified signature establishes the signed bytes and key. It does not establish the quality of every underlying measurement.</p>
+        <p>Dates are calculated against the report's 92-day limit. The future dates assume the same rule and unchanged evidence. Correction holds are a separate condition: eleven age-current results carry holds C-2026-1120-01 or C-2026-1120-03. A verified signature establishes the signed bytes and key. It does not establish the quality of every underlying measurement.</p>
       </details>
     </section>
     <section class="offer" id="review-options" aria-labelledby="options-heading">
