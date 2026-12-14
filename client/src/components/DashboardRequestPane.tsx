@@ -461,8 +461,11 @@ export default function DashboardRequestPane() {
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-emerald-50/90" data-testid="fresh-run-doctrine">
             {isPricingOverview ? (
               <>
-                Verify is free forever. A grade is never sold. There are no
-                public prices and no SaaS tiers. Metered RAS work can re-serve
+                Verify is free forever. A grade is never sold. Machine-request
+                prices appear in each x402 quote. Annual evidence membership has a{" "}
+                <a href="/pilots/agent-authority/membership/#review-options" className="font-semibold text-emerald-200 underline underline-offset-4 hover:text-white">separate guide to fees and scope</a>.
+                {" "}Membership checkout is not configured; confirm a written scope
+                and invoice before ordering. Metered RAS work can re-serve
                 signed measurement cards already on file; payment never
                 creates a MEASURED cell. A fresh run remains{" "}
                 <strong className="text-white">UNMEASURED</strong> until a

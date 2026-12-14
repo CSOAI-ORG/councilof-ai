@@ -75,6 +75,12 @@ const REDIRECT_STUBS = new Map(
 );
 
 const EXISTING = [
+  // 2026-12-05 mirror-integrity study: 11 csoai Hugging Face dataset cards link
+  // https://councilof.ai/catalogue (British spelling), which answered 404. The page lives at
+  // /catalog, itself a 308 to /products. Send both spellings to the same place at the edge
+  // so the published cards resolve without re-uploading them during the freeze.
+  "/catalogue  /products  308",
+  "/catalogue/ /products  308",
   // /gspc/field shipped for six hours on 2026-11-01 as a second, static board surface. It
   // duplicated the board page and its own Wilson bars (components/gspc/LivingBoard.tsx), which
   // is the fragmentation /board exists to end. The cross-axis read it carried now lives in

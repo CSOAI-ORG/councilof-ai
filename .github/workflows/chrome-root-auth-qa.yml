@@ -1,0 +1,48 @@
+name: Chrome root-authenticated inclusion research QA
+on:
+  pull_request:
+    paths:
+      - "extensions/chrome-gspc-verify/lib/gspcVerify.mjs"
+      - "extensions/chrome-gspc-verify/test/inclusion.test.mjs"
+      - "extensions/chrome-gspc-verify/test/root-auth.node-test.mjs"
+      - "extensions/chrome-gspc-verify/manifest.json"
+      - "extensions/chrome-gspc-verify/README.md"
+      - "public/downloads/gspc-verify-0.2.1.zip"
+      - ".github/workflows/chrome-root-auth-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  authenticated-root-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pure syntax and full signed-root negative controls
+        run: |
+          node --check extensions/chrome-gspc-verify/lib/gspcVerify.mjs
+          node --test extensions/chrome-gspc-verify/test/root-auth.node-test.mjs
+      - name: Deterministic versioned extension ZIP parity
+        run: |
+          python3 scripts/build-extension-zip.py --check
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          p=Path('tests/test_extension_zip.py').resolve()
+          spec=importlib.util.spec_from_file_location('zip_checks',p)
+          mod=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          for name in ('test_zip_named_from_manifest_version_and_committed',
+                       'test_committed_zip_matches_a_rebuild',
+                       'test_zip_is_loadable_and_carries_no_tests',
+                       'test_readme_download_step_names_the_current_zip'):
+              getattr(mod,name)()
+          print('ZIP_ACCEPTANCE 4/4')
+          PY

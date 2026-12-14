@@ -6,7 +6,9 @@ Council froze the public board and the 34 individual axis responses returned by 
 
 In the structured row fields, both readers preserved zero of 22 nonempty dataset_url values and zero of 18 nonempty limit values. Both retained the board source URL in 34/34 outputs. This comparison does not evaluate all rendered UI text, deployment traffic or what a downstream operator promises its users.
 
-Run sh replay.sh with Node 22+, curl and unzip. It retrieves the pinned public reader sources and exercises them with the frozen responses, then compares the aggregate and per-axis outputs byte for byte. Only Folio's unrelated finance settings module is stubbed. Each row records the hash of the individual HTTP body. The board-result file includes the full board hash.
+Run `sh replay.sh --offline` with Node 22+ and unzip. The script checks the frozen archive hash and tests the Council reference projection. It requires one matching axis, the expected status, and agreement between singular and array representations when both are present. It checks that the reference projection preserves available dataset links and limitations. Labelled controls cover missing rows, duplicate rows, changed status, wrong identity, conflicting representations and malformed fields.
+
+For the original Folio and Aura comparison, run `sh replay.sh` with curl and internet access. It checks the hashes of the three pinned reader sources before executing them against the frozen responses, then compares the aggregate and per-axis outputs byte for byte. Only Folio's unrelated finance settings module is stubbed. Each row records the hash of the individual HTTP body. The board-result file includes the full board hash.
 
 ## What happened at the broker
 
@@ -18,4 +20,6 @@ To repeat on an authorised test account, copy managed.py and the adjacent parent
 
 ## Independent return
 
-A receiver operator can run either test in its own environment and fill operator-return.json with dated observations and a reproducible evidence link. An operator can record disagreement. A change can be rechecked with the same input and both outputs retained. This record is Council-operated. The blank return template carries no external acceptance.
+A receiver operator can run the kit in its own environment. The run directory contains `operator-return.draft.json` with the archive hash, UTC run time, runtime, reference results and historical comparison state. The draft keeps operator identity, environment, implementation revision and receipt link blank. Add those details and attach reproducible observations of your own receiver when reporting receiver behaviour. Compare a change on the same input and retain both outputs. The reference projection and historical replay are Council-supplied. An unsigned draft does not establish external acceptance.
+
+Return a public-safe result or disagreement in [the existing operator return thread](https://github.com/CSOAI-ORG/councilof-ai/discussions/5230#discussioncomment-20152022). For the broker-only exercise, use the blank `operator-return.json` and add the operator's own evidence.

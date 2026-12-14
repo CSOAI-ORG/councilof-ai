@@ -1,6 +1,6 @@
 {
  "schema": "csoai.measurement-capsule-index/0.3",
- "as_of": "2026-12-08T20:15:31Z",
+ "as_of": "2026-12-14T02:28:51Z",
  "what_this_is": "One index over every signed measurement-capsule batch: each batch's own Merkle root, record sha256, signature and OTS state, and one root over all of them.",
  "what_this_is_not": "Not a grade, ranking, admission or approval of anything. The capsules measure declared vs observed; this index only binds them together.",
  "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
@@ -565,33 +565,32 @@
    }
   },
   {
-   "dir": "/evac-bulk/measurement-capsules-v0.2-2026-10-25-self_parity",
+   "dir": "/evac-bulk/measurement-capsules-v0.2-2026-12-14-self_parity",
    "adapter": "self_parity",
    "kind": "measurement.self_parity",
-   "n_capsules": 170,
+   "n_capsules": 176,
    "states": {
-    "CONSISTENT": 39,
-    "INCONSISTENT": 13,
+    "CONSISTENT": 33,
+    "INCONSISTENT": 22,
     "NOT_DECLARED": 1,
-    "NOT_LISTED": 33,
-    "UNCHECKABLE": 84
+    "NOT_LISTED": 34,
+    "UNCHECKABLE": 86
    },
-   "merkle_root": "9d49eccd500733a464f5ca003b3332bf8ba659e6d6c6ddfa9054d32a290ea69d",
-   "record_sha256": "c2eaa667467e929ebfa7edb2493ed53a3801f97c6bbf59423c676a3a3bb617e2",
-   "capsules_sha256": "eb208f4961f6cae808395b2bdbef43d4041c1417eba48f87177a0f3ac0f79bb3",
+   "merkle_root": "f146908b4b83950c1e350080ee803b4c6410cadaa72dde069c21c2665053e390",
+   "record_sha256": "76ec3eb74dc6bf74e9e2f1539d8bd79eb2653e07ff881077899de877cd4cb46f",
+   "capsules_sha256": "00ac566a0045e1447523935442a7fea225fa0cddcb677548282f58ca0ef5f6e2",
    "signature_state": "VERIFIES",
-   "signed_at": "2026-10-25T08:30:16.136Z",
-   "ots_state": "BITCOIN_ATTESTED",
+   "signed_at": "2026-12-14T02:28:46.834Z",
+   "ots_state": "PENDING_CALENDAR_COMMITMENT",
    "ots_attestations": {
-    "BitcoinBlockHeaderAttestation": 3,
     "PendingAttestation": 3
    },
    "source": {
-    "record": "/evac-bulk/self-parity/2026-10-25/record.json",
-    "record_sha256": "53ed69d2ae491c7cd13164ace2bb19f9f89bb8482f69145331013a578296700c",
+    "record": "/home/runner/work/_temp/self-parity/2026-12-14/record.json",
+    "record_sha256": "66a4f79672c122ed42305c9669a5dfe940fd206b56b0824d62559ff46d35f089",
     "record_signature": "VERIFIES",
-    "record_signature_payload_sha256": "3130c84b90d6ffcd395debdf656786301bd1b2bbde4987c18ea0a8193af7c3b7",
-    "date": "2026-10-25",
+    "record_signature_payload_sha256": "a94b26a24a88db51d55c7d0fd978a2d4539548f20e0a67f10032338244521edd",
+    "date": "2026-12-14",
     "schema": "csoai.self-parity/0.1"
    }
   },
@@ -647,18 +646,14 @@
    }
   }
  ],
- "n_capsules_total": 10629,
- "index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+ "n_capsules_total": 10635,
+ "index_root": "b38f2ff7b389e8bcc70fea7d979d426b26f1028ea3cc6dc62096ec026e0a61cc",
  "index_root_rule": "the batch rule (merkle) over the sorted capsule_id leaves of ALL batches together",
  "merkle": "RFC 6962 Merkle Tree Hash over the capsule_id leaves (32 bytes each) sorted ascending: leaf = SHA-256(0x00 || capsule_id), node = SHA-256(0x01 || left || right); for n > 1 leaves the split is at k = the largest power of two smaller than n (RFC 6962 section 2.1), so no leaf is promoted or duplicated; one leaf = its leaf hash; empty = SHA-256 of the empty string",
  "capsule_schema": "csoai.measurement-capsule/0.2",
  "batch_schema": "csoai.measurement-capsule-batch/0.2",
- "root_over_batch_merkle_roots": "9f02f2a1f14c5af6df15fea61e85c6f0379bc13c9cebe29122eaa010d78e862f",
+ "root_over_batch_merkle_roots": "ecb733cde05fe461f421e9f8fa39f301698bda1d92849cf8e6e336c011d60647",
  "pending_source": [
-  {
-   "adapter": "self_parity_daily_source",
-   "why": "NOT_UPDATED: no self_parity source newer than the one in the 2026-10-25 batch is available to this run; this index was built on GitHub Actions and the source is produced on the operator's scheduled host (self-parity, cron 05:10Z); the 2026-10-25 batch is carried"
-  },
   {
    "adapter": "tool_drift_daily_source",
    "why": "NOT_UPDATED: no tool_drift source newer than the one in the 2026-10-24 batch is available to this run; this index was built on GitHub Actions and the source is produced on a RunPod pod (the tool-drift probe), with its earlier observations on the operator's scheduled host; the 2026-10-24 batch is carried"
@@ -697,12 +692,12 @@
   }
  ],
  "verify": "for each batch: recompute every capsule_id and the batch Merkle root, check record sha256 and its board signature; then recompute index_root over the union of capsule ids; the index itself is signed (.signed.json) and OTS-stamped (.json.ots)",
- "date": "2026-12-08",
+ "date": "2026-12-14",
  "chain_rule": "each day's index names the FINAL version of the previous day's index on disk (measurement-index-v0.2-<prev_date>.json): prev_index_sha256 = sha256 of its bytes, prev_index_root = its index_root; gap_days = calendar days strictly between prev_date and date that have no index (0 = consecutive); a re-issue of a day names the version it replaces in supersedes; the first day (genesis) has prev = null",
- "chain_seq": 44,
- "prev_date": "2026-12-07",
- "prev_index_sha256": "16003363a461ae9a94fa797d10d0d33bf87d060d1372825fb82212d66f832fbc",
- "prev_index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+ "chain_seq": 49,
+ "prev_date": "2026-12-13",
+ "prev_index_sha256": "2f29dcf75ae8b323e8544fd434057ba60ad2c7872485522419ace9de5a975d42",
+ "prev_index_root": "e5f490b4edd5549f2f19f18303467c135a75111f8b3bfa0e054b0837a07f19ed",
  "gap_days": 0,
  "missing_dates": [],
  "genesis": null,
@@ -756,8 +751,8 @@
     "last_good_date": "2026-10-25"
    },
    "self_parity": {
-    "state": "NOT_UPDATED",
-    "last_good_date": "2026-10-25"
+    "state": "FRESH",
+    "last_good_date": "2026-12-14"
    },
    "tool_drift": {
     "state": "NOT_UPDATED",
@@ -768,7 +763,6 @@
    "claim_watch@2026-10-25",
    "cross_ledger@2026-10-25",
    "public_signals@2026-10-25",
-   "self_parity@2026-10-25",
    "tool_drift@2026-10-24"
   ]
  }

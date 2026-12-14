@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Google — model_cards: bytes changed 2026-12-11",
+ "as_of": "2026-12-11T22:07:34Z",
+ "source_urls": [
+  "https://modelcards.withgoogle.com/model-cards"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "google",
+  "surface": "model_cards",
+  "url": "https://modelcards.withgoogle.com/model-cards",
+  "prev_sha256": "bbacfae651bb0a1c2a16d6449030de03fa6020945c56ca6b6bebceeceab24171",
+  "new_sha256": "980df4481581850b9912b3ad162fb60e9e64ec30c1fc4b0b797c3c952b82fe91",
+  "prev_bytes_sha256": "8fc2a4facbacf5243007d4c5795b429bf0b0be85dc7c30d9c9d1ee67d3080c5e",
+  "new_bytes_sha256": "2b2a5d95b98886076e52fe4558ce410fc69bb100f549c8a831413ce83c40355b",
+  "prev_fetched_at": "2026-12-08T16:53:29Z",
+  "fetched_at": "2026-12-11T22:07:34Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 142724,
+   "new": 143264
+  },
+  "etag": {
+   "prev": null,
+   "new": "\"_e9gbw\""
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "a1cdee30089168263db05e18da874502b97e9461ffe784d9cf9a65fea4dc15ee",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:google",
+  "surface:model_cards",
+  "hash-only"
+ ]
+}
