@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { onRequestGet } from "./revenue";
+import { onRequestGet, SETTLEMENT_KEY_LIMIT } from "./revenue";
 import { railMode } from "./_x402_config";
 import countersDoc from "../../counters.json";
 
@@ -36,7 +36,7 @@ const rec = (tx: string, payer: string, self: boolean, at: string, resource = "r
 describe("/api/revenue — the One Number", () => {
   it("is null, never 0, without a store", async () => {
     const body = await call({});
-    expect(body.one_number).toMatchObject({ status: "UNMEASURED", all_time: null, last_30d: null, distinct_payers_by_door: null,
+    expect(body.one_number).toMatchObject({ status: "UNMEASURED", all_time: null, last_30d: null, distinct_payers_by_door: null, records_truncated: null,
       repeat_nonself_payers: { all_time: null, last_30d: null } });
   });
 
@@ -51,7 +51,7 @@ describe("/api/revenue — the One Number", () => {
       "settled:usdc_atomic": "2000000",
     });
     const body = await call({ REVENUE_KV: kv });
-    expect(body.one_number).toMatchObject({ status: "MEASURED", all_time: 2, last_30d: 1, settlements: 3, self_settlements: 1,
+    expect(body.one_number).toMatchObject({ status: "MEASURED", all_time: 2, last_30d: 1, settlements: 3, self_settlements: 1, records_truncated: false,
       repeat_nonself_payers: { all_time: 1, last_30d: 1 } });
     expect(body.settled_usdc).toMatchObject({ count: 1500000, status: "MEASURED", excludes_self: true });
   });
@@ -67,7 +67,7 @@ describe("/api/revenue — the One Number", () => {
     }) });
     expect(body.one_number).toMatchObject({ all_time: 3, distinct_payers_by_door: { "/api/wrapper": 1, "/api/request-attestation": 1, UNKNOWN_RESOURCE: 1 } });
     const empty = await call({ REVENUE_KV: kvFrom({}) });
-    expect(empty.one_number).toMatchObject({ status: "MEASURED", all_time: 0, distinct_payers_by_door: {} });
+    expect(empty.one_number).toMatchObject({ status: "MEASURED", all_time: 0, distinct_payers_by_door: {}, records_truncated: false });
   });
 
   it("retroactively excludes the documented internal browser-test wallet from buyers and revenue", async () => {
@@ -101,6 +101,65 @@ describe("/api/revenue — the One Number", () => {
       repeat_nonself_payers: { all_time: 2, last_30d: 1 } });
     expect(String((body.one_number.repeat_nonself_payers as { definition: string }).definition)).toContain("does not prove an independent customer");
     expect(body.contract.north_of_truth).toContain("does not independently reconcile the on-chain transfer amount");
+  });
+});
+
+describe("/api/revenue — settlement enumeration completeness", () => {
+  it.each([
+    { total: SETTLEMENT_KEY_LIMIT, truncated: false },
+    { total: SETTLEMENT_KEY_LIMIT + 1, truncated: true },
+  ])("reports coverage when $total settlement keys exist", async ({ total, truncated }) => {
+    const now = new Date().toISOString();
+    let pages = 0;
+    const readKeys: string[] = [];
+    const kv = {
+      list: async ({ prefix, cursor, limit }: { prefix: string; cursor?: string; limit: number }) => {
+        expect(prefix).toBe("settled:tx:");
+        const start = cursor ? Number(cursor) : 0;
+        const end = Math.min(start + limit, total);
+        pages++;
+        return {
+          keys: Array.from({ length: end - start }, (_, index) => ({ name: `${prefix}${start + index}` })),
+          list_complete: end === total,
+          ...(end < total ? { cursor: String(end) } : {}),
+        };
+      },
+      get: async (key: string) => {
+        if (!key.startsWith("settled:tx:")) return null;
+        readKeys.push(key);
+        return rec(key.slice("settled:tx:".length), "0xAAAA", false, now);
+      },
+    } as unknown as KVNamespace;
+    const body = await call({ REVENUE_KV: kv });
+    expect(pages).toBe(Math.ceil(SETTLEMENT_KEY_LIMIT / 1000));
+    expect(readKeys).toHaveLength(SETTLEMENT_KEY_LIMIT);
+    expect(body.one_number).toMatchObject({
+      status: "MEASURED", records_truncated: truncated, records_unreadable: 0,
+      all_time: 1, last_30d: 1, settlements: SETTLEMENT_KEY_LIMIT,
+      repeat_nonself_payers: { all_time: 1, last_30d: 1 },
+    });
+  });
+
+  it("keeps unreadable rows separate from a complete enumeration", async () => {
+    const body = await call({ REVENUE_KV: kvFrom({ "settled:tx:broken": "{incomplete" }) });
+    expect(body.one_number).toMatchObject({
+      status: "MEASURED", records_truncated: false, records_unreadable: 1,
+    });
+  });
+
+  it.each(["list", "get"])("leaves coverage unknown when KV %s fails", async (operation) => {
+    const kv = {
+      list: async () => {
+        if (operation === "list") throw new Error("synthetic listing failure");
+        return { keys: [{ name: "settled:tx:one" }], list_complete: true };
+      },
+      get: async () => { throw new Error("synthetic read failure"); },
+    } as unknown as KVNamespace;
+    const body = await call({ REVENUE_KV: kv });
+    expect(body.one_number).toMatchObject({
+      status: "UNMEASURED", records_truncated: null,
+      repeat_nonself_payers: { all_time: null, last_30d: null },
+    });
   });
 });
 
