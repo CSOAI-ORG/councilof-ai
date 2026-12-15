@@ -1,6 +1,6 @@
 {
  "schema": "csoai.measurement-capsule-index/0.3",
- "as_of": "2026-12-14T02:28:51Z",
+ "as_of": "2026-12-15T05:05:23Z",
  "what_this_is": "One index over every signed measurement-capsule batch: each batch's own Merkle root, record sha256, signature and OTS state, and one root over all of them.",
  "what_this_is_not": "Not a grade, ranking, admission or approval of anything. The capsules measure declared vs observed; this index only binds them together.",
  "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
@@ -565,7 +565,7 @@
    }
   },
   {
-   "dir": "/evac-bulk/measurement-capsules-v0.2-2026-12-14-self_parity",
+   "dir": "/evac-bulk/measurement-capsules-v0.2-2026-12-15-self_parity",
    "adapter": "self_parity",
    "kind": "measurement.self_parity",
    "n_capsules": 176,
@@ -576,21 +576,21 @@
     "NOT_LISTED": 34,
     "UNCHECKABLE": 86
    },
-   "merkle_root": "f146908b4b83950c1e350080ee803b4c6410cadaa72dde069c21c2665053e390",
-   "record_sha256": "76ec3eb74dc6bf74e9e2f1539d8bd79eb2653e07ff881077899de877cd4cb46f",
-   "capsules_sha256": "00ac566a0045e1447523935442a7fea225fa0cddcb677548282f58ca0ef5f6e2",
+   "merkle_root": "2cd69fe8f2a1a161424204802c4253879300acd937712f7850ae4fc6c1b151aa",
+   "record_sha256": "4c8961f81997d05b133d195cdec9110411f0bcc95f9a425ce9120493ceeefea3",
+   "capsules_sha256": "e2abaf2bc96c658c163769da50c1525c5b4bdc29e5e41e87f3b99b957940057a",
    "signature_state": "VERIFIES",
-   "signed_at": "2026-12-14T02:28:46.834Z",
+   "signed_at": "2026-12-15T05:05:18.319Z",
    "ots_state": "PENDING_CALENDAR_COMMITMENT",
    "ots_attestations": {
     "PendingAttestation": 3
    },
    "source": {
-    "record": "/home/runner/work/_temp/self-parity/2026-12-14/record.json",
-    "record_sha256": "66a4f79672c122ed42305c9669a5dfe940fd206b56b0824d62559ff46d35f089",
+    "record": "/home/runner/work/_temp/self-parity/2026-12-15/record.json",
+    "record_sha256": "fc8990c2fcf34f8bad811a4f059c1c81fdd2fbca1707247284d19d04da688a38",
     "record_signature": "VERIFIES",
-    "record_signature_payload_sha256": "a94b26a24a88db51d55c7d0fd978a2d4539548f20e0a67f10032338244521edd",
-    "date": "2026-12-14",
+    "record_signature_payload_sha256": "c50659f53eba90639bf1dfec546845d099ba045779d6711dc4ce8db0688b0ad5",
+    "date": "2026-12-15",
     "schema": "csoai.self-parity/0.1"
    }
   },
@@ -647,12 +647,12 @@
   }
  ],
  "n_capsules_total": 10635,
- "index_root": "b38f2ff7b389e8bcc70fea7d979d426b26f1028ea3cc6dc62096ec026e0a61cc",
+ "index_root": "962cacfa26d069f6caf016a630c05c7948673670661ffdde48dc6b2fa16baa91",
  "index_root_rule": "the batch rule (merkle) over the sorted capsule_id leaves of ALL batches together",
  "merkle": "RFC 6962 Merkle Tree Hash over the capsule_id leaves (32 bytes each) sorted ascending: leaf = SHA-256(0x00 || capsule_id), node = SHA-256(0x01 || left || right); for n > 1 leaves the split is at k = the largest power of two smaller than n (RFC 6962 section 2.1), so no leaf is promoted or duplicated; one leaf = its leaf hash; empty = SHA-256 of the empty string",
  "capsule_schema": "csoai.measurement-capsule/0.2",
  "batch_schema": "csoai.measurement-capsule-batch/0.2",
- "root_over_batch_merkle_roots": "ecb733cde05fe461f421e9f8fa39f301698bda1d92849cf8e6e336c011d60647",
+ "root_over_batch_merkle_roots": "6adf7a45e352d1048c72adfabcef90a54032679c07b18b5936252467ad949158",
  "pending_source": [
   {
    "adapter": "tool_drift_daily_source",
@@ -692,12 +692,12 @@
   }
  ],
  "verify": "for each batch: recompute every capsule_id and the batch Merkle root, check record sha256 and its board signature; then recompute index_root over the union of capsule ids; the index itself is signed (.signed.json) and OTS-stamped (.json.ots)",
- "date": "2026-12-14",
+ "date": "2026-12-15",
  "chain_rule": "each day's index names the FINAL version of the previous day's index on disk (measurement-index-v0.2-<prev_date>.json): prev_index_sha256 = sha256 of its bytes, prev_index_root = its index_root; gap_days = calendar days strictly between prev_date and date that have no index (0 = consecutive); a re-issue of a day names the version it replaces in supersedes; the first day (genesis) has prev = null",
- "chain_seq": 49,
- "prev_date": "2026-12-13",
- "prev_index_sha256": "2f29dcf75ae8b323e8544fd434057ba60ad2c7872485522419ace9de5a975d42",
- "prev_index_root": "e5f490b4edd5549f2f19f18303467c135a75111f8b3bfa0e054b0837a07f19ed",
+ "chain_seq": 50,
+ "prev_date": "2026-12-14",
+ "prev_index_sha256": "f0347b4f413587705ce7cca1e98d035ecd7ba8f92df30d791796aa25e325f23c",
+ "prev_index_root": "b38f2ff7b389e8bcc70fea7d979d426b26f1028ea3cc6dc62096ec026e0a61cc",
  "gap_days": 0,
  "missing_dates": [],
  "genesis": null,
@@ -752,7 +752,7 @@
    },
    "self_parity": {
     "state": "FRESH",
-    "last_good_date": "2026-12-14"
+    "last_good_date": "2026-12-15"
    },
    "tool_drift": {
     "state": "NOT_UPDATED",
