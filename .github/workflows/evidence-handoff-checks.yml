@@ -168,6 +168,8 @@ jobs:
         run: python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_axis_referee*.py' -v
       - name: Native OpenShift result and receipt-chain controls (offline)
         run: python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_openshift_native_in.py' -v
+      - name: Canonical OpenShift result and quotation-HOLD controls (offline)
+        run: python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_openshift_canonical_in.py' -v
       - name: Full registry routing and GPAI packet controls
         run: |
           python packages/evidence-fabric/test_regulation_projection.py
