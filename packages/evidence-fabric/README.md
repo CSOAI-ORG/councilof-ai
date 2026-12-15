@@ -96,6 +96,40 @@ A signature checked with a supplied DID document establishes consistency between
 
 ## Bridges: probes, ingesters, maintenance
 
+### Native OpenShift governance handoff
+
+`ingest/openshift_native_in.py` reads the retained
+`csoai.gspc-governance-real-candidate/0.1` format. It is a repository CLI;
+this addition does not publish a package or configure a cluster job.
+
+```sh
+python3 ingest/openshift_native_in.py NATIVE_RESULT.json \
+  --export NATIVE_EXPORT.json --receipt NATIVE_RECEIPT.json \
+  --chain-before RECEIPTS_BEFORE.jsonl --chain-after RECEIPTS_AFTER.jsonl \
+  --source-dir RETAINED_SOURCE_DIR --read-at ACTUAL_READ_TIME_UTC > events.jsonl
+python3 event.py validate events.jsonl
+python3 -m unittest discover -s tests -p 'test_openshift_native_in.py' -v
+```
+
+The reader requires exact before/after chain bytes, the export envelope, the
+receipt copy and the task, scoring, runner and launcher sources. It verifies
+their supported pins, exact result digest, all receipt digests and links, one
+append, and each of the 24 native prompt/expected-label/anchor identities.
+Hashes declared by a replacement source do not override the adapter's pins.
+A changed runner or task requires a reviewed adapter update. Supplied Python
+sources are parsed as literals, never imported or executed.
+
+The native labels and summaries stay explicitly native. The output uses the
+existing evidence-event builder with `PARTIAL`, `value: null`,
+`canonical_prompt_parity: false`, no signature and review-needed metadata.
+It recounts stored labels; it does not regrade outputs, fabricate an Inspect
+log, admit a board card or treat the scoring-source digest as scorer execution.
+An accepted chain establishes consistency of supplied artifacts, not trusted
+capture, inference authenticity, an independent receiver or release authority.
+No prompt or raw response text is copied into the event. Validation failures
+exit 2 before any event is emitted. The committed controls are synthetic;
+actual private results and operational receipts stay outside this repository.
+
 ### Added handoffs (29 October 2026)
 
 `ingest/cisco_mcp_in.py` imports a retained Cisco MCP Scanner `--format raw` envelope.
