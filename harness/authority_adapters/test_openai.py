@@ -223,3 +223,29 @@ def test_non_boolean_host_result_does_not_dispatch(host, answer):
     with pytest.raises(AuthorityDenied):
         asyncio.run(protected.on_invoke_tool(context(), '{"text":"reviewed"}'))
     assert host.readback() == []
+
+
+@pytest.mark.parametrize("revoke", [True, False])
+def test_effect_after_sdk_resume(host, tmp_path, revoke):
+    from harness.authority_adapters.fixture_effect import provision, observed, write_note, scope_digest
+
+    path = tmp_path / "sink.db"
+    provision(path, host.expected())
+    host.write = lambda text: write_note(path, host.gate, text, revoke)
+    agent, _ = build(host)
+
+    async def run():
+        result = await pause(agent, host)
+        state = result.to_state()
+        state.approve(result.interruptions[0])
+        host.auth.issued_scope = host.expected()
+        if revoke:
+            with pytest.raises(UserError) as failure:
+                await Runner.run(agent, state, run_config=CONFIG)
+            assert isinstance(failure.value.__cause__, AuthorityDenied)
+        else:
+            await Runner.run(agent, state, run_config=CONFIG)
+
+    asyncio.run(run())
+    assert host.auth.seen == [host.expected()]
+    assert observed(path) == ([] if revoke else [(scope_digest(host.expected()),)])

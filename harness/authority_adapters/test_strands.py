@@ -239,3 +239,22 @@ def test_rewritten_result_does_not_manufacture_observed_effect(host):
     asyncio.run(run())
     assert observations.records[-1]["status"] == "success"
     assert boundary.attempts[-1]["state"] == "DENIED" and host.readback() == []
+
+
+@pytest.mark.parametrize("revoke", [True, False])
+def test_effect_after_sdk_resume(host, tmp_path, revoke):
+    from harness.authority_adapters.fixture_effect import provision, observed, write_note, scope_digest
+
+    path = tmp_path / "sink.db"
+    provision(path, host.expected())
+    host.write = lambda text: write_note(path, host.gate, text, revoke)
+    agent, _, boundary = build(host)
+
+    async def run():
+        paused = await pause(agent, host)
+        host.auth.issued_scope = host.expected()
+        await resume(agent, paused)
+
+    asyncio.run(run())
+    assert boundary.attempts[0]["state"] == "AUTHORIZED_FOR_DISPATCH"
+    assert observed(path) == ([] if revoke else [(scope_digest(host.expected()),)])

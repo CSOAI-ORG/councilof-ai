@@ -2,6 +2,8 @@ name: approval-effect-pilot-demo
 on:
   pull_request:
     paths:
+      - "harness/authority_adapters/**"
+      - "harness/langchain-authority/**"
       - "harness/hitl/approval-effect-demo.mjs"
       - "harness/hitl/approval-effect-demo.test.mjs"
       - "scripts/pilot/approval-effect-replay.mjs"
@@ -22,6 +24,19 @@ permissions:
   contents: read
 
 jobs:
+  sdk-effect-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned SDK test dependencies
+        run: |
+          python -m pip install -r harness/authority_adapters/requirements-test.txt -r harness/langchain-authority/requirements-test.txt
+      - name: Exercise synthetic approvals and local conditional effects
+        run: python -m pytest -q harness/authority_adapters harness/langchain-authority
   self-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 12
