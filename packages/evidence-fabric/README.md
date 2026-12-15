@@ -96,6 +96,64 @@ A signature checked with a supplied DID document establishes consistency between
 
 ## Bridges: probes, ingesters, maintenance
 
+### EEE source observations and bounded arithmetic-review advice
+
+`ingest/eee_source_in.py` reads two locally retained EEE manifests and their
+sibling metadata through `packages/venturi-capsule/eee_checkpoint.py`. Each file
+is read once with the existing compressed/expanded byte limits. Source identity,
+declared revision, sorted unique paths, row counts and the body digest must agree.
+Duplicate JSON keys, nonfinite values, final-path symlinks, nonregular inputs,
+reversed observation times and contradictory inventories for the same immutable
+revision are refused. A local integrity check does not authenticate a producer.
+
+```sh
+python3 packages/evidence-fabric/ingest/eee_source_in.py \
+  --before RETAINED_BEFORE/manifest.jsonl.gz --after RETAINED_AFTER/manifest.jsonl.gz \
+  --out NEW_LOCAL_OBSERVATION_DIRECTORY --delta-receipt NEW_LEGACY_DELTA.json
+python3 -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_eee_source_in.py' -v
+```
+
+The output is an existing `csoai.evidence-event/0.1` with `PARTIAL`, `value: null`
+and no signature. The event keeps the recorded candidate observation time; an
+import does not make an old source observation fresh. It preserves both manifest
+digests, revisions and observation times. Complete file-pin counts compare OID,
+declared size and LFS status. The optional legacy delta retains its original
+OID-only meaning and serialization. Record paths, sidecars, other source files
+and review candidates are separate units; none is a model-execution count.
+
+Only the existing `eee_record.is_record` and `sidecar_path` convention connects
+records to sidecars. A changed/added record or changed sidecar yields one
+deduplicated arithmetic-review candidate for its exact owner. A removed record
+requires removal review. Orphan sidecars, unknown file kinds and a retained
+sidecar whose owner disappeared remain `MAPPING_HOLD`. There are no inferred
+external claim identities, model identities, review recipients or permissions.
+The full upstream record and sidecar contents are not fetched or evaluated.
+
+Details use hashed path references and fixed OID/size/LFS projections. The default
+limit is 100 detail rows; `--detail-limit` accepts 0 through 500. Complete action
+counts, retained/omitted counts and a digest over **all** affected metadata remain
+present even with zero retained details. The digest uses JCS objects ordered by
+their emitted target reference, each followed by one LF. Hashing minimizes
+displayed source text; it does not anonymize publicly guessable paths.
+
+The CLI exclusively creates `events.jsonl`, an event-derived `summary.md`, OTel
+and OCSF renderings, and `validation.json` containing their byte digests. It checks
+the current event schema, the vendored OCSF Detection Finding schema and required
+GenAI names/wire types from the vendored OTel Development semantic registry. The
+OTel check is a registry subset, not full OTLP validation or live receiver uptake.
+Runtime packaging uses the workflow's pinned `jsonschema` and `PyYAML` dependencies.
+Invalid inputs produce a bounded refusal before output; partial local writes on
+retention failure are preserved, never silently overwritten.
+
+The existing six-hour `eee-freeze-fluid` FLUID step retains this packet in its
+diagnostic artifact, outside the existing `today/` publication and `batch/`
+signing inputs. The unchanged `eee_record` capsule producer still has its
+separately identified sidecar-only capsule gap under
+[#5268](https://github.com/CSOAI-ORG/councilof-ai/pull/5268). This bridge exposes
+impact advice without claiming that correction was released, recomputing a
+score, renewing claim validity, dispatching a model, updating the signed claim
+feed, granting source permission or admitting a public GSPC result.
+
 ### Canonical OpenShift CPU handoff under quotation HOLD
 
 `ingest/openshift_canonical_in.py` is an offline repository CLI for the two

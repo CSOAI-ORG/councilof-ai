@@ -6,6 +6,7 @@ name: eee-freeze-fluid
 #   MATCH / MISMATCH where the aggregate can be recomputed from the per-item scores, UNCHECKABLE otherwise.
 #   Every later run: FLUID. Pin the head again and capsule only the records ADDED, CHANGED or REMOVED since the last
 #   retained manifest. Unchanged records get no capsule; a delta receipt retains the counts even with no changes.
+#   A separate unsigned source observation records exact record/sidecar impact advice without regrading or signing.
 #   A successful main-branch run's digest-checked artifact supplies the checkpoint even when publication is off.
 # Signing: the batch record via the board signer, with this job's own OIDC token (no stored key). Publication to
 # csoai/eee-capsules only when the repository variable EEE_CAPSULES_PUBLISH is 'true' (owner switch).
@@ -30,6 +31,15 @@ on:
       - packages/venturi-capsule/eee_checkpoint.py
       - packages/venturi-capsule/test_eee_checkpoint.py
       - packages/venturi-capsule/artifact_restore.py
+      - packages/evidence-fabric/ingest/eee_source_in.py
+      - packages/evidence-fabric/tests/test_eee_source_in.py
+      - packages/evidence-fabric/event.py
+      - packages/evidence-fabric/render/__init__.py
+      - packages/evidence-fabric/render/otel.py
+      - packages/evidence-fabric/render/ocsf.py
+      - packages/evidence-fabric/schema/evidence-event-0.1.schema.json
+      - packages/evidence-fabric/vendor/ocsf-1.9.0-detection_finding.schema.json
+      - packages/evidence-fabric/vendor/otel-genai-*.yaml
       - scripts/freeze/**
 
 permissions:
@@ -60,10 +70,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned dependencies
-        run: python -m pip install --disable-pip-version-check 'cryptography==50.0.2' 'rfc8785==0.1.4' 'opentimestamps-client==0.7.2' 'huggingface_hub==1.19.0'
+        run: python -m pip install --disable-pip-version-check 'cryptography==50.0.2' 'rfc8785==0.1.4' 'opentimestamps-client==0.7.2' 'huggingface_hub==1.19.0' 'jsonschema==4.25.1' 'PyYAML==6.0.3'
       - name: Adapter tests
         run: |
           python -m unittest discover -s scripts/freeze -p test_hf_freeze.py -v
+          python -B -m unittest discover -s packages/evidence-fabric/tests -p test_eee_source_in.py -v
           cd packages/venturi-capsule && python -m unittest test_eee_record test_eee_checkpoint -v
       - name: Initialize observation paths
         run: |
@@ -126,9 +137,14 @@ jobs:
           PREVIOUS=()
           if [ "$MODE" = FLUID ]; then PREVIOUS=(--previous "$W/prev/manifest.jsonl.gz"); fi
           python scripts/freeze/hf_freeze.py manifest --repo evaleval/EEE_datastore --prefix data/ --out "$W/today" "${PREVIOUS[@]}"
-      - name: Record source drift including an unchanged observation
+      - name: Record source drift and bounded impact advice including unchanged observations
         if: steps.prev.outputs.mode == 'FLUID'
-        run: python packages/venturi-capsule/eee_checkpoint.py delta --before "$W/prev/manifest.jsonl.gz" --after "$W/today/manifest.jsonl.gz" --receipt "$W/today/delta.json"
+        # Source observations remain outside today/ and batch/, the existing publication and signing inputs.
+        # The pair is validated once; the legacy content-ID delta keeps its exact format and meaning.
+        run: >-
+          python packages/evidence-fabric/ingest/eee_source_in.py
+          --before "$W/prev/manifest.jsonl.gz" --after "$W/today/manifest.jsonl.gz"
+          --delta-receipt "$W/today/delta.json" --out "$W/source-observation"
       - name: Fetch per-item sidecars (frozen only)
         if: steps.prev.outputs.mode == 'FROZEN'
         env:
@@ -184,6 +200,9 @@ jobs:
           delta = p.parent.parent / "today" / "delta.json"
           if delta.exists():
               print("Source drift (not model inference):"); print("```json"); print(delta.read_text()); print("```")
+          observation = p.parent.parent / "source-observation" / "summary.md"
+          if observation.exists():
+              print(observation.read_text())
           if p.exists():
               r = json.loads(p.read_text()); print("```json"); print(json.dumps({"n": r.get("n_capsules"), "states": r.get("states"), "counts": r.get("counts"), "merkle_root": r.get("merkle_root")}, indent=1)); print("```")
           PY
@@ -204,5 +223,6 @@ jobs:
             ${{ env.W }}/today/delta.json
             ${{ env.W }}/batch
             ${{ env.W }}/checkpoint.json
+            ${{ env.W }}/source-observation
           if-no-files-found: warn
           retention-days: 30

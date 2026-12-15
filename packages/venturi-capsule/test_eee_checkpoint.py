@@ -274,6 +274,46 @@ class Checkpoints(unittest.TestCase):
                         '--receipt', str(Path(tmp) / 'restore.json')])
                 restore.assert_called_once_with('example/council', 50, Path(tmp) / 'out')
 
+    def test_full_pin_comparison_projects_fixed_fields_and_keeps_legacy_oid_semantics(self):
+        rows = [{'path': 'data/a.json', 'oid': 'a' * 40, 'size': 42, 'lfs': False,
+                 'untrusted_extra': 'not a pin'}]
+        with tempfile.TemporaryDirectory() as tmp:
+            before = saved_manifest(Path(tmp) / 'before', rows)
+            after = saved_manifest(Path(tmp) / 'after', [{**rows[0], 'size': 43}])
+            comparison = e.manifest_comparison(before, after)
+            self.assertEqual(comparison['before_rows'], {'data/a.json': {'oid': 'a' * 40, 'size': 42, 'lfs': False}})
+            self.assertEqual(comparison['after_rows']['data/a.json']['size'], 43)
+            self.assertEqual(comparison['delta'], e.delta_receipt(before, after))
+            self.assertEqual(comparison['delta']['records']['changed'], 0)
+            self.assertEqual(comparison['delta']['state'], 'NO_SOURCE_FILE_CHANGES')
+            compressed, metadata = frozen(rows)
+            self.assertEqual(e._validated_manifest(compressed, metadata, True)[1], {'data/a.json': 'a' * 40})
+
+    def test_ambiguous_duplicate_json_keys_and_nonfinite_extras_are_refused(self):
+        compressed, metadata = frozen()
+        duplicate_meta = metadata.replace(b'"n_files": 1', b'"n_files": 1, "n_files": 1')
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            e.validate_manifest(compressed, duplicate_meta)
+        original_body = gzip.decompress(compressed)
+        for body in (original_body.replace(b'"size": 42', b'"size": 42, "size": 42'),
+                     original_body.replace(b'"size": 42', b'"size": 42, "extra": NaN')):
+            with self.subTest(body=body):
+                meta = {**json.loads(metadata), 'body_sha256': hashlib.sha256(body).hexdigest()}
+                with self.assertRaises(ValueError):
+                    e.validate_manifest(gzip.compress(body, mtime=0), json.dumps(meta).encode())
+
+    def test_manifest_and_metadata_final_symlinks_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = saved_manifest(Path(tmp) / 'source')
+            for filename in ('manifest.jsonl.gz', 'manifest.meta.json'):
+                with self.subTest(filename=filename):
+                    destination = saved_manifest(Path(tmp) / filename)
+                    target = destination.with_name(filename)
+                    target.unlink()
+                    target.symlink_to(source.with_name(filename))
+                    with self.assertRaises(OSError):
+                        e.validate_manifest_path(destination)
+
 
 if __name__ == '__main__':
     unittest.main()
