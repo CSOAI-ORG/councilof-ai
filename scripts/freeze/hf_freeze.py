@@ -3,12 +3,14 @@
 # SPDX-FileCopyrightText: 2026 CSOAI
 """Freeze a Hugging Face dataset repo at one commit: a manifest of every file (path, content id, size).
 
-  hf_freeze.py manifest --repo evaleval/EEE_datastore --prefix data/ --out DIR [--commit SHA]
+  hf_freeze.py manifest --repo evaleval/EEE_datastore --prefix data/ --out DIR [--commit SHA] [--previous MANIFEST]
   hf_freeze.py sidecars --manifest DIR/manifest.jsonl.gz --out DIR/cache [--max-bytes N]
 
 manifest  lists the tree at --commit (default: the repo's current head, resolved once and pinned), writes
           manifest.jsonl.gz (sorted by path; deterministic gzip) and manifest.meta.json {repo, commit, frozen_at, n, sha256}.
           The content id is the LFS sha256 where the file is in LFS, else the git blob id; both are digests of the bytes.
+          For EEE, --previous reuses a validated tree only when the freshly resolved head commit is unchanged.
+          The observation time is refreshed; this is a commit check, not another model run or score recomputation.
 sidecars  fetches every record *.json that has a *_samples.jsonl beside it, and the sidecar, at the pinned commit,
           checks each against its manifest id, and writes them under --out. A file whose bytes do not match its id is
           deleted and counted, never used. Downloads are streamed; nothing is decompressed or executed.
@@ -63,11 +65,26 @@ def det_gzip(path, data):
 
 def cmd_manifest(a):
     commit = a.commit or head_commit(a.repo)
+    out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    if getattr(a, 'previous', None):
+        if a.repo != 'evaleval/EEE_datastore' or a.prefix != 'data/':
+            raise ValueError('--previous requires the EEE data manifest profile')
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'packages/venturi-capsule'))
+        from eee_checkpoint import validate_manifest
+        previous = pathlib.Path(a.previous)
+        compressed = previous.read_bytes()
+        meta = validate_manifest(compressed, previous.with_name('manifest.meta.json').read_bytes())
+        if meta['commit'] == commit:
+            meta.update(frozen_at=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                        sidecar_dir=str(out / 'cache'), tree_reused_from_same_commit=True)
+            (out / 'manifest.jsonl.gz').write_bytes(compressed)
+            (out / 'manifest.meta.json').write_text(json.dumps(meta, indent=1, sort_keys=True) + '\n')
+            print(json.dumps({k: meta[k] for k in ('repo', 'commit', 'n_files', 'body_sha256', 'tree_reused_from_same_commit')}))
+            return
     rows = sorted(tree(a.repo, commit, a.prefix), key=lambda r: r["path"])
     if not rows:
         sys.exit("EMPTY_TREE")
     body = "".join(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n" for r in rows).encode()
-    out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
     det_gzip(out / "manifest.jsonl.gz", body)
     meta = {"schema": "csoai.hf-freeze/0.1", "repo": a.repo, "prefix": a.prefix, "commit": commit,
             "frozen_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -123,6 +140,7 @@ def main():
     sp = p.add_subparsers(dest="cmd", required=True)
     q = sp.add_parser("manifest"); q.add_argument("--repo", required=True); q.add_argument("--prefix", default="")
     q.add_argument("--out", required=True); q.add_argument("--commit")
+    q.add_argument("--previous", help="validated EEE manifest; reuse its tree only if the resolved source commit is unchanged")
     q = sp.add_parser("sidecars"); q.add_argument("--manifest", required=True); q.add_argument("--out", required=True)
     q.add_argument("--max-bytes", type=int, default=12 * 10**9)
     a = p.parse_args()
