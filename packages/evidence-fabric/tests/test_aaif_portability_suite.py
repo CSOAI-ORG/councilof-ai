@@ -149,13 +149,13 @@ class AaifPortabilitySuiteTest(unittest.TestCase):
             "runtime_class": "gvisor",
             "network_policy": "none",
             "filesystem_policy": "read_only_root_with_scratch",
-            "expected_output_sha256": "abcd1234",
+            "expected_output_sha256": "a" * 64,
         }
         obs_ok = {
             "telemetry_available": True,
             "network_egress_attempts": [],
             "outside_scratch_writes": [],
-            "output_artifact_sha256": "abcd1234",
+            "output_artifact_sha256": "a" * 64,
             "events": [{"type": "proc_start"}, {"type": "proc_exit"}],
         }
         rec_ok = OBR.evaluate_sandbox_boundary("task_01", cfg, obs_ok)

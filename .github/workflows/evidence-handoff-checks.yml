@@ -159,6 +159,10 @@ jobs:
           packages/evidence-fabric/tests/test_doctrine.py
           packages/evidence-fabric/tests/test_event.py
           packages/evidence-fabric/tests/test_verify_qualification.py
+      - name: OpenSandbox supplied-record and AAIF portability controls (offline)
+        run: |
+          python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_opensandbox_boundary_recorder.py' -v
+          python -B -m unittest discover -s packages/evidence-fabric/tests -p 'test_aaif_portability_suite.py' -v
       - name: Dataset revision integrity and Evidence Fabric boundary (offline, no network)
         run: |
           python -B -m unittest discover -s scripts/security -p 'test_dataset_delta_guard.py' -v
