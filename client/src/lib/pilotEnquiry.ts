@@ -6,7 +6,7 @@ import { annualMembershipPlan, membershipGuideLines } from '../../../public/pilo
 export const ENQUIRY_EMAIL = CONTACT_MAILBOX;
 export const ENQUIRY_LIMITS = { name: 100, email: 254, subject: 160, message: 5000 } as const;
 export type EnquiryFields = { name: string; email: string; subject: string; message: string };
-export type EnquiryDraft = { subject: string; body: string; copyText: string; mailto: string | null };
+export type EnquiryDraft = { subject: string; body: string; copyText: string; mailto: string | null; composeMailto: string };
 export const PILOT_SUBJECT = 'Evidence Replay Pilot — written scope request';
 export const PILOT_MESSAGE = [
   'Organisation / project:',
@@ -192,7 +192,12 @@ export const CONTACT_ENQUIRY_EMAIL = CONTACT_MAILBOX;
 function formatDraft(recipient: string, subject: string, body: string): EnquiryDraft {
   const copyText = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
   let mailto: string | null = null;
+  let composeMailto = `mailto:${recipient}`;
   try {
+    // The fallback never includes a partial message. Its UI asks the sender to
+    // paste the complete copy, even when the subject cannot fit or be encoded.
+    const subjectOnly = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
+    if (subjectOnly.length <= 1800) composeMailto = subjectOnly;
     // URI body uses CRLF; the displayed/copyable draft keeps the original text.
     const transportBody = body.replace(/\r\n|\r|\n/g, '\r\n');
     const uri = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(transportBody)}`;
@@ -200,7 +205,7 @@ function formatDraft(recipient: string, subject: string, body: string): EnquiryD
   } catch {
     // Unpaired UTF-16 is not URI-encodable. Do not crash or discard the draft.
   }
-  return {subject, body, copyText, mailto};
+  return {subject, body, copyText, mailto, composeMailto};
 }
 
 /** Partial Contact-form copy recovery only. Does not validate, submit or send. */

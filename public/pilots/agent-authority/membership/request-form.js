@@ -1,4 +1,4 @@
-import { prepareReviewRequest } from './review-request.js?v=005bf9a12ef50fc984ef22d3b6667f75c437d3f362ad6cdf02e17bd898eacb8f';
+import { prepareReviewRequest } from './review-request.js?v=6502f0f41085aadd3ccc1bc1daacc6021baffc9de835e5a2b9a135f8e1aa56ee';
 import { annualMembershipPlan, formatAnnualGuideFee } from './membership-offers.js?v=41897307c316efc1f96366040006be695378e0a5d7d44b2e62ef6f23e26ac3ea';
 
 const form = document.querySelector('#review-request');
@@ -6,6 +6,7 @@ const result = document.querySelector('#request-result');
 const status = document.querySelector('#request-status');
 const output = document.querySelector('#request-copy');
 const email = document.querySelector('#request-email');
+const emailHelp = document.querySelector('#request-email-help');
 let current = null;
 
 function showSelectedScope() {
@@ -30,17 +31,24 @@ form.addEventListener('submit', event => {
   try {
     current = prepareReviewRequest(Object.fromEntries(new FormData(form)));
     output.value = current.copyText;
-    email.hidden = !current.mailto;
-    if (current.mailto) email.href = current.mailto;
-    else email.removeAttribute('href');
+    email.href = current.mailto || current.composeMailto;
+    email.textContent = current.mailto ? 'Open email draft' : 'Open email to add request';
+    email.hidden = false;
+    emailHelp.hidden = !!current.mailto;
+    if (current.mailto) email.removeAttribute('aria-describedby');
+    else email.setAttribute('aria-describedby', 'request-email-help');
     result.hidden = false;
     status.textContent = current.mailto
       ? 'Your draft is ready. Open it in your email app, review it and send it when you are ready.'
-      : 'Your draft is ready. It is too long for an email link. Copy or download the complete request and send it to contact@csoai.org.';
+      : 'Your complete request is ready. Copy or download it, then add it to your email.';
     result.focus();
   } catch (error) {
     current = null;
     result.hidden = true;
+    email.removeAttribute('href');
+    email.hidden = true;
+    emailHelp.hidden = true;
+    output.value = '';
     status.textContent = error.message;
   }
 });
@@ -50,6 +58,8 @@ form.addEventListener('input', () => {
   current = null;
   result.hidden = true;
   email.removeAttribute('href');
+  email.hidden = true;
+  emailHelp.hidden = true;
   output.value = '';
   status.textContent = 'Prepare the request again to include your changes.';
 });

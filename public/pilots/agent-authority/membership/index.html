@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./membership.css?v=ab1aa76324c2eee2d6cacf80ce573c8d96ec33b1d70230c06e06d0eb1447a8d8">
   <script defer src="./membership.js"></script>
   <script type="module" src="./regulatory-readback.js"></script>
-  <script type="module" src="./request-form.js?v=0b8ad81c707ccbf2c9d33a605971c7d90885c0dd95b998f84f88e166cf690fd8"></script>
+  <script type="module" src="./request-form.js?v=e9757d844a3557d3a8cc98a9023795baf45b0e956aa3c5960bed7ab33ebdcb3f"></script>
 </head>
 <body>
   <header class="shell masthead"><a href="https://councilof.ai/" class="wordmark">Council of AI</a><a href="https://councilof.ai/gspc-verify/">Verify a record</a></header>
@@ -141,6 +141,7 @@
         <h3 id="request-result-heading">Review and send your request</h3>
         <label for="request-copy">Your full request</label>
         <textarea id="request-copy" rows="12" readonly></textarea>
+        <p id="request-email-help" class="fine" hidden>The email opens without your request. Paste the complete text or attach the saved request file, then review and send it.</p>
         <div class="actions"><a id="request-email" class="button primary" hidden>Open email draft</a><button id="request-copy-button" class="button light" type="button">Copy request</button><button id="request-download" class="button light" type="button">Download request</button></div>
       </section>
       <noscript><p><a href="/contact/?arm=evidence-review">Request a ten-claim review</a>, <a href="/contact/?arm=evidence-membership&amp;tier=sme">request the SME annual scope</a> or <a href="/contact/?arm=evidence-membership&amp;tier=enterprise">request the Enterprise annual scope</a>. You can email the organisation or sponsor, decision, claims, public sources, recipient role, acceptance criteria and proposed delivery and recheck preferences to contact@csoai.org.</p></noscript>
