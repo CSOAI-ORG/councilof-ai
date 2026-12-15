@@ -47,9 +47,10 @@ export function checkBoth(root=ROOT){
   for(const f of FILES)result[f]=inspectCatalog(JSON.parse(readFileSync(path.join(root,f),"utf8")));
   return {schema:"csoai.ai-catalog-rc-preflight/0.1",spec_uri:"https://ai-catalog.io/spec/",
   status:Object.values(result).every(x=>x.state==="PREFLIGHT_ONLY")?"STRUCTURAL_PASS_NOT_TRUSTED":"HOLD",
-  result,network_calls:0,not_full_schema_or_jcs_verification:true,not_standards_endorsement:true};
+  result,network_calls:0,not_full_schema_or_jcs_verification:true,not_standards_endorsement:true,
+  existing_legacy_source_version:"1.0",current_public_rc_version:"0.9",migration_required_before_release:true};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const r=checkBoth();process.stdout.write(JSON.stringify(r,null,2)+"\n");
-  if(r.status==="HOLD")process.exitCode=1;
+  if(r.status==="HOLD" && process.argv.includes("--enforce"))process.exitCode=1;
 }

@@ -1,62 +1,84 @@
-# Join the agent discovery fabric - bounded Council evidence preflight
+# AI Catalog 0.9 RC compatibility and independent trust seam
 
-Research and publication-review candidate, 15 December 2026. This does not
-claim endorsement or membership acceptance from Google, Linux Foundation,
-Red Hat, AI Catalog, W3C or a regulator.
+15 December 2026, *research and migration HOLD*. This work is an
+independently reproducible diagnostic. It does NOT change either live catalog,
+claim Google or AI Catalog adoption, certify agent identity, verify a signature,
+or activate an unknown tool.
 
-## Source comparison
+## Authority of sources
 
-- Published AI Catalog v0.9 release candidate:
-  https://ai-catalog.io/spec/ . Producers of this RC use specVersion "0.9";
-  final 1.0 has not yet been published as of this review.
-- ARD federated discovery proposal v0.91:
+- Published AI Catalog release-candidate specification:
+  https://ai-catalog.io/spec/ ; current advertised version 0.9.
+- Source repository: https://github.com/Agent-Card/ai-catalog
+- Agentic Resource Discovery proposal v0.91:
   https://github.com/ards-project/ard-spec/blob/main/spec/ard.md
-- Google's 14 December 2026 announcement:
+- 14 Dec Google announcement:
   https://developers.googleblog.com/connecting-the-agentic-web-with-ard-and-ai-catalog/
-- OWASP ASI04 agent supply-chain trust:
-  https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/
-- OpenTelemetry GenAI conventions:
+- OpenTelemetry GenAI conventions, existing native trace substrate:
   https://opentelemetry.io/docs/specs/semconv/gen-ai/
+- OWASP ASI04 (tools and skills as third-party supply-chain inputs):
+  https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/
 
-Council already serves /.well-known/ard.json and /.well-known/ai-catalog.json.
-At 03:23 UTC on 15 December, bounded unauthenticated GETs found all 15
-URL-based listed references reachable with HTTP 200, including duplicates
-between catalogs. Inline POST metadata was not called. This proves only HTTP
-reachability, not model execution, authority, signature truth or adoption.
+## Live observations
 
-Both live manifests declared specVersion "1.0", whereas the published
-AI Catalog RC requires "0.9". The narrow proposed source change corrects
-exactly that label, preserving existing entries and URLs. This version
-correction is a publication candidate, not a released change.
+On 15 Dec at 03:23 UTC, two Council manifests and 15 URL-bearing
+references answered HTTP 200. The 15 URL references contain overlaps.
+No listed POST was sent and no tool invocation, signature or authorized
+effect was proven. Current published manifests declare version 1.0.
 
-One catalog entry carries a legacy singular trustManifest field. It is not
-the same as the RC trustManifests array and is not independently verified.
-This preflight leaves historical information unchanged, reports the problem,
-and claims ZERO independently cryptographically verified signatures.
-Its formal migration requires review of signer, subject digest, source
-licensing, JCS handling and verification instructions before release.
+The official current AI Catalog specification is a version 0.9 RC.
+A first experiment corrected the two version strings to 0.9 and passed
+17 newly authored syntactic tests locally. The *existing full-tree*
+Council checker at scripts/layer0/ai_catalog.py and its vendored schema
+scripts/layer0/vendor/ai-catalog.schema.json still explicitly implement
+the earlier 1.0 contract, including the singular trustManifest field.
+Its tests were not present in the first isolated sparse-checkout prepush.
+Full GitHub PR gates exposed the incompatibility.
 
-## Reproduce locally with no network
+**Correction:** The public manifests remain unchanged in this PR.
+The diagnostic now holds their 1.0 version as a migration gap and tests
+a 0.9-labeled candidate only *in memory*. This is not proof that changing
+the version label alone makes the document conformant to the release
+candidate; the v0.9 trustManifests array, signature object, canonical
+JSON/JCS, release coverage and publisher authority need separate analysis.
+The preflight reports ZERO independently verified signatures.
+
+## Local bounded reproduction
 
     node --test scripts/discovery/catalog-v09-preflight.test.mjs
     node scripts/discovery/catalog-v09-preflight.mjs
+    node scripts/discovery/catalog-v09-preflight.mjs --enforce
 
-The bounded stdlib-only checker validates the declared RC version, Council
-URN namespace, distinct IDs, type shape, data or URL references and selected
-unsafe URL classes. Deliberate malformed fixture refusals are tested.
-It is not a full JSON Schema, canonical JSON, signature, DNS rebinding,
-source-freshness, MCP protocol or A2A invocation conformance suite.
+The first command should pass all synthetic tests; the second prints
+an explicit HOLD status without making network requests, and the strict
+third command is expected to exit non-zero while the existing 1.0
+manifests still need a reviewed migration. This checks no real protocol
+transport or registered resource execution.
 
-## Join, do not rebuild
+## Migration acceptance
 
-Adopt AI Catalog and ARD for resource discovery; MCP and A2A for calls;
-agentgateway / Red Hat for isolation and policy enforcement; OpenTelemetry
-for spans. Council's candidate differentiation is independent measurement
-of mandate at effect time, revocation, descriptor drift, actual receiving-
-system state, delivery-vs-settlement, correction provenance and source age.
-That hypothesis needs held-out evaluation against existing alternatives.
+1. Pin the authoritative AI Catalog 0.9 RC spec revision and confirm ARD
+   compatibility, rather than treating future 1.0 as an alias.
+2. Update the existing Layer 0 schema/checker and its conformance-level
+   fixtures together with the public manifest producer. No parallel
+   persistent validator or replacement policy authority.
+3. Treat legacy singular trustManifest as historic metadata, not verified
+   signed manifest. Migrate to the normative 0.9 trustManifests semantics
+   only with owner-reviewed signer scope, subject digest, provenance and
+   actual cryptographic/JCS verification. Do not fabricate a signature.
+4. Run the existing source-inventory/board/CI rules and outside consumer
+   compatibility tests; no automatic protected master merge.
+5. Keep declared discovery, actual use, authority, invocation,
+   independent recipient effect, payment and correction as separate facts.
 
-Open source is not automatically CC0. The ARD repository uses Apache-2.0.
-AI Catalog documentation/code and OWASP materials have their own licence
-terms. Do not bundle third-party source text, datasets, weights or incidents
-without checking reuse rights, privacy and attribution.
+## Join instead of reimplement
+
+Use ARD and AI Catalog for discovery, agentgateway/Red Hat for runtime
+control, MCP and A2A for native protocol, OpenTelemetry for trace data.
+Council's candidate measurement problem is whether the *current* human
+authority, exact action, tool descriptor revision and actual receiving
+system effect can be independently proven together, especially after
+revocation, delayed memory poisoning, malicious tool metadata changes,
+unknown settlement or stale source claims. Competitors have parts of
+this; differentiate only after held-out independent reproduction.
+Do not conflate open-source availability with CC0 reuse rights.

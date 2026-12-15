@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {inspectCatalog,checkBoth} from "./catalog-v09-preflight.mjs";
@@ -5,16 +6,26 @@ const base=()=>({specVersion:"0.9",host:{identifier:"did:web:csoai.org"},entries
   {identifier:"urn:air:councilof.ai:server:one",type:"application/mcp-server-card+json",url:"https://councilof.ai/mcp/server-card"},
   {identifier:"urn:air:councilof.ai:chat:one",type:"application/json",data:{method:"POST",endpoint:"https://councilof.ai/api/chat"}}
 ]});
-test("both catalogs declare v0.9 RC with their existing entries",()=>{
+test("committed legacy 1.0 manifests are a migration HOLD, not claimed v0.9 RC conformance",()=>{
  const x=checkBoth();
- assert.equal(x.status,"STRUCTURAL_PASS_NOT_TRUSTED");
+ assert.equal(x.status,"HOLD");
+ assert.equal(x.migration_required_before_release,true);
  assert.equal(x.result["public/.well-known/ard.json"].entries,3);
  assert.equal(x.result["public/.well-known/ai-catalog.json"].entries,13);
  assert.equal(x.network_calls,0);
  for(const v of Object.values(x.result)){
-  assert.deepEqual(v.errors,[]);
+  assert.deepEqual(v.errors,["VERSION_MUST_MATCH_PUBLISHED_0_9_RC"]);
   assert.equal(v.cryptographically_verified_signatures,0);
   assert.equal(v.source_freshness_verified,false);
+ }
+});
+test("candidate version-only v0.9 in memory is structurally readable but NOT full conformance",()=>{
+ for(const file of ["public/.well-known/ard.json","public/.well-known/ai-catalog.json"]){
+  const x=JSON.parse(readFileSync(new URL("../../"+file,import.meta.url),"utf8"));
+  x.specVersion="0.9";
+  const outcome=inspectCatalog(x);
+  assert.equal(outcome.state,"PREFLIGHT_ONLY");
+  assert.equal(outcome.cryptographically_verified_signatures,0);
  }
 });
 test("inline POST metadata is only a description, not an executed operation",()=>{
