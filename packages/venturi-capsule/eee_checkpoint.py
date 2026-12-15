@@ -9,6 +9,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -23,6 +24,18 @@ MAX_BODY = 128_000_000
 MAX_METADATA = 1_000_000
 
 
+def _json(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('EEE manifest JSON has duplicate keys')
+            result[key] = value
+        return result
+    return json.loads(raw, object_pairs_hook=unique,
+                      parse_constant=lambda _: (_ for _ in ()).throw(ValueError('EEE manifest JSON is nonfinite')))
+
+
 def trusted_run(run, repo, current_run):
     return (type(run.get('id')) is int and 0 < run['id'] < current_run
             and run.get('path') == WORKFLOW and run.get('head_branch') == 'master'
@@ -34,7 +47,7 @@ def trusted_run(run, repo, current_run):
 def _validated_manifest(compressed, metadata, collect_rows=False):
     if len(compressed) > MAX_ZIP or len(metadata) > MAX_METADATA:
         raise ValueError('EEE manifest input exceeds limit')
-    meta = json.loads(metadata)
+    meta = _json(metadata)
     if (not isinstance(meta, dict) or meta.get('schema') != 'csoai.hf-freeze/0.1' or meta.get('repo') != SOURCE
             or meta.get('prefix') != 'data/'
             or not isinstance(meta.get('commit'), str)
@@ -58,7 +71,7 @@ def _validated_manifest(compressed, metadata, collect_rows=False):
     count = 0
     rows = {} if collect_rows else None
     for line in body.splitlines():
-        row = json.loads(line)
+        row = _json(line)
         if not isinstance(row, dict):
             raise ValueError('EEE manifest row must be an object')
         path = row.get('path')
@@ -73,7 +86,8 @@ def _validated_manifest(compressed, metadata, collect_rows=False):
         previous = path
         count += 1
         if rows is not None:
-            rows[path] = row['oid']
+            rows[path] = ({key: row[key] for key in ('oid', 'size', 'lfs')}
+                          if collect_rows == 'pins' else row['oid'])
     if type(meta.get('n_files')) is not int or count == 0 or count != meta['n_files']:
         raise ValueError('EEE manifest row count mismatch')
     return meta, rows
@@ -91,12 +105,27 @@ def manifest_pins(compressed, metadata, meta):
             'metadata_sha256': hashlib.sha256(metadata).hexdigest()}
 
 
+def _read_regular(path, limit):
+    """Bound local reads and refuse non-regular inputs and final-path symlinks.
+
+    This is not a claim of parent-directory isolation or source authentication.
+    """
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            raise ValueError('EEE manifest input must be a bounded regular file')
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError('EEE manifest input exceeds limit')
+    return raw
+
+
 def _read_manifest(path, collect_rows=False):
     path = Path(path)
     metadata_path = path.with_name('manifest.meta.json')
-    if path.stat().st_size > MAX_ZIP or metadata_path.stat().st_size > MAX_METADATA:
-        raise ValueError('EEE manifest input exceeds limit')
-    compressed, metadata = path.read_bytes(), metadata_path.read_bytes()
+    compressed = _read_regular(path, MAX_ZIP)
+    metadata = _read_regular(metadata_path, MAX_METADATA)
     meta, rows = _validated_manifest(compressed, metadata, collect_rows)
     return manifest_pins(compressed, metadata, meta), rows
 
@@ -107,19 +136,11 @@ def validate_manifest_path(path):
     return {'state': 'VALIDATED', **pins}
 
 
-def delta_receipt(before, after):
-    """Retain source-file drift counts even when the capsule adapter emits no changed records.
-
-    Both manifests are validated before comparing content IDs by exact path. This does
-    not fetch sidecars, recompute scores, run inference or emit a passing measurement.
-    """
-    t1, left = _read_manifest(before, collect_rows=True)
-    t2, right = _read_manifest(after, collect_rows=True)
-
+def _delta_from_rows(t1, t2, left, right):
     def counts(select):
         a = {path for path in left if select(path)}
         b = {path for path in right if select(path)}
-        changed = sum(left[path] != right[path] for path in a & b)
+        changed = sum(left[path]['oid'] != right[path]['oid'] for path in a & b)
         return {'n_t1': len(a), 'n_t2': len(b), 'added': len(b - a), 'removed': len(a - b),
                 'changed': changed, 'unchanged': len(a & b) - changed}
 
@@ -132,6 +153,24 @@ def delta_receipt(before, after):
             'records': counts(lambda path: path.endswith('.json')),
             'sidecars': counts(lambda path: path.endswith('_samples.jsonl')),
             'all_files': all_files}
+
+
+def manifest_comparison(before, after):
+    """Load each manifest/metadata pair once and return validated rows plus legacy delta.
+
+    Full pin rows are local-only inputs to narrower consumers. The delta keeps its
+    original content-ID-only meaning and fields. Consumers must separately assess
+    time order and whether an immutable revision is contradicted by another tree.
+    """
+    t1, left = _read_manifest(before, collect_rows='pins')
+    t2, right = _read_manifest(after, collect_rows='pins')
+    return {'delta': _delta_from_rows(t1, t2, left, right),
+            'before_rows': left, 'after_rows': right}
+
+
+def delta_receipt(before, after):
+    """Retain source-file content-ID drift without fetching or regrading source records."""
+    return manifest_comparison(before, after)['delta']
 
 
 def extract_manifest(raw, digest, destination):
