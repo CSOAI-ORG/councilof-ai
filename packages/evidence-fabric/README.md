@@ -156,7 +156,7 @@ feed, granting source permission or admitting a public GSPC result.
 
 ### Canonical OpenShift CPU handoff under quotation HOLD
 
-`ingest/openshift_canonical_in.py` is an offline repository CLI for the two
+`ingest/openshift_canonical_in.py` is an offline repository CLI for three
 explicitly pinned full-237 CPU producer versions. It reads the original
 `csoai.gspc-run-bench-result/0.1`, persisted runtime, export envelope, exact
 before/after receipt-chain bytes, retained source directory, qualification and
@@ -176,8 +176,8 @@ python3 -B -m unittest discover -s tests -p 'test_openshift_canonical_in.py' -v
 ```
 
 The initial producer requires its retrospective qualification record, including
-an exact digest/size/full-bank binding to this result. The later producer requires
-the pinned inline HOLD policy to match both runtime and receipt. Neither input
+an exact digest/size/full-bank binding to this result. The two later producers require
+the pinned inline HOLD policy to match both runtime and receipt. No input
 can upgrade `C-2026-1120-02`, `HOLD`, runtime-validation-only or
 `HARNESS_UNAVAILABLE`. Changed bank/model/source identities, modified history,
 resealed qualification upgrades and extra metadata fields are refused. The
@@ -192,13 +192,27 @@ grader, network access or a mill admission attempt. There is no caller flag to
 replace supported pins. Source changes require review of this importer.
 
 The existing event builder emits `PARTIAL`, `value: null`, no signature, and
-review-needed metadata. It keeps the genuine `openshift-cpu-loopback` route,
-unknown safeguard profile and `per_item_elapsed_ms: null`. Counts are explicitly
-a canonical label recount under HOLD, never a ranked board score. Original raw
+review-needed metadata. It keeps the genuine `openshift-cpu-loopback` route and
+unknown safeguard profile. The two original profiles retain
+`per_item_elapsed_ms: null`. The additional timing profile requires the reviewed
+runner, exact `--record-item-timing` arguments, method metadata and 237 integer
+client-call durations plus returned/error outcomes. These durations include
+request construction, endpoint I/O and response decoding; they exclude prompt
+construction, between-call sleep, grading and service startup. They are
+producer-recorded client timings, not server compute time or independent timing
+attestation. Malformed durations, a total beyond the pinned 225-second runner
+budget, changed method scope and retrospective timing additions are refused.
+An empty returned answer stays distinct from a handled request error; both can
+remain unparsed. Counts are explicitly a canonical label recount under HOLD,
+never a ranked board score. Original raw
 results remain unchanged. Prompt/answer text, stderr, arguments, local input
 paths and free-text metadata are not projected. Digests establish retained
 consistency, not authenticated execution, independent reproduction, receiver
 acceptance or public release authority.
+
+Importer version 0.2.0 derives a new event identity from its reviewed method
+bytes. Existing events and original results remain unchanged; it does not
+backfill timing or reuse an older event identity for a new derivation.
 
 Runtime dependencies are Python's standard library, this importer, existing
 `event.py`, and the already-retained pinned source/bank inputs. JSON Schema is
