@@ -5,6 +5,7 @@
  * No model is called. Public task scores are measurements, never certification or admission.
  */
 import { fetchText } from "./hub-fetch.mjs";
+import { captureBankRights, normalizeBankRights, rightsPath } from "./evaluation-bank-rights.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -31,6 +32,37 @@ const grader = mill.slice(graderStart, graderEnd).trimEnd() + "\n";
 const graderHash = sha256(grader);
 const graderHeader = `"""Generated from ${millPath}; do not edit.\nread_label source SHA256: ${graderHash}\n"""\nimport re\n\n`;
 const previous = existsSync(join(ROOT, PACK, "manifest.json")) ? JSON.parse(read(`${PACK}/manifest.json`)) : {};
+
+async function sourceRights(repo, revision) {
+  const tree = JSON.parse(await fetchText(`https://huggingface.co/api/datasets/${repo}/tree/${revision}?limit=1000`));
+  // This slice qualifies the existing flat banks. Never mistake a partial/nested listing for absence.
+  if (!Array.isArray(tree) || !tree.length || tree.length >= 1000 || tree.some(file => file.type !== "file" || file.path.includes("/")))
+    throw new Error(`${repo}: complete flat source-rights inventory unavailable; review required`);
+  const inventory = tree.map(file => ({path: file.path, git_blob_oid: file.oid}));
+  const files = await Promise.all(tree.filter(file => rightsPath(file.path)).map(async file => ({
+    path: file.path, text: await fetchText(`https://huggingface.co/datasets/${repo}/resolve/${revision}/${file.path}`)
+  })));
+  return captureBankRights(repo, revision, files, inventory);
+}
+
+function rightsReadme(rows) {
+  const unresolved = rows.filter(row => row.source_rights.state === "UNRESOLVED_SOURCE_DECLARATIONS");
+  const notices = [...new Set(rows.flatMap(row => row.source_rights.attribution_notices))];
+  return [
+    "## Source licences and attribution", "",
+    `${rows.length - unresolved.length} banks have consistent recorded source declarations; ${unresolved.length} remain unresolved.`,
+    "This describes agreement between captured declarations, not legal clearance, training permission or publication authorization.",
+    "No collection-wide bank licence is inferred. Conflicting declarations are retained without choosing one.",
+    "The publisher's review plan reports these states; applying a bank mirror is blocked while any selected bank is unresolved.", "",
+    "The manifest preserves the exact bank revision, complete pinned root-file inventory, source-card/notice hashes,",
+    "and attribution notices. A repository update is not a new measurement. Preserve every source notice when reusing a bank.", "",
+    "| Axis | Recorded licence labels | Declaration state | Immutable sources |",
+    "|---|---|---|---|",
+    ...rows.map(row => `| ${row.axis} | ${[...new Set(row.source_rights.declarations.map(item => item.license))].sort().join(", ") || "missing"} | ${row.source_rights.state} | ${row.source_rights.source_files.map(file => `[${file.path}](${file.url})`).join("; ")} |`),
+    "", "Recorded attribution and usage notices follow verbatim. Their inclusion does not resolve conflicting grants or interpret restrictions.", "",
+    ...notices.flatMap(notice => [notice.trim().split(/\r?\n/).map(line => line ? "> " + line : ">").join("\n"), ""]),
+  ].join("\n");
+}
 
 function gradeable(row) {
   const keys = Object.keys(row);
@@ -115,6 +147,9 @@ async function main() {
       text = await fetchText(axis.bank_url.replace(/\/resolve\/[^/]+\//, `/resolve/${revision}/`));
     }
     if (sha256(text) !== axis.bank_sha256) throw new Error(`${axis.axis}: bank differs from axes.json hash; update the canonical bank inventory explicitly`);
+    const rights = REFRESH || !prior?.bank_revision
+      ? await sourceRights(`csoai/${axis.bank_repo}`, revision)
+      : normalizeBankRights(prior.source_rights, `csoai/${axis.bank_repo}`, revision, true);
     const rows = text.split("\n").filter(line => line.trim()).map(line => JSON.parse(line));
     const kept = rows.filter(gradeable);
     if (!kept.length || axis.label_menu.length < 2) throw new Error(`${axis.axis}: no measurable label task`);
@@ -135,6 +170,8 @@ async function main() {
       `  - metric: n_attempted`, `    aggregation: !function utils.sum_counts`, `    higher_is_better: true`,
       `metadata:`, `  version: 2.0`, `  gspc_axis: ${axis.axis}`, `  gspc_labels: ${JSON.stringify(axis.label_menu)}`,
       `  gspc_bank_sha256: ${axis.bank_sha256}`, `  gspc_bank_revision: ${revision}`, `  gspc_items: ${kept.length}`,
+      `  gspc_source_rights_sha256: ${rights.evidence_sha256}`, `  gspc_source_rights_state: ${rights.state}`,
+      `  gspc_source_declared_license: ${JSON.stringify(rights.declared_license)}`,
       `  gspc_grader_sha256: ${graderHash}`, `  gspc_caveat: "measurement, never certification; no board admission"`, ""
     ].join("\n");
     outputs.set(`${PACK}/${axis.axis}/${axis.axis}.yaml`, yaml);
@@ -143,12 +180,13 @@ async function main() {
     taskRows.push({axis: axis.axis, task, items: kept.length, labels: axis.label_menu,
       prompt_key: PROMPT_KEYS.find(k => kept[0][k]), bank_repo: axis.bank_repo,
       bank_sha256: axis.bank_sha256, bank_revision: revision, bank_url: pinnedUrl,
+      source_rights: rights,
       bank_rows_raw: rows.length, canary_rows_dropped: rows.length - kept.length});
     if (SPACE_BANKS.has(axis.bank_repo)) {
       outputs.set(`${SPACE}/banks/${axis.bank_repo}.jsonl`, text);
       spaceBanks[`csoai/${axis.bank_repo}`] = {axis: axis.axis, labels: axis.label_menu,
         prompt_template: axis.prompt_template, file: `banks/${axis.bank_repo}.jsonl`,
-        sha256: axis.bank_sha256, revision, url: pinnedUrl};
+        sha256: axis.bank_sha256, revision, url: pinnedUrl, source_rights: rights};
     }
   }
   const readme = `---
@@ -203,6 +241,10 @@ From the Council of AI monorepo, run \`node scripts/surface/build-lm-eval-tasks.
 and the two Python tests above. \`--check\` is offline. \`--refresh\` resolves current Hub revisions
 but refuses any bank whose bytes differ from the declared hash in \`public/bench/axes.json\`.
 The same producer freezes the five existing Auto-Measure banks and copies the canonical grader.
+Source declarations are frozen alongside each bank revision. Refreshing them requires a complete
+pinned source-file inventory; missing declarations and conflicts remain explicit review holds.
+
+${rightsReadme(taskRows)}
 
 ## Limits
 
@@ -215,6 +257,16 @@ Excluded axes: ${refused.map(a => `\`${a.axis}\` (${a.refusal_reason})`).join(";
   outputs.set(`${PACK}/README.md`, readme);
   outputs.set(`${SPACE}/grader.py`, graderHeader + grader + `\nGRADER_SHA256 = ${JSON.stringify(graderHash)}\n`);
   outputs.set(`${SPACE}/banks.json`, j(spaceBanks));
+  const rightsStart = "<!-- generated-bank-source-rights:start -->";
+  const rightsEnd = "<!-- generated-bank-source-rights:end -->";
+  const spaceReadme = read(`${SPACE}/README.md`);
+  const start = spaceReadme.indexOf(rightsStart);
+  const end = spaceReadme.indexOf(rightsEnd);
+  if ((start < 0) !== (end < 0) || (start >= 0 && end < start))
+    throw new Error("Auto-Measure README source-rights markers are incomplete");
+  const section = `${rightsStart}\n${rightsReadme(taskRows.filter(row => SPACE_BANKS.has(row.bank_repo)))}\n${rightsEnd}`;
+  outputs.set(`${SPACE}/README.md`, start < 0 ? `${spaceReadme.trimEnd()}\n\n${section}\n`
+    : spaceReadme.slice(0, start) + section + spaceReadme.slice(end + rightsEnd.length));
   const manifest = {schema: "csoai.gspc-lm-eval-tasks/2", generated_by: "scripts/surface/build-lm-eval-tasks.mjs",
     grader: `${millPath}::read_label`, grader_sha256: graderHash, lm_eval_tested_version: "0.4.13",
     unparsed_rule: "excluded from accuracy; reported in parse_rate and n_attempted", axes: taskRows,

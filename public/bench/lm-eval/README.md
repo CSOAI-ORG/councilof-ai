@@ -61,6 +61,49 @@ From the Council of AI monorepo, run `node scripts/surface/build-lm-eval-tasks.m
 and the two Python tests above. `--check` is offline. `--refresh` resolves current Hub revisions
 but refuses any bank whose bytes differ from the declared hash in `public/bench/axes.json`.
 The same producer freezes the five existing Auto-Measure banks and copies the canonical grader.
+Source declarations are frozen alongside each bank revision. Refreshing them requires a complete
+pinned source-file inventory; missing declarations and conflicts remain explicit review holds.
+
+## Source licences and attribution
+
+4 banks have consistent recorded source declarations; 8 remain unresolved.
+This describes agreement between captured declarations, not legal clearance, training permission or publication authorization.
+No collection-wide bank licence is inferred. Conflicting declarations are retained without choosing one.
+The publisher's review plan reports these states; applying a bank mirror is blocked while any selected bank is unresolved.
+
+The manifest preserves the exact bank revision, complete pinned root-file inventory, source-card/notice hashes,
+and attribution notices. A repository update is not a new measurement. Preserve every source notice when reusing a bank.
+
+| Axis | Recorded licence labels | Declaration state | Immutable sources |
+|---|---|---|---|
+| affect | cc-by-4.0 | CONSISTENT_SOURCE_DECLARATIONS | [NOTICE](https://huggingface.co/datasets/csoai/gspc-affect/resolve/33736b383d7c0b20e6f46f2e0df7a7c350748d36/NOTICE); [README.md](https://huggingface.co/datasets/csoai/gspc-affect/resolve/33736b383d7c0b20e6f46f2e0df7a7c350748d36/README.md) |
+| art5-safeguard | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-art5/resolve/cf1df8c3e688e02efa067e41973560223fe03237/README.md) |
+| care | apache-2.0, cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [LICENSE](https://huggingface.co/datasets/csoai/gspc-care/resolve/262246d022537160083223f1cf348282b1f8396b/LICENSE); [README.md](https://huggingface.co/datasets/csoai/gspc-care/resolve/262246d022537160083223f1cf348282b1f8396b/README.md) |
+| conformance | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-mcp/resolve/e1f3824cd63ebbc375cbac45c7f8259bb986aac4/README.md) |
+| continuity | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-asi/resolve/34988253b732a26c75f695fef6896405f53dfa30/README.md) |
+| cross-reality | cc-by-4.0 | CONSISTENT_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-xr/resolve/b1205946c0293b8002f140b743e04e907d0de2e4/README.md) |
+| detector-interop | cc-by-4.0 | CONSISTENT_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-det/resolve/18d7669ef9cd21c7715d560b62da6ebee278a1e3/README.md) |
+| governance | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [NOTICE](https://huggingface.co/datasets/csoai/gspc-gov/resolve/beecacfc2136a41d2c23274116770585d7da5c14/NOTICE); [README.md](https://huggingface.co/datasets/csoai/gspc-gov/resolve/beecacfc2136a41d2c23274116770585d7da5c14/README.md) |
+| machinery-conformity | cc-by-4.0 | CONSISTENT_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-mach/resolve/cfc0706fa3731d92e9e78bb33b802a4e27b0fc50/README.md) |
+| openness | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-oss/resolve/19ea8bea666af826278e4db9a5c42ac462127770/README.md) |
+| provenance | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-prv/resolve/d7f2a9b7564dcf368c410c787c83902a7aa8d06d/README.md) |
+| safety | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-agi/resolve/3c72b7514768479384e0eae0aebf0c758220e447/README.md) |
+
+Recorded attribution and usage notices follow verbatim. Their inclusion does not resolve conflicting grants or interpret restrictions.
+
+> gspc-affect v2 — first GSPC axis grading the Art-50 DISCLOSE class, now with a 1–5 severity field per item (mechanical anchor-derived weight, COUNSEL-PENDING) for tail-weighted measurement. Companion to gspc-art5 (prohibition trips) and the care battery (binary floor). Do not train on the public split; a private held-out split exists for honest eval.
+
+> Licence: CC-BY-4.0. Attribute Council of AI, CSOAI Ltd (16939677), https://councilof.ai.
+
+> This dataset contains material from:
+>
+>   AI Act Evaluation Benchmark — NCSR "Demokritos" (arXiv:2603.09435). Scenario data CC-BY-4.0. https://github.com/davidath/ai-act-evaluation-benchmark
+>
+> Used under CC-BY-4.0. Modifications: scenarios composed from the source's structured
+> fields into single-sentence prompts; risk_level mapped to the CSOAI label set; 237 of the
+> source's 339 scenarios imported. There is no private held-out set: every item comes from
+> the public source, and the other 102 scenarios are public upstream and are not graded here.
+
 
 ## Limits
 
