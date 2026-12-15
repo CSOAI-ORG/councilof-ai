@@ -11,6 +11,7 @@ import argparse
 import ast
 import base64
 import binascii
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
@@ -31,6 +32,7 @@ MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
 MODEL_FILE = "qwen2.5-0.5b-instruct-fp16.gguf"
 MODEL_REVISION = "9217f5db79a29953eb74d5343926648285ec7e67"
 MODEL_SHA256 = "8e0ae26000627ed62de0e78e41860af70094558b9d2913385c842a6aa06cf3fc"
+MODEL_FIELDS = ("id", "file", "revision", "file_sha256", "temperature", "max_tokens")
 NATIVE_SCHEMA = "csoai.gspc-governance-real-candidate/0.1"
 NATIVE_SCOPE = "REAL_MODEL_INFERENCE_ON_OPENSHIFT_FROZEN_BANK_RESEARCH_ONLY"
 EXPORT_SCHEMA = "csoai.openshift-native-result-export/0.1"
@@ -53,6 +55,18 @@ def sha(raw):
 
 def digest(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def require_native_timestamp(value):
+    # Preserve the producer's UTC ISO strings, including optional microseconds.
+    # A correctly resealed artifact still must not carry arbitrary text here.
+    require(isinstance(value, str) and re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|\+00:00)",
+        value) is not None, "NATIVE_TIMESTAMP_SHAPE")
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ImportRejected("NATIVE_TIMESTAMP_SHAPE") from exc
 
 
 def read_json(raw):
@@ -164,6 +178,8 @@ def verify(result_raw, export_raw, receipt_raw, before, after, sources):
     require(result.get("task") == "gspc_governance", "NATIVE_TASK_ID")
     require(result.get("run_id") == receipt["run_id"] and
             export.get("result_filename") == receipt["run_id"] + ".json", "RUN_ID_MISMATCH")
+    for key in ("started_at", "ended_at"):
+        require_native_timestamp(result.get(key))
     require(result.get("ended_at") == receipt.get("at"), "RECEIPT_TIME_MISMATCH")
     require(result.get("scope") == receipt.get("scope"), "RECEIPT_SCOPE_MISMATCH")
     for key, expected in (("production_release_authority", False), ("human_approval", "NOT_OBTAINED"),
@@ -218,7 +234,8 @@ def ingest(result_raw, *, export_raw, receipt_raw, before, after, sources, read_
         method={"id": "openshift-native-governance-handoff", "version": VERSION,
                 "code_sha256": sha(Path(__file__).read_bytes()), "holder": "csoai"},
         declared={"native_schema": result["schema"], "run_id": result["run_id"], "task": result["task"],
-                  "model": result["model"], "started_at": result.get("started_at"), "ended_at": result["ended_at"],
+                  "model": {key: result["model"][key] for key in MODEL_FIELDS},
+                  "started_at": result["started_at"], "ended_at": result["ended_at"],
                   "native_summaries": {"legacy": result["legacy"], "strict": result["strict"]},
                   "production_release_authority": False, "human_approval": "NOT_OBTAINED",
                   "capsule_signature": "NOT_ISSUED", "publication": "NOT_PUBLISHED"},

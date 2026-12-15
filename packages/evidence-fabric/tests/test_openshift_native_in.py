@@ -116,6 +116,47 @@ class NativeHandoff(unittest.TestCase):
         with self.assertRaisesRegex(I.ImportRejected, "RESULT_DIGEST_MISMATCH"):
             self.ingest()
 
+    def test_extra_model_metadata_is_not_copied_from_resealed_artifacts(self):
+        validated_model = copy.deepcopy(self.b["result"]["model"])
+        response = "SYNTHETIC_RESPONSE_MUST_STAY_OUT"
+        prompt = "SYNTHETIC_PROMPT_MUST_STAY_OUT"
+        self.b["result"]["model"].update(raw_output=response, additional={"prompt": prompt})
+        reseal(self.b)
+        event = self.ingest()
+        self.assertEqual(event["declared"]["model"], validated_model)
+        self.assertEqual(I.E.validate(event), [])
+        for text in (response, prompt):
+            self.assertNotIn(text, json.dumps(event))
+
+    def test_invalid_timestamp_metadata_is_rejected_after_resealing(self):
+        invalid = ({"prompt": "SYNTHETIC_PROMPT_MUST_STAY_OUT"}, ["synthetic response"],
+                   None, True, 17, "synthetic raw output", "2026-02-30T03:00:00Z",
+                   "2026-12-15T03:00:00", "2026-12-15T03:00:00+01:00",
+                   "2026-12-15T03:00:00.1234567+00:00")
+        for key in ("started_at", "ended_at"):
+            for value in invalid:
+                with self.subTest(key=key, value=value):
+                    self.b = fixture()
+                    self.b["result"][key] = value
+                    reseal(self.b)
+                    with patch.object(I.E, "build") as build:
+                        with self.assertRaisesRegex(I.ImportRejected, "NATIVE_TIMESTAMP_SHAPE") as error:
+                            self.ingest()
+                        build.assert_not_called()
+                    self.assertEqual(str(error.exception), "NATIVE_TIMESTAMP_SHAPE")
+
+    def test_native_utc_iso_timestamp_forms_are_preserved(self):
+        for started, ended in (("2026-12-15T03:00:00.123456+00:00", "2026-12-15T03:00:10.654321+00:00"),
+                               ("2026-12-15T03:00:00+00:00", "2026-12-15T03:00:10+00:00")):
+            with self.subTest(started=started):
+                self.b = fixture()
+                self.b["result"].update(started_at=started, ended_at=ended)
+                reseal(self.b)
+                event = self.ingest()
+                self.assertEqual(event["declared"]["started_at"], started)
+                self.assertEqual(event["declared"]["ended_at"], ended)
+                self.assertEqual(I.E.validate(event), [])
+
     def test_mismatched_prefix_rejected_even_when_declared_hash_updated(self):
         self.b["before"] = b" " + self.b["before"]
         self.b["export"]["chain_before_sha256"] = I.sha(self.b["before"])
