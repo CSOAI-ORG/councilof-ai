@@ -1,0 +1,464 @@
+{
+  "source": {
+    "repository": "https://github.com/eval-hub/eval-hub",
+    "revision": "9c1660e0904d094b9f849fd90c798295cc138ec3",
+    "path": "docs/openapi.json",
+    "sha256": "5f43881351bc3beba4eea9ddd307ffaa04ffb5f1914c48eab21b5aef7d60826a",
+    "license": "Apache-2.0",
+    "blob_sha1": "f719166feb7e4ffc947d689dc932918749b446b1"
+  },
+  "schemas": {
+    "TestDataRef": {
+      "type": "object",
+      "description": "Reference to external test data for a benchmark. Exactly one of `s3`, `pvc`, `git`, or `hf` must be set.\n\n**`s3`** — When the evaluation runs as a **Kubernetes Job**, Eval Hub schedules an\n**init container** on the evaluation job pod before the adapter runs. That init container:\n\n- Reads **`bucket`**, **`key`**, and **`secret_ref`** from the job spec (same JSON\n  mounted into the pod).\n- Uses credentials from the Kubernetes **Secret** named by **`secret_ref`**\n  (read-only mount; typical sources include an ODH/RHOAI S3 connection Secret).\n- Lists and downloads all objects under the **`key`** prefix into a shared\n  **`emptyDir`** volume at **`/test_data`**, preserving relative paths.\n- Exits; the **adapter container** mounts `/test_data` and reads the files.\n\n**`pvc`** — The PersistentVolumeClaim is mounted **read-only** directly into the evaluation\ncontainer at **`/test_data`**. No init container is used; the PVC must already contain the\ndata and must exist in the same namespace as the evaluation job.\n\n**`git`** — The specified repository is cloned and checked out at the given ref into\n**`/test_data`** before the adapter runs. The resolved commit SHA is recorded as\n**`resolved_sha`** on this object on the evaluation job for reproducibility.\n\n**`hf`** — The specified Hugging Face Hub repository is downloaded at the given revision\ninto **`/test_data`** before the adapter runs. The resolved commit SHA is recorded as\n**`resolved_sha`** on this object on the evaluation job for reproducibility.\n\nDo not put credentials in the Eval Hub API request body; only reference an existing\nSecret via **`secret_ref`** (for S3, git, or hf).\n",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "s3": {
+              "$ref": "#/components/schemas/TestDataRefS3"
+            },
+            "resolved_sha": {
+              "$ref": "#/components/schemas/TestDataRefResolvedSHA"
+            },
+            "type": {
+              "$ref": "#/components/schemas/TestDataRefType"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "s3"
+          ],
+          "title": "S3"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pvc": {
+              "$ref": "#/components/schemas/TestDataRefPVC"
+            },
+            "resolved_sha": {
+              "$ref": "#/components/schemas/TestDataRefResolvedSHA"
+            },
+            "type": {
+              "$ref": "#/components/schemas/TestDataRefType"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "pvc"
+          ],
+          "title": "PVC"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "git": {
+              "$ref": "#/components/schemas/TestDataRefGit"
+            },
+            "resolved_sha": {
+              "$ref": "#/components/schemas/TestDataRefResolvedSHA"
+            },
+            "type": {
+              "$ref": "#/components/schemas/TestDataRefType"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "git"
+          ],
+          "title": "Git"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hf": {
+              "$ref": "#/components/schemas/TestDataRefHF"
+            },
+            "resolved_sha": {
+              "$ref": "#/components/schemas/TestDataRefResolvedSHA"
+            },
+            "type": {
+              "$ref": "#/components/schemas/TestDataRefType"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hf"
+          ],
+          "title": "HuggingFace"
+        }
+      ]
+    },
+    "TestDataRefType": {
+      "type": "string",
+      "description": "The type of test data being referenced, the default is `data_set` if not specified. The `model` section remains required for all job runs; however, if `pre_recorded_data` is set for all benchmarks then `model.url` may be omitted.\n",
+      "enum": [
+        "data_set",
+        "pre_recorded_data"
+      ],
+      "default": "data_set"
+    },
+    "TestDataRefHF": {
+      "type": "object",
+      "description": "Hugging Face Hub repository test data. Only applies when Eval Hub runs the benchmark as a\n**Kubernetes Job** (cluster execution). It does not apply to local-only evaluation runs.\n\nThe repository is downloaded at **`revision`** (or the default branch when omitted) into\n**`/test_data`** before the adapter runs. If **`sub_path`** is provided, only that path\nwithin the repository is exposed.\n\nThe resolved commit SHA is recorded as **`resolved_sha`** on the parent\n**`test_data_ref`** object on the evaluation job response, providing revision-level\nreproducibility.\n\n**Public repositories** — omit `secret_ref`; the repository may be downloaded without\ncredentials.\n\n**Gated repositories** — supply a **`secret_ref`** pointing to a Kubernetes Secret of type\n`Opaque` in the same namespace as the evaluation job:\n\n```yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  name: my-hf-credentials\ntype: Opaque\nstringData:\n  token: hf_xxxxxxxxxxxx\n```\n\nDo not put credentials in the Eval Hub API request body; only reference an existing\nSecret via **`secret_ref`**.\n",
+      "required": [
+        "repo_id"
+      ],
+      "properties": {
+        "repo_id": {
+          "type": "string",
+          "description": "Hugging Face Hub repository ID (for example `cais/mmlu` or `my-org/my-dataset`).\n",
+          "examples": [
+            "cais/mmlu"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "description": "Revision to download — a branch name, tag name, or commit SHA. When omitted, the\nrepository default branch is used.\n\n- **Branch**: `main`, `feat/my-branch`\n- **Tag**: `v1.0.0`\n- **Commit SHA**: `a3f9c12e8b...` (full or abbreviated hex)\n",
+          "examples": [
+            "main"
+          ]
+        },
+        "sub_path": {
+          "type": "string",
+          "description": "Optional path within the repository to mount at `/test_data` instead of the\nrepository root. Useful when the repository contains data for multiple benchmarks\nin separate directories.\n",
+          "examples": [
+            "data/train"
+          ]
+        },
+        "secret_ref": {
+          "type": "string",
+          "description": "Name of a Kubernetes **`Secret`** of type `Opaque` containing a **`token`** key in the\nevaluation job namespace, mounted read-only into the test-data init container.\nOmit for public repositories.\n",
+          "examples": [
+            "my-hf-credentials"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "repo_id": "cais/mmlu",
+          "revision": "main",
+          "sub_path": "data/train",
+          "secret_ref": "my-hf-credentials"
+        }
+      ]
+    },
+    "TestDataRefGit": {
+      "type": "object",
+      "description": "Git repository test data. Only applies when Eval Hub runs the benchmark as a\n**Kubernetes Job** (cluster execution). It does not apply to local-only evaluation runs.\n\nThe repository is cloned and checked out at **`ref`** into **`/test_data`** before\nthe adapter runs. If **`sub_path`** is provided, only that subdirectory is exposed.\n\nThe resolved commit SHA is recorded as **`resolved_sha`** on the parent\n**`test_data_ref`** object on the evaluation job response, providing commit-level\nreproducibility.\n\n**Public repositories** — omit `secret_ref`; the repository may be cloned over\nHTTP or HTTPS without credentials.\n\n**Private repositories** — supply a **`secret_ref`** and an **`https://`** URL\npointing to a Kubernetes Secret of type `kubernetes.io/basic-auth` in the same\nnamespace as the evaluation job:\n\n```yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  name: my-git-credentials\ntype: kubernetes.io/basic-auth\nstringData:\n  username: my-username\n  password: ghp_xxxxxxxxxxxx  # Personal Access Token or password\n```\n\nDo not put credentials in the Eval Hub API request body; only reference an existing\nSecret via **`secret_ref`**.\n",
+      "required": [
+        "url",
+        "ref"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "HTTP(S) URL of the git repository to clone. SSH URLs are not supported.\nPlain `http://` is allowed only for unauthenticated clones; when **`secret_ref`**\nis set the URL must use **`https://`**.\n",
+          "examples": [
+            "https://github.com/my-org/my-eval-datasets.git"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "description": "Git ref to check out — a branch name, tag name, or full commit SHA.\nThe init container resolves whichever type is provided; no `type` field is needed.\n\n- **Branch**: `main`, `feat/my-branch`\n- **Tag**: `v1.2.0`, `release-3.6`\n- **Commit SHA**: `a3f9c12e8b...` (7–40 hex characters)\n",
+          "examples": [
+            "main"
+          ]
+        },
+        "sub_path": {
+          "type": "string",
+          "description": "Optional path within the cloned repository to mount at `/test_data` instead of\nthe repository root. Useful when the repository contains data for multiple\nbenchmarks in separate directories.\n",
+          "examples": [
+            "datasets/lm-eval"
+          ]
+        },
+        "secret_ref": {
+          "type": "string",
+          "description": "Name of a Kubernetes **`Secret`** of type `kubernetes.io/basic-auth` in the\nevaluation job namespace, mounted read-only into the git-clone init container.\nOmit for public repositories.\n",
+          "examples": [
+            "my-git-credentials"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "url": "https://github.com/my-org/my-eval-datasets.git",
+          "ref": "main",
+          "sub_path": "datasets/lm-eval",
+          "secret_ref": "my-git-credentials"
+        }
+      ]
+    },
+    "TestDataRefS3": {
+      "type": "object",
+      "description": "S3 (or S3-compatible) test data. Only applies when Eval Hub runs the benchmark as a\n**Kubernetes Job** (cluster execution). It does not apply to local-only evaluation runs.\n\nThe test-data **init container** loads the Secret named **`secret_ref`** from the\njob namespace. It expects these keys. **All values must be non-empty** or the init\ncontainer fails:\n\n- **`AWS_ACCESS_KEY_ID`** — access key\n- **`AWS_SECRET_ACCESS_KEY`** — secret key\n- **`AWS_DEFAULT_REGION`** — region used for signing (for example `us-east-1`)\n- **`AWS_S3_ENDPOINT`** — base URL of the S3 API (AWS regional endpoint or your\n  S3-compatible gateway)\n\nThese align with Secrets commonly produced by ODH/RHOAI when an S3 connection is created.\n",
+      "required": [
+        "bucket",
+        "key",
+        "secret_ref"
+      ],
+      "properties": {
+        "bucket": {
+          "type": "string",
+          "description": "S3 bucket name."
+        },
+        "key": {
+          "type": "string",
+          "description": "Object key or prefix within the bucket. Leading and trailing slashes are\nnormalized. The init container lists objects under this prefix and downloads\neach into **`/test_data`**, keeping subdirectory structure relative to the prefix.\n"
+        },
+        "secret_ref": {
+          "type": "string",
+          "description": "Name of a Kubernetes **`Secret`** in the evaluation job namespace, mounted\nread-only into the test-data init container.\n"
+        }
+      },
+      "examples": [
+        {
+          "bucket": "my-eval-bucket",
+          "key": "datasets/benchmark-a/v1",
+          "secret_ref": "my-s3-connection-secret"
+        }
+      ]
+    },
+    "TestDataRefPVC": {
+      "type": "object",
+      "description": "PersistentVolumeClaim (PVC) test data. Only applies when Eval Hub runs the benchmark as a\n**Kubernetes Job** (cluster execution). It does not apply to local-only evaluation runs.\n\nThe PVC is mounted **read-only** directly into the evaluation container at **`/test_data`**.\nNo init container is scheduled — the data must already reside on the PVC before job submission.\n\n**Requirements:**\n- The PersistentVolumeClaim named by **`claim_name`** must already exist in the **same namespace**\n  as the evaluation job.\n- Eval Hub does not create, provision, or manage the PVC — this is the tenant's responsibility.\n- The evaluation adapter reads data from `/test_data` identically to S3-backed jobs.\n",
+      "required": [
+        "claim_name"
+      ],
+      "properties": {
+        "claim_name": {
+          "type": "string",
+          "maxLength": 63,
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "description": "Name of the PersistentVolumeClaim in the evaluation job namespace (same as Kubernetes\n`PersistentVolumeClaimVolumeSource.claimName`). Must be a valid RFC 1123 DNS label\n(lowercase letters, digits, and internal hyphens; max 63 characters).\n"
+        },
+        "sub_path": {
+          "type": "string",
+          "description": "Optional path within the PVC to mount at `/test_data` instead of the PVC root.\nUseful when a single PVC contains data for multiple benchmarks in separate directories.\n"
+        }
+      },
+      "examples": [
+        {
+          "claim_name": "eval-datasets-pvc",
+          "sub_path": "benchmark-a/v1"
+        }
+      ]
+    },
+    "TestDataRefResolvedSHA": {
+      "type": "string",
+      "readOnly": true,
+      "description": "Resolved content identity for the test data source (e.g. git or Hugging Face commit SHA).\nServer-populated after the evaluation run for reproducibility of the exact data\nstate used. Not set on job submission.\n",
+      "examples": [
+        "a3f9c12e8b4d6f1c2e9a7b3d5f0e8c4a2b6d9e1f"
+      ]
+    },
+    "BenchmarkMetadata": {
+      "type": "object",
+      "description": "Declarative, machine-readable capability metadata for one benchmark. It\ndescribes capability, never values: models, credentials, dataset locations\nand parameter values stay in the evaluation job.\n\nThe block is declared per benchmark (`benchmarks[].metadata`); a provider has\nno metadata block of its own and nothing is inherited. The schema is closed,\nso unknown keys are rejected. A section a block omits means the adapter's\ndocumented default path, and a benchmark without a `metadata` block keeps\ntoday's behaviour (implicit `target` role, `data_set` accepted, parameters\npassed through).\n",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "evaluation_targets"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "enum": [
+            1
+          ],
+          "description": "Metadata schema version. Required. A block whose version a consumer does not know is rejected as a whole; it is never partially interpreted.\n"
+        },
+        "evaluation_targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "model",
+              "agent",
+              "ai_app",
+              "rag_system"
+            ]
+          },
+          "description": "Kind of AI entity this benchmark evaluates. Required and benchmark-only; the collection-level answer is the union of its benchmarks' values. `ai_app` and `rag_system` avoid forcing applications and retrieval-augmented pipelines into `agent`.\n"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/BenchmarkMetadataParameter"
+          },
+          "description": "Parameter schema (not values) for this benchmark."
+        },
+        "model_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/BenchmarkMetadataModelRole"
+          },
+          "description": "Model roles this benchmark resolves."
+        },
+        "tokenizer": {
+          "$ref": "#/components/schemas/BenchmarkMetadataTokenizer"
+        },
+        "test_data": {
+          "$ref": "#/components/schemas/BenchmarkMetadataTestData"
+        }
+      }
+    },
+    "BenchmarkMetadataTestData": {
+      "type": "object",
+      "description": "Test data requirement of a benchmark. `requirement` replaces a boolean so a\nconsumer can tell a hard requirement from an adapter that can obtain input\nanother way, instead of over-blocking a valid configuration.\n\n`required` must be satisfied. `optional_with_alternatives` may be satisfied by\na mechanism that is not a `TestDataRef.type`, for example IBM CLEAR reading\ntraces from MLflow. `bundled` and `generated` accept no external test data at\nall: the data ships with the adapter image, or the adapter synthesises it at\nrun time (garak's built-in probes).\n\n`accepted_types` lists the `TestDataRef.type` values a job may supply. It must\nbe empty for `bundled` and `generated`, and must declare at least one type for\n`required` and `optional_with_alternatives`. Omitting the types of a\nrequirement that needs them is an error rather than a default, so a consumer\nnever has to materialise one.\n\nA plain \"optional\" value is deliberately absent: no bundled benchmark accepts a\n`test_data_ref` while having a documented default, and the vocabulary can be\nextended without breaking a consumer once one does.\n\nOnly the declaration is validated: every `accepted_types` value must be a\n`TestDataRef.type`. Enforcing the requirement on a submitted job is deferred,\nso this release neither rejects a job that needs test data and supplies none\nnor one whose `test_data_ref.type` is absent from `accepted_types`.\n",
+      "additionalProperties": false,
+      "required": [
+        "requirement"
+      ],
+      "properties": {
+        "requirement": {
+          "type": "string",
+          "enum": [
+            "required",
+            "optional_with_alternatives",
+            "bundled",
+            "generated"
+          ],
+          "description": "Whether the benchmark can run without caller-supplied test data. Only the declaration is validated; enforcement on a submitted job is deferred (see the section description).\n"
+        },
+        "accepted_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "data_set",
+              "pre_recorded_data"
+            ]
+          },
+          "description": "Accepted `TestDataRef.type` values. An empty list declares that no external test data is accepted, which is required for `bundled` and `generated` and rejected for the other requirements.\n"
+        },
+        "example": {
+          "type": "object",
+          "description": "UI prefill only. It never reaches an adapter, the init container or the sidecar.\n"
+        }
+      }
+    },
+    "Runtime": {
+      "type": "object",
+      "description": "Provider runtime configuration",
+      "properties": {
+        "k8s": {
+          "$ref": "#/components/schemas/K8sRuntime",
+          "description": "Kubernetes runtime configuration"
+        },
+        "local": {
+          "$ref": "#/components/schemas/LocalRuntime",
+          "description": "Local runtime configuration"
+        }
+      }
+    },
+    "LocalRuntime": {
+      "type": "object",
+      "description": "Local runtime configuration for running evaluations on the host",
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "Command to execute for local evaluation runs"
+        },
+        "env": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EnvVar"
+          },
+          "description": "Environment variables for the local process"
+        }
+      },
+      "required": [
+        "command"
+      ]
+    },
+    "K8sRuntime": {
+      "type": "object",
+      "description": "Kubernetes runtime configuration for provider evaluation jobs",
+      "properties": {
+        "image": {
+          "type": "string",
+          "description": "Container image for the evaluation job (e.g. quay.io/evalhub/adapter:latest)"
+        },
+        "entrypoint": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Container entrypoint command"
+        },
+        "cpu_request": {
+          "type": "string",
+          "description": "CPU request (e.g. 250m)"
+        },
+        "memory_request": {
+          "type": "string",
+          "description": "Memory request (e.g. 512Mi)"
+        },
+        "cpu_limit": {
+          "type": "string",
+          "description": "CPU limit (e.g. 1)"
+        },
+        "memory_limit": {
+          "type": "string",
+          "description": "Memory limit (e.g. 2Gi)"
+        },
+        "gpu": {
+          "$ref": "#/components/schemas/GPUConfig",
+          "description": "GPU resource requirement for this adapter. Omit for CPU-only adapters; existing providers without this field are unchanged. Mutually exclusive with `dra`.\n"
+        },
+        "dra": {
+          "$ref": "#/components/schemas/DRAConfig",
+          "description": "Dynamic Resource Allocation requirement for this adapter via a ResourceClaimTemplate reference. Mutually exclusive with `gpu`; omit both for CPU-only adapters.\n"
+        },
+        "env": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EnvVar"
+          },
+          "description": "Environment variables for the job"
+        },
+        "image_pull_policy": {
+          "type": "string",
+          "enum": [
+            "if_not_present",
+            "always"
+          ],
+          "description": "When the adapter container image is pulled. API values are if_not_present (default when omitted) or always. EvalHub maps these to the Kubernetes imagePullPolicy values IfNotPresent and Always on the adapter container only. Custom providers may set always during development to pick up fresh image tags. Sidecar and init containers are not configurable and always use the Kubernetes IfNotPresent policy.\n"
+        }
+      },
+      "required": [
+        "image",
+        "entrypoint"
+      ]
+    },
+    "ModelRef": {
+      "type": "object",
+      "description": "Model specification for evaluation requests",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The model name.\n"
+        },
+        "url": {
+          "type": "string",
+          "description": "The model URL.\n\nNote that if `pre_recorded_data` is set for all `test_data_ref.type`\nin the `benchmarks` section then `url` will not be `required` for the job run,\nin all other cases a `url` is required.\n"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The model specific parameters.\n"
+        },
+        "auth": {
+          "$ref": "#/components/schemas/ModelAuth",
+          "description": "The model authentication configuration.\n"
+        }
+      }
+    }
+  }
+}
