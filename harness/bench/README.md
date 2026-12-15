@@ -32,6 +32,32 @@ See `python3 harness/bench/run_bench.py --help` for options. `--limit` is a deve
 
 Exit `0` means every reply was graded. Exit `3` means a result was written with some unparsed replies. Exit `2` means the run could not produce an honest graded result; inspect stderr and any output rather than treating it as a zero score.
 
+### Record prospective request timing
+
+Add `--record-item-timing` to a live run to retain each call's `elapsed_ms` and
+`request_outcome`. Duration uses `time.perf_counter_ns()` immediately around the
+runner's `ask()` call, rounded down to whole milliseconds. It includes request
+construction, endpoint I/O and response decoding. It excludes loading the bank,
+constructing prompts, between-call sleep, grading and starting the model service.
+An observed duration below one millisecond is recorded as zero.
+
+`returned` means the call returned; an empty or unparseable reply still needs its
+existing grading status. `error` means a handled request or response error; its
+duration is retained while the item remains unparsed. The result's `item_timing`
+metadata records this method and scope. These client-call observations are not
+server compute time, a queue-time breakdown or evidence of physical hardware.
+
+The flag is refused with `--answers` before reading a bank, calling a model or
+writing a result. Replaying an answer does not recover its generation latency.
+Without the flag, the existing result fields and behaviour are unchanged; old
+results are never backfilled. A backwards timing clock refuses a new result.
+
+Timing does not lift a bank correction or quotation HOLD and does not establish
+public admission. Consumers with exact source pins or strict field sets must
+explicitly review the timed source/profile. A declared OpenShift route must not
+be relabelled as a Hugging Face, Kaggle or GitHub Actions run to pass a different
+consumer's admission rules.
+
 ## Compare complete runs
 
 ```bash

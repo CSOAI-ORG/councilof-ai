@@ -242,6 +242,9 @@ def main() -> int:
     ap.add_argument("--base-url", default="http://localhost:11434/v1",
                     help="OpenAI-compatible base URL (default: local Ollama)")
     ap.add_argument("--answers", help="JSONL of {index, answer} to score instead of calling a model")
+    ap.add_argument("--record-item-timing", action="store_true",
+                    help="record monotonic client-call elapsed_ms and request outcome for live "
+                         "requests; not server compute time and not available with --answers")
     ap.add_argument("--bank-path", help="retained JSONL bank bytes; requires --bank-sha256")
     ap.add_argument("--bank-sha256", help="expected SHA-256 for --bank-path; checked before model calls")
     ap.add_argument("--out", default="-", help="output path, or - for stdout")
@@ -270,6 +273,11 @@ def main() -> int:
         print("Axes whose bank yields a one-option menu are REFUSED: a prompt that cannot be")
         print("answered wrongly measures format compliance, not the axis.")
         return 0
+
+    if args.record_item_timing and args.answers:
+        print("run_bench: --record-item-timing requires live requests; replayed answers "
+              "cannot establish their original request duration", file=sys.stderr)
+        return 2
 
     try:
         execution_context = load_context(args.execution_context, model=args.model,
@@ -322,6 +330,7 @@ def main() -> int:
 
     # ── collect answers ────────────────────────────────────────────────────────────────
     answers: list[str | None] = [None] * len(items)
+    item_timings: list[dict | None] = [None] * len(items)
     if args.answers:
         try:
             seen = set()
@@ -347,13 +356,27 @@ def main() -> int:
                   file=sys.stderr)
             return 2
         for i, prompt in enumerate(prompts):
+            request_outcome, request_error = "returned", None
+            started_ns = time.perf_counter_ns() if args.record_item_timing else None
             try:
                 answers[i] = ask(args.base_url, args.model, prompt, args.timeout,
                                  temperature=args.temperature, max_tokens=args.max_tokens)
             except (urllib.error.URLError, OSError, TimeoutError, json.JSONDecodeError,
                     KeyError, IndexError) as e:
                 answers[i] = ""
-                print(f"run_bench: item {i} failed: {e}", file=sys.stderr)
+                request_outcome, request_error = "error", e
+            finally:
+                ended_ns = time.perf_counter_ns() if args.record_item_timing else None
+            if args.record_item_timing:
+                elapsed_ns = ended_ns - started_ns
+                if elapsed_ns < 0:
+                    print(f"run_bench: item {i} timing clock moved backwards; no result "
+                          "is written", file=sys.stderr)
+                    return 2
+                item_timings[i] = {"elapsed_ms": elapsed_ns // 1_000_000,
+                                   "request_outcome": request_outcome}
+            if request_error is not None:
+                print(f"run_bench: item {i} failed: {request_error}", file=sys.stderr)
             if args.sleep:
                 time.sleep(args.sleep)
 
@@ -377,6 +400,10 @@ def main() -> int:
                      "ok": ok, "unparsed": False, "answer": ans,
                      "answer_sha256": hashlib.sha256(ans.encode()).hexdigest(), "answer_missing": False,
                      "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()})
+
+    if args.record_item_timing:
+        for row, timing in zip(rows, item_timings):
+            row.update(timing)
 
     n = len(items) - unparsed
     acc = (hits / n) if n else None
@@ -417,6 +444,21 @@ def main() -> int:
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "rows": rows,
     }
+    if args.record_item_timing:
+        result["item_timing"] = {
+            "method": "client-call-perf-counter-ns/1",
+            "unit": "millisecond",
+            "rounding": "floor",
+            "scope": "The ask() invocation, including request construction, endpoint I/O "
+                "and response decoding. Excludes bank loading, prompt construction, "
+                "between-call sleep, grading and service startup.",
+            "request_outcomes": {
+                "returned": "ask() returned; the answer may still be empty or unparsed",
+                "error": "ask() raised a handled request or response error",
+            },
+            "does_not_establish": "Server compute time, a latency breakdown, physical "
+                "execution identity, benchmark validity or public result admission.",
+        }
 
     text = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     if args.out == "-":
