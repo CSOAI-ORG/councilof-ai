@@ -12,8 +12,9 @@ name: hf-jobs-mill-launch
 # round, 4 rounds/day, 6 h cap each. Change ROUND_AXES / shards by dispatch input, not by
 # editing numbers into a page.
 #
-# Idempotency: skips a round when jobs are still running in the namespace (no pile-up) and
-# never launches when no provider key is present (the launcher refuses; see its docstring).
+# Capacity: a complete, known namespace inventory is required; scheduling or running
+# jobs block another round. This point-in-time check is not a lock against other launchers.
+# No provider key means no launch (the launcher refuses; see its docstring).
 
 on:
   schedule:
@@ -87,35 +88,19 @@ jobs:
           [ -n "${HF_TOKEN:-}" ] || { echo "HF_TOKEN absent — cannot submit jobs"; echo "ok=0" >> "$GITHUB_OUTPUT"; exit 0; }
           echo "provider keys present: $n"; echo "ok=$([ $n -gt 0 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
 
-      - name: no pile-up — skip the round while jobs from the last one still run
+      - name: require a known idle namespace before another round
         id: busy
         if: steps.keys.outputs.ok == '1'
+        timeout-minutes: 1
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
-          running=$(python3 - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-          api = HfApi(token=os.environ["HF_TOKEN"])
-          n = 0
-          try:
-              for j in api.list_jobs(namespace="csoai"):
-                  st = str(getattr(getattr(j, "status", None), "stage", "") or getattr(j, "status", "")).upper()
-                  if "RUNNING" in st or "PENDING" in st:
-                      n += 1
-          except Exception as e:
-              print(f"list_jobs unavailable ({type(e).__name__}) — treating as 0 running", flush=True)
-          print(n)
-          PY
-          )
-          running=$(printf '%s' "$running" | tail -1)
-          echo "running or pending jobs in csoai: $running"
-          echo "running=$running" >> "$GITHUB_OUTPUT"
+          python3 scripts/hf/job_inventory.py --namespace csoai --github-output "$GITHUB_OUTPUT"
 
       - name: choose axes (fewest measured cells first; dispatch input overrides)
         id: axes
-        if: steps.keys.outputs.ok == '1' && steps.busy.outputs.running == '0'
+        if: steps.keys.outputs.ok == '1' && steps.busy.outcome == 'success' && steps.busy.outputs.inventory == 'known' && steps.busy.outputs.running == '0'
         env:
           AXES_INPUT: ${{ inputs.axes }}
         run: |
@@ -150,7 +135,7 @@ jobs:
           echo "axes=$AXES ($WHY)"; echo "axes=$AXES" >> "$GITHUB_OUTPUT"
 
       - name: launch (one HF Job per axis × shard; names only in the log)
-        if: steps.keys.outputs.ok == '1' && steps.busy.outputs.running == '0'
+        if: steps.keys.outputs.ok == '1' && steps.busy.outcome == 'success' && steps.busy.outputs.inventory == 'known' && steps.busy.outputs.running == '0'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_INFERENCE_TOKEN: ${{ secrets.HF_INFERENCE_TOKEN }}
@@ -198,7 +183,8 @@ jobs:
           [ "$failed" -eq 0 ] || exit 1
 
       - name: nothing launched (why)
-        if: steps.keys.outputs.ok != '1' || steps.busy.outputs.running != '0'
+        if: always() && (steps.keys.outputs.ok != '1' || steps.busy.outcome != 'success' || steps.busy.outputs.inventory != 'known' || steps.busy.outputs.running != '0')
         run: |
           echo "## hf-jobs-mill-launch — skipped" >> "$GITHUB_STEP_SUMMARY"
-          echo "- provider keys ok: ${{ steps.keys.outputs.ok }} · jobs still running: ${{ steps.busy.outputs.running }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- provider keys ok: ${{ steps.keys.outputs.ok || 'unknown' }} · inventory: ${{ steps.busy.outputs.inventory || 'unknown' }} · active jobs: ${{ steps.busy.outputs.running || 'unknown' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- unavailable or unrecognised inventory is not evidence of an idle namespace" >> "$GITHUB_STEP_SUMMARY"
