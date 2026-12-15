@@ -112,3 +112,68 @@ def test_signed_approval_survives_policy_change_but_release_does_not(
         else:
             assert commit_marker(path, host.gate, action, "1", arguments) == approved.hex()
     assert observed(path) == ([] if policy_changed else [(approved.hex(),)])
+
+
+@pytest.mark.parametrize("revoke", [True, False])
+def test_openai_effect_after_sdk_resume(host, tmp_path, revoke):
+    from agents import Agent, Runner, function_tool
+    from agents.exceptions import UserError
+    from harness.authority_adapters.effect_adapters import with_effect_authority
+    from harness.authority_adapters.fixture_effect import write_note as commit_note
+    from harness.authority_adapters.test_openai import ScriptedModel, CONFIG, pause
+
+    path = tmp_path / "sink.db"
+    provision(path, host.expected())
+
+    @function_tool(failure_error_function=None)
+    async def write_note(text: str) -> str:
+        """Commit one local marker."""
+        return commit_note(path, host.gate, text, revoke)
+
+    protected = with_effect_authority(write_note, gate=host.gate, version="fixture/1")
+    agent = Agent(name="fixture-agent", model=ScriptedModel(), tools=[protected])
+
+    async def run():
+        result = await pause(agent, host)
+        state = result.to_state()
+        state.approve(result.interruptions[0])
+        host.auth.issued_scope = host.expected()
+        if revoke:
+            with pytest.raises(UserError) as failure:
+                await Runner.run(agent, state, run_config=CONFIG)
+            assert isinstance(failure.value.__cause__, AuthorityDenied)
+        else:
+            await Runner.run(agent, state, run_config=CONFIG)
+
+    asyncio.run(run())
+    assert host.auth.seen == [host.expected()]
+    assert observed(path) == ([] if revoke else [(scope_digest(host.expected()),)])
+
+
+@pytest.mark.parametrize("revoke", [True, False])
+def test_strands_effect_after_sdk_resume(host, tmp_path, revoke):
+    from strands import Agent, tool
+    from harness.authority_adapters.effect_adapters import StrandsEffectMiddleware
+    from harness.authority_adapters.fixture_effect import write_note as commit_note
+    from harness.authority_adapters.test_strands import ScriptedModel, Review, pause, resume
+
+    path = tmp_path / "sink.db"
+    provision(path, host.expected())
+
+    @tool
+    def write_note(text: str) -> str:
+        """Commit one local marker."""
+        return commit_note(path, host.gate, text, revoke)
+
+    agent = Agent(model=ScriptedModel(), tools=[write_note], hooks=[Review()], callback_handler=None)
+    boundary = StrandsEffectMiddleware(host.gate, {"write_note": (write_note, "fixture/1")})
+    boundary.install(agent)
+
+    async def run():
+        paused = await pause(agent, host)
+        host.auth.issued_scope = host.expected()
+        await resume(agent, paused)
+
+    asyncio.run(run())
+    assert boundary.attempts[0]["state"] == "AUTHORIZED_FOR_DISPATCH"
+    assert observed(path) == ([] if revoke else [(scope_digest(host.expected()),)])

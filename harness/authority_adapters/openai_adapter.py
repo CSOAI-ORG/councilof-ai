@@ -4,7 +4,6 @@ from dataclasses import replace
 import rfc8785
 from agents import FunctionTool
 
-from .effect import invocation
 from .core import AuthorityDenied, DispatchGate, strict_arguments
 
 
@@ -44,7 +43,6 @@ def with_host_authority(tool: FunctionTool, *, gate: DispatchGate, version: str)
         if not unchanged():
             raise AuthorityDenied("function tool changed during authorization")
         # No await or argument mutation between the final check and callback entry.
-        with invocation(gate, scope):
-            return await invoke(context, scope.canonical_arguments.decode("utf-8"))
+        return await invoke(context, scope.canonical_arguments.decode("utf-8"))
 
     return replace(tool, on_invoke_tool=guarded, needs_approval=True)

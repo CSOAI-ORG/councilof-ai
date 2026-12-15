@@ -34,7 +34,7 @@ jobs:
           python-version: "3.12"
       - name: Install pinned SDK test dependencies
         run: |
-          python -m pip install -r harness/authority_adapters/requirements-test.txt -r harness/langchain-authority/requirements-test.txt
+          python -m pip install cryptography==51.0.1 -r harness/authority_adapters/requirements-test.txt -r harness/langchain-authority/requirements-test.txt
       - name: Exercise synthetic approvals and local conditional effects
         run: python -m pytest -q harness/authority_adapters harness/langchain-authority
   self-replay:

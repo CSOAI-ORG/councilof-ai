@@ -9,7 +9,6 @@ from strands.hooks import AfterToolCallEvent, BeforeToolCallEvent, HookProvider
 from strands.middleware import ExecuteToolStage
 from strands.types.tools import AgentTool
 
-from .effect import invocation
 from .core import AuthorityDenied, DispatchGate
 
 
@@ -97,17 +96,5 @@ class StrandsAuthorityMiddleware:
             raise AuthorityDenied("request changed or cancelled during authorization")
         attempt["state"] = "AUTHORIZED_FOR_DISPATCH"
         # Tool completion/result is not independent proof of the downstream effect.
-        # Reset context before each yield so the consumer cannot inherit a tool scope.
-        with invocation(self.gate, scope):
-            events = aiter(next_fn(context.replace(tool_use=call)))
-        try:
-            while True:
-                with invocation(self.gate, scope):
-                    try:
-                        event = await anext(events)
-                    except StopAsyncIteration:
-                        break
-                yield event
-        finally:
-            if hasattr(events, "aclose"):
-                await events.aclose()
+        async for event in next_fn(context.replace(tool_use=call)):
+            yield event

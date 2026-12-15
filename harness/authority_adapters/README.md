@@ -199,7 +199,11 @@ build. Adapter code is original; dependency licences and notices remain separate
 
 ## Checking authority at the effect
 
-The three adapters carry the immutable dispatch scope into the handler. A handler
+Use `with_effect_authority` for OpenAI and `StrandsEffectMiddleware` for Strands
+from [effect_adapters.py](effect_adapters.py). LangChain carries the invocation
+in its existing middleware. The original dispatch-only entry points remain
+available for the pinned October qualification. For the additional signed cases,
+install `cryptography==51.0.1` alongside the SDK test requirements. A handler
 that writes must use a resource-owned conditional operation. See
 [the local reference](local_effect.py) and [signed policy-change cases](test_effect.py).
 A normal handler with direct write access can still bypass this example.
