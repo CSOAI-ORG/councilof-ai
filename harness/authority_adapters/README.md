@@ -196,3 +196,39 @@ and [middleware](https://github.com/strands-agents/harness-sdk/blob/409cb540d2c9
 OpenAI [guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals).
 The Strands commit is a discovery snapshot, not an assertion of the exact wheel
 build. Adapter code is original; dependency licences and notices remain separate.
+
+## Checking authority at the effect
+
+Use `with_effect_authority` for OpenAI and `StrandsEffectMiddleware` for Strands
+from [effect_adapters.py](effect_adapters.py). LangChain carries the invocation
+in its existing middleware. The original dispatch-only entry points remain
+available for the pinned October qualification. For the additional signed cases,
+install `cryptography==51.0.1` alongside the SDK test requirements. A handler
+that writes must use a resource-owned conditional operation. See
+[the local reference](local_effect.py) and [signed policy-change cases](test_effect.py).
+A normal handler with direct write access can still bypass this example.
+
+The host supplies an authenticated current projection and owns its update path.
+The local example uses a single SQLite file for that projection and the effect.
+After acquiring the writer lock, it compares principal, tenant, audience,
+workflow, resource, policy revision, authority epoch, tool version, call ID and
+canonical argument digest. A conditional INSERT checks the current state and
+the database clock in the same statement, with an exclusive expiry. The primary
+key prevents reuse across connections. Updating authority and recording an
+effect therefore serialize. The marker is the entire synthetic effect.
+The independent database connection observes what persisted.
+
+Use a unique operation ID across retries, including after a restart. The host
+must bind it to the approved workflow and prevent a model from inventing a
+new grant by changing that ID. A missing, stale or revoked grant holds the
+write. Reconcile an uncertain commit by operation ID before retrying. A local
+cancellation flag is advisory. Durable cancellation belongs in the same
+authority projection as revocation. A remote queue must recheck at its worker
+and at the resource transaction. An earlier SQLite marker cannot authorize
+a later payment, publication, tool call or other external effect.
+
+The test suite exercises eight action names with synthetic keys and owned
+markers. It establishes local behaviour only. The production owner must
+demonstrate freshness of its authority source, removal of alternative write
+paths, and receiver readback. Keep policy history for historical verification.
+Use the existing evidence event and authority-effect profile for reporting.
