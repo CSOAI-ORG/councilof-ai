@@ -1,0 +1,26 @@
+name: AI Catalog v0.9 bounded discovery preflight
+on:
+  pull_request:
+    paths:
+      - "public/.well-known/ai-catalog.json"
+      - "public/.well-known/ard.json"
+      - "scripts/discovery/catalog-v09-preflight.*"
+      - ".github/workflows/catalog-v09-preflight.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bounded-no-network-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Structural preflight and negative controls
+        run: |
+          node --test scripts/discovery/catalog-v09-preflight.test.mjs
+          node scripts/discovery/catalog-v09-preflight.mjs
