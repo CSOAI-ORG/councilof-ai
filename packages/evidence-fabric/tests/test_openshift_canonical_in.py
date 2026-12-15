@@ -24,9 +24,10 @@ def wire(receipt):
     return I.canonical(receipt) + b"\n"
 
 
-def fixture(inline=False, prior=False):
+def fixture(inline=False, prior=False, timed=False):
     # The real, already-public canonical functions are exercised against a wholly
     # synthetic bank. Only test process patches permit these replacement pins.
+    inline = inline or timed
     sources = {name: (REPO / name).read_bytes() for name in I.CORE_PINS}
     mill = types.ModuleType("synthetic_bank_canonical_functions")
     mill.__file__ = I.GRADER
@@ -52,16 +53,23 @@ def fixture(inline=False, prior=False):
                "safeguard_profile": "unknown", "generation": {"temperature": 0, "max_tokens": 32},
                "provenance": {"source": "operator_declaration", "observed_at": "2026-12-15T03:36:00Z", "evidence_sha256": "a" * 64}}
     sources["execution-context.json"] = encoded(context)
-    sources["execution-manifest.json"] = encoded({"bank": {"revision": I.BANK_REVISION, "sha256": bank_sha},
-                                                  "model": {"sha256": I.MODEL_SHA256}})
+    manifest = {"bank": {"revision": I.BANK_REVISION, "sha256": bank_sha},
+                "model": {"sha256": I.MODEL_SHA256}}
+    if timed:
+        manifest["source_commit"] = I.TIMED_SOURCE_COMMIT
+    sources["execution-manifest.json"] = encoded(manifest)
     sources["retain_canonical.py"] = b"# synthetic retained writer; never executed\n"
     sources["canonical_cpu_wrapper.py"] = b"# synthetic qualified wrapper\n" if inline else b"# synthetic initial wrapper\n"
+    if timed:
+        sources["canonical_cpu_wrapper.py"] = b"# synthetic timed wrapper; never executed\n"
     if inline:
         sources["bank-qualification.json"] = encoded(qualification)
     wrapper = I.sha(sources["canonical_cpu_wrapper.py"])
     pins = {name: I.sha(raw) for name, raw in sources.items() if name != "canonical_cpu_wrapper.py"}
     sources["pinned-files.json"] = encoded(pins)
     profile = {"qualification": "inline" if inline else "retrospective", "pins": pins}
+    if timed:
+        profile.update(source_commit=I.TIMED_SOURCE_COMMIT, item_timing=I.ITEM_TIMING_METHOD["method"])
     rows = []
     for index, item in enumerate(items):
         # An allowed final label with private preceding text proves the event
@@ -72,6 +80,8 @@ def fixture(inline=False, prior=False):
         rows.append({"index": index, "expected": item["expected"], "observed": observed, "ok": True,
                      "unparsed": False, "answer": answer, "answer_sha256": I.sha(answer.encode()),
                      "answer_missing": False, "prompt_sha256": I.sha(mill.axis_prompt("governance", item["prompt"], labels).encode())})
+        if timed:
+            rows[-1].update(elapsed_ms=index % 17, request_outcome="returned")
     result = dict.fromkeys(I.RESULT_KEYS)
     result_context = copy.deepcopy(context)
     result_context["generation"]["temperature"] = 0.0
@@ -83,6 +93,8 @@ def fixture(inline=False, prior=False):
                   evaluation_scope="full-bank", items_total=237, bank_items_total=237, items_graded=237,
                   items_unparsed=0, hits=237, accuracy=1.0, accuracy_over_all_items=1.0,
                   label_vocabulary=labels, generated_utc="2026-12-15T03:40:00Z", rows=rows)
+    if timed:
+        result["item_timing"] = copy.deepcopy(I.ITEM_TIMING_METHOD)
     runtime = {"ended_at": "2026-12-15T03:40:01Z", "export_kind": "retained-canonical-cpu-run",
                "model_mount_read_only": True, "model_revision_declared": I.MODEL_REVISION,
                "model_sha256_observed": I.MODEL_SHA256, "new_weights_downloaded": False,
@@ -102,6 +114,9 @@ def fixture(inline=False, prior=False):
                "wrapper_sha256": wrapper, "write_scope": I.WRITE_SCOPE}
     if inline:
         runtime["bank_qualification"] = copy.deepcopy(qualification)
+    if timed:
+        runtime["source_commit"] = I.TIMED_SOURCE_COMMIT
+        runtime["runner_arguments"].append("--record-item-timing")
     b = {"result": result, "runtime": runtime, "sources": sources, "profile": profile, "wrapper": wrapper,
          "bank_sha": bank_sha, "board_raw": board_raw, "qualification": qualification, "inline": inline, "before": b""}
     reseal(b)
@@ -334,6 +349,111 @@ class CanonicalHandoff(unittest.TestCase):
         with self.assertRaisesRegex(I.ImportRejected, "EXECUTION_CONTEXT_MISMATCH"):
             self.run_import(b)
 
+    def test_timed_profile_preserves_qualified_client_timings_and_hold(self):
+        b = fixture(timed=True, prior=True)
+        event = self.run_import(b)
+        execution = event["declared"]["execution"]
+        self.assertEqual(execution["per_item_elapsed_ms"], [i % 17 for i in range(237)])
+        self.assertEqual(execution["request_outcomes"], ["returned"] * 237)
+        self.assertEqual(execution["item_timing"], I.ITEM_TIMING_METHOD)
+        self.assertEqual(execution["route_id"], "openshift-cpu-loopback")
+        self.assertEqual(event["observed"]["source_commit"], I.TIMED_SOURCE_COMMIT)
+        self.assertEqual(event["declared"]["qualification"]["quotation_state"], "HOLD")
+        self.assertEqual(event["declared"]["regulatory_at_measurement"], I.REGULATORY)
+        self.assertEqual(event["state"], "PARTIAL")
+        self.assertIsNone(event["value"])
+        self.assertIsNone(event["signature"])
+        self.assertFalse(event["declared"]["production_release_authority"])
+        self.assertFalse(event["observed"]["canonical_board_admission"])
+        self.assertIn("producer-recorded client-call", " ".join(event["limits"]))
+        self.assertNotIn("SYNTHETIC_PRIVATE", json.dumps(event))
+        self.assertEqual(I.E.validate(event), [])
+        import jsonschema
+        jsonschema.validate(event, json.loads((ROOT / "schema/evidence-event-0.1.schema.json").read_text()))
+
+    def test_resealed_malformed_timings_are_refused(self):
+        for value in (True, False, -1, 1.0, "1", None, {}, I.ITEM_TIMING_BUDGET_MS + 1):
+            b = fixture(timed=True)
+            b["result"]["rows"][0]["elapsed_ms"] = value
+            reseal(b)
+            with self.subTest(value=value), self.assertRaisesRegex(I.ImportRejected, "ITEM_TIMING_SHAPE"):
+                self.run_import(b)
+        b = fixture(timed=True)
+        for row in b["result"]["rows"]:
+            row["elapsed_ms"] = 1000
+        reseal(b)
+        with self.assertRaisesRegex(I.ImportRejected, "ITEM_TIMING_BUDGET_EXCEEDED"):
+            self.run_import(b)
+
+    def test_resealed_request_outcome_cannot_claim_a_returned_answer_was_an_error(self):
+        for value in (True, None, {}, "success", "server_compute"):
+            b = fixture(timed=True)
+            b["result"]["rows"][0]["request_outcome"] = value
+            reseal(b)
+            with self.subTest(value=value), self.assertRaisesRegex(I.ImportRejected, "REQUEST_OUTCOME_SHAPE"):
+                self.run_import(b)
+        b = fixture(timed=True)
+        b["result"]["rows"][0]["request_outcome"] = "error"
+        reseal(b)
+        with self.assertRaisesRegex(I.ImportRejected, "REQUEST_ERROR_ANSWER_MISMATCH"):
+            self.run_import(b)
+
+    def test_timed_request_error_remains_unparsed_and_retains_its_duration(self):
+        for outcome in ("error", "returned"):
+            b = fixture(timed=True)
+            b["result"]["rows"][0].update(answer="", answer_sha256=I.sha(b""), observed=None, ok=None,
+                                           unparsed=True, elapsed_ms=6000, request_outcome=outcome)
+            b["result"].update(items_graded=236, items_unparsed=1, hits=236,
+                               accuracy_over_all_items=round(236 / 237, 4))
+            b["runtime"]["runner_exit_code"] = 3
+            reseal(b)
+            with self.subTest(outcome=outcome):
+                event = self.run_import(b)
+                self.assertEqual(event["declared"]["execution"]["per_item_elapsed_ms"][0], 6000)
+                self.assertEqual(event["declared"]["execution"]["request_outcomes"][0], outcome)
+                self.assertEqual(event["observed"]["canonical_label_recount"]["items_unparsed"], 1)
+                self.assertEqual(event["state"], "PARTIAL")
+                self.assertIsNone(event["value"])
+
+    def test_timing_method_and_scope_cannot_be_relabelled_or_injected(self):
+        for key, value in (("method", "server-compute"), ("unit", "second"), ("rounding", "ceil"),
+                           ("scope", "server time"), ("request_outcomes", {}),
+                           ("does_not_establish", ""), ("raw_output", "SYNTHETIC_PRIVATE_TEXT")):
+            b = fixture(timed=True)
+            b["result"]["item_timing"][key] = value
+            reseal(b)
+            with self.subTest(key=key), patch.object(I.E, "build") as build:
+                with self.assertRaisesRegex(I.ImportRejected, "ITEM_TIMING_METHOD_MISMATCH"):
+                    self.run_import(b)
+                build.assert_not_called()
+
+    def test_timed_profile_requires_its_source_and_opt_in_argument(self):
+        b = fixture(timed=True)
+        b["runtime"]["source_commit"] = I.SOURCE_COMMIT
+        reseal(b)
+        with self.assertRaisesRegex(I.ImportRejected, "UNSUPPORTED_SOURCE_PINS"):
+            self.run_import(b)
+        b = fixture(timed=True)
+        b["runtime"]["runner_arguments"].remove("--record-item-timing")
+        reseal(b)
+        with self.assertRaisesRegex(I.ImportRejected, "RUNTIME_ARGUMENTS_MISMATCH"):
+            self.run_import(b)
+        b = fixture(timed=True)
+        b["result"]["rows"][0].pop("elapsed_ms")
+        reseal(b)
+        with self.assertRaisesRegex(I.ImportRejected, "ROW_FIELDS"):
+            self.run_import(b)
+
+    def test_old_profile_does_not_accept_backfilled_timing_metadata(self):
+        for inline in (False, True):
+            b = fixture(inline=inline)
+            b["result"]["item_timing"] = copy.deepcopy(I.ITEM_TIMING_METHOD)
+            for row in b["result"]["rows"]:
+                row.update(elapsed_ms=0, request_outcome="returned")
+            reseal(b)
+            with self.subTest(inline=inline), self.assertRaisesRegex(I.ImportRejected, "RESULT_FIELDS"):
+                self.run_import(b)
+
     def test_regulatory_and_release_upgrades_are_refused(self):
         for location, key, value in (("runtime", "signed", True), ("runtime", "published", True),
                                      ("runtime", "production_release_authority", True),
@@ -364,16 +484,18 @@ class CanonicalHandoff(unittest.TestCase):
         self.assertNotIn("SYNTHETIC_PRIVATE", json.dumps(event))
 
     def test_existing_renderers_preserve_partial_null_and_hold(self):
-        event = self.run_import(fixture())
-        for name in ("otel", "ocsf"):
-            spec = importlib.util.spec_from_file_location("canonical_test_" + name, ROOT / "render" / (name + ".py"))
-            renderer = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(renderer)
-            rendered = renderer.render_batch([event]) if name == "otel" else renderer.render(event)
-            text = json.dumps(rendered)
-            self.assertIn("PARTIAL", text)
-            self.assertIn("HOLD", text)
-            self.assertNotIn("SYNTHETIC_PRIVATE", text)
+        for timed in (False, True):
+            event = self.run_import(fixture(timed=timed))
+            for name in ("otel", "ocsf"):
+                with self.subTest(timed=timed, renderer=name):
+                    spec = importlib.util.spec_from_file_location("canonical_test_" + name, ROOT / "render" / (name + ".py"))
+                    renderer = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(renderer)
+                    rendered = renderer.render_batch([event]) if name == "otel" else renderer.render(event)
+                    text = json.dumps(rendered)
+                    self.assertIn("PARTIAL", text)
+                    self.assertIn("HOLD", text)
+                    self.assertNotIn("SYNTHETIC_PRIVATE", text)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ import types
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import event as E  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 RESULT_SCHEMA = "csoai.gspc-run-bench-result/0.1"
 SOURCE_COMMIT = "c8ae8e49d8698eff5f54850baa4fee21f9a25303"
 CORE_PINS = {
@@ -63,6 +63,38 @@ SOURCE_PROFILES = {
                  "retain_canonical.py": "0720c620f1bef22bd298094aa0381977094e645cd634c9f7760ebe6cc589f938",
                  "bank-qualification.json": "5d2f98ba3709d37efa0dac6a0bd94d5c2936049901f8c184f894a217ab7e5c4a"}},
 }
+TIMED_SOURCE_COMMIT = "b5ab4e5370409e59c81f283b4358a62920bec1dd"
+ITEM_TIMING_METHOD = {
+    "method": "client-call-perf-counter-ns/1",
+    "unit": "millisecond",
+    "rounding": "floor",
+    "scope": "The ask() invocation, including request construction, endpoint I/O and response decoding. Excludes bank loading, prompt construction, between-call sleep, grading and service startup.",
+    "request_outcomes": {
+        "returned": "ask() returned; the answer may still be empty or unparsed",
+        "error": "ask() raised a handled request or response error"
+    },
+    "does_not_establish": "Server compute time, a latency breakdown, physical execution identity, benchmark validity or public result admission."
+}
+ITEM_TIMING_BUDGET_MS = 225_000
+# This additional producer enables prospective timing. The two historical
+# profiles above retain their original source pins and unknown timings.
+SOURCE_PROFILES["335ae8956a3cbb0bccafd0cbd411e7453478ee34c1fde263f73b99974f5495e5"] = {
+    "qualification": "inline",
+    "source_commit": "b5ab4e5370409e59c81f283b4358a62920bec1dd",
+    "item_timing": "client-call-perf-counter-ns/1",
+    "pins": {
+        "harness/bench/run_bench.py": "72da9e5834c691f983cd91f4f1154f52b7463d963e803d4c4aaf0f0e3e00c4c6",
+        "harness/bench/completion_request.py": "789ca63a6b25aefdbcc99af8d55218251431569858e4ac9efe7a542fedb8b9d5",
+        "harness/bench/execution_context.py": "02e1d5323f593a7d43c7dd57040604b3b0832b58b8716f1eb2e14b52a44eaf33",
+        "harness/gspc-top100/mill_hub_queue.py": "0105b94fe84d7d31a20884d1a62135165dfc3e9ae1c528338acda0860f3b7ac8",
+        "items.jsonl": "9c9de457cdded0d8e176067d684b3dab0074cc0a8d14e497c7c0b6f7aa3b61b5",
+        "execution-context.json": "ff5faeba63f53cad140aa5828e6bf7671fd1a47013a8b1fe994040a50ed9052d",
+        "execution-manifest.json": "4d27209d15b0aa7184f81cbeaeb8b52793e6a585a2b6e8291625d9886667f6b5",
+        "retain_canonical.py": "0720c620f1bef22bd298094aa0381977094e645cd634c9f7760ebe6cc589f938",
+        "bank-qualification.json": "5d2f98ba3709d37efa0dac6a0bd94d5c2936049901f8c184f894a217ab7e5c4a"
+    }
+}
+
 RUNTIME_KEYS = set("ended_at export_kind model_mount_read_only model_revision_declared model_sha256_observed "
                    "new_weights_downloaded production_release_authority published pvc_read_only regulatory_state "
                    "result_bytes result_filename result_sha256 run_ended_at run_started_at runner_arguments "
@@ -233,7 +265,7 @@ def verify_sources(runtime, sources):
     require(isinstance(wrapper, str) and wrapper in SOURCE_PROFILES, "UNSUPPORTED_PRODUCER")
     profile = SOURCE_PROFILES[wrapper]
     pins = profile["pins"]
-    require(same(runtime.get("source_pins"), pins) and runtime.get("source_commit") == SOURCE_COMMIT,
+    require(same(runtime.get("source_pins"), pins) and runtime.get("source_commit") == profile.get("source_commit", SOURCE_COMMIT),
             "UNSUPPORTED_SOURCE_PINS")
     require(set(sources) == set(pins) | {"canonical_cpu_wrapper.py", "pinned-files.json"}, "SOURCE_SET_MISMATCH")
     for name, expected in {**pins, "canonical_cpu_wrapper.py": wrapper}.items():
@@ -242,7 +274,7 @@ def verify_sources(runtime, sources):
     return profile
 
 
-def verify_rows(result, sources):
+def verify_rows(result, sources, *, timed=False):
     # Only the full allowlisted source bytes reach exec. No path is imported,
     # supplied code is not trusted by its self-declared hash, and __main__ never runs.
     module = types.ModuleType("_pinned_canonical_mill")
@@ -259,6 +291,9 @@ def verify_rows(result, sources):
     require(isinstance(rows, list) and len(rows) == 237, "RESULT_ITEM_COUNT")
     identities, hits, unparsed = [], 0, 0
     row_keys = {"index", "expected", "observed", "ok", "unparsed", "answer", "answer_sha256", "answer_missing", "prompt_sha256"}
+    if timed:
+        row_keys |= {"elapsed_ms", "request_outcome"}
+    total_elapsed_ms = 0
     for index, (row, (item, expected)) in enumerate(zip(rows, items)):
         keys(row, row_keys, "ROW_FIELDS")
         require(type(row["index"]) is int and row["index"] == index, "ROW_INDEX")
@@ -271,9 +306,19 @@ def verify_rows(result, sources):
         ok = observed == expected.strip().upper() if observed is not None else None
         require(same(row["observed"], observed) and same(row["ok"], ok) and
                 same(row["unparsed"], observed is None), "CANONICAL_LABEL_MISMATCH")
+        if timed:
+            elapsed_ms, outcome = row["elapsed_ms"], row["request_outcome"]
+            require(type(elapsed_ms) is int and 0 <= elapsed_ms <= ITEM_TIMING_BUDGET_MS,
+                    "ITEM_TIMING_SHAPE")
+            require(isinstance(outcome, str) and outcome in {"returned", "error"}, "REQUEST_OUTCOME_SHAPE")
+            require(outcome != "error" or (row["answer"] == "" and row["unparsed"] is True),
+                    "REQUEST_ERROR_ANSWER_MISMATCH")
+            total_elapsed_ms += elapsed_ms
         hits += ok is True
         unparsed += observed is None
         identities.append({"index": index, "prompt_sha256": prompt_sha, "answer_sha256": row["answer_sha256"]})
+    if timed:
+        require(total_elapsed_ms <= ITEM_TIMING_BUDGET_MS, "ITEM_TIMING_BUDGET_EXCEEDED")
     counts = {"items_total": 237, "bank_items_total": 237, "items_graded": 237 - unparsed,
               "items_unparsed": unparsed, "hits": hits}
     require(all(type(result[k]) is int and result[k] == v for k, v in counts.items()), "RESULT_COUNT_MISMATCH")
@@ -289,7 +334,10 @@ def verify(result_raw, *, runtime_raw, export_raw, before, after, qualification_
     require(isinstance(runtime, dict), "RUNTIME_SHAPE")
     profile = verify_sources(runtime, sources)
     extra = {"bank_qualification"} if profile["qualification"] == "inline" else set()
-    keys(result, RESULT_KEYS, "RESULT_FIELDS")
+    timed = profile.get("item_timing") == ITEM_TIMING_METHOD["method"]
+    keys(result, RESULT_KEYS | ({"item_timing"} if timed else set()), "RESULT_FIELDS")
+    if timed:
+        require(same(result["item_timing"], ITEM_TIMING_METHOD), "ITEM_TIMING_METHOD_MISMATCH")
     keys(runtime, RUNTIME_KEYS | extra, "RUNTIME_FIELDS")
     keys(export, (RUNTIME_KEYS - {"write_scope"}) | extra | {"result_base64", "retention"}, "EXPORT_FIELDS")
     expected_runtime = {k: v for k, v in export.items() if k not in {"result_base64", "retention"}}
@@ -346,6 +394,9 @@ def verify(result_raw, *, runtime_raw, export_raw, before, after, qualification_
                        "--model", MODEL, "--base-url", "http://127.0.0.1:8080/v1", "--bank-path", "/work/items.jsonl",
                        "--bank-sha256", BANK_SHA256, "--temperature", "0", "--max-tokens", "32", "--timeout", "6",
                        "--execution-context", "/work/execution-context.json", "--out", "/tmp/canonical-result.json"]
+    if timed:
+        expected_runner.append("--record-item-timing")
+        require(manifest.get("source_commit") == profile["source_commit"], "MANIFEST_SOURCE_COMMIT_MISMATCH")
     expected_server = ["llama-server", "--model", "/data/models/" + MODEL_FILE, "--alias", MODEL,
                        "--host", "127.0.0.1", "--port", "8080", "--ctx-size", "2048", "--threads", "2",
                        "--seed", "0", "--n-gpu-layers", "0"]
@@ -354,7 +405,7 @@ def verify(result_raw, *, runtime_raw, export_raw, before, after, qualification_
     stamps = [utc(runtime[k]) for k in ("started_at", "run_started_at", "run_ended_at", "ended_at")]
     require(stamps == sorted(stamps) and stamps[-1] <= utc(receipt["at"]) <= utc(read_at), "TIMESTAMP_ORDER")
     utc(result["generated_utc"])
-    identities, counts = verify_rows(result, sources)
+    identities, counts = verify_rows(result, sources, timed=timed)
     require(type(runtime["runner_exit_code"]) is int and
             runtime["runner_exit_code"] == (3 if counts["items_unparsed"] else 0), "RUNNER_EXIT_MISMATCH")
     for key, value in {**counts, "bank_sha256": BANK_SHA256, "grader_source_sha256": CORE_PINS[GRADER],
@@ -368,6 +419,23 @@ def ingest(result_raw, *, runtime_raw, export_raw, before, after, qualification_
     runtime, receipt, retention, qualification, identities, counts = verify(
         result_raw, runtime_raw=runtime_raw, export_raw=export_raw, before=before, after=after,
         qualification_raw=qualification_raw, board_raw=board_raw, sources=sources, read_at=read_at)
+    profile = SOURCE_PROFILES[runtime["wrapper_sha256"]]
+    timed = profile.get("item_timing") == ITEM_TIMING_METHOD["method"]
+    rows = read_json(result_raw)["rows"] if timed else None
+    execution = {"provider": "self-hosted", "route_id": "openshift-cpu-loopback",
+                 "provenance": "operator_declaration", "safeguard_profile": "unknown",
+                 "temperature": 0, "max_tokens": 32, "server_seed": 0, "context_tokens": 2048,
+                 "threads": 2, "gpu_layers": 0,
+                 "per_item_elapsed_ms": [row["elapsed_ms"] for row in rows] if timed else None}
+    if timed:
+        execution["item_timing"] = ITEM_TIMING_METHOD
+        execution["request_outcomes"] = [row["request_outcome"] for row in rows]
+    timing_limit = (
+        "The genuine route is OpenShift CPU loopback. Timings are producer-recorded client-call durations, "
+        "not server compute time or independent timing attestation; no mill admission or Inspect execution is asserted."
+        if timed else
+        "The genuine route is OpenShift CPU loopback. Per-item timing is unknown; no mill admission or Inspect execution is asserted."
+    )
     refs = [{"role": role, "sha256": sha(raw), "bytes": len(raw)} for role, raw in (
         ("canonical-result", result_raw), ("runtime-record", runtime_raw), ("export-envelope", export_raw),
         ("receipt-chain-before", before), ("receipt-chain-after", after),
@@ -382,14 +450,11 @@ def ingest(result_raw, *, runtime_raw, export_raw, before, after, qualification_
         declared={"result_schema": RESULT_SCHEMA, "run_id": receipt["run_id"], "axis": "governance",
                   "model": {"id": MODEL_ID, "revision": MODEL_REVISION, "file": MODEL_FILE, "sha256": MODEL_SHA256},
                   "bank": {"repo": "csoai/gspc-gov", "revision": BANK_REVISION, "sha256": BANK_SHA256, "items": 237},
-                  "execution": {"provider": "self-hosted", "route_id": "openshift-cpu-loopback",
-                                "provenance": "operator_declaration", "safeguard_profile": "unknown",
-                                "temperature": 0, "max_tokens": 32, "server_seed": 0, "context_tokens": 2048,
-                                "threads": 2, "gpu_layers": 0, "per_item_elapsed_ms": None},
+                  "execution": execution,
                   "run_started_at": runtime["run_started_at"], "run_ended_at": runtime["run_ended_at"],
                   "regulatory_at_measurement": dict(REGULATORY), "qualification": qualification,
                   "production_release_authority": False, "published": False, "signed": False},
-        observed={"source_commit": SOURCE_COMMIT, "source_pins": dict(runtime["source_pins"]),
+        observed={"source_commit": runtime["source_commit"], "source_pins": dict(runtime["source_pins"]),
                   "wrapper_sha256": runtime["wrapper_sha256"], "item_identities": identities,
                   "canonical_label_recount": counts, "canonical_prompt_parity": True,
                   "canonical_board_admission": False, "inspect_execution_established": False,
@@ -404,11 +469,13 @@ def ingest(result_raw, *, runtime_raw, export_raw, before, after, qualification_
         limits=["Quotation HOLD C-2026-1120-02 remains in force: agreement with frozen bank labels only; runtime validation only.",
                 "This held governance bank cannot establish a model ranking, legal capability or application of the EU AI Act.",
                 "HARNESS_UNAVAILABLE means the full regulatory package was absent; worldwide coverage remains UNESTABLISHED.",
-                "The genuine route is OpenShift CPU loopback. Per-item timing is unknown; no mill admission or Inspect execution is asserted.",
+                timing_limit,
                 "Hash, chain, prompt and label checks establish consistency of supplied bytes, not trusted capture, inference authenticity or independent reproduction.",
                 "Only the final result/runtime artifacts and all supplied receipt links are checked; historical artifact files are not supplied or re-read.",
                 "This event is unsigned and private-review-ready. No receiver acceptance, Layer 0 attestation, publication or public board update is established.",
-                "Prompt and answer bodies, runtime stderr, arguments and free-text metadata are not copied. Stored intervals are not projected or independently recomputed."])]
+                "Prompt and answer bodies, runtime stderr, arguments and free-text metadata are not copied. Stored " +
+                ("statistical confidence intervals" if timed else "intervals") +
+                " are not projected or independently recomputed."])]
 
 
 def main(argv=None):
