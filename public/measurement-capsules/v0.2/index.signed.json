@@ -5,15 +5,15 @@
   "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master)",
   "not_a_grade": "The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the capsules' own instruments measured.",
   "artifact": {
-   "path": "measurement-capsules/v0.2/index/2026-11-30.json",
-   "sha256": "01791b4dacae92aac3ecb7cea74317156810b7a6bcd68dedfdb5a872d5e8af53",
+   "path": "measurement-capsules/v0.2/index/2026-12-14.json",
+   "sha256": "f0347b4f413587705ce7cca1e98d035ecd7ba8f92df30d791796aa25e325f23c",
    "schema": "csoai.measurement-capsule-index/0.3",
-   "as_of": "2026-11-30T21:12:21Z"
+   "as_of": "2026-12-14T02:28:51Z"
   },
-  "index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
-  "root_over_batch_merkle_roots": "9f02f2a1f14c5af6df15fea61e85c6f0379bc13c9cebe29122eaa010d78e862f",
+  "index_root": "b38f2ff7b389e8bcc70fea7d979d426b26f1028ea3cc6dc62096ec026e0a61cc",
+  "root_over_batch_merkle_roots": "ecb733cde05fe461f421e9f8fa39f301698bda1d92849cf8e6e336c011d60647",
   "n_batches": 12,
-  "n_capsules_total": 10629,
+  "n_capsules_total": 10635,
   "batches": [
    [
     "a2a_card",
@@ -77,9 +77,9 @@
    ],
    [
     "self_parity",
-    170,
-    "9d49eccd500733a464f5ca003b3332bf8ba659e6d6c6ddfa9054d32a290ea69d",
-    "c2eaa667467e929ebfa7edb2493ed53a3801f97c6bbf59423c676a3a3bb617e2"
+    176,
+    "f146908b4b83950c1e350080ee803b4c6410cadaa72dde069c21c2665053e390",
+    "76ec3eb74dc6bf74e9e2f1539d8bd79eb2653e07ff881077899de877cd4cb46f"
    ],
    [
     "tool_drift",
@@ -89,11 +89,11 @@
    ]
   ],
   "chain": {
-   "date": "2026-11-30",
-   "chain_seq": 37,
-   "prev_date": "2026-11-29",
-   "prev_index_sha256": "f6c9e4af25064a0c9583bc51e781ef33206c3ca5b1b493a0d8320344b66e6345",
-   "prev_index_root": "3f94ac9e0910f4922d565ca36daf8e5938b2e94bd3aca6413bd5ebc25c702ca1",
+   "date": "2026-12-14",
+   "chain_seq": 49,
+   "prev_date": "2026-12-13",
+   "prev_index_sha256": "2f29dcf75ae8b323e8544fd434057ba60ad2c7872485522419ace9de5a975d42",
+   "prev_index_root": "e5f490b4edd5549f2f19f18303467c135a75111f8b3bfa0e054b0837a07f19ed",
    "gap_days": 0,
    "supersedes_sha256": null
   }
@@ -101,9 +101,9 @@
  "signature": {
   "did": "did:web:csoai.org#board-attestation-1",
   "alg": "Ed25519",
-  "sig_ed25519": "ac1dabf59715a3d2277967b073090e5ff7c19522533b82511401cb36647ac2170400135b751cfb45e97c4857363b95d97bfc7b8db3e98d9014c8c55e6f510e01",
-  "payload_sha256": "945171c025cb4857d7377c003901c28fc28b02c48aebbf35337f330e34357af5",
-  "signed_at": "2026-11-30T21:12:22.462Z"
+  "sig_ed25519": "a0a8fa4a38efe91b0f21b76b311c49fd9d351bf3c51d83f62705ec25390dab65d1a5758a4f7007cce999ecaf446d7de5b23b1052a1b2e2a61dd9bdbb3028a700",
+  "payload_sha256": "766a28a55fd8b6f22565f0ea632859b2b619be807fbfe0aedf07b8a20b2623af",
+  "signed_at": "2026-12-14T02:28:52.057Z"
  },
  "local_verification": {
   "result": "VERIFIES",

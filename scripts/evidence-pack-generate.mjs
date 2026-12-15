@@ -34,6 +34,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { OBLIGATION_KEYWORDS, matchesAnyEvidenceKeyword } from "../functions/_lib/obligation-keywords.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..");
@@ -50,7 +51,7 @@ const REGULATIONS = {
     statutory_maximum:
       "up to €15,000,000 or 3% of worldwide annual turnover (EU AI Act Art. 99) — confirm exact figure with counsel",
     // Words that make a card relevant-to this obligation (matched in subject/surface/tags).
-    keywords: ["article 50", "art50", "art 50", "disclosure", "transparency", "provenance", "c2pa", "watermark", "synthetic", "marking", "agent.disclosure"],
+    keywords: OBLIGATION_KEYWORDS["article-50"],
     existing_pack: "public/packs/eu-article-50",
     counsel_confirmed: true, // the provbench pack is already built and signed
     honesty: null,
@@ -62,7 +63,7 @@ const REGULATIONS = {
       "DORA Art. 28-30 — ICT third-party oversight of an AI vendor's public model; feeds the financial entity's Register of Information",
     regulator: "eu-dora",
     statutory_maximum: "DORA supervisory / enforcement measures — magnitude to be confirmed with counsel",
-    keywords: ["vendor", "system-card", "model", "provider", "behaviour", "dora", "ict", "third-party", "gemini", "claude", "gpt", "frontier", "fedramp"],
+    keywords: OBLIGATION_KEYWORDS.dora,
     existing_pack: null,
     counsel_confirmed: false,
     honesty:
@@ -78,7 +79,7 @@ const REGULATIONS = {
       "CRA essential requirements + vulnerability/drift evidence for the embedded public model (technical documentation)",
     regulator: "eu-cra",
     statutory_maximum: "CRA administrative fines — magnitude to be confirmed with counsel",
-    keywords: ["vendor", "system-card", "model", "vulnerability", "drift", "behaviour", "cra", "digital element", "product", "frontier"],
+    keywords: OBLIGATION_KEYWORDS.cra,
     existing_pack: null,
     counsel_confirmed: false,
     honesty:
@@ -139,7 +140,7 @@ function selectCards(cards, subject, reg) {
     // constraint (PR #1310). This twin still read `: false` after that change and would have
     // assembled an empty pack for the same request the API now answers.
     const subjectMatch = subj ? hay.includes(subj) : true;
-    const regMatch = reg.keywords.some((k) => hay.includes(k));
+    const regMatch = matchesAnyEvidenceKeyword(hay, reg.keywords);
     return subjectMatch && regMatch;
   });
 }
@@ -341,6 +342,17 @@ function selftest() {
     if (!cond) failures++;
   };
   console.log("evidence-pack-generate --selftest");
+  const falseIct = { subject: "XRPL EUR.gh public state", surface: "xrpl.asset.state", tags: ["jurisdiction:permissionless"] };
+  const realIct = { subject: "ICT third-party risk oversight", surface: "public.notice", tags: [] };
+  const doraMatches = selectCards([falseIct, realIct], "", REGULATIONS.dora);
+  check("DORA: ICT inside jurisdiction is excluded", !doraMatches.some((c) => c.subject === falseIct.subject));
+  check("DORA: standalone ICT remains relevant", doraMatches.some((c) => c.subject === realIct.subject));
+  const genericArticle50 = [
+    { subject: "GSPC custody-disclosure UNMEASURED coverage", surface: "public.notice", tags: [] },
+    { subject: "Issuer reserve transparency report", surface: "public.notice", tags: [] },
+  ];
+  check("Article 50: generic disclosure/transparency excluded",
+    selectCards(genericArticle50, "", REGULATIONS["article-50"]).length === 0);
 
   // 1. The already-built Article-50 OSCAL pack is well-formed 1.1.0 assessment-results.
   const a50 = join(REPO, "public/packs/eu-article-50/article50_oscal.json");

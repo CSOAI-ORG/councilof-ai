@@ -11,6 +11,24 @@
  },
  "notes": [
   {
+   "id": "one-model-two-weight-files-different-labels",
+   "date": "2026-12-05",
+   "title": "One model, two official weight files: labels differed on 40 to 65 of 420 items",
+   "summary": "In one runtime, with the same prompt and tokens, the safetensors and official GGUF files of Qwen2.5-0.5B-Instruct gave different labels on 40 to 65 of 420 items; switching runtime on identical weights changed 0 to 2.",
+   "body": "Qwen2.5-0.5B-Instruct is published as a safetensors file and as an official GGUF file. We ran both sets of weights in llama.cpp on CPU with the same prompt, the same token ids, fp16 storage and greedy decoding, on 420 public DBpedia-14 summaries in 14 classes. The two files gave different labels on 65, 53 and 40 of 420 items under three prompt wrappers. With the model's default system prompt, 255 of 420 answers were correct on the safetensors values and 275 of 420 on the official GGUF. The former alone was right on 6 items and the latter alone on 26; by an exact McNemar test that difference stays significant after Holm correction over 32 planned tests. Two controls bound the result. The safetensors values run in transformers and in llama.cpp differed on 0, 2 and 1 of 420 items, and reruns with the same settings differed on 0. Of 290 weight tensors compared across the two files, 72 hold identical values. Limits: self-run, unsigned and not independent, on one small model, one Mac and one public bank. A keyword rule scores 290 of 420 on this bank, above every configuration of the model, so the bank measures label stability, not skill. MLX could not run in our sandbox. We did not establish why the files differ or which is closer to the developer's intent, and this result does not explain any earlier observation. Pre-registered before any model output: sha256 0505466ff55ce3c312986857eb51ceeb4d1369c175e9d15e6e29d2f5882d9d88, sealed 2026-12-04T06:33:35Z.",
+   "artifacts": [
+    {
+     "label": "Results table for this note (counts only)",
+     "url": "https://councilof.ai/interop/insights/one-model-two-weight-files-different-labels-2026-12-05.json"
+    },
+    {
+     "label": "Producer and verifier script (standard library only)",
+     "url": "https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/insights/weight_file_label_drift.py"
+    }
+   ],
+   "social": "One small model, two official weight files: in one runtime they gave different labels on 40 to 65 of 420 items. Switching runtime on identical weights changed 0 to 2. Self-run, unsigned: https://councilof.ai/notes/one-model-two-weight-files-different-labels/"
+  },
+  {
    "id": "referee-scored-below-the-vote-it-checked",
    "date": "2026-12-02",
    "title": "A quote-checking model referee scored below the majority vote it reviewed",

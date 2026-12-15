@@ -267,6 +267,9 @@ export async function merkle(
   return { root: bytesToHex(level[0]), index, path };
 }
 
+/** Folds a path by its own L/R labels. Position-blind: it never sees leaf_index or tree_size, so a
+ *  receipt checked this way can be relabelled to another position or tree size (and, with a repeated
+ *  leaf, holds at two positions). Kept for the reference-vector tests; answers use verifyInclusionReceipt. */
 export async function rootFromProof(v: RuleVersion, id: string, path: ProofStep[]): Promise<string> {
   let h = await leafHash(v, id);
   for (const s of path) {
@@ -274,6 +277,84 @@ export async function rootFromProof(v: RuleVersion, id: string, path: ProofStep[
     h = s.side === "R" ? await nodeHash(v, h, sib) : await nodeHash(v, sib, h);
   }
   return bytesToHex(h);
+}
+
+export const INCLUSION_RULE =
+  "RFC 9162 section 2.1.3.2: every step's side comes from leaf_index and tree_size, not from the path's labels; tree_size must equal the n_capsules the signed index names for the batch; leaves are strictly ascending, so no capsule_id occurs twice";
+
+/** The sibling sides RFC 9162 section 2.1.3.2 implies for leaf `leafIndex` of a `treeSize`-leaf tree
+ *  ("R" = sibling on the right), bottom-up. Null when the position is not in the tree. Both rule
+ *  versions build the same left-balanced shape (see merkle()), so one walk serves both. */
+export function sidesFor(leafIndex: number, treeSize: number): Array<"L" | "R"> | null {
+  if (!Number.isSafeInteger(leafIndex) || !Number.isSafeInteger(treeSize) || leafIndex < 0 || leafIndex >= treeSize) return null;
+  const sides: Array<"L" | "R"> = [];
+  let fn = leafIndex;
+  let sn = treeSize - 1;
+  while (sn > 0) {
+    if (fn % 2 === 1 || fn === sn) {
+      sides.push("L");
+      // A right-edge node with no sibling at this level is promoted: skip those levels.
+      if (fn % 2 === 0) while (fn % 2 === 0 && fn !== 0) {
+        fn = Math.floor(fn / 2);
+        sn = Math.floor(sn / 2);
+      }
+    } else sides.push("R");
+    fn = Math.floor(fn / 2);
+    sn = Math.floor(sn / 2);
+  }
+  return sides;
+}
+
+/** RFC 9162 section 2.1.3.2: the root an audit path reaches when its directions come from
+ *  (leafIndex, treeSize). Null when the path cannot belong to that position in a tree of that size. */
+export async function rootFromInclusion(
+  v: RuleVersion,
+  id: string,
+  leafIndex: number,
+  treeSize: number,
+  hashes: string[],
+): Promise<string | null> {
+  const sides = sidesFor(leafIndex, treeSize);
+  if (!sides || sides.length !== hashes.length || !hashes.every((x) => HEX64.test(x))) return null;
+  let h = await leafHash(v, id);
+  for (const [k, side] of sides.entries()) {
+    const sib = hexToBytes(hashes[k]);
+    h = side === "R" ? await nodeHash(v, h, sib) : await nodeHash(v, sib, h);
+  }
+  return bytesToHex(h);
+}
+
+export type InclusionReceipt = { leaf_index: number; tree_size: number; path: ProofStep[] };
+export type ReceiptCheck = { state: "VERIFIES" | "FAILS"; reason?: string; recomputed_root?: string };
+
+/** Checks a portable inclusion receipt against the batch the signed index names. The root alone
+ *  commits to no size (one path can fold to it under several sizes), so tree_size is bound to the
+ *  index's n_capsules, and each step's side must be the one (leaf_index, tree_size) implies. */
+export async function verifyInclusionReceipt(
+  v: RuleVersion,
+  id: string,
+  receipt: InclusionReceipt,
+  batch: { merkle_root: string; n_capsules: number },
+): Promise<ReceiptCheck> {
+  const { leaf_index: i, tree_size: n, path } = receipt ?? ({} as InclusionReceipt);
+  if (!Number.isSafeInteger(batch.n_capsules) || batch.n_capsules < 1)
+    return { state: "FAILS", reason: "the batch names no positive n_capsules, so tree_size cannot be bound" };
+  if (!Number.isSafeInteger(i) || !Number.isSafeInteger(n) || i < 0 || n < 1)
+    return { state: "FAILS", reason: "leaf_index and tree_size must be non-negative integers, tree_size at least 1" };
+  if (n !== batch.n_capsules)
+    return { state: "FAILS", reason: `tree_size ${n} is not the batch size the signed index names (n_capsules ${batch.n_capsules})` };
+  const sides = sidesFor(i, n);
+  if (!sides) return { state: "FAILS", reason: `leaf_index ${i} is not below tree_size ${n}` };
+  if (!Array.isArray(path) || path.length !== sides.length)
+    return { state: "FAILS", reason: `leaf ${i} of a ${n}-leaf tree has a ${sides.length}-step path; this receipt has ${Array.isArray(path) ? path.length : "no"} steps` };
+  for (const [k, s] of path.entries()) {
+    if (s?.side !== sides[k])
+      return { state: "FAILS", reason: `step ${k} is labelled ${String(s?.side)}, but leaf ${i} of a ${n}-leaf tree has its sibling on the ${sides[k]} there` };
+  }
+  const root = await rootFromInclusion(v, id, i, n, path.map((s) => String(s.hash)));
+  if (root === null) return { state: "FAILS", reason: "a path step does not carry a 64-hex hash" };
+  if (root !== batch.merkle_root) return { state: "FAILS", reason: "the path does not fold to the batch root", recomputed_root: root };
+  return { state: "VERIFIES", recomputed_root: root };
 }
 
 /* ------------------------------------------------------------ static sources */
@@ -527,6 +608,13 @@ export async function verifyCapsule(origin: string, input: unknown): Promise<Jso
     const leaves = rec(lf.json)?.leaves;
     if (!Array.isArray(leaves) || !leaves.every((x) => typeof x === "string" && HEX64.test(x)))
       return { ...base, state: "UNCHECKABLE", reason: `leaves.json of batch ${slug} does not carry a list of 64-hex capsule ids`, index_signature: index.signature };
+    // A receipt names a position, so the served order must be the tree's order and no id may occur
+    // twice: a repeated id would sit at two positions, and one path would prove either.
+    if (!leaves.every((x, k) => k === 0 || (leaves[k - 1] as string) < (x as string)))
+      return { ...base, state: "UNCHECKABLE", reason: `leaves.json of batch ${slug} is not strictly ascending (an id out of order or repeated), so a position in it would be ambiguous`, index_signature: index.signature };
+    // The root commits to no size on its own; the signed index's n_capsules is what binds tree_size.
+    if (batch.n_capsules !== leaves.length)
+      return { ...base, state: "UNCHECKABLE", reason: `leaves.json of batch ${slug} holds ${leaves.length} ids, but the index names n_capsules ${String(batch.n_capsules)}`, index_signature: index.signature };
     const m = await merkle(v, leaves as string[], target);
     const info = { adapter: String(batch.adapter), slug, merkle_root: String(batch.merkle_root), rule: MERKLE_RULE[v], leaves_url: lf.url, n_leaves: leaves.length };
     if (m.root !== String(batch.merkle_root))
@@ -548,12 +636,14 @@ export async function verifyCapsule(origin: string, input: unknown): Promise<Jso
   const { m, leaves } = found;
   const batchRoot = String(found.batch.merkle_root);
   const batchInfo = { adapter: String(found.batch.adapter), slug: found.slug, merkle_root: batchRoot, rule: MERKLE_RULE[v], leaves_url: found.url, n_leaves: leaves.length };
-  const again = await rootFromProof(v, target, m.path);
+  const receipt: InclusionReceipt = { leaf_index: m.index, tree_size: leaves.length, path: m.path };
+  const check = await verifyInclusionReceipt(v, target, receipt, { merkle_root: batchRoot, n_capsules: Number(found.batch.n_capsules) });
   return {
     ...base,
-    state: again === batchRoot ? "INCLUDED" : "UNCHECKABLE",
+    state: check.state === "VERIFIES" ? "INCLUDED" : "UNCHECKABLE",
+    ...(check.state === "VERIFIES" ? {} : { reason: `the inclusion receipt does not verify: ${check.reason}` }),
     batch: batchInfo,
-    inclusion: { leaf_index: m.index, tree_size: leaves.length, path: m.path, recomputed_root: again },
+    inclusion: { ...receipt, recomputed_root: check.recomputed_root ?? null, verify_rule: INCLUSION_RULE },
     index_signature: index.signature,
     index_url: index.url,
     note:

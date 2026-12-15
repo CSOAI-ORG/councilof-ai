@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "OpenAI — pricing: bytes changed 2026-12-12",
+ "as_of": "2026-12-12T20:53:39Z",
+ "source_urls": [
+  "https://openai.com/api/pricing/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "openai",
+  "surface": "pricing",
+  "url": "https://openai.com/api/pricing/",
+  "prev_sha256": "9655892993c125ad4d869e7b5ff5d563d3e06844662e68be2aebfd6222563b83",
+  "new_sha256": "56998648f0b4f8fac1b1a5ca3961bb71e800f8eb18bea72eec342e1c176c0490",
+  "prev_bytes_sha256": "b027d86370e0e4e4b17efb767c503c333dac6904744994f8245160b706be5c6d",
+  "new_bytes_sha256": "257d4b73ca085503471d52bd1486cb8162a6bab3c6c5c3b2a250d1708c8105e0",
+  "prev_fetched_at": "2026-12-10T21:00:49Z",
+  "fetched_at": "2026-12-12T20:53:39Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 841052,
+   "new": 862304
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "dd27320859db3a4b562399c87f300e51d88249e2a38f069a9c72e91cae5bf16f",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:openai",
+  "surface:pricing",
+  "hash-only"
+ ]
+}

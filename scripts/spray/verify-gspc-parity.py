@@ -6,10 +6,10 @@ import argparse
 import hashlib
 import io
 import json
-import tempfile
 import urllib.parse
 import urllib.request
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 FILES = ("README.md", "board.json", "root.json", "SNAPSHOT.json", "gspc-axes.csv",
@@ -50,7 +50,14 @@ def read_kaggle() -> dict[str, bytes]:
     version = newest_ready_kaggle_version(metadata)
     query = urllib.parse.urlencode({"datasetVersionNumber": version})
     with zipfile.ZipFile(io.BytesIO(get(f"{KAGGLE_API}/download/{KAGGLE_ID}?{query}"))) as archive:
-        names = {Path(name).name: name for name in archive.namelist() if not name.endswith("/")}
+        names = {}
+        for member in archive.infolist():
+            if member.is_dir():
+                continue
+            name = Path(member.filename).name
+            if name in FILES and name in names:
+                raise ValueError(f"Kaggle archive has duplicate required file: {name}")
+            names[name] = member
         missing = set(FILES) - set(names)
         if missing:
             raise ValueError(f"Kaggle archive lacks {sorted(missing)}")
@@ -71,7 +78,12 @@ def validate(label: str, files: dict[str, bytes]) -> dict:
         raise ValueError(f"{label} SNAPSHOT.json and root.json disagree")
     if root.get("card_count") != len(root.get("card_sha256", [])):
         raise ValueError(f"{label} card_count does not equal len(card_sha256)")
-    manifest = {row["file"]: row for row in map(json.loads, files["manifest.jsonl"].splitlines())}
+    manifest = {}
+    for row in map(json.loads, files["manifest.jsonl"].splitlines()):
+        name = row["file"]
+        if name in manifest:
+            raise ValueError(f"{label} manifest has duplicate entry for {name}")
+        manifest[name] = row
     expected = set(FILES) - {"manifest.jsonl"}
     if set(manifest) != expected:
         raise ValueError(f"{label} manifest names disagree: {sorted(set(manifest) ^ expected)}")
@@ -82,28 +94,37 @@ def validate(label: str, files: dict[str, bytes]) -> dict:
 
 
 def kaggle_behind(hf: dict[str, bytes], kaggle: dict[str, bytes]) -> bool:
-    """True when Kaggle's downloadable archive still carries an OLDER snapshot than Hugging Face.
-
-    Kaggle creates a version immediately but its newest Ready archive can still be behind.
-    Judging parity in that window turns a lag into a red. A read that is behind is waited on
-    (bounded); a read that is EQUAL in as_of but different in bytes is a real mismatch and is
-    never waited on."""
+    """Allow the Ready archive to catch up to a newer root or a later capture of the same root."""
     try:
-        h = json.loads(hf["SNAPSHOT.json"]).get("as_of") or ""
-        k = json.loads(kaggle["SNAPSHOT.json"]).get("as_of") or ""
-    except Exception:  # noqa: BLE001
+        hf_snapshot = json.loads(hf["SNAPSHOT.json"])
+        kaggle_snapshot = json.loads(kaggle["SNAPSHOT.json"])
+        hf_root_time = datetime.fromisoformat(hf_snapshot["as_of"])
+        kaggle_root_time = datetime.fromisoformat(kaggle_snapshot["as_of"])
+        if hf_root_time.tzinfo is None or kaggle_root_time.tzinfo is None:
+            return False
+        if hf_root_time != kaggle_root_time:
+            return kaggle_root_time < hf_root_time
+        if hf["root.json"] != kaggle["root.json"]:
+            return False
+        hf_capture = datetime.fromisoformat(hf_snapshot["read_at"])
+        kaggle_capture = datetime.fromisoformat(kaggle_snapshot["read_at"])
+        return (hf_capture.tzinfo is not None and kaggle_capture.tzinfo is not None
+                and kaggle_capture < hf_capture)
+    except (KeyError, TypeError, ValueError):
         return False
-    return bool(h and k and k < h)
 
 
 def verify(*, require_live: bool = True, kaggle_wait_seconds: int = 0, poll_seconds: int = 30, sleep=None) -> dict:
     import time
+    if kaggle_wait_seconds > 0 and poll_seconds <= 0:
+        raise ValueError("poll_seconds must be positive when waiting for Kaggle")
     sleep = sleep or time.sleep
     hf, kaggle = read_hf(), read_kaggle()
     waited = 0
-    while kaggle_behind(hf, kaggle) and waited < kaggle_wait_seconds:
-        sleep(poll_seconds)
-        waited += poll_seconds
+    while waited < kaggle_wait_seconds and kaggle_behind(hf, kaggle):
+        delay = min(poll_seconds, kaggle_wait_seconds - waited)
+        sleep(delay)
+        waited += delay
         kaggle = read_kaggle()
     hf_tuple, kaggle_tuple = validate("Hugging Face", hf), validate("Kaggle", kaggle)
     mismatches = [name for name in FILES if hf[name] != kaggle[name]]
@@ -124,15 +145,29 @@ def verify(*, require_live: bool = True, kaggle_wait_seconds: int = 0, poll_seco
     }
 
 
+def kaggle_publish_accepted(report: Path) -> bool:
+    try:
+        results = json.loads(report.read_text(encoding="utf-8"))["results"]
+    except FileNotFoundError:
+        return False
+    return any(row["surface"] == "kaggle" and row["status"] in {"PUBLISHED", "PUBLISHED-UNCONFIRMED"}
+               for row in results)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-stale-live-root", action="store_true",
                         help="verify mirror parity without requiring current Council root bytes")
     parser.add_argument("--report", help="write the verified result as JSON")
     parser.add_argument("--kaggle-wait-seconds", type=int, default=0,
-                        help="if Kaggle's newest Ready archive is BEHIND Hugging Face, re-read it for up to this long")
+                        help="re-read an older Kaggle archive, including an earlier capture of the same root, for up to this long")
+    parser.add_argument("--publisher-report", type=Path,
+                        help="when supplied, only wait if this spray run reports a Kaggle publication")
     args = parser.parse_args()
-    result = verify(require_live=not args.allow_stale_live_root, kaggle_wait_seconds=args.kaggle_wait_seconds)
+    wait = args.kaggle_wait_seconds
+    if wait and args.publisher_report is not None and not kaggle_publish_accepted(args.publisher_report):
+        wait = 0
+    result = verify(require_live=not args.allow_stale_live_root, kaggle_wait_seconds=wait)
     body = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
     if args.report:
         Path(args.report).write_text(body, encoding="utf-8")

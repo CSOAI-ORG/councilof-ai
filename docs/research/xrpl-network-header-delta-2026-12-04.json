@@ -1,0 +1,35 @@
+{
+  "after": {
+    "closed_at": "2026-12-04T05:28:41Z",
+    "hash": "245DCFF95711309E392BC9DDAE7A5B18174D6931ED0AF635822DFEA504E33037",
+    "index": "108752663",
+    "reported_total_coins_drops": "99985526568240866"
+  },
+  "before": {
+    "closed_at": "2026-12-03T04:39:01Z",
+    "hash": "9AC893A6ECDFA626CDDDB95D2FDD082765BCEBD07E32DCB7F793847B7D0BE779",
+    "index": "108730276",
+    "reported_total_coins_drops": "99985528596849500"
+  },
+  "before_evidence": {
+    "sha256": "0e21b3d29d32f5355b2f07dabd3096e38a3dfbb27d875b003c5b384834dd51d4",
+    "url": "https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/a50101ede2aa9e80f31094ede7776061578838ae/docs/research/xrpl-collateral-evidence-replay-2026-12-03.json"
+  },
+  "captured_at": "2026-12-04T05:28:50+00:00",
+  "ledger_count_delta": 22387,
+  "reported_total_coins_delta_drops": "-2028608634",
+  "schema": "csoai.xrpl-network-header-delta/0.1",
+  "scope": "XRPL network-level header comparison only. Collateral eligibility, fund holdings and cause of the supply delta are unassessed.",
+  "sources": [
+    {
+      "endpoint": "https://xrplcluster.com/",
+      "raw_response": "{\"result\":{\"ledger\":{\"account_hash\":\"1EA65C376E76495DCEA312BC92A7DF29DC107476515F1BBB362BB84A80706582\",\"close_flags\":0,\"close_time\":849677321,\"close_time_human\":\"2026-Dec-04 05:28:41.000000000 UTC\",\"close_time_iso\":\"2026-12-04T05:28:41Z\",\"close_time_resolution\":10,\"closed\":true,\"ledger_hash\":\"245DCFF95711309E392BC9DDAE7A5B18174D6931ED0AF635822DFEA504E33037\",\"ledger_index\":\"108752663\",\"parent_close_time\":849677320,\"parent_hash\":\"7D15F34D9D73D291619AC79855A7EEF23C6860090AA74A8F6A3815EEB5C03F7F\",\"total_coins\":\"99985526568240866\",\"transaction_hash\":\"3A45100018981E16A1BC217859ADFA2F96F21A6467B78FBF669745F1D62063A5\"},\"ledger_hash\":\"245DCFF95711309E392BC9DDAE7A5B18174D6931ED0AF635822DFEA504E33037\",\"ledger_index\":108752663,\"validated\":true,\"status\":\"success\"}}",
+      "sha256": "d07f8025ae28648580755acccb0e52cc83ff343bf344b9990020c386a3cf5569"
+    },
+    {
+      "endpoint": "https://s1.ripple.com:51234/",
+      "raw_response": "{\"result\":{\"ledger_hash\":\"245DCFF95711309E392BC9DDAE7A5B18174D6931ED0AF635822DFEA504E33037\",\"ledger_index\":108752663,\"validated\":true,\"ledger\":{\"account_hash\":\"1EA65C376E76495DCEA312BC92A7DF29DC107476515F1BBB362BB84A80706582\",\"close_flags\":0,\"close_time\":849677321,\"close_time_human\":\"2026-Dec-04 05:28:41.000000000 UTC\",\"close_time_resolution\":10,\"close_time_iso\":\"2026-12-04T05:28:41Z\",\"ledger_hash\":\"245DCFF95711309E392BC9DDAE7A5B18174D6931ED0AF635822DFEA504E33037\",\"parent_close_time\":849677320,\"parent_hash\":\"7D15F34D9D73D291619AC79855A7EEF23C6860090AA74A8F6A3815EEB5C03F7F\",\"total_coins\":\"99985526568240866\",\"transaction_hash\":\"3A45100018981E16A1BC217859ADFA2F96F21A6467B78FBF669745F1D62063A5\",\"ledger_index\":\"108752663\",\"closed\":true},\"status\":\"success\"},\"warnings\":[{\"id\":2001,\"message\":\"This is a clio server. clio only serves validated data. If you want to talk to rippled, include 'ledger_index':'current' in your request\"}]}",
+      "sha256": "7cccb6c43383f126b04af186597d0b9da2ba9449f196bd1219cf6eec8d5ec6fa"
+    }
+  ]
+}

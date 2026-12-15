@@ -1,0 +1,142 @@
+{
+  "archive_revision": "5ed60e00c3da3e5801532032c6c902a15eb684b9",
+  "archive_date": "2026-11-16",
+  "signature": {
+    "verified": true,
+    "bytes": 721418,
+    "sha256": "1ff4ad46d1b98bc127169e12d79ca88736ad251aa4d35004ede4a026062329e1",
+    "key_id": "ed25519:5d99c600ea396f4e",
+    "signed_at": "2026-11-16T00:14:20.320880+00:00",
+    "mutated_bytes_rejected": true
+  },
+  "source_pins": {
+    "observation.json": "1ff4ad46d1b98bc127169e12d79ca88736ad251aa4d35004ede4a026062329e1",
+    "signature.json": "d2929168a5a3d74ea03ed08ffa57e56bf8e7e8079c7095b2837532c9f4ca5223",
+    "index-pubkey.json": "b16cf8787e9b6e5f78b09c311985bd07a015a894913f1a76175b18eaed99de29",
+    "targets.json": "b449e0099bec6702bafe4f9b5346c46425ed72d7fddc951a4432c9a8ede2150f",
+    "preflight.py": "2e9374647d59855e98fcc7d7cffd794c8151f447f18f852696c7b30401c2f504",
+    "snapshot.py": "07b9e0819d04e66e6ce1a5127d1fbd4383f2d6982f4e65eb0f78f79e82c96d89"
+  },
+  "observer_sha256": "cd0b143c02e19d5e1da3379b5102a6d51f57358eaea1c79f01f99cc9147d3ed5",
+  "source_population": {
+    "unit": "one registered host and its selected URL",
+    "hosts": 1521,
+    "unique_urls": 1521,
+    "targets_match": true,
+    "list_collected": "2026-07-26T15:18:30.895007+00:00",
+    "sweep_start": "2026-11-16T00:09:35.146598+00:00",
+    "sweep_end": "2026-11-16T00:12:56.893247+00:00"
+  },
+  "author_method_recount": {
+    "verdicts": {
+      "BLOCKED": 11,
+      "NO_402": 299,
+      "NON_EVM": 15,
+      "OK": 950,
+      "UNREACHABLE": 171,
+      "V1": 75
+    },
+    "source_answered": 1350,
+    "ok_hosts": 950,
+    "ok_hosts_v1_buckets": {
+      "V1_NO_ACCEPTS": 414,
+      "V1_NO_BODY": 48,
+      "V1_OK": 231,
+      "V1_UNREADABLE": 257
+    },
+    "ok_with_no_terms_in_body": {
+      "numerator": 462,
+      "denominator": 950
+    },
+    "native_final_no402_status_404": 96,
+    "no_response_or_no402": 470
+  },
+  "trace_recount": {
+    "native_get_status_in_retained_attempt": {
+      "200": 49,
+      "400": 15,
+      "401": 17,
+      "402": 792,
+      "403": 12,
+      "404": 203,
+      "405": 123,
+      "406": 1,
+      "410": 82,
+      "422": 1,
+      "423": 1,
+      "500": 2,
+      "501": 1,
+      "502": 25,
+      "503": 17,
+      "522": 1,
+      "525": 2,
+      "530": 6,
+      "unknown": 171
+    },
+    "groups_by_answering_verb_attempts_requests": {
+      "[\"GET\",1,1]": 792,
+      "[\"POST\",1,2]": 557,
+      "[\"POST\",2,4]": 1,
+      "[null,2,2]": 170,
+      "[null,2,4]": 1
+    }
+  },
+  "strict_draft2_archive": {
+    "population": 1521,
+    "checks": [
+      {
+        "id": "x402.availability",
+        "level": "passive",
+        "checked": 0,
+        "failed": 0,
+        "not_measured": 1521,
+        "coverage": "unmeasured"
+      },
+      {
+        "id": "x402.challenge-correctness",
+        "level": "passive",
+        "checked": 0,
+        "failed": 0,
+        "not_measured": 1521,
+        "coverage": "unmeasured"
+      }
+    ],
+    "terms_source_counts": {
+      "header": 0,
+      "body": 0,
+      "both": 0,
+      "none": 0,
+      "unobserved": 1521
+    }
+  },
+  "archive_interpretation": "Unavailable under the required acquisition definition. Native verdicts and notes were never converted to HTTP header/body bytes or absence.",
+  "synthetic_positive_control": {
+    "population": 3,
+    "checks": [
+      {
+        "id": "x402.availability",
+        "level": "passive",
+        "checked": 2,
+        "failed": 0,
+        "not_measured": 1,
+        "coverage": "partial"
+      },
+      {
+        "id": "x402.challenge-correctness",
+        "level": "passive",
+        "checked": 2,
+        "failed": 1,
+        "not_measured": 1,
+        "coverage": "partial"
+      }
+    ],
+    "terms_source_counts": {
+      "header": 1,
+      "body": 0,
+      "both": 0,
+      "none": 1,
+      "unobserved": 1
+    }
+  },
+  "native_verdict_only_input_rejected": true
+}

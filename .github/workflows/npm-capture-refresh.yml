@@ -39,10 +39,13 @@ on:
   workflow_dispatch: {}
   push:
     branches: [master]
+    # The capture file (distribution/npm/npm-publish-check.json) is NOT a trigger path.
+    # This workflow writes that file and lands it on master itself, so listing it here
+    # made every landing start the next run: a merge loop (5 Dec 2026). A push run is
+    # for a change to the producer, the deriver or this workflow only.
     paths:
       - "scripts/harness-x/npm-publish-live.mjs"
       - "scripts/harness-x/npm-guide-facts.mjs"
-      - "distribution/npm/npm-publish-check.json"
       - ".github/workflows/npm-capture-refresh.yml"
 
 jobs:

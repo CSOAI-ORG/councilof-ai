@@ -1,0 +1,160 @@
+name: eee-freeze-fluid
+
+# Every Eval Ever (evaleval/EEE_datastore), frozen then fluid.
+#   First run (no earlier manifest published): FROZEN. Pin every file at the datastore's head commit, fetch every
+#   record that ships a per-item sidecar (digest-checked against the manifest), and capsule every evaluation record:
+#   MATCH / MISMATCH where the aggregate can be recomputed from the per-item scores, UNCHECKABLE otherwise.
+#   Every later run: FLUID. Pin the head again and capsule only the records ADDED, CHANGED or REMOVED since the last
+#   published manifest. Unchanged records get no capsule; they are counted in the batch record.
+# Signing: the batch record via the board signer, with this job's own OIDC token (no stored key). Publication to
+# csoai/eee-capsules only when the repository variable EEE_CAPSULES_PUBLISH is 'true' (owner switch).
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true: build and verify unsigned; no signature, no publication"
+        type: boolean
+        default: true
+      force_frozen:
+        description: "true: rebuild the full frozen baseline even if a manifest is already published"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/eee-freeze-fluid.yml
+      - packages/venturi-capsule/adapters/eee_record.py
+      - scripts/freeze/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eee-freeze-fluid-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DRY_RUN: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && 'false' || 'true' }}
+      PUBLISH: ${{ vars.EEE_CAPSULES_PUBLISH == 'true' && 'true' || 'false' }}
+      CAPSULE_REPO: csoai/eee-capsules
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check 'cryptography==50.0.2' 'rfc8785==0.1.4' 'opentimestamps-client==0.7.2' 'huggingface_hub==1.19.0'
+      - name: Adapter tests
+        run: cd packages/venturi-capsule && python -m unittest test_eee_record -v
+      - name: Pin today's manifest
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          D=$(date -u +%Y-%m-%d); echo "D=$D" >> "$GITHUB_ENV"
+          W="$RUNNER_TEMP/eee"; echo "W=$W" >> "$GITHUB_ENV"
+          python scripts/freeze/hf_freeze.py manifest --repo evaleval/EEE_datastore --prefix data/ --out "$W/today"
+      - name: Find the last published manifest
+        id: prev
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_frozen && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          MODE=FROZEN
+          if [ "$FORCE" != true ] && [ "$PUBLISH" = true ]; then
+            python - <<'PY' && MODE=FLUID || true
+          import os, sys
+          from huggingface_hub import HfApi, hf_hub_download
+          api = HfApi(token=os.environ.get("HF_TOKEN") or None)
+          try:
+              files = api.list_repo_files(os.environ["CAPSULE_REPO"], repo_type="dataset")
+          except Exception:
+              sys.exit(1)
+          days = sorted({f.split("/")[1] for f in files if f.startswith("manifests/") and f.endswith("manifest.jsonl.gz")})
+          if not days:
+              sys.exit(1)
+          w = os.environ["W"] + "/prev"
+          for name in ("manifest.jsonl.gz", "manifest.meta.json"):
+              hf_hub_download(os.environ["CAPSULE_REPO"], f"manifests/{days[-1]}/{name}", repo_type="dataset", local_dir=w)
+          os.makedirs(w, exist_ok=True)
+          os.replace(f"{w}/manifests/{days[-1]}/manifest.jsonl.gz", f"{w}/manifest.jsonl.gz")
+          os.replace(f"{w}/manifests/{days[-1]}/manifest.meta.json", f"{w}/manifest.meta.json")
+          print("previous manifest", days[-1])
+          PY
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"; echo "MODE=$MODE" >> "$GITHUB_ENV"
+          echo "mode: $MODE"
+      - name: Fetch per-item sidecars (frozen only)
+        if: steps.prev.outputs.mode == 'FROZEN'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/freeze/hf_freeze.py sidecars --manifest "$W/today/manifest.jsonl.gz" --out "$W/today/cache" --max-bytes 9000000000
+      - name: Build and verify the capsule batch
+        run: |
+          set -euo pipefail
+          cd packages/venturi-capsule
+          if [ "$MODE" = FROZEN ]; then
+            python venturi_capsule.py build --adapter eee_record --src "$W/today/manifest.jsonl.gz" --out "$W/batch"
+          else
+            if ! python venturi_capsule.py build --adapter eee_record --src "$W/prev/manifest.jsonl.gz" --aux "$W/today/manifest.jsonl.gz" --out "$W/batch" 2> "$RUNNER_TEMP/build.err"; then
+              cat "$RUNNER_TEMP/build.err"; grep -q "^NO_INPUT" "$RUNNER_TEMP/build.err" || exit 1
+            fi
+          fi
+          if [ -f "$W/batch/record.json" ]; then python venturi_capsule.py verify --out "$W/batch"; echo "HAVE_BATCH=true" >> "$GITHUB_ENV"
+          else echo "no record changed since the last manifest: no batch today (counted, not signed)"; echo "HAVE_BATCH=false" >> "$GITHUB_ENV"; fi
+          rm -rf "$W/today/cache"
+      - name: Sign (board signer, this job's OIDC token)
+        if: env.DRY_RUN == 'false' && env.HAVE_BATCH == 'true'
+        run: cd packages/venturi-capsule && python venturi_capsule.py sign --out "$W/batch" --token github-oidc && python venturi_capsule.py verify --out "$W/batch"
+      - name: Publication gate (privacy scan of the exact bytes to be published)
+        if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
+        run: python3 scripts/privacy/publication_gate.py --label eee-freeze-fluid "$W/today" $([ "$HAVE_BATCH" = true ] && echo "$W/batch")
+      - name: Publish manifest and batch to csoai/eee-capsules
+        if: env.DRY_RUN == 'false' && env.PUBLISH == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"]); r = os.environ["CAPSULE_REPO"]; d = os.environ["D"]; w = os.environ["W"]
+          api.create_repo(r, repo_type="dataset", exist_ok=True)
+          api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/today", path_in_repo=f"manifests/{d}",
+                            commit_message=f"manifest {d}")
+          if os.environ.get("HAVE_BATCH") == "true":
+              api.upload_folder(repo_id=r, repo_type="dataset", folder_path=f"{w}/batch", path_in_repo=f"batches/{d}-{os.environ['MODE'].lower()}",
+                                commit_message=f"{os.environ['MODE'].lower()} capsule batch {d}")
+          PY
+      - name: Summary
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          p = pathlib.Path(os.environ.get("W", "/nonexistent")) / "batch" / "record.json"
+          print("## eee-freeze-fluid", os.environ.get("MODE"), "dry_run=" + os.environ.get("DRY_RUN", ""))
+          if p.exists():
+              r = json.loads(p.read_text()); print("```json"); print(json.dumps({"n": r.get("n_capsules"), "states": r.get("states"), "counts": r.get("counts"), "merkle_root": r.get("merkle_root")}, indent=1)); print("```")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: eee-capsules-${{ github.run_id }}
+          path: |
+            ${{ env.W }}/today/manifest.*
+            ${{ env.W }}/batch
+          if-no-files-found: warn
+          retention-days: 30

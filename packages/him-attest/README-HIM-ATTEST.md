@@ -1,5 +1,13 @@
 # H.I.M. ATTEST — human-in-the-loop attestation ceremonies (the seamless plugin)
 
+## 2 December 2026 — unverified local decisions no longer hide queue tasks (draft correction)
+
+The read-only MCP him_attest_queue originally hid a task if an input pack contained a local human_decisions row with the same task_id, without checking an identity, Ed25519 signature, enrolled authority, competence or mandate. A fabricated local pack could make the research queue look empty while no real human had acted. This was reproduced in an isolated, no-network, no-effects test. This was NOT production settlement authorisation: him_attest_decide already denies agent-generated decisions.
+
+Until a real institution-owned, independently authenticated human-decision verification path exists, this MCP research queue returns all declared human tasks as still unverified, even if local decisions claim SIGNED. It keeps the response array format and validates bounded task IDs. Local demo decisions may still be inspected offline but cannot close the authority gate. The adapter does not invent an RWA framework, identity, root signature, membership or financial action.
+
+This change is draft-only pending protected CI, maintainers' review and release acceptance. Real institutional decision authority requires independent identity, mandate, expiry/revocation, qualifications/conflicts, signature verification and effect witness. No Academy badge or caller-supplied Boolean can replace it.
+
 ## Agent-facing authority boundary — 22 November 2026 candidate
 
 The generic MCP adapter lists **research-only** `him_attest_run` and `him_attest_queue`.

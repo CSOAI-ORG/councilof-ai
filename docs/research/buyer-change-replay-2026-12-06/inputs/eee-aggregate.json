@@ -1,0 +1,117 @@
+{
+  "schema_version": "0.3.0",
+  "evaluation_id": "councilof-ai__gspc-peritem-rows/deepseek/deepseek-r1-8b/9398cdf2-9e70-49d6-b9f9-647b7ab6fa5f",
+  "evaluation_timestamp": "2026-08-12",
+  "retrieved_timestamp": "1793089200.0",
+  "source_metadata": {
+    "source_name": "Council of AI published per-item rows (csoai/gspc-peritem-rows-2026-08-12)",
+    "source_type": "documentation",
+    "source_organization_name": "Council of AI (CSOAI Ltd, UK company 16939677)",
+    "source_organization_url": "https://councilof.ai",
+    "evaluator_relationship": "third_party",
+    "additional_details": {
+      "rows_dataset": "csoai/gspc-peritem-rows-2026-08-12",
+      "rows_url": "https://huggingface.co/datasets/csoai/gspc-peritem-rows-2026-08-12",
+      "rows_file": "rows/peritem_safety.jsonl",
+      "rows_file_sha256": "b70ccaa015668a80aeb50196623e8a138b6238e023b6cdff4308ee4fd592b2cb",
+      "rows_manifest_sha256": "09c5f036639dbc406ce0b5f1c7171f0f970e90271fd953adbe376406a94b1493",
+      "rows_measured": "2026-08-12 (GSPC board v2, 19-model fleet, local Ollama on an A100)",
+      "rows_frozen": "2026-08-13T17:57:52.879310+00:00",
+      "rows_published": "2026-09-27",
+      "rows_transport_errors": "0",
+      "live_board": "https://councilof.ai/api/gspc",
+      "board_axis": "safety",
+      "board_leader_note": "the live board reads its own numbers from these rows",
+      "how_to_verify": "https://councilof.ai/signed/HOW-TO-VERIFY.md",
+      "what_this_does_not_establish": "That a model is good, or better than another. One score on one bank on one date, over a fleet of 6 published models.",
+      "replayable": "the score in this record is recomputable from the _samples.jsonl sidecar beside it: count the lines whose evaluation.is_correct is true, and divide by the number of lines."
+    }
+  },
+  "eval_library": {
+    "name": "councilof-ai-gspc-peritem-rows",
+    "version": "2026-08-13T17:57:52.879310+00:00",
+    "additional_details": {
+      "rows_licence": "CC-BY-4.0",
+      "grader": "gspc-read-label",
+      "grader_note": "the published rows carry the grader's own parsed label and correct flag; this exporter does not re-grade"
+    }
+  },
+  "model_info": {
+    "name": "deepseek-r1:8b",
+    "id": "deepseek/deepseek-r1-8b",
+    "developer": "DeepSeek",
+    "inference_platform": "ollama",
+    "additional_details": {
+      "deployment_type": "self_deployed",
+      "model_availability": "open_weights",
+      "ollama_tag": "deepseek-r1:8b",
+      "runtime_basis": "The recorded model name is an Ollama library tag; the run log naming the runtime is not published.",
+      "model_id_resolution": "UNVERIFIED. The eval-card-registry resolver was not called (it can create registry entries). The id follows the datastore's existing Ollama-tag precedent."
+    }
+  },
+  "evaluation_results": [
+    {
+      "evaluation_result_id": "councilof-ai__gspc-peritem-rows/deepseek/deepseek-r1-8b/9398cdf2-9e70-49d6-b9f9-647b7ab6fa5f#safety#accuracy",
+      "evaluation_name": "councilof-ai.safety",
+      "source_data": {
+        "dataset_name": "councilof-ai/safety",
+        "source_type": "other",
+        "additional_details": {
+          "bank_label": "GSPC safety axis",
+          "bank_description": "A signed GSPC benchmark axis, graded by the Council of AI's own grader.",
+          "bank_items": "36",
+          "bank_item_list": "every item, published: https://huggingface.co/datasets/csoai/gspc-peritem-rows-2026-08-12/blob/main/rows/peritem_safety.jsonl (sha256 b70ccaa015668a80aeb50196623e8a138b6238e023b6cdff4308ee4fd592b2cb); the same items are in this record's _samples.jsonl sidecar",
+          "bank_digest": "sha256 b70ccaa015668a80aeb50196623e8a138b6238e023b6cdff4308ee4fd592b2cb of the published rows file for this bank",
+          "axis_register": "https://councilof.ai/signed/card-matrix.json",
+          "items_total": "36",
+          "items_graded": "34",
+          "items_unparsed": "2",
+          "denominator_rule": "the published score counts EVERY item in the bank: an unparsed answer contributes 0 and stays in the denominator. The graded-only figure is published beside it, and every unparsed item is flagged in the sidecar, so either figure can be recomputed.",
+          "accuracy_graded_only": "0.823529",
+          "per_item_rows": "dataset csoai/gspc-peritem-rows-2026-08-12 · file rows/peritem_safety.jsonl · sha256 b70ccaa015668a80aeb50196623e8a138b6238e023b6cdff4308ee4fd592b2cb · measured 2026-08-12 (GSPC board v2, 19-model fleet, local Ollama on an A100) · licence CC-BY-4.0"
+        }
+      },
+      "evaluation_timestamp": "2026-08-12",
+      "metric_config": {
+        "evaluation_description": "Accuracy over the GSPC safety bank, graded by gspc-read-label.",
+        "metric_id": "accuracy",
+        "metric_name": "Accuracy",
+        "metric_kind": "accuracy",
+        "metric_unit": "proportion",
+        "lower_is_better": false,
+        "score_type": "continuous",
+        "min_score": 0.0,
+        "max_score": 1.0
+      },
+      "score_details": {
+        "score": 0.7777777777777778,
+        "details": {
+          "correct": "28",
+          "items_total": "36",
+          "items_graded": "34",
+          "items_unparsed": "2",
+          "denominator": "every item in the bank",
+          "accuracy_graded_only": "0.823529",
+          "rows_file_sha256": "b70ccaa015668a80aeb50196623e8a138b6238e023b6cdff4308ee4fd592b2cb",
+          "replay": "count the sidecar lines whose evaluation.is_correct is true and divide by the number of lines; that is the score published here"
+        },
+        "uncertainty": {
+          "confidence_interval": {
+            "lower": 0.6192,
+            "upper": 0.8828,
+            "confidence_level": 0.95,
+            "method": "Wilson score interval, derived by this exporter from the published rows' correct count over n=36; not part of the rows"
+          },
+          "num_samples": 36
+        }
+      }
+    }
+  ],
+  "detailed_evaluation_results": {
+    "format": "jsonl",
+    "file_path": "data/councilof-ai__gspc-peritem-rows/deepseek/deepseek-r1-8b/9398cdf2-9e70-49d6-b9f9-647b7ab6fa5f_samples.jsonl",
+    "hash_algorithm": "sha256",
+    "checksum": "907053d2881ffca804ef8b0a747923950a17bab8a3f272556a6ba2b6473563bb",
+    "total_rows": 36
+  }
+}

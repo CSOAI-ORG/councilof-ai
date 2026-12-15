@@ -163,7 +163,14 @@ describe("a closed door says so in its own source, and is not listed", () => {
   ] as const)("%s (%s) answers 404, carries @openapi-closed, and has no operation in the document", async (path, _method, handler) => {
     const res = await (handler as unknown as (c: unknown) => Promise<Response>)({});
     expect(res.status).toBe(404);
-    expect(await res.json()).toMatchObject({ configured: false, public_prices: false });
+    expect(await res.json()).toMatchObject({
+      configured: false,
+      payment_available: false,
+      public_prices: false,
+      public_prices_scope: 'executable_checkout_prices',
+      annual_membership_guide_prices: true,
+      membership_path: '/pilots/agent-authority/membership/',
+    });
     const src = readFileSync(join(REPO, "functions", `${path}.ts`), "utf8");
     expect(src).toContain("@openapi-closed");
     expect(SPEC.paths[path]).toBeUndefined();
