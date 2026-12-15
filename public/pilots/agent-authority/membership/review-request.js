@@ -58,5 +58,8 @@ export function prepareReviewRequest(input) {
     const link = `mailto:${REVIEW_MAILBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r\n|\r|\n/g, '\r\n'))}`;
     if (link.length <= 1800) mailto = link;
   } catch { /* The complete draft remains available to copy or download. */ }
-  return { subject, body, copyText, mailto };
+  // A long request still has an email handoff. This link contains only the fixed
+  // subject; the page must tell the buyer to paste or attach the complete draft.
+  const composeMailto = `mailto:${REVIEW_MAILBOX}?subject=${encodeURIComponent(subject)}`;
+  return { subject, body, copyText, mailto, composeMailto };
 }

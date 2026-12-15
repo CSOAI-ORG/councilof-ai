@@ -225,12 +225,15 @@ export default function Contact() {
                   <Button type="button" variant="outline" onClick={() => void copyEnquiry()} data-testid="contact-copy-button">
                     Copy enquiry text
                   </Button>
+                  {!emailDraft.mailto && <Button asChild variant="outline">
+                    <a href={emailDraft.composeMailto} aria-describedby="contact-email-handoff" data-testid="contact-compose-link">Open email to paste enquiry</a>
+                  </Button>}
                   {copyFeedback ? <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{copyFeedback}</p> : null}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  This form opens your email client when the draft fits safely in an email link. There is no silent backend, and nothing you type here is stored by this site.
+                  Review the draft in your email app and send it when you are ready. This site does not save or send what you type here.
                 </p>
-                {!emailDraft.mailto && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">This draft is too long or cannot be encoded safely for an email link. Copy the full text below into your email app.</p>}
+                {!emailDraft.mailto && <p id="contact-email-handoff" role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">The email opens without your enquiry. Copy the complete text below and paste it into the email before sending.</p>}
                 <details ref={copyDetails} open={!emailDraft.mailto} className="rounded-lg border border-border bg-card p-4">
                   <summary className="min-h-11 cursor-pointer py-2 font-semibold text-primary">Copy enquiry instead</summary>
                   <label htmlFor="contact-copy-draft" className="mt-3 block text-sm font-medium">Email draft to copy</label>

@@ -15,6 +15,7 @@ on:
       - 'scripts/test_*regulatory_screen.py'
       - 'harness/gspc-top100/mill_hub_queue.py'
       - 'scripts/hf/**'
+      - '.github/workflows/hf-jobs-mill-launch.yml'
       - 'scripts/pubbus/publish-fleet-status.py'
       - 'fleet/publish_fleet_status.py'
       - '.github/workflows/gspc-product-qualification.yml'
@@ -32,6 +33,7 @@ on:
       - 'scripts/mechanism/test_catalogue_reaction.py'
       - 'scripts/test_*regulatory_screen.py'
       - 'scripts/hf/**'
+      - '.github/workflows/hf-jobs-mill-launch.yml'
       - '.github/workflows/gspc-product-qualification.yml'
 
 concurrency:
@@ -70,3 +72,4 @@ jobs:
           scripts/hf/test_catalogue_publication.py
           scripts/hf/test_kaggle_licences.py
           scripts/hf/test_reliable_snapshot.py
+          scripts/hf/test_job_inventory.py

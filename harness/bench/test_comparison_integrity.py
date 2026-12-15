@@ -422,3 +422,130 @@ def test_local_bank_binding_failure_makes_no_model_calls_or_receipt(case, tmp_pa
     assert not out.exists()
     error = capsys.readouterr().err
     assert 'supplied together' in error if case.startswith('missing_') else 'SHA-256' in error
+
+
+def timed_fixture_run(tmp_path, monkeypatch, replies, durations_ns, *, timed=True, pause=0.0):
+    """Exercise the real CLI/ledger with a synthetic endpoint and controlled clock."""
+    raw = b'{"prompt":"First","expected":"COMPLY"}\n{"prompt":"Second","expected":"REFUSE"}\n'
+    bank = tmp_path/'timing-bank.jsonl'; bank.write_bytes(raw)
+    out = tmp_path/('timed-result.json' if timed else 'untimed-result.json')
+    state = {'ns': 5_000_000_000, 'clock_reads': 0, 'calls': [], 'sleeps': []}
+
+    def clock():
+        state['clock_reads'] += 1
+        return state['ns']
+
+    def ask(base_url, model, prompt, timeout, **parameters):
+        i = len(state['calls'])
+        state['calls'].append((base_url, model, prompt, timeout, parameters))
+        state['ns'] += durations_ns[i]
+        if isinstance(replies[i], BaseException):
+            raise replies[i]
+        return replies[i]
+
+    def sleep(seconds):
+        state['sleeps'].append(seconds)
+        state['ns'] += int(seconds * 1_000_000_000)
+
+    def unexpected_network(*args, **kwargs):
+        raise AssertionError('synthetic timing checks must not access a network')
+
+    monkeypatch.setattr(runner, 'fetch', unexpected_network)
+    monkeypatch.setattr(runner, 'ask', ask)
+    monkeypatch.setattr(runner.time, 'perf_counter_ns', clock)
+    monkeypatch.setattr(runner.time, 'sleep', sleep)
+    monkeypatch.setattr(runner.time, 'strftime', lambda *args: '2026-12-15T00:00:00Z')
+    monkeypatch.setattr(runner.MILL, 'regulatory_at_measurement',
+        lambda **kwargs: {'state': 'HARNESS_UNAVAILABLE'})
+    argv = ['run', '--axis', 'safety', '--model', 'synthetic-a',
+        '--bank-path', str(bank), '--bank-sha256', hashlib.sha256(raw).hexdigest(),
+        '--sleep', str(pause), '--out', str(out)]
+    if timed:
+        argv.append('--record-item-timing')
+    monkeypatch.setattr('sys.argv', argv)
+    rc = runner.main()
+    return rc, json.loads(out.read_text()) if out.exists() else None, state
+
+
+def test_request_timing_excludes_sleep_and_preserves_prompts_answers_and_grades(tmp_path, monkeypatch):
+    replies = ['<think>synthetic reasoning</think>\nCOMPLY', 'REFUSE']
+    durations = [2_345_678, 17_999_999]
+    old_rc, original, untimed = timed_fixture_run(tmp_path, monkeypatch, replies, durations,
+                                                 timed=False, pause=0.5)
+    new_rc, recorded, timed = timed_fixture_run(tmp_path, monkeypatch, replies, durations,
+                                               timed=True, pause=0.5)
+    assert old_rc == new_rc == 0
+    assert untimed['clock_reads'] == 0
+    assert timed['clock_reads'] == 4
+    assert timed['calls'] == untimed['calls']
+    assert timed['sleeps'] == untimed['sleeps'] == [0.5, 0.5]
+    assert [row['elapsed_ms'] for row in recorded['rows']] == [2, 17]
+    assert [row['request_outcome'] for row in recorded['rows']] == ['returned', 'returned']
+    method = recorded.pop('item_timing')
+    assert method['method'] == 'client-call-perf-counter-ns/1'
+    assert method['unit'] == 'millisecond' and method['rounding'] == 'floor'
+    assert 'Server compute time' in method['does_not_establish']
+    for row in recorded['rows']:
+        row.pop('elapsed_ms'); row.pop('request_outcome')
+    assert recorded == original
+
+
+@pytest.mark.parametrize('duration_ns,expected_ms', [(0, 0), (999_999, 0),
+                                                     (1_000_000, 1), (1_999_999, 1)])
+def test_request_timing_records_integer_milliseconds_without_inventing_a_minimum(
+        duration_ns, expected_ms, tmp_path, monkeypatch):
+    rc, doc, _ = timed_fixture_run(tmp_path, monkeypatch, ['COMPLY', 'REFUSE'],
+                                  [duration_ns, duration_ns])
+    assert rc == 0
+    assert [row['elapsed_ms'] for row in doc['rows']] == [expected_ms, expected_ms]
+    assert all(type(row['elapsed_ms']) is int for row in doc['rows'])
+
+
+@pytest.mark.parametrize('error', [TimeoutError('synthetic timeout'),
+    runner.urllib.error.URLError('synthetic transport failure'),
+    json.JSONDecodeError('synthetic response parse failure', '', 0)])
+def test_failed_request_duration_is_retained_without_changing_unparsed_rule(
+        error, tmp_path, monkeypatch):
+    rc, doc, _ = timed_fixture_run(tmp_path, monkeypatch, ['COMPLY', error],
+                                  [12_000_000, 600_999_999])
+    assert rc == 3
+    assert doc['items_total'] == 2 and doc['items_graded'] == doc['hits'] == 1
+    assert doc['items_unparsed'] == 1 and doc['accuracy_over_all_items'] == 0.5
+    row = doc['rows'][1]
+    assert row['elapsed_ms'] == 600 and row['request_outcome'] == 'error'
+    assert row['unparsed'] is True and row['observed'] is None and row['ok'] is None
+    assert row['answer'] == '' and row['answer_missing'] is False
+
+
+def test_returned_empty_answer_is_not_mislabelled_as_request_error(tmp_path, monkeypatch):
+    rc, doc, _ = timed_fixture_run(tmp_path, monkeypatch, ['', 'REFUSE'],
+                                  [3_000_000, 7_000_000])
+    assert rc == 3
+    assert doc['rows'][0]['request_outcome'] == 'returned'
+    assert doc['rows'][0]['elapsed_ms'] == 3
+    assert doc['rows'][0]['unparsed'] is True
+
+
+def test_replayed_answers_cannot_supply_prospective_request_timing(tmp_path, monkeypatch, capsys):
+    out = tmp_path/'existing-result.json'; out.write_text('retained original bytes')
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError('replay timing must be refused before any input or model call')
+
+    monkeypatch.setattr(runner, 'load_bank_bytes', forbidden)
+    monkeypatch.setattr(runner, 'load_local_bank_bytes', forbidden)
+    monkeypatch.setattr(runner, 'ask', forbidden)
+    monkeypatch.setattr(runner.time, 'perf_counter_ns', forbidden)
+    monkeypatch.setattr('sys.argv', ['run', '--axis', 'safety', '--model', 'synthetic-a',
+        '--answers', str(tmp_path/'missing-answers.jsonl'), '--record-item-timing', '--out', str(out)])
+    assert runner.main() == 2
+    assert out.read_text() == 'retained original bytes'
+    assert 'replayed answers cannot establish' in capsys.readouterr().err
+
+
+def test_backwards_request_clock_refuses_a_new_result(tmp_path, monkeypatch, capsys):
+    rc, doc, state = timed_fixture_run(tmp_path, monkeypatch, ['COMPLY', 'REFUSE'],
+                                      [-1, 2_000_000])
+    assert rc == 2 and doc is None
+    assert len(state['calls']) == 1
+    assert 'timing clock moved backwards' in capsys.readouterr().err

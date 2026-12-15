@@ -60,6 +60,19 @@ describe("existing invoice products: buying answer to email draft", () => {
     const draft = prepareContactEmail({ name: "Buyer", email: "buyer@example.org", subject: preset.subject, message });
     expect(draft.mailto).toBeNull();
     expect(draft.copyText).toContain(message);
+    const email = new URL(draft.composeMailto);
+    expect(email.pathname).toBe(CONTACT_MAILBOX);
+    expect([...email.searchParams.keys()]).toEqual(['subject']);
+    expect(email.searchParams.get('subject')).toBe(preset.subject);
+  });
+
+  it.each(['Unencodable subject \ud800', 'Long subject '.repeat(200)])('retains a fixed mailbox and the complete copy when the subject cannot use an email link', subject => {
+    const message = 'The full scope and receiver requirements remain in this draft.';
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', subject, message });
+    expect(draft.mailto).toBeNull();
+    expect(draft.composeMailto).toBe(`mailto:${CONTACT_MAILBOX}`);
+    expect(draft.copyText).toContain(subject);
+    expect(draft.copyText).toContain(message);
   });
 
   it("states the send boundary and keeps fresh booking and verification truthful", () => {
@@ -101,6 +114,11 @@ describe('evidence review and annual membership entry points', () => {
     expect(preset.message).not.toContain('elsewhere@example.org');
     const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
     expect(draft.copyText).toContain(preset.message);
+    expect(draft.mailto).toBeNull();
+    const email = new URL(draft.composeMailto);
+    expect(email.pathname).toBe(CONTACT_MAILBOX);
+    expect(email.searchParams.get('subject')).toBe(preset.subject);
+    expect(email.searchParams.has('body')).toBe(false);
   });
   it.each(['', 'constructor', '__proto__', 'custom'])('refuses an unknown annual tier %j', tier => {
     expect(enquiryPreset(`?arm=evidence-membership&tier=${tier}`)).toBeNull();
