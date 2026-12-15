@@ -25,6 +25,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // `node --test` in its own step, so excluding them here removes no coverage.
 export const NODE_TEST_FILES = [
   'scripts/annual-membership-guide-policy.test.mjs',
+  // New bounded AI Catalog RC migration diagnostic; node:test, NOT Vitest.
+  'scripts/discovery/catalog-v09-preflight.test.mjs',
   // Existing cross-venue research tests use node:test and must run in the protected runner.
   'research/cross-venue-public-proof-2026-12-05/buyer-journey-readback.test.mjs',
   'research/cross-venue-public-proof-2026-12-05/make-openshift-proof-job.test.mjs',
