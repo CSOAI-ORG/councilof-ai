@@ -96,6 +96,62 @@ A signature checked with a supplied DID document establishes consistency between
 
 ## Bridges: probes, ingesters, maintenance
 
+### Canonical OpenShift CPU handoff under quotation HOLD
+
+`ingest/openshift_canonical_in.py` is an offline repository CLI for the two
+explicitly pinned full-237 CPU producer versions. It reads the original
+`csoai.gspc-run-bench-result/0.1`, persisted runtime, export envelope, exact
+before/after receipt-chain bytes, retained source directory, qualification and
+the pinned board snapshot. The final chain entry is the receipt; no replacement
+receipt is minted. Actual inputs and output events remain private.
+
+```sh
+python3 ingest/openshift_canonical_in.py RESULT.json \
+  --runtime RUNTIME.json --export EXPORT.json \
+  --chain-before BEFORE.jsonl --chain-after AFTER.jsonl \
+  --qualification QUALIFICATION.json --board RETAINED_BOARD.json \
+  --source-dir RETAINED_SOURCE_DIR --read-at ACTUAL_READ_TIME_UTC > events.jsonl
+python3 event.py validate events.jsonl
+python3 render/otel.py events.jsonl > otel.json
+python3 render/ocsf.py events.jsonl > ocsf.json
+python3 -B -m unittest discover -s tests -p 'test_openshift_canonical_in.py' -v
+```
+
+The initial producer requires its retrospective qualification record, including
+an exact digest/size/full-bank binding to this result. The later producer requires
+the pinned inline HOLD policy to match both runtime and receipt. Neither input
+can upgrade `C-2026-1120-02`, `HOLD`, runtime-validation-only or
+`HARNESS_UNAVAILABLE`. Changed bank/model/source identities, modified history,
+resealed qualification upgrades and extra metadata fields are refused. The
+reader verifies each supplied receipt link and the final result/runtime files;
+it does not claim to have read historical result files that were not supplied.
+
+The already-public canonical mill source is checked against a code-owned digest
+before its exact `load_bank`, `axis_prompt` and `read_label` functions are loaded
+and called on retained bytes. The module's main function is never invoked. This
+rechecks the 237 item identities and labels without model inference, another
+grader, network access or a mill admission attempt. There is no caller flag to
+replace supported pins. Source changes require review of this importer.
+
+The existing event builder emits `PARTIAL`, `value: null`, no signature, and
+review-needed metadata. It keeps the genuine `openshift-cpu-loopback` route,
+unknown safeguard profile and `per_item_elapsed_ms: null`. Counts are explicitly
+a canonical label recount under HOLD, never a ranked board score. Original raw
+results remain unchanged. Prompt/answer text, stderr, arguments, local input
+paths and free-text metadata are not projected. Digests establish retained
+consistency, not authenticated execution, independent reproduction, receiver
+acceptance or public release authority.
+
+Runtime dependencies are Python's standard library, this importer, existing
+`event.py`, and the already-retained pinned source/bank inputs. JSON Schema is
+used by tests only; the optional OTel/OCSF renderers are already present. The CLI
+prints one event only after all checks succeed; refusal exits 2 with a bounded
+error code. A future private postprocessor must retain inference/receipt success
+independently of event-emission failure, preserve the original export and chain
+bytes, and use exclusive event-file creation. This change itself does not
+configure that postprocessor, alter a cluster schedule, admit a public GSPC card,
+invoke Layer 0 or publish any result.
+
 ### Native OpenShift governance handoff
 
 `ingest/openshift_native_in.py` reads the retained
