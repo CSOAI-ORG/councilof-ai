@@ -51,6 +51,33 @@ describe('a review request preserves the chosen scope before any order', () => {
     expect(() => prepareReviewRequest(request({ claims: ten + '\nEleventh claim' }))).toThrow(/up to ten/);
   });
 
+  it.each(['membership-sme', 'membership-enterprise'])('keeps an email handoff for an ordinary %s request without truncating it', service => {
+    const input = request({ service });
+    const draft = prepareReviewRequest(input);
+    expect(draft.mailto).toBeNull();
+    const email = new URL(draft.composeMailto);
+    expect(email.protocol).toBe('mailto:');
+    expect(email.pathname).toBe(REVIEW_MAILBOX);
+    expect([...email.searchParams.keys()]).toEqual(['subject']);
+    expect(email.searchParams.get('subject')).toBe(draft.subject);
+    expect(draft.composeMailto.length).toBeLessThanOrEqual(1800);
+    for (const key of ['organisation', 'decision', 'claims', 'outcome', 'recipient', 'acceptance', 'date', 'recheck']) {
+      expect(draft.copyText).toContain(input[key]);
+    }
+    expect(draft.copyText).toContain('does not allocate a reviewer, start service, authorise a payment or activate automatic renewal');
+  });
+
+  it('keeps the complete body in the email link when the request fits', () => {
+    const draft = prepareReviewRequest(request({
+      organisation: 'Example Ltd', decision: 'Supplier review', claims: 'Claim — https://example.org',
+      outcome: 'Dated report', recipient: 'Review team', acceptance: 'Source and finding per claim.', date: '', recheck: '',
+    }));
+    expect(draft.mailto).not.toBeNull();
+    const email = new URL(draft.mailto!);
+    expect(email.pathname).toBe(REVIEW_MAILBOX);
+    expect(email.searchParams.get('body')).toBe(draft.body.replace(/\n/g, '\r\n'));
+  });
+
   it.each([
     ['membership-sme', '£7,500', '10 active claims', 'monthly checks'],
     ['membership-enterprise', '£40,000', '50 active claims', 'weekly checks'],
@@ -120,5 +147,7 @@ describe('a review request preserves the chosen scope before any order', () => {
     const draft = prepareReviewRequest(request({ decision: 'Keep this text \ud800 intact' }));
     expect(draft.mailto).toBeNull();
     expect(draft.copyText).toContain('\ud800');
+    expect(new URL(draft.composeMailto).pathname).toBe(REVIEW_MAILBOX);
+    expect(new URL(draft.composeMailto).searchParams.has('body')).toBe(false);
   });
 });

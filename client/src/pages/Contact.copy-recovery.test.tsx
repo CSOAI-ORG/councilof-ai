@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Contact from './Contact';
+import { CONTACT_MAILBOX } from '@/lib/buying';
 
 let host: HTMLDivElement;
 let root: Root;
@@ -57,6 +58,7 @@ describe('Contact manual copy recovery', () => {
     const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     expect(copyArea().closest('details')?.open).toBe(false);
+    expect(host.querySelector('[data-testid="contact-compose-link"]')).toBeNull();
 
     await act(async () => { copyButton().click(); });
 
@@ -80,6 +82,21 @@ describe('Contact manual copy recovery', () => {
     expectManualCopy();
     expect(copyArea().value).toContain(longMessage);
     expect(window.location.search).toBe('?arm=pilot');
+    const link = host.querySelector<HTMLAnchorElement>('[data-testid="contact-compose-link"]')!;
+    const email = new URL(link.href);
+    expect(email.pathname).toBe(CONTACT_MAILBOX);
+    expect(email.searchParams.get('subject')).toBe('Evidence Replay Pilot — written scope request');
+    expect([...email.searchParams.keys()]).toEqual(['subject']);
+    expect(host.querySelector('#contact-email-handoff')?.textContent).toContain('opens without your enquiry');
+
+    await act(async () => {
+      setValue.call(message, 'A short revised scope.');
+      message.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-testid="contact-compose-link"]')).toBeNull();
+    expect(copyArea().value).toContain('A short revised scope.');
+    expect(copyArea().value).not.toContain(longMessage);
+    expect(button.textContent).toContain('Open email draft');
   });
 
   it('confirms a successful clipboard copy without opening the manual control', async () => {
