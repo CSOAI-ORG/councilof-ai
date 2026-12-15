@@ -5,12 +5,34 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 PATH = Path(__file__).with_name("publish-hf-evaluation.py")
 SPEC = importlib.util.spec_from_file_location("evaluation_publisher", PATH)
 publisher = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publisher)
 SOURCE = "a" * 40
+
+
+def test_published_readme_configures_every_manifest_bank_without_changing_its_bytes():
+    payload = publisher.build_payload("pack", SOURCE)
+    manifest = json.loads(payload["lm-eval/manifest.json"])
+    header = payload["README.md"].decode().split("---", 2)[1]
+    metadata = yaml.safe_load(header)
+    configs = metadata["configs"]
+    expected = {row["axis"]: row for row in manifest["axes"]}
+    assert len(configs) == len(expected) == 12
+    assert {config["config_name"] for config in configs} == set(expected)
+    assert [config["config_name"] for config in configs if config.get("default")] == ["governance"]
+    assert "license" not in metadata  # No collection-wide grant is invented.
+    configured_paths = set()
+    for config in configs:
+        name = config["config_name"]
+        path = f"lm-eval/{name}/bank.jsonl"
+        assert config["data_files"] == [{"split": "train", "path": path}]
+        assert publisher.digest(payload[path]) == expected[name]["bank_sha256"]
+        configured_paths.add(path)
+    assert configured_paths == {path for path in payload if path.endswith("/bank.jsonl")}
 
 
 @pytest.mark.parametrize("target,held", [("pack", 8), ("auto-measure", 4)])

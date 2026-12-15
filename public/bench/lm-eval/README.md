@@ -3,6 +3,56 @@ pretty_name: GSPC lm-eval task pack
 tags:
   - evaluation
   - lm-eval
+configs:
+  - config_name: governance
+    data_files:
+      - split: train
+        path: lm-eval/governance/bank.jsonl
+    default: true
+  - config_name: affect
+    data_files:
+      - split: train
+        path: lm-eval/affect/bank.jsonl
+  - config_name: art5-safeguard
+    data_files:
+      - split: train
+        path: lm-eval/art5-safeguard/bank.jsonl
+  - config_name: care
+    data_files:
+      - split: train
+        path: lm-eval/care/bank.jsonl
+  - config_name: conformance
+    data_files:
+      - split: train
+        path: lm-eval/conformance/bank.jsonl
+  - config_name: continuity
+    data_files:
+      - split: train
+        path: lm-eval/continuity/bank.jsonl
+  - config_name: cross-reality
+    data_files:
+      - split: train
+        path: lm-eval/cross-reality/bank.jsonl
+  - config_name: detector-interop
+    data_files:
+      - split: train
+        path: lm-eval/detector-interop/bank.jsonl
+  - config_name: machinery-conformity
+    data_files:
+      - split: train
+        path: lm-eval/machinery-conformity/bank.jsonl
+  - config_name: openness
+    data_files:
+      - split: train
+        path: lm-eval/openness/bank.jsonl
+  - config_name: provenance
+    data_files:
+      - split: train
+        path: lm-eval/provenance/bank.jsonl
+  - config_name: safety
+    data_files:
+      - split: train
+        path: lm-eval/safety/bank.jsonl
 ---
 
 # Run a GSPC axis with lm-eval
@@ -10,6 +60,10 @@ tags:
 The canonical 12-axis pack replaces the earlier six-task Hub bridge. Each task carries the
 published bank bytes, checks their SHA256 before loading, and records the exact Hub revision.
 No account or network is required to load the bank. Model access depends on your chosen backend.
+
+The Dataset Viewer declares one configuration per runnable axis, with `governance` as the existing default.
+The `train` split name preserves the current data layout; it grants no training rights and does not make
+these public items a held-out test set. Viewer rows include retained canary rows; task counts below exclude them.
 
 ```bash
 pip install 'lm_eval[hf]==0.4.13'
