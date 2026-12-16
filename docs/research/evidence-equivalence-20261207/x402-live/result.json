@@ -1,0 +1,206 @@
+{
+  "schema": "csoai.x402-http-measurement/0.2",
+  "input_sha256": "23d5c1b51d27da4fa286ca6df9061c1ae25759c687b23f5003cfe5fc0d46f388",
+  "input_bytes": 40187,
+  "method": {
+    "id": "x402-http-envelope/draft-2",
+    "request_method": "GET",
+    "timeout_ms": 15000,
+    "redirects": "manual",
+    "retries": 0,
+    "payment_expected": true
+  },
+  "review_required": false,
+  "measurement": {
+    "schema": "x402-http-envelope/draft-2",
+    "size": 3,
+    "checks": [
+      {
+        "id": "x402.availability",
+        "level": "passive",
+        "checked": 3,
+        "failed": 0,
+        "not_measured": 0,
+        "coverage": "complete"
+      },
+      {
+        "id": "x402.challenge-correctness",
+        "level": "passive",
+        "checked": 3,
+        "failed": 0,
+        "not_measured": 0,
+        "coverage": "complete"
+      }
+    ],
+    "terms_source": "both",
+    "terms_source_counts": {
+      "header": 0,
+      "body": 0,
+      "both": 3,
+      "none": 0,
+      "unobserved": 0
+    },
+    "terms_conflicts": 0,
+    "observations": [
+      {
+        "url": "https://councilof.ai/api/evidence-bundle?obligation=article-50&bundle=1",
+        "status": 402,
+        "availability": {
+          "state": "pass",
+          "reason": "http_response"
+        },
+        "challenge_correctness": {
+          "state": "pass",
+          "reason": "canonical_header_core_readable"
+        },
+        "terms_source": "both",
+        "terms_agreement": "match",
+        "inspected": {
+          "header": true,
+          "body": true
+        },
+        "header": {
+          "state": "core_readable",
+          "terms": {
+            "x402Version": 2,
+            "resource_url": "https://councilof.ai/api/evidence-bundle?obligation=article-50&bundle=1",
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "20000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        "body": {
+          "state": "core_readable",
+          "terms": {
+            "x402Version": 2,
+            "resource_url": "https://councilof.ai/api/evidence-bundle?obligation=article-50&bundle=1",
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "20000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        "resource_url_matches_request": true
+      },
+      {
+        "url": "https://councilof.ai/api/signed-data-feed?feed=1",
+        "status": 402,
+        "availability": {
+          "state": "pass",
+          "reason": "http_response"
+        },
+        "challenge_correctness": {
+          "state": "pass",
+          "reason": "canonical_header_core_readable"
+        },
+        "terms_source": "both",
+        "terms_agreement": "match",
+        "inspected": {
+          "header": true,
+          "body": true
+        },
+        "header": {
+          "state": "core_readable",
+          "terms": {
+            "x402Version": 2,
+            "resource_url": "https://councilof.ai/api/signed-data-feed?feed=1",
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "20000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        "body": {
+          "state": "core_readable",
+          "terms": {
+            "x402Version": 2,
+            "resource_url": "https://councilof.ai/api/signed-data-feed?feed=1",
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "20000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        "resource_url_matches_request": true
+      },
+      {
+        "url": "https://councilof.ai/api/proof?bundle=1",
+        "status": 402,
+        "availability": {
+          "state": "pass",
+          "reason": "http_response"
+        },
+        "challenge_correctness": {
+          "state": "pass",
+          "reason": "canonical_header_core_readable"
+        },
+        "terms_source": "both",
+        "terms_agreement": "match",
+        "inspected": {
+          "header": true,
+          "body": true
+        },
+        "header": {
+          "state": "core_readable",
+          "terms": {
+            "x402Version": 2,
+            "resource_url": "https://councilof.ai/api/proof?bundle=1",
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "20000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        "body": {
+          "state": "core_readable",
+          "terms": {
+            "x402Version": 2,
+            "resource_url": "https://councilof.ai/api/proof?bundle=1",
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "20000",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        "resource_url_matches_request": true
+      }
+    ]
+  }
+}
