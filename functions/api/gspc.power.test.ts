@@ -256,6 +256,11 @@ describe("jail interval at the prompt level (derived, unsigned; owner-approved 2
     const jail = board.axes.find((a) => a.axis === "jail")!;
     expect(jail.separation).toBe("UNTESTED"); // moved from TIE at the round-3 re-sign (C-2026-0929-02)
     expect(jail.separation_untested_reason_code).toBe("NO_PER_ROW_RESULTS");
+    for (const axis of board.axes) {
+      if (axis.separation_untested_reason_code !== undefined) {
+        expect(board.state_enum.separation_untested_reason_code).toContain(axis.separation_untested_reason_code);
+      }
+    }
     expect(jail.interval).toEqual([0.475, 0.698]);
     expect(jail.fleet_mean).toBe(0.5455);
     const pl = jail.interval_prompt_level;

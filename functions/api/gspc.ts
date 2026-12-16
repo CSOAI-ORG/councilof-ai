@@ -734,7 +734,7 @@ export const onRequestGet: PagesFunction = async (context) => {
       run_attestation: ["ED25519_SIGNED", "CONTENT_ADDRESSED_UNSIGNED"],
       public_leader_state_absent: "the leader is shown (a public score)",
       leader_card_state: ["SIGNED_PER_MODEL_CARD", "NO_SIGNED_PER_MODEL_CARD", "CARD_RECORDS_A_DIFFERENT_MEASUREMENT"],
-      separation_untested_reason_code: ["NO_SIGNED_CARD_FOR_AXIS", "ROWS_ARE_A_RETIRED_BANK", "TOO_FEW_DISTINCT_ITEMS"],
+      separation_untested_reason_code: ["NO_SIGNED_CARD_FOR_AXIS", "ROWS_ARE_A_RETIRED_BANK", "TOO_FEW_DISTINCT_ITEMS", "NO_PER_ROW_RESULTS"],
       verification: ["VALID", "INVALID", "UNCHECKABLE"],
       note: "Absence of a field means UNMEASURED. TIE is never a win. A withheld leader is a state, not a zero.",
     },
