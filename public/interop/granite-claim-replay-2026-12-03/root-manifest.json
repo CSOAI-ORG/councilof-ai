@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "schema": "csoai.demo/append-only-claim-root/1",
+    "encoding": "SHA256(0x00 || event-id bytes), SHA256(0x01 || left || right)",
+    "label": "Sandbox roots; no production ceremony or timestamp anchor",
+    "heads": [
+      {
+        "size": 1,
+        "root": "2fa9e5608dcd50a55c0eeb26fa7b112086c3901c3d62ad6fcf5c2d4ab33d15ee",
+        "predecessor": null
+      },
+      {
+        "size": 2,
+        "root": "a8c086242cfd009124381ea58e367102184eca7c423a3be9d7de64c8de8f352c",
+        "predecessor": "2fa9e5608dcd50a55c0eeb26fa7b112086c3901c3d62ad6fcf5c2d4ab33d15ee"
+      },
+      {
+        "size": 3,
+        "root": "0355c396b27f947a806167d389f694b4c9883a0871328906e89f33940f03221b",
+        "predecessor": "a8c086242cfd009124381ea58e367102184eca7c423a3be9d7de64c8de8f352c"
+      }
+    ],
+    "inclusion": [
+      {
+        "id": "e9b6a2eedd7514f33c7e62e85bcb89a56c5bc70b4bc0d01d8b9765b56decf7d2",
+        "index": 0,
+        "path": [
+          [
+            "R",
+            "d28b050a7e87b7cb68c2584380a5d2414ec7591c9db30dfa17953bf69b760d25"
+          ],
+          [
+            "R",
+            "c6d1923c561a72ab4a5ad9441ca0673b4ae844704e14f07d264a2c6227e43f57"
+          ]
+        ]
+      },
+      {
+        "id": "5194468013e19b156b295c4803a16a393a16cb9364e7a70b49114f15ee4cf44c",
+        "index": 1,
+        "path": [
+          [
+            "L",
+            "2fa9e5608dcd50a55c0eeb26fa7b112086c3901c3d62ad6fcf5c2d4ab33d15ee"
+          ],
+          [
+            "R",
+            "c6d1923c561a72ab4a5ad9441ca0673b4ae844704e14f07d264a2c6227e43f57"
+          ]
+        ]
+      },
+      {
+        "id": "5aa84039aca6844e5628cf877f966308f5f3d170a7387dffd55f0a3d2071a0d0",
+        "index": 2,
+        "path": [
+          [
+            "L",
+            "a8c086242cfd009124381ea58e367102184eca7c423a3be9d7de64c8de8f352c"
+          ]
+        ]
+      }
+    ]
+  },
+  "signature": "156d0ffb2862eee7356be30aeb9312baaf5ada7b52ba2314e5a3621eeaf4ef211a66e3887b7a6a5d0a2ec2cc160f67716df92da2d083253515caee086f3aff08",
+  "publicKey": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "ge27mK2tM6fl1zxjBiGFNj9SUzCuL01awDJQD7h-w94"
+  }
+}
