@@ -1,0 +1,52 @@
+{
+  "schema": "csoai.rwa-rlusd-external-receiver-replay/0.1",
+  "state": "TWO_LANGUAGE_PUBLIC_SOURCE_AND_LEDGER_REPLAY_MATCHED",
+  "errors": [],
+  "source_checks": [
+    {
+      "id": "ripple_developer_document",
+      "source": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl",
+      "sha256": "a68ace1b182f4428897b7aca5c14fdd0b9dba1cfa3b857212ceb4ad0c90a92da",
+      "bytes": 564777,
+      "state": "SOURCE_BYTES_REPRODUCED"
+    },
+    {
+      "id": "ripple_reserve_transparency",
+      "source": "https://ripple.com/products/stablecoin/transparency/",
+      "sha256": "afa623f9ea8ef310d377a0225b0804c0adacd90cf4e4d2b611131af7c700f1f7",
+      "bytes": 138739,
+      "state": "SOURCE_BYTES_REPRODUCED"
+    },
+    {
+      "id": "ripple_rlusd_legal_terms",
+      "source": "https://ripple.com/legal/stablecoin/",
+      "sha256": "407cbf10d542b6818f63c2c9d5e80ef898064af04a41dcf1b3760a754e61ee75",
+      "bytes": 223788,
+      "state": "SOURCE_BYTES_REPRODUCED"
+    },
+    {
+      "id": "xrplcluster",
+      "ledger_index": 108708008,
+      "account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "selected_account_sha256": "4b9fd27b378f15de95dcdb8ca5a1ba590143e0cfec4cde15b57d437fa9429bf0",
+      "ledger_hash": "8C3C83D39A9B089B288B82FE1FFF8DC0A8CE9690E2FA848985835C033246C18C",
+      "state": "SAME_PINNED_ACCOUNTROOT_FIELDS"
+    },
+    {
+      "id": "ripple_s1",
+      "ledger_index": 108708008,
+      "account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "selected_account_sha256": "4b9fd27b378f15de95dcdb8ca5a1ba590143e0cfec4cde15b57d437fa9429bf0",
+      "ledger_hash": "8C3C83D39A9B089B288B82FE1FFF8DC0A8CE9690E2FA848985835C033246C18C",
+      "state": "SAME_PINNED_ACCOUNTROOT_FIELDS"
+    }
+  ],
+  "observations_only": true,
+  "signed_capsule_issued": false,
+  "actual_scitt_receipt": false,
+  "actual_reserve_report_verified": false,
+  "actual_owner_or_entitlement_verified": false,
+  "legal_applicability_established": false,
+  "human_authority": false,
+  "cash_or_token_transfer_performed": false
+}

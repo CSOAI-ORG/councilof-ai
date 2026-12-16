@@ -1,0 +1,210 @@
+{
+  "gspc": {
+    "axis_roster_count": 34,
+    "methodological_scope": "SOURCE_QUALIFICATION_AND_NEGATIVE_CONTROL_ONLY",
+    "new_board_measurement": false,
+    "proposed_applicable_axes": [
+      "provenance-controls",
+      "reserve-attestation",
+      "custody-disclosure",
+      "regulatory-framework",
+      "interop-conformance",
+      "continuity",
+      "claim-maintenance",
+      "effect-binding",
+      "measurer-integrity"
+    ],
+    "sector_approval": false
+  },
+  "input_sources": {
+    "buidl_reader": {
+      "bytes": 7533,
+      "publisher": "CSOAI public repository readback",
+      "raw_sha256": "cf280c0b6c99359e86767c0f646a287835b33ee6c34bc2a46164c2c23034db56",
+      "snapshot_commit": "a85ec1b00948a20729d829c662a78632403668e0",
+      "source_date": "2026-09-25T11:18:54Z",
+      "source_role": "PUBLISHER_OR_DERIVED_SECONDARY_RECORD_NOT_INDEPENDENT_ISSUER_AUTHORITY",
+      "url": "https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/a85ec1b00948a20729d829c662a78632403668e0/public/interop/cross-ledger-buidl-2026-09-25.json"
+    },
+    "cobol_parity": {
+      "bytes": 36342,
+      "publisher": "CSOAI public repository readback",
+      "raw_sha256": "4e0bf8296a2f35e6d2e78116e24e3332944f5389151b51fe9cee99e1803ff739",
+      "snapshot_commit": "a85ec1b00948a20729d829c662a78632403668e0",
+      "source_date": "2026-10-29",
+      "source_role": "PUBLISHER_OR_DERIVED_SECONDARY_RECORD_NOT_INDEPENDENT_ISSUER_AUTHORITY",
+      "url": "https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/a85ec1b00948a20729d829c662a78632403668e0/public/interop/cobol-bridge-iso20022-parity-evidence-v1.json"
+    },
+    "gspc_axes": {
+      "bytes": 30033,
+      "publisher": "CSOAI public repository readback",
+      "raw_sha256": "fc915e79716acf0fb5df638838e0bfcb47114920d0f0cdf5b6a7784257dbb8bc",
+      "snapshot_commit": "a85ec1b00948a20729d829c662a78632403668e0",
+      "source_date": null,
+      "source_role": "PUBLISHER_OR_DERIVED_SECONDARY_RECORD_NOT_INDEPENDENT_ISSUER_AUTHORITY",
+      "url": "https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/a85ec1b00948a20729d829c662a78632403668e0/council-os/axis-specialists/registry.json"
+    },
+    "rwa_reconciliation": {
+      "bytes": 2793,
+      "publisher": "CSOAI public repository readback",
+      "raw_sha256": "f1338dc22715314943765acbe4dd0b518197e103829e9d0658115096b357b864",
+      "snapshot_commit": "a85ec1b00948a20729d829c662a78632403668e0",
+      "source_date": "2026-09-15T02:58:25Z",
+      "source_role": "PUBLISHER_OR_DERIVED_SECONDARY_RECORD_NOT_INDEPENDENT_ISSUER_AUTHORITY",
+      "url": "https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/a85ec1b00948a20729d829c662a78632403668e0/public/interop/rwa-reconciliation-2026-09/reconciliation.json"
+    }
+  },
+  "interoperability": {
+    "canonical_jcs_envelope_issued": false,
+    "capsule_schema_referenced": "csoai.measurement-capsule/0.2",
+    "capsule_schema_v03_regulatory_binding": "PROPOSED_OR_SEPARATELY_VERSIONED",
+    "cdm_subject_join": [
+      "asset_id",
+      "token_protocol_and_identifier",
+      "legal_register",
+      "business_event_id",
+      "settlement_asset_and_timing"
+    ],
+    "finos_cdm_mapping": "RESEARCH_CANDIDATE_NOT_CDM_CONFORMANCE",
+    "new_capsule_id": null,
+    "profile_kind": "NON_AUTHORITATIVE_SIDECAR_NOT_NEW_CAPSULE_SCHEMA",
+    "scitt": {
+      "architecture": "RFC9943",
+      "historical_ots_proof_for_this_sidecar": null,
+      "individual_capsule_draft": "draft-templeman-scitt-measurement-capsule-01",
+      "receipt_format": "RFC9942",
+      "signed_statement": null,
+      "transparency_service_receipt": null,
+      "transparency_service_registration": null
+    }
+  },
+  "meok_layer_o": {
+    "actual_named_reviewer": null,
+    "case_state": "REVIEW_ELIGIBLE_UNSUBMITTED",
+    "effect_witness": null,
+    "execution_authority": false,
+    "institutional_mandate": null,
+    "principal_credential_verified": false
+  },
+  "observed_at": "2026-12-02T04:01:24+00:00",
+  "report_sha256_plain_json_not_jcs": "e8171ef009279e183fce35807221bac2fe840ea16bad4bc0ba101eea97803fd6",
+  "research_limitations": [
+    "The four pinned CSOAI sources are historical and do not constitute a current issuer or transfer-agent attestation.",
+    "BUIDL has zero approved deployment-list reads in this source; the controlling legal register has not been checked.",
+    "RWA.xyz derived represented/distributed metrics are distinct and historic; no portfolio holdings/current NAV or pool sum is inferred.",
+    "COBOL parity is a deterministic representation example; it is not an actual settled bank payment or DvP transfer.",
+    "No Council or external SCITT registration, RFC9942 receipt, OTS anchor, issuer key, real reviewer or live transaction is issued.",
+    "SHA-256 binds these sourced bytes, not the legal truth of the issuer or title. Report digest is not RFC8785/JCS or signed."
+  ],
+  "research_reconciliations": {
+    "buidl": {
+      "actual_repo_agreement": "NOT_OBSERVED",
+      "controlling_register_match": "NOT_OBSERVED",
+      "issuer_addresses": "UNKNOWN",
+      "issuer_list_source": "UNAVAILABLE_IN_HISTORICAL_PUBLIC_READER",
+      "legal_title": "NOT_ASSESSED",
+      "onchain_ledger_reads": 0,
+      "regulation_as_of": "NOT_REVIEWED",
+      "settlement": "NOT_OBSERVED"
+    },
+    "buidl_candidate": {
+      "human_review_case": "CANDIDATE_ONLY_NOT_SUBMITTED",
+      "may_reuse_collateral": false,
+      "may_transfer": false,
+      "review_reasons": [
+        "ISSUER_ATTESTED_DEPLOYMENT_IDENTITY",
+        "AUTHORITATIVE_REGISTER_TO_LEDGER_RECONCILIATION",
+        "BANK_OR_CASH_LEG_SETTLEMENT_EVIDENCE",
+        "LEGAL_RIGHTS_AND_REPO_ELIGIBILITY_REVIEW",
+        "AS_OF_JURISDICTION_AND_PROVISION_APPLICABILITY",
+        "INSTITUTION_VERIFIED_PRINCIPAL_AND_MANDATE",
+        "INDEPENDENT_EXECUTED_EFFECT"
+      ],
+      "state": "HOLD_INSTITUTIONAL_EVIDENCE_INCOMPLETE"
+    },
+    "cobol_iso20022": {
+      "bank_or_asset_settlement": "NOT_OBSERVED",
+      "currency": "EUR",
+      "decimal_strings": {
+        "cobol": "1250000.50",
+        "iso": "1250000.50"
+      },
+      "observed_sample_money_comparison": "VALUE_PARITY_ONLY_NO_SETTLEMENT",
+      "source_model_reported_sample_n": 36
+    },
+    "rwa_xyz_metrics": [
+      {
+        "claim_grade": "HISTORICAL_OBSERVATION_NOT_CURRENT_ASSET_OR_VALUE",
+        "effective_current_value": null,
+        "historical_value": "456431738.1130338",
+        "may_sum_with_other_metric": false,
+        "metric": "xrpl_distributed_usd",
+        "source_as_of": "2026-09-15",
+        "source_state": "OBSERVED"
+      },
+      {
+        "claim_grade": "HISTORICAL_OBSERVATION_NOT_CURRENT_ASSET_OR_VALUE",
+        "effective_current_value": null,
+        "historical_value": "3975168718.917142",
+        "may_sum_with_other_metric": false,
+        "metric": "xrpl_represented_usd",
+        "source_as_of": "2026-09-15",
+        "source_state": "OBSERVED"
+      },
+      {
+        "claim_grade": "HISTORICAL_OBSERVATION_NOT_CURRENT_ASSET_OR_VALUE",
+        "effective_current_value": null,
+        "historical_value": null,
+        "may_sum_with_other_metric": false,
+        "metric": "jmwh_represented_usd",
+        "source_as_of": "2026-09-15",
+        "source_state": "UNMEASURED"
+      },
+      {
+        "claim_grade": "HISTORICAL_OBSERVATION_NOT_CURRENT_ASSET_OR_VALUE",
+        "effective_current_value": null,
+        "historical_value": "686048784.0549672",
+        "may_sum_with_other_metric": false,
+        "metric": "benji_asset_usd",
+        "source_as_of": "2026-09-15",
+        "source_state": "OBSERVED"
+      },
+      {
+        "claim_grade": "HISTORICAL_OBSERVATION_NOT_CURRENT_ASSET_OR_VALUE",
+        "effective_current_value": null,
+        "historical_value": null,
+        "may_sum_with_other_metric": false,
+        "metric": "fobxx_fund_usd",
+        "source_as_of": "2026-08-31",
+        "source_state": "STALE"
+      },
+      {
+        "claim_grade": "HISTORICAL_OBSERVATION_NOT_CURRENT_ASSET_OR_VALUE",
+        "effective_current_value": null,
+        "historical_value": "2471872921.6403465",
+        "may_sum_with_other_metric": false,
+        "metric": "platform_usd",
+        "source_as_of": "2026-09-15",
+        "source_state": "OBSERVED"
+      }
+    ],
+    "rwa_xyz_scope_rule": "REPRESENTED_NOT_DISTRIBUTED_NO_CROSS_METRIC_SUM"
+  },
+  "schema": "csoai.rwa-evidence-sufficiency-sidecar/0.1",
+  "source_commit": "a85ec1b00948a20729d829c662a78632403668e0",
+  "subject": {
+    "asset_key": "buidl",
+    "issuer_as_reported": "BlackRock",
+    "legal_entity_id": null,
+    "representation_kind": "UNQUALIFIED_FROM_THIS_READER",
+    "token_deployment_id": null,
+    "transfer_agent_as_reported": "Securitize"
+  },
+  "temporal_regulation": {
+    "applicability_review": "HUMAN_REQUIRED",
+    "country_provision_effective_at": null,
+    "global_article_coverage": "NOT_ESTABLISHED",
+    "legal_finding": "NONE",
+    "linked_frozen_corpus": "EXISTING_417_EU_ANCHORS_NOT_COMPLETE_GLOBAL_LAW"
+  }
+}

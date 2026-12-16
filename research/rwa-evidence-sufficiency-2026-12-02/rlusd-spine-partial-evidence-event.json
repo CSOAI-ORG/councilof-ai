@@ -1,0 +1,64 @@
+{
+  "anchors": {
+    "ots": "none",
+    "rekor": {
+      "log_index": null,
+      "uuid": null
+    }
+  },
+  "claim": {
+    "read_at": "2026-12-02T04:20:38.313430+00:00",
+    "source_sha256": "a68ace1b182f4428897b7aca5c14fdd0b9dba1cfa3b857212ceb4ad0c90a92da",
+    "source_url": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl",
+    "text": "The publisher's documented RLUSD XRPL issuer account matches the selected AccountRoot metadata returned by two public RPC endpoints at a pinned validated ledger index."
+  },
+  "declared": {
+    "currency_hex": "524C555344000000000000000000000000000000",
+    "issuer_account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+    "issuer_statement_cryptographically_signed": false,
+    "network": "XRPL Mainnet"
+  },
+  "event_id": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+  "limits": [
+    "AccountRoot metadata from two RPC endpoints is not independent consensus verification or token supply evidence.",
+    "The issuer page, reserve page and legal terms have different factual and temporal scopes.",
+    "The exact accountant report and controlling register were not independently examined in this experiment.",
+    "Legal title, eligibility, applicable law, reserve backing and redemption settlement require separately authorised sources and review.",
+    "No SCITT Transparency Service registration, COSE Receipt, OTS proof, human approval or action effect exists for this event.",
+    "This research event is an unsigned PARTIAL observation, not a canonical measurement capsule, GSPC board score or accepted institutional evidence."
+  ],
+  "maintenance": null,
+  "method": {
+    "code_sha256": "6d1e254b77487e063928870c5e4b2861e8b10e5e460002df159f2855a38dd554",
+    "holder": "csoai",
+    "id": "csoai.rwa-rlusd-issuer-accountroot/0.1",
+    "version": "0.1"
+  },
+  "negative_control": {
+    "expected": null,
+    "got": "NOT_RUN",
+    "id": null
+  },
+  "observed": {
+    "actual_token_supply": "UNMEASURED",
+    "beneficial_ownership": "UNMEASURED",
+    "cash_settlement": "UNMEASURED",
+    "independent_issuer_signed_statement": "NOT_OBTAINED",
+    "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+    "ledger_index": 108708008,
+    "operator_count": 2,
+    "research_report_sha256": "39334f2704ba240317f68de6428011aa343bf72b5f564241eae10ae252618516",
+    "rpc_read_state": "TWO_ENDPOINT_ACCOUNTROOT_METADATA_AGREEMENT_ONLY",
+    "selected_account_data_sha256": "4b9fd27b378f15de95dcdb8ca5a1ba590143e0cfec4cde15b57d437fa9429bf0"
+  },
+  "schema": "csoai.evidence-event/0.1",
+  "signature": null,
+  "state": "PARTIAL",
+  "subject": {
+    "declared_by": "Ripple official developer documentation",
+    "kind": "web_page",
+    "locator": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl"
+  },
+  "supersedes": null,
+  "value": null
+}

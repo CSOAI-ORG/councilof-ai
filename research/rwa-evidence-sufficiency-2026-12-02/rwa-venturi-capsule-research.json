@@ -1,0 +1,158 @@
+{
+  "admitted_to_gspc": false,
+  "batch_unsigned_rfc6962_merkle_root": "1b9c775b00ad34d9d76d3bc7d5ec5c0d7e54db18529e5552a4c3c614d1bc3c0e",
+  "canonical_fabric_schema": "csoai.evidence-event/0.1",
+  "capsule_count": 3,
+  "capsule_source_graph_sha256": "d9085520eb383f6ef6b1fd0fb923cf91e399f825eb6dea1eadf0c1b800361555",
+  "capsules": [
+    {
+      "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
+      "capsule_id": "d8f0057e74e1933176fd50b3804bd402da36f5fa31ace6cd4d3f371470892d2c",
+      "claim": {
+        "dimension": "ISSUER_ACCOUNTROOT_METADATA",
+        "statement": "Compare publisher-stated XRPL RLUSD issuer ID with two same-ledger public AccountRoot responses, within observed scope"
+      },
+      "correction_pointer": null,
+      "declared": {
+        "issuer_account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+        "issuer_document": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl",
+        "network": "XRPL Mainnet"
+      },
+      "differential": {
+        "bank_settlement": "UNMEASURED",
+        "legal_owner": "UNMEASURED",
+        "token_supply": "UNMEASURED"
+      },
+      "effect_reference": null,
+      "kind": "measurement.rwa-issuer-accountroot-source",
+      "limitations": [
+        "Same-index two-RPC selected AccountRoot is not outstanding token supply or independent network consensus",
+        "Issuer document is publisher source, not an authenticated signed bank/custodian instruction",
+        "No real human mandate or action authority"
+      ],
+      "measurement_state": "PARTIAL",
+      "observed": {
+        "accountroot_source_event_id": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+        "ledger_index": 108708008,
+        "network_consensus_independently_verified": false,
+        "two_endpoint_status": "AGREEMENT_ON_SELECTED_ACCOUNTROOT_METADATA_ONLY"
+      },
+      "observed_at": "2026-12-02T04:40:00Z",
+      "schema": "csoai.measurement-capsule/0.2",
+      "sources": {
+        "evidence_fabric_graph_jcs_sha256": "d9085520eb383f6ef6b1fd0fb923cf91e399f825eb6dea1eadf0c1b800361555",
+        "issuer_document_sha256": "a68ace1b182f4428897b7aca5c14fdd0b9dba1cfa3b857212ceb4ad0c90a92da",
+        "research_method_sha256": "fcc5776d3ea5b074c345991fa169df72153da2cdd7d69f01c0a4a82510943f81"
+      },
+      "subject_id": "RLUSD:XRPL:rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    },
+    {
+      "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
+      "capsule_id": "5c6ae32706631a1106215a618accdfe5889a6a5384081ec67e3a4c132d3109be",
+      "claim": {
+        "dimension": "ISSUER_REPORTED_RESERVE_ARITHMETIC",
+        "statement": "Check the October issuer-hosted financial report's three reserve classes against its date-scoped total"
+      },
+      "correction_pointer": null,
+      "declared": {
+        "date": "2026-10-30",
+        "networks": "ALL_APPROVED_NETWORKS",
+        "reported_outstanding_units": "2431297558",
+        "reported_reserves_usd": "2563810766"
+      },
+      "differential": {
+        "accountant_signature_verified": "NOT_OBSERVED",
+        "current_dec2_reserve": "NOT_OBSERVED",
+        "underlying_bank_records": "NOT_OBSERVED"
+      },
+      "effect_reference": null,
+      "kind": "measurement.rwa-reported-reserve-source",
+      "limitations": [
+        "Numbers transcribed from a visually inspected issuer-hosted PDF, not independent bank-account proof",
+        "Issuer report observation was Oct 30; issued Nov 23; not present-day reserves",
+        "Frozen units are already part of outstanding liabilities, not a deductible balance"
+      ],
+      "measurement_state": "PARTIAL",
+      "observed": {
+        "calculated_coverage_percent": "105.4503",
+        "calculated_surplus_usd": "132513208",
+        "cash_deposits_usd": "393335074",
+        "issuer_report_event_id": "sha256:61d8fae6c7d919e73e938f18555baa69f5189dd3dacdeacb905bd12289a75b45",
+        "money_market_usd": "379268055",
+        "treasury_usd": "1791207637"
+      },
+      "observed_at": "2026-12-02T04:40:00Z",
+      "schema": "csoai.measurement-capsule/0.2",
+      "sources": {
+        "evidence_fabric_graph_jcs_sha256": "d9085520eb383f6ef6b1fd0fb923cf91e399f825eb6dea1eadf0c1b800361555",
+        "official_issuer_pdf_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+        "research_method_sha256": "fcc5776d3ea5b074c345991fa169df72153da2cdd7d69f01c0a4a82510943f81",
+        "url": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf"
+      },
+      "subject_id": "RLUSD:issuer-report:2026-10-30"
+    },
+    {
+      "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
+      "capsule_id": "e480f8ae6f93800e576fcff8b4894303d23a81a10808527b17fc44c272fba611",
+      "claim": {
+        "dimension": "RECONCILIATION_SCOPE",
+        "statement": "Does the Oct30 all-network issuer reserve report reconcile to the Dec2 single-XRPL AccountRoot observation"
+      },
+      "correction_pointer": null,
+      "declared": {
+        "issuer_user_terms_last_updated": "2026-11-16",
+        "ledger_network_scope": "XRPL_ACCOUNTROOT_ONLY",
+        "reserve_report_asof": "2026-10-30",
+        "source_network_scope": "ALL_APPROVED_NETWORKS"
+      },
+      "differential": {
+        "issuer_to_trustee_rights_asof_report": "NOT_ESTABLISHED",
+        "legal_user_entitlement": "REVIEW_REQUIRED",
+        "network_and_date_equivalence": false,
+        "real_human_authority": "NONE"
+      },
+      "effect_reference": null,
+      "kind": "measurement.rwa-cross-network-temporal-join",
+      "limitations": [
+        "All-network Oct30 liabilities cannot be inferred from single XRPL AccountRoot metadata at Dec2",
+        "Charter effective Oct26 does not prove trustee legal collateral interest as of Oct30",
+        "Future/proposed regulation and customer eligibility remain qualified human review",
+        "No signed capsule, finance settlement, SCITT receipt or customer-owned transfer rights"
+      ],
+      "measurement_state": "UNCHECKABLE",
+      "observed": {
+        "comparison_state": "HOLD_SCOPE_AND_TIME_NOT_COMPARABLE",
+        "qualifying_ledger_supply": "UNMEASURED",
+        "reported_liabilities": "2431297558",
+        "source_graph_comparison_event_id": "sha256:9349d81f40453f297245f8f761591c23d5cbda510dd76125520379d7444445b6",
+        "source_time_gap_days": 33
+      },
+      "observed_at": "2026-12-02T04:40:00Z",
+      "schema": "csoai.measurement-capsule/0.2",
+      "sources": {
+        "evidence_fabric_graph_jcs_sha256": "d9085520eb383f6ef6b1fd0fb923cf91e399f825eb6dea1eadf0c1b800361555",
+        "issuer_terms_selected_marker_sha256": "b6d89151e31e2bd925e1e59507eb30101d4c45fade70de7b672f01f0e1e1f788",
+        "research_method_sha256": "fcc5776d3ea5b074c345991fa169df72153da2cdd7d69f01c0a4a82510943f81",
+        "reserve_pdf_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3"
+      },
+      "subject_id": "RLUSD:Oct30-all-chain-vs-Dec2-XRPL"
+    }
+  ],
+  "execution_authority": false,
+  "gspc_34_axes_not_an_asset_score": true,
+  "historic_a2a_33_batch_unchanged": true,
+  "historic_bft_33_roles_unrelated": true,
+  "no_customer_membership_accepted": true,
+  "official_measurement": false,
+  "ots": null,
+  "provision_binding": null,
+  "provision_binding_omission": "FROZEN_EU_CELEX_417_NOT_JURISDICTIONAL_PROOF_FOR_US_ISSUER",
+  "published_signed_index": false,
+  "readback_claim": "SOURCE_DATA_AND_METHOD_ONLY_NOT_LEGAL_OWNERSHIP_OR_SETTLEMENT",
+  "receipt": null,
+  "reference_venturi_sha256": "c25a98ff38b68c6080f652ce6e5648551852917a5af794f6fdd12872148d49eb",
+  "schema": "csoai.rwa-research-capsule-list/0.1",
+  "scitt": null,
+  "signer": null,
+  "title": "RESEARCH_ONLY_UNSIGNED_RWA_REPORT_AND_ACCOUNTROOT_CAPSULES"
+}
