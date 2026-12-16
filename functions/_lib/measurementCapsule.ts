@@ -359,11 +359,14 @@ export async function verifyInclusionReceipt(
 
 /* ------------------------------------------------------------ static sources */
 
-export type Fetched =
-  | { state: "OK"; url: string; text: string; json: unknown }
-  | { state: "NOT_PUBLISHED" | "UNREACHABLE" | "UNCHECKABLE"; url: string; reason: string };
+type StaticDocument = { state: "OK"; url: string; text: string; json: unknown };
+type StaticFailure = { state: "NOT_PUBLISHED" | "UNREACHABLE" | "UNCHECKABLE"; url: string; reason: string };
+export type Fetched = StaticDocument | StaticFailure;
 
-export async function fetchStatic(origin: string, path: string): Promise<Fetched> {
+export async function fetchStatic(
+  origin: string,
+  path: string,
+): Promise<(StaticDocument & { bytes: Uint8Array }) | StaticFailure> {
   const url = `${origin}${path}`;
   let r: Response;
   try {
@@ -375,9 +378,21 @@ export async function fetchStatic(origin: string, path: string): Promise<Fetched
   if (r.status >= 300 && r.status < 400) return { state: "UNCHECKABLE", url, reason: `redirected (${r.status}) — not followed` };
   if (r.status === 404 || r.status === 410) return { state: "NOT_PUBLISHED", url, reason: `HTTP ${r.status}` };
   if (!r.ok) return { state: "UNREACHABLE", url, reason: `HTTP ${r.status}` };
-  const text = await r.text();
+  let bytes: Uint8Array;
   try {
-    return { state: "OK", url, text, json: JSON.parse(text) };
+    bytes = new Uint8Array(await r.arrayBuffer());
+  } catch {
+    return { state: "UNREACHABLE", url, reason: "response body could not be read" };
+  }
+  let text: string;
+  try {
+    // JSON is UTF-8. Do not replacement-decode malformed bytes into a different semantic document.
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return { state: "UNCHECKABLE", url, reason: "body is not valid UTF-8" };
+  }
+  try {
+    return { state: "OK", url, text, json: JSON.parse(text), bytes };
   } catch {
     // Pages serves the SPA shell for an unknown path; HTML where JSON was asked is "not published".
     return /^\s*</.test(text)
@@ -404,8 +419,8 @@ export type SignatureState = {
   pins_these_bytes?: boolean;
 };
 
-/** A csoai.signed-run/0.1 sidecar over `bytesText`: pinned key, preimage hash, and that the payload pins these bytes. */
-export async function verifySidecar(sidecar: Fetched, bytesText: string): Promise<SignatureState> {
+/** A csoai.signed-run/0.1 sidecar checked against the supplied artifact bytes and a pinned key. */
+export async function verifySidecar(sidecar: Fetched, artifactBytes: string | Uint8Array): Promise<SignatureState> {
   if (sidecar.state === "NOT_PUBLISHED") return { state: "ABSENT", reason: "no signed sidecar published" };
   if (sidecar.state !== "OK") return { state: "UNCHECKABLE", reason: sidecar.reason };
   const s = rec(sidecar.json);
@@ -420,7 +435,7 @@ export async function verifySidecar(sidecar: Fetched, bytesText: string): Promis
   const payloadSha = await sha256HexOf(preimage);
   if (payloadSha !== sig.payload_sha256) return { ...base, state: "FAILS", reason: "payload sha256 != signature.payload_sha256" };
   const artifactSha = rec(payload.artifact)?.sha256;
-  const pins = artifactSha === (await sha256HexOf(bytesText));
+  const pins = artifactSha === (await sha256HexOf(artifactBytes));
   if (typeof sig.sig_ed25519 !== "string" || !/^[0-9a-f]{128}$/.test(sig.sig_ed25519))
     return { ...base, state: "FAILS", reason: "sig_ed25519 is not 64 hex bytes" };
   const ok = await ed25519Verify(hexToBytes(anchor.hex), hexToBytes(sig.sig_ed25519), preimage);
@@ -448,6 +463,7 @@ export type LoadedIndex = {
   version: RuleVersion;
   url: string;
   doc: Json;
+  sha256: string;
   signature: SignatureState;
   batches: Json[];
 };
@@ -458,9 +474,10 @@ async function loadIndex(origin: string, v: RuleVersion): Promise<{ index?: Load
   const doc = rec(f.json);
   if (!doc || indexVersion(doc.schema) !== v)
     return { miss: { state: "UNCHECKABLE", url: f.url, reason: `index schema ${String(doc?.schema)} is not a v${v} index` } };
-  const signature = await verifySidecar(await fetchStatic(origin, indexSignedPath(v)), f.text);
+  const sha256 = await sha256HexOf(f.bytes);
+  const signature = await verifySidecar(await fetchStatic(origin, indexSignedPath(v)), f.bytes);
   const batches = Array.isArray(doc.batches) ? (doc.batches as unknown[]).map(rec).filter((b): b is Json => !!b) : [];
-  return { index: { version: v, url: f.url, doc, signature, batches } };
+  return { index: { version: v, url: f.url, doc, sha256, signature, batches } };
 }
 
 /** Directory of one batch under v<ver>/: its adapter name when exactly one batch of the index carries
@@ -487,27 +504,46 @@ async function sidecarPresent(origin: string, path: string): Promise<boolean> {
   }
 }
 
-/** Anchor states: the anchors.json published beside the index (written from the anchor files by the capsule
- *  lane, `anchors --date D`); without it, only what is served is reported (an OTS proof file, unparsed). */
-async function anchorsFor(origin: string, v: RuleVersion): Promise<Json> {
+/** Adjacent metadata must name the exact fetched index before it can describe that index. */
+async function anchorsFor(origin: string, index: LoadedIndex): Promise<Json> {
+  const v = index.version;
   const a = await fetchStatic(origin, anchorsPath(v));
-  if (a.state === "OK" && rec(a.json)) return { state: "PUBLISHED", source: a.url, ...(rec(a.json) as Json) };
+  const manifest = a.state === "OK" ? rec(a.json) : null;
+  if (manifest) {
+    const declared = rec(manifest.index);
+    const hash = typeof declared?.sha256 === "string" && /^[0-9a-f]{64}$/.test(declared.sha256)
+      ? declared.sha256 : null;
+    const rootMatches = !declared || !("index_root" in declared) || declared.index_root === index.doc.index_root;
+    const binding = manifest.schema !== "csoai.measurement-anchors/0.1" || !hash
+      ? "UNBOUND" : hash === index.sha256 && rootMatches ? "MATCHES_INDEX_BYTES" : "MISMATCH";
+    const subject = { state: binding, index_sha256: index.sha256, declared_sha256: hash };
+    if (binding !== "MATCHES_INDEX_BYTES") return {
+      state: "UNCHECKABLE", source: a.url, subject, verification: "NOT_ASSESSED",
+      opentimestamps: { state: "NOT_ASSESSED" }, rekor: "NOT_STATED",
+      note: "Anchor claims require a supported manifest that matches the exact index bytes and any declared root.",
+    };
+    return {
+      ...pick(manifest, ["schema", "date", "as_of", "index", "copies", "opentimestamps", "rekor", "xrpl", "publication", "what_this_is"]),
+      state: "PUBLISHED", source: a.url, subject, verification: "PUBLISHER_REPORTED_ONLY",
+    };
+  }
   const ots = await sidecarPresent(origin, indexOtsPath(v));
   return {
     state: a.state === "OK" ? "UNCHECKABLE" : ots ? "PARTIAL" : a.state,
+    subject: { state: "UNBOUND", index_sha256: index.sha256, declared_sha256: null },
+    verification: "NOT_ASSESSED",
     opentimestamps: ots ? { state: "PROOF_PUBLISHED_UNPARSED", proof_url: `${origin}${indexOtsPath(v)}` } : { state: "NOT_PUBLISHED" },
     rekor: "NOT_STATED",
-    note: "anchors.json (OpenTimestamps, Rekor, XRPL states read from the anchor files) is published beside the index when it exists; none is inferred",
+    note: "An adjacent proof file reports availability only.",
   };
 }
 
-/** Publication state: the index's own `publication`, else the signed publication record named in anchors.json
- *  (for an index whose signed bytes predate the owner's approval), else what the index says. */
+/** Report the index's publication field, or publication metadata from a byte-bound manifest. */
 function publicationOf(d: Json, anchors: Json): Json {
   const own = rec(d.publication);
-  if (own) return { ...own, by: "the index itself" };
+  if (own) return { ...own, by: "the index itself", verification: "INDEX_REPORTED" };
   const viaAnchors = rec(anchors.publication);
-  if (viaAnchors) return viaAnchors;
+  if (viaAnchors) return { ...viaAnchors, verification: "PUBLISHER_REPORTED_ONLY" };
   return d.private_until ? { state: "PRIVATE_UNTIL_OWNER_APPROVES", private_until: d.private_until } : { state: "UNSTATED" };
 }
 
@@ -519,7 +555,7 @@ export async function measurementIndex(origin: string): Promise<Json> {
   const { index, miss: m2 } = await loadIndex(origin, latest.version);
   if (!index) return notAvailable(m2!, "latest.json names an index that could not be read");
   const d = index.doc;
-  const anchors = await anchorsFor(origin, latest.version);
+  const anchors = await anchorsFor(origin, index);
   return {
     state: "PUBLISHED",
     doctrine: DOCTRINE,
@@ -528,6 +564,7 @@ export async function measurementIndex(origin: string): Promise<Json> {
     schema: d.schema,
     as_of: d.as_of ?? null,
     index_url: index.url,
+    index_sha256: index.sha256,
     index_root: d.index_root ?? null,
     index_root_rule: d.index_root_rule ?? MERKLE_RULE[latest.version],
     n_capsules_total: d.n_capsules_total ?? null,
