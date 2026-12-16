@@ -1,6 +1,6 @@
 # Council of AI decision rehearsal candidate
 
-A working local integration (v0.2.0) of a synthetic globe, deterministic scenario queue,
+A working local integration (v0.3.0) of a synthetic globe, deterministic scenario queue,
 scripted agent-role messaging, canonical evidence export, replay and controlled
 comparison. This is one package in the existing Council monorepo. It is a
 rehearsal workbench, not the completed production estate or a live agent society.
@@ -19,6 +19,92 @@ Open **http://127.0.0.1:8765**. Ctrl-C stops the process and removes its tempora
 SwarmChat message store. Exported bundles remain wherever you save them.
 The host binds only IPv4 loopback; do not expose this developer server publicly.
 There is no production identity, tenant isolation or durable human approval here.
+
+## From a selected finding to a reviewable report
+
+1. Load **one canonical evidence-event JSON file**, between 1 byte and 64 KiB.
+   The file must be UTF-8 and contain an exact `csoai.evidence-event/0.1` event ID.
+   The host rejects duplicate keys, non-finite numbers, missing or altered identity,
+   batches and oversized files. Source numbers must be within ±9,007,199,254,740,991
+   so browser save/reopen cannot silently round copied metadata. This includes
+   large integral floats that a browser would save as unsafe integers. This narrow
+   workbench restriction does not change the canonical event schema. It treats
+   links and instructions as data.
+2. Explicitly choose **Evidence revocation at decision time**. This chooses the
+   existing supplier fixture as an analogy; it does not infer a causal mapping or
+   identify real affected decisions from the source.
+3. Set population, seed and timing in the existing experiment controls. **Run matched
+   rehearsal** creates a baseline and an evidence-aware bundle with identical
+   parameters, then uses the existing replay and comparison functions. Source
+   content does not change the simulation rules or secretly select parameters.
+4. Inspect the comparison, selection-update denominator, source binding, SME,
+   reviewer and AI-provider perspectives, and prospective follow-up requirements.
+   No revocation window, no permitted decisions and no difference stay explicit.
+   The globe and aggregate table show the evidence-aware branch of the pair.
+5. Save the report, clear it and reopen it. The complete report must replay before
+   it renders. Changing an input, loading another file or encountering an error
+   clears the old result; a late response cannot replace a newer context.
+6. Export the canonical report event if needed. It is unsigned, `UNMEASURED`, has
+   a null value, and binds the source event ID and exact original file digest.
+   Keep the full report and the exact source package for replay.
+
+The report retains **the complete original source bytes** as base64, their SHA-256,
+byte count and canonical event ID. Whitespace or a changed signature can change
+the file digest while leaving the canonical ID unchanged because that ID excludes
+signatures and anchors. Neither check verifies source truth or authenticates an
+attestation. Source observation labels and timestamps remain in the original
+bytes; the workbench invents no real observation time. Missing declared/observed
+fields are shown as unavailable. Review saved reports before sharing them: source
+retention, republication and model-training rights are not established by loading
+a file. Canonical report export contains hashes and fixture results, not the raw
+source file or source claim.
+
+The local report wrapper is `csoai.finding-rehearsal-report/0.1`; its event remains
+the existing canonical event schema. This adds no case store, scheduler, authority
+service or second backend. `REPORT_REPLAY_MATCH` checks the whole source binding,
+both runs, comparison, review text and scope flags. Recomputing a local report hash
+alone cannot make an edited result replay. An entirely new, internally consistent
+report is still possible: retain a trusted original digest when identity matters.
+
+For repeat source observations, keep using the existing monorepo
+`packages/evidence-fabric/research_cycle.py`, `research_cycle_view.py` and
+`maintain.py` paths. They retain scoped repository comparisons and public-surface
+rereads, with history and local exports. For a measured learning review, use the existing
+`packages/evidence-fabric/render/learning_review_report.py` and its
+`render/LEARNING-REVIEW.md` input contract: a validated evaluation card plus the
+specific evaluation-review/learning-assessment metadata. This synthetic finding
+report does not satisfy those receiver contracts automatically. These are joins
+to existing workflows, not dependencies added to this archive, and this package
+creates no periodic store, new scorer or model-training workflow.
+
+Both report creation and the existing reader enforce a 2 MiB complete-report bound,
+with refusal rather than truncation. The measured 64 KiB selected file / 10,000
+record / 50 tick case produces a 404,964-byte pretty-printed report. The bound is
+also checked for each report, including unusually shaped source fields and the
+CLI's final newline. A 65,535-byte source filled with non-ASCII content in the
+copied subject, method, claim and limits produces a 598,950-byte ASCII-escaped
+pretty report with the same maximum pair. The original Unicode bytes and numeric
+`1.0`/`-0.0` source forms survive actual browser save, reopen and event export;
+comparison uses canonical content, while the original file remains byte-exact.
+
+### Short FAQ
+
+**What real decision should change?** The report deliberately leaves that question
+open. A person must identify the actual affected decision, owner and evidence
+dependency and explain whether the chosen recipe is relevant. A synthetic
+selection difference supplies no authority or operational recommendation.
+
+**How can a later observation test the hypothesis?** Before acting, declare the
+real comparison, metric, denominator, time window, negative control and a result
+that would contradict the hypothesis. Obtain any required real authority through
+the existing authority/effect path. Retain a separate actual observation, its
+limits and an independent readback; reference this report ID and source digest.
+Compare it with that expectation. Missing exposure and contradiction are valid
+outcomes. This checklist neither schedules the test nor counts it as completed.
+
+**Can the report train or evaluate a model?** It calls no model, evaluates no model
+and establishes no reuse permission. A provider must establish rights and define
+a separate model/version/task-specific evaluation before making such claims.
 
 ## Complete local journey
 
@@ -57,6 +143,7 @@ record-tick updates, not unique people or accepted real executions.
 | Agent communication | Seven actual MIT SwarmChat library modules, unchanged | Explicit temporary Store; private in-process send/read adapter; no upstream HTTP server |
 | Globe and learning | New small UI using the existing globe projection convention; timeline, sample inspector, trace and practice lesson | At most 120 illustrative records, not real people; not an academy enrollment or credential |
 | Evidence | Existing `packages/evidence-fabric/event.py`, unchanged; replay-checked canonical JSONL export | `csoai.evidence-event/0.1`, unsigned, `UNMEASURED`, null value; no new case/decision store |
+| Selected finding | Exact-byte source binding, explicit recipe, matched pair and replayable review report | Source truth/signature, real decision mapping and training/reuse permission remain unestablished |
 | Runtime probe | New opt-in Docker Engine API `GET /version` adapter | No Kiri source/binary copied; not connected by the app; real Kiri untested |
 | Council OS integration | Portable candidate surface and existing public navigation links | No production dashboard tab, backend route, platform plugin or deployment added |
 
@@ -81,8 +168,12 @@ are deliberately outside the deterministic bundle.
 If on-disk engine/dependency bytes change while the local host is running,
 evidence creation and replay refuse until it is restarted. Cached modules must
 not claim a newer implementation merely because its files replaced the old ones.
-Version 0.2.0 adds decision-exposure accounting. Version 0.1.0 bundles still
-require the retained 0.1.0 source; they are not silently migrated or re-labelled.
+Version 0.2.0 added decision-exposure accounting. Version 0.3.0 adds the selected
+finding/report journey and stricter non-finite JSON decoding; it leaves the
+simulation algorithm and canonical event implementation unchanged. Version 0.1.0
+and 0.2.0 bundles require their retained source versions and exact fingerprints;
+they are not silently migrated or re-labelled. The pre-change package is retained
+in Council commit `aed56a0c64300f689d41d894813a201fc3b0d167`.
 Reopening a current bundle restores its own scenario settings in the form.
 
 The logical `SimulationPermit` permits only `advance-simulation`, binds one
@@ -102,6 +193,10 @@ python3 packages/world-rehearsal/main.py run --intervention baseline > first.jso
 python3 packages/world-rehearsal/main.py compare first.json bundle.json
 python3 packages/world-rehearsal/main.py events bundle.json > events.jsonl
 python3 packages/evidence-fabric/event.py validate events.jsonl
+python3 packages/world-rehearsal/main.py rehearse-finding selected-event.json --recipe evidence-revocation-at-decision --population 6 > finding-report.json
+python3 packages/world-rehearsal/main.py verify-report finding-report.json
+python3 packages/world-rehearsal/main.py report-events finding-report.json > report-event.jsonl
+python3 packages/evidence-fabric/event.py validate report-event.jsonl
 python3 packages/world-rehearsal/scripts/check_upstreams.py
 python3 -B -m unittest discover -s packages/world-rehearsal/tests -p 'test_*.py'
 python3 packages/world-rehearsal/scripts/smoke_candidate.py
@@ -115,7 +210,8 @@ The smoke command builds this checkout's own archive, extracts it, checks source
 hashes, runs the Python tests and CLI journeys, and requires a byte-identical
 rebuild. It is not a tool for executing unknown uploaded source archives.
 Timing can also be selected with `--rounds`, `--revocation-tick` and
-`--permit-expires-tick` on the `run` command.
+`--permit-expires-tick` on `run` and `rehearse-finding`. The finding command requires
+`--recipe`; no automatic recipe or intervention is inferred from source contents.
 
 Optional, explicit, read-only runtime metadata request on a separately installed
 Docker Engine compatible runtime (does not launch a container):
@@ -141,8 +237,13 @@ release. The runtime probe test is a protocol fixture, not a real Kiri test.
 
 ## Production integration still required
 
-Version 0.2.0 validation on 8 November 2026: 34 Python tests, the 17-step
-DOM/HTTP journey and 17 native Chromium checks pass. CI also qualifies fresh
+Version 0.3.0 local validation on 15 December 2026: 49 Python tests, 27 DOM/HTTP
+journeys and 29 native Chromium checks pass, including actual report downloads,
+source restoration, edited-input refusal, race guards and a populated 390px view.
+The dependency-complete archive is qualified separately by the smoke command.
+These are local receipts, not a new CI or deployment claim. Version 0.2.0 validation
+on 8 November 2026 retained 34 Python tests, the 17-step
+DOM/HTTP journey and 17 native Chromium checks. That CI also qualified fresh
 archive extraction, the canonical consumer and a byte-identical rebuild.
 [CI receipt](https://github.com/CSOAI-ORG/councilof-ai/actions/runs/42446519042).
 See `QUALIFICATION.json` for exact scope and tested source.

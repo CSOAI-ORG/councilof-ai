@@ -48,13 +48,20 @@ def smoke():
         require(comparison["new_revoked_A_selection_delta"] == -21, "Unexpected controlled comparison")
         (extracted / "events.jsonl").write_text(run(cli, "events", "evidence-aware.json").stdout)
         run("packages/evidence-fabric/event.py", "validate", "events.jsonl")
+        (extracted / "finding-report.json").write_text(run(cli, "rehearse-finding", "events.jsonl", "--recipe",
+            "evidence-revocation-at-decision", "--population", 6).stdout)
+        finding = json.loads(run(cli, "verify-report", "finding-report.json").stdout)
+        require(finding["state"] == "REPORT_REPLAY_MATCH" and not finding["human_authority"], "Unexpected finding replay verdict")
+        (extracted / "finding-event.jsonl").write_text(run(cli, "report-events", "finding-report.json").stdout)
+        run("packages/evidence-fabric/event.py", "validate", "finding-event.jsonl")
         run("packages/world-rehearsal/scripts/package_candidate.py", "--output", extracted / "rebuilt.zip")
         require((extracted / "rebuilt.zip").read_bytes() == archive.read_bytes(), "Archive rebuild differs")
         print(json.dumps({"state": "EXTRACTED_SOURCE_PASS", "package_version": manifest["package_version"],
                           "source_hashes": len(manifest["files"]),
                           "python_tests": int(re.search(r"Ran (\d+) tests", tests.stderr).group(1)),
                           "cli_roundtrip": "REPLAY_MATCH", "comparison": "EXPECTED_SYNTHETIC_DELTA",
-                          "canonical_consumer": "ACCEPTED_UNMEASURED_EVENT", "rebuild": "BYTE_IDENTICAL"}))
+                          "canonical_consumer": "ACCEPTED_UNMEASURED_EVENT", "finding_report": "REPORT_REPLAY_MATCH",
+                          "finding_event_consumer": "ACCEPTED_UNMEASURED_EVENT", "rebuild": "BYTE_IDENTICAL"}))
 
 
 if __name__ == "__main__":
