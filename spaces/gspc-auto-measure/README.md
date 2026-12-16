@@ -57,3 +57,28 @@ Results are unsigned diagnostic measurements. They do not write to the GSPC boar
 or establish independent GSPC admission. Historical results are unchanged. The prompt protocol
 changed from truncated ad hoc text to the canonical axis template, so old and new runs require
 separate protocol labels.
+
+<!-- generated-bank-source-rights:start -->
+## Source licences and attribution
+
+1 banks have consistent recorded source declarations; 4 remain unresolved.
+This describes agreement between captured declarations, not legal clearance, training permission or publication authorization.
+No collection-wide bank licence is inferred. Conflicting declarations are retained without choosing one.
+The publisher's review plan reports these states; applying a bank mirror is blocked while any selected bank is unresolved.
+
+The manifest preserves the exact bank revision, complete pinned root-file inventory, source-card/notice hashes,
+and attribution notices. A repository update is not a new measurement. Preserve every source notice when reusing a bank.
+
+| Axis | Recorded licence labels | Declaration state | Immutable sources |
+|---|---|---|---|
+| art5-safeguard | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-art5/resolve/cf1df8c3e688e02efa067e41973560223fe03237/README.md) |
+| conformance | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-mcp/resolve/e1f3824cd63ebbc375cbac45c7f8259bb986aac4/README.md) |
+| detector-interop | cc-by-4.0 | CONSISTENT_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-det/resolve/18d7669ef9cd21c7715d560b62da6ebee278a1e3/README.md) |
+| openness | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-oss/resolve/19ea8bea666af826278e4db9a5c42ac462127770/README.md) |
+| provenance | cc-by-4.0, cc0-1.0 | UNRESOLVED_SOURCE_DECLARATIONS | [README.md](https://huggingface.co/datasets/csoai/gspc-prv/resolve/d7f2a9b7564dcf368c410c787c83902a7aa8d06d/README.md) |
+
+Recorded attribution and usage notices follow verbatim. Their inclusion does not resolve conflicting grants or interpret restrictions.
+
+> Licence: CC-BY-4.0. Attribute Council of AI, CSOAI Ltd (16939677), https://councilof.ai.
+
+<!-- generated-bank-source-rights:end -->
