@@ -1,0 +1,24 @@
+{
+  "schema": "csoai.research.portability-comparison/0.1",
+  "realm": "SIMULATED",
+  "method": "post-hoc numerical tolerance diagnostic; no identity substitution",
+  "left_raw_sha256": "ca8251b007b15ad93f6809170e6f8f2b913e3ac907aaa5f84e6ab6e61c733ea0",
+  "right_raw_sha256": "edaf5ab151965050607022e5fb0f4d5dd091bccf1481b408d58f647550dbe0fd",
+  "byte_equal": false,
+  "result": {
+    "cases": 768,
+    "numeric_comparisons": 4608,
+    "categorical_comparisons": 6144,
+    "max_abs_delta": 2.220446049250313e-16,
+    "tolerance": 1e-12,
+    "classification_equal": true
+  },
+  "negative_controls": {
+    "changed_value": true,
+    "changed_decision": true,
+    "duplicate": true,
+    "missing": true,
+    "nonfinite": true
+  },
+  "qualification": "no independent human verification; no GSPC admission"
+}
