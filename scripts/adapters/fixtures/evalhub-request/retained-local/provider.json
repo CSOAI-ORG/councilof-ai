@@ -1,0 +1,21 @@
+{
+  "id": "csoai_source_replay",
+  "name": "CSOAI source-bound replay",
+  "runtime": {
+    "local": {
+      "command": "python evalhub_source_adapter.py"
+    }
+  },
+  "benchmarks": [
+    {
+      "id": "article50_reading",
+      "name": "Article 50 reading and abstention",
+      "metrics": [
+        "supplied_accuracy",
+        "withheld_abstention_rate",
+        "exact_format_rate"
+      ],
+      "dataset_size": 12
+    }
+  ]
+}
