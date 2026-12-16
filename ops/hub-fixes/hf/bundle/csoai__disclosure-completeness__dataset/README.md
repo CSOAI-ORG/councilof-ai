@@ -11,44 +11,7 @@ size_categories:
 - n<1K
 language:
 - en
-configs:
-- config_name: disclosure-completeness-epoch-date-and-n-record
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/epoch-date-and-n/record.json
-  default: true
-- config_name: disclosure-completeness-epoch-date-and-n-record-signed
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/epoch-date-and-n/record.signed.json
-- config_name: disclosure-completeness-lmarena-publish-lag-record
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/lmarena-publish-lag/record.json
-- config_name: disclosure-completeness-lmarena-publish-lag-record-signed
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/lmarena-publish-lag/record.signed.json
-- config_name: disclosure-completeness-openrouter-hf-declared-fields-record
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/openrouter-hf-declared-fields/record.json
-- config_name: disclosure-completeness-openrouter-hf-declared-fields-record-json
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/openrouter-hf-declared-fields/record.signed.json
-- config_name: disclosure-completeness-swebench-logs-pointer-record
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/swebench-logs-pointer/record.json
-- config_name: disclosure-completeness-swebench-logs-pointer-record-signed
-  data_files:
-  - split: train
-    path: disclosure-completeness-*/swebench-logs-pointer/record.signed.json
-- config_name: ots-upgraded-ots-upgrade
-  data_files:
-  - split: train
-    path: ots-upgraded/*/OTS-UPGRADE.json
+viewer: false
 ---
 
 <p align="center">
@@ -136,26 +99,8 @@ For reproducible reuse, pass the repository commit SHA as `revision` and retain 
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
+## Live board
 
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `disclosure-completeness-epoch-date-and-n-record` (default) | `disclosure-completeness-*/epoch-date-and-n/record.json` | 1 |
-| `disclosure-completeness-epoch-date-and-n-record-signed` | `disclosure-completeness-*/epoch-date-and-n/record.signed.json` | 1 |
-| `disclosure-completeness-lmarena-publish-lag-record` | `disclosure-completeness-*/lmarena-publish-lag/record.json` | 1 |
-| `disclosure-completeness-lmarena-publish-lag-record-signed` | `disclosure-completeness-*/lmarena-publish-lag/record.signed.json` | 1 |
-| `disclosure-completeness-openrouter-hf-declared-fields-record` | `disclosure-completeness-*/openrouter-hf-declared-fields/record.json` | 1 |
-| `disclosure-completeness-openrouter-hf-declared-fields-record-json` | `disclosure-completeness-*/openrouter-hf-declared-fields/record.signed.json` | 1 |
-| `disclosure-completeness-swebench-logs-pointer-record` | `disclosure-completeness-*/swebench-logs-pointer/record.json` | 1 |
-| `disclosure-completeness-swebench-logs-pointer-record-signed` | `disclosure-completeness-*/swebench-logs-pointer/record.signed.json` | 1 |
-| `ots-upgraded-ots-upgrade` | `ots-upgraded/*/OTS-UPGRADE.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/disclosure-completeness", "disclosure-completeness-epoch-date-and-n-record", split="train")
-```
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

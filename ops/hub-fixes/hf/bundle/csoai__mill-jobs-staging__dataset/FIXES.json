@@ -1,0 +1,23 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "pretty_name": "mill jobs staging",
+   "size_categories": [
+    "10K<n<100K"
+   ],
+   "tags": [
+    "council-of-ai"
+   ],
+   "language": [
+    "en"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "license"
+ ],
+ "block": "\n# mill jobs staging\n\nTODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.\n\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `safety-skip` (default) | `safety/*/skip.jsonl` | 2844 |\n| `detector-interop-skip` | `detector-interop/*/skip.jsonl` | 1957 |\n| `cross-reality-skip` | `cross-reality/*/skip.jsonl` | 1953 |\n| `conformance-skip` | `conformance/*/skip.jsonl` | 888 |\n| `jail-skip` | `jail/*/skip.jsonl` | 869 |\n| `care-skip` | `care/*/skip.jsonl` | 837 |\n| `dead-care` | `dead/care/*.jsonl` | 468 |\n| `care-dead-slugs` | `care/*/dead_slugs.jsonl` | 453 |\n| `dead-governance` | `dead/governance/*.jsonl` | 308 |\n| `dead-safety` | `dead/safety/*.jsonl` | 308 |\n| `dead-swarm` | `dead/swarm/*.jsonl` | 280 |\n| `dead-detector-interop` | `dead/detector-interop/*.jsonl` | 280 |\n| `jail-dead-slugs` | `jail/*/dead_slugs.jsonl` | 274 |\n| `governance` | `governance/*/*.jsonl` | ≥100 (streamed sample) |\n| `safety` | `safety/*/*.jsonl` | ≥100 (streamed sample) |\n| `conformance-dead-slugs` | `conformance/*/dead_slugs.jsonl` | 39 |\n| `governance-dead-slugs` | `governance/*/dead_slugs.jsonl` | 32 |\n| `safety-dead-slugs` | `safety/*/dead_slugs.jsonl` | 32 |\n| `detector-interop-dead-slugs` | `detector-interop/*/dead_slugs.jsonl` | 4 |\n| `cross-reality-dead-slugs` | `cross-reality/*/dead_slugs.jsonl` | 4 |\n| `detector-interop-sample` | `detector-interop/shard-0-of-2/items-detector-1af34639f9a4.jsonl`, `detector-interop/shard-0-of-2/items-detector-27e4325e7165.jsonl`, `detector-interop/shard-0-of-2/items-detector-2ca7c806021e.jsonl` … (+30) | 990 |\n| `cross-reality-sample` | `cross-reality/shard-0-of-2/items-cross-re-537a0b772035.jsonl`, `cross-reality/shard-0-of-2/items-cross-re-7176e3bdfeea.jsonl`, `cross-reality/shard-0-of-2/items-cross-re-73a8bf0a4f81.jsonl` … (+27) | 900 |\n| `root-json-sample` | `art5-safeguard/shard-0-of-2/items-art5-saf-062eea7b6f47.jsonl`, `art5-safeguard/shard-0-of-2/items-art5-saf-10137f2fe563.jsonl`, `art5-safeguard/shard-0-of-2/items-art5-saf-2aebf403c28e.jsonl` … (+15) | 540 |\n| `affect-sample` | `affect/shard-1-of-2/items-affect-031c23a8cad2.jsonl`, `affect/shard-1-of-2/items-affect-286a050bb590.jsonl`, `affect/shard-1-of-2/items-affect-33de50d1946e.jsonl` … (+15) | 540 |\n| `cross-reality-v2-sample` | `cross-reality/shard-0-of-2/items-cross-re-7af088c7ac5b.jsonl`, `cross-reality/shard-0-of-2/items-cross-re-98db79bc9fda.jsonl`, `cross-reality/shard-0-of-2/items-cross-re-af3646904df5.jsonl` … (+6) | 270 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/mill-jobs-staging\", \"safety-skip\", split=\"train\")\n```\n\n## Front door\n\nCouncil of AI publishes its live measurement board and methods at [https://councilof.ai](https://councilof.ai).\n\n## Limitations\n\n**Measurement is not certification.** Values in this repository are measurements recorded by Council of AI (CSOAI Ltd) under the method, instrument version and observation date stated in each file. They are not a certification, audit opinion, conformity assessment or legal determination (including under the EU AI Act). Results depend on the instrument version, the sampled items and the date, and a re-measurement can change them. Repository updates and download counts are not new measurements.\n\n## Citation\n\n```bibtex\n@misc{csoai_mill_jobs_staging_2026,\n  title        = {mill jobs staging},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/csoai/mill-jobs-staging}},\n  url          = {https://huggingface.co/datasets/csoai/mill-jobs-staging}\n}\n```\n\n"
+}

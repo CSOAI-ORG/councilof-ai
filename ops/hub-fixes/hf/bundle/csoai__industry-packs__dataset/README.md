@@ -1,43 +1,28 @@
 ---
-license: cc-by-4.0
-pretty_name: industry packs
-size_categories:
-- n<1K
-configs:
-- config_name: root-json
-  data_files:
-  - split: train
-    path: company-size-packs-v0.1.json
-  default: true
-- config_name: root-json-v2
-  data_files:
-  - split: train
-    path: industry-packs-v0.1.json
+viewer: false
+pretty_name: Industry and company-size packs (draft)
 tags:
 - council-of-ai
 language:
 - en
+size_categories:
+- n<1K
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
+# Industry and company-size packs (draft)
+
+Draft v0.1 packs grouping material by industry (`industry-packs-v0.1.json`) and by company size (`company-size-packs-v0.1.json`), with notes. These are working drafts, not published measurements or advice.
+
+For published results, use the live board at https://councilof.ai/api/gspc and the methodology at https://councilof.ai/methodology/.
+
+Measurement, not certification. Operated by CSOAI Ltd.
+
 <!-- csoai-card-fixes:start -->
-
-# industry packs
-
-TODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.
-
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `root-json` (default) | `company-size-packs-v0.1.json` | 1 |
-| `root-json-v2` | `industry-packs-v0.1.json` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/industry-packs", "root-json", split="train")
-```
 
 ## Front door
 
@@ -59,5 +44,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/industry-packs}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

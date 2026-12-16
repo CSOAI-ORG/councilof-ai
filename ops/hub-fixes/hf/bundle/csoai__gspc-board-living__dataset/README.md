@@ -1,38 +1,13 @@
 ---
 license: cc-by-4.0
-pretty_name: GSPC Board — living mirror
-size_categories:
-- n<1K
-configs:
-- config_name: measurements-pulse-rows
-  data_files:
-  - split: train
-    path: measurements/*.pulse-rows.jsonl
-  default: true
-- config_name: measurements-pulse-summary-sample
-  data_files:
-  - split: train
-    path:
-    - measurements/2026-11-17T07-57-47-156Z.pulse-summary.json
-    - measurements/2026-11-17T20-57-52-925Z.pulse-summary.json
-    - measurements/2026-11-18T07-32-46-045Z.pulse-summary.json
-    - measurements/2026-11-18T20-35-11-561Z.pulse-summary.json
-    - measurements/2026-11-19T07-29-28-972Z.pulse-summary.json
-    - measurements/2026-11-19T20-40-31-037Z.pulse-summary.json
-- config_name: measurements-pulse-summary-v2-sample
-  data_files:
-  - split: train
-    path:
-    - measurements/2026-11-17T08-04-22-099Z.pulse-summary.json
-    - measurements/2026-11-17T21-02-22-245Z.pulse-summary.json
-    - measurements/2026-11-18T07-40-16-528Z.pulse-summary.json
-    - measurements/2026-11-18T20-40-02-205Z.pulse-summary.json
-    - measurements/2026-11-19T07-36-44-138Z.pulse-summary.json
-    - measurements/2026-11-19T20-46-36-796Z.pulse-summary.json
+viewer: false
 tags:
 - council-of-ai
 language:
 - en
+size_categories:
+- n<1K
+pretty_name: GSPC Board — living mirror
 ---
 
 <p align="center">
@@ -55,8 +30,8 @@ since the last refresh, and the live GET wins.
 
 | field | value |
 |---|---|
-| board_sha256 | `20e6a20c50c77370241000d017b97703c68349f2ddac9bb3051bb3bffe1b85f0` |
-| bytes | 161038 |
+| board_sha256 | `898b62ecce679302faaef378ee72f9d8f444be829fd3ab3d764be8d1cea62c5c` |
+| bytes | 167902 |
 | public_count (the board's own `totals.public_count`) | 34 axes · 34 measured |
 | source of truth | https://councilof.ai/api/gspc |
 | issuer | CSOAI Ltd (GB, Companies House 16939677) |
@@ -70,22 +45,6 @@ since the last refresh, and the live GET wins.
 Each copy is refreshed on its own schedule, so compare its sha256 with the live GET rather than with another copy.
 
 <!-- csoai-card-fixes:start -->
-
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `measurements-pulse-rows` (default) | `measurements/*.pulse-rows.jsonl` | 50 |
-| `measurements-pulse-summary-sample` | `measurements/2026-11-17T07-57-47-156Z.pulse-summary.json`, `measurements/2026-11-17T20-57-52-925Z.pulse-summary.json`, `measurements/2026-11-18T07-32-46-045Z.pulse-summary.json` … (+3) | 6 |
-| `measurements-pulse-summary-v2-sample` | `measurements/2026-11-17T08-04-22-099Z.pulse-summary.json`, `measurements/2026-11-17T21-02-22-245Z.pulse-summary.json`, `measurements/2026-11-18T07-40-16-528Z.pulse-summary.json` … (+3) | 6 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/gspc-board-living", "measurements-pulse-rows", split="train")
-```
 
 ## Limitations
 
@@ -103,5 +62,9 @@ ds = load_dataset("csoai/gspc-board-living", "measurements-pulse-rows", split="t
   url          = {https://huggingface.co/datasets/csoai/gspc-board-living}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

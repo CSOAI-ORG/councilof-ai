@@ -1,0 +1,26 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "mcp",
+    "x402",
+    "provenance",
+    "opentimestamps",
+    "ai-governance",
+    "a2a",
+    "agent-discovery",
+    "council-of-ai"
+   ],
+   "size_categories": [
+    "n<1K"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "license"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `root-json-sample` (default) | `c4ebe4561e4f22245bd33c0841643057c87de83fcc77a812ead3357a8ea23dbd-ots-status.json`, `dc4cdb25e8641cd36a64f7748bd0f5cb1117c524336ad36e48c28f16ff4c27df-ots-status.json`, `e9c4df4e9383af62c5970cc3680cfcb5e3f095b93e8ad5824c807e74495fe145-ots-status.json` | 3 |\n| `root-json-v2-sample` | `dc4cdb25e8641cd36a64f7748bd0f5cb1117c524336ad36e48c28f16ff4c27df.json`, `e9c4df4e9383af62c5970cc3680cfcb5e3f095b93e8ad5824c807e74495fe145.json` | 2 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"Nicholastempleman/csoai-layer0-discovery-cuts\", \"root-json-sample\", split=\"train\")\n```\n\n## Citation\n\n```bibtex\n@misc{nicholastempleman_csoai_layer0_discovery_cuts_2026,\n  title        = {CSOAI Layer 0 public discovery cuts},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/Nicholastempleman/csoai-layer0-discovery-cuts}},\n  url          = {https://huggingface.co/datasets/Nicholastempleman/csoai-layer0-discovery-cuts}\n}\n```\n\n"
+}

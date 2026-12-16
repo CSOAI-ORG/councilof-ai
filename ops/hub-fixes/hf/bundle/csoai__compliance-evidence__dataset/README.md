@@ -1,38 +1,36 @@
 ---
 license: cc0-1.0
-pretty_name: Compliance-evidence daily crosswalk — frameworks × provisions × coverage states (CC0)
-tags: [gspc, council-of-ai, compliance, dora, eu-ai-act, crosswalk, evidence, daily]
-size_categories:
-- 1K<n<10K
+pretty_name: Compliance-evidence daily crosswalk — frameworks × provisions × coverage
+  states (CC0)
+tags:
+- gspc
+- council-of-ai
+- compliance
+- dora
+- eu-ai-act
+- crosswalk
+- evidence
+- daily
 configs:
-- config_name: root-json-sample
+- config_name: daily-snapshots
   data_files:
   - split: train
-    path:
-    - 2026-11-11-cell-states.jsonl
-    - 2026-11-12-cell-states.jsonl
-    - 2026-11-13-cell-states.jsonl
-    - 2026-11-14-cell-states.jsonl
-    - 2026-11-15-cell-states.jsonl
-    - 2026-11-16-cell-states.jsonl
+    path: 20??-??-??.jsonl
   default: true
-- config_name: root-json-v2-sample
+- config_name: cell-states
   data_files:
   - split: train
-    path:
-    - 2026-11-11.jsonl
-    - 2026-11-12.jsonl
-    - 2026-11-13.jsonl
-    - 2026-11-14.jsonl
-    - 2026-11-15.jsonl
-    - 2026-11-16.jsonl
-- config_name: root-json-json
-  data_files:
-  - split: train
-    path: '*.json'
+    path: 20??-??-??-cell-states.jsonl
 language:
 - en
+size_categories:
+- 1K<n<10K
 ---
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
 # Compliance-evidence daily crosswalk (CC0)
 
 Dated daily records mapping regulation frameworks to provisions to the estate's measurement coverage. States only — never a determination, never certification.
@@ -41,22 +39,6 @@ Files: `YYYY-MM-DD-index.json` (manifest) · `YYYY-MM-DD.jsonl` (records) · `20
 Verify the underlying evidence free: https://councilof.ai/gspc-verify
 
 <!-- csoai-card-fixes:start -->
-
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `root-json-sample` (default) | `2026-11-11-cell-states.jsonl`, `2026-11-12-cell-states.jsonl`, `2026-11-13-cell-states.jsonl` … (+3) | 834 |
-| `root-json-v2-sample` | `2026-11-11.jsonl`, `2026-11-12.jsonl`, `2026-11-13.jsonl` … (+3) | 786 |
-| `root-json-json` | `*.json` | 10 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/compliance-evidence", "root-json-sample", split="train")
-```
 
 ## Limitations
 
@@ -74,5 +56,9 @@ ds = load_dataset("csoai/compliance-evidence", "root-json-sample", split="train"
   url          = {https://huggingface.co/datasets/csoai/compliance-evidence}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->
