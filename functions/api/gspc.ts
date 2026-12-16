@@ -693,6 +693,7 @@ export const onRequestGet: PagesFunction = async (context) => {
   );
   const rowsNoCard = rowsDecided.filter((a) => a.leader_card_state !== "SIGNED_PER_MODEL_CARD");
 
+  const publicAxes = selected.map(withResolvableBank);
   const body = {
     schema: "csoai.gspc-axes/0.5",
     daily_report_quotation: {
@@ -1049,7 +1050,9 @@ export const onRequestGet: PagesFunction = async (context) => {
         UNCHECKABLE: selected.filter((a) => a.measurement_time.state === "UNCHECKABLE").map((a) => a.axis),
       },
     },
-    axes: selected.map(withResolvableBank),
+    axes: publicAxes,
+    // A filtered reader can use the same row through either representation.
+    ...(axis !== null ? { axis: publicAxes[0] } : {}),
     // In the payload for honesty; NOT the board. See the note on each entry.
     measured_in_lane: axis ? undefined : MEASURED_IN_LANE,
     domains: [
