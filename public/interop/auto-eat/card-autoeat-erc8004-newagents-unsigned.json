@@ -1,8 +1,8 @@
 {
  "schema": "https://councilof.ai/schema/card-v0.json",
  "surface": "autoeat.erc8004.newagents",
- "subject": "auto-eat erc8004: 1 LIVE of 4 probed (read-only, ungraded)",
- "as_of": "2026-12-14T07:54:11Z",
+ "subject": "auto-eat erc8004: 3 LIVE of 9 probed (read-only, ungraded)",
+ "as_of": "2026-12-16T01:11:15Z",
  "source_urls": [
   "https://api.8004scan.io/api/v1/agents",
   "https://base-rpc.publicnode.com"
@@ -19,20 +19,22 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 4,
-   "live": 1,
+   "n_probed": 9,
+   "live": 3,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 3,
-   "live_fraction_of_probed": 0.25,
+   "uncheckable": 6,
+   "live_fraction_of_probed": 0.3333,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11320 (tokenURI resolvable)"
+    "42220:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:10361 (tokenURI resolvable)",
+    "42220:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:10359 (tokenURI resolvable)",
+    "8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:1236932 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-14T07:54:11Z",
+  "as_of": "2026-12-16T01:11:15Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",

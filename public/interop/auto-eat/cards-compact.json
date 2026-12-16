@@ -19,17 +19,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "eliasab16/molmoact2-wire-insertion-evo-stage1-r1-epoch-02 (200)",
-    "Eurong2/rldx2-openarm-retrain1213 (200)",
-    "loom-draft/ThorOdinson246-nl2sh-1.5b-Q4_K_M-loom (200)",
-    "KIT-RoboInfo/imai-robotic-3265100025 (200)",
-    "loom-draft/MaziyarPanahi-Qwen3-0.6B-loom (200)",
-    "loom-draft/lmstudio-community-Qwen3-4B-Instruct-2507-loom (200)"
+    "Xylolabs/A.X-3.1-Light-Mobilint-MLA100 (200)",
+    "jamesrobinsonette/ml-classification8-2023 (200)",
+    "moltherm5/zen-designer-235b-a22b-instruct (200)",
+    "Wolf3119/H3_Image_Reference_Fidelity (200)",
+    "UniversalMetricMismatch/Qwen4-35B-A3B-V-CORE-L1 (200)",
+    "SeanWang0027/rose_s10t10_nothink_q35_9b_from_q35_27b_1k_3ep_from62hf (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-15T05:06:12Z",
+  "as_of": "2026-12-16T01:11:15Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,20 +82,22 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 4,
-   "live": 1,
+   "n_probed": 9,
+   "live": 3,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 3,
-   "live_fraction_of_probed": 0.25,
+   "uncheckable": 6,
+   "live_fraction_of_probed": 0.3333,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11320 (tokenURI resolvable)"
+    "42220:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:10361 (tokenURI resolvable)",
+    "42220:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:10359 (tokenURI resolvable)",
+    "8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:1236932 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-14T07:54:11Z",
+  "as_of": "2026-12-16T01:11:15Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -122,14 +124,14 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rKQbz8grc5biFMA5LY1WZPELKczawBFXxt (exists)",
-    "rEX6wYVSAowsoEVAT2cZrYMs6wNJ27hcM6 (exists)",
-    "rB1QDAD6DDocKZEAsGeauAkZo4Aqx7Ts2A (exists)"
+    "rUXsUZLz5kTzv42CbUhBmFJy3xPrmymv54 (exists)",
+    "rPw6JAdM9BGwH4y4LxJQBDybaGNhFLCspU (exists)",
+    "rGwiaex7Vm292ffRov9WsoMog1w4qtF1b (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-15T05:06:12Z",
+  "as_of": "2026-12-16T01:11:15Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -156,17 +158,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "sayakpaul/kernel-benchmarks (200)",
-    "leejunyeong22/gaia-agents-final (200)",
-    "YSN19566/YSNPRO (200)",
-    "Shri0303/pothole-detective (200)",
-    "njau-hjx/huggingface-static-1a8327 (200)",
-    "karthikeya2803/documind-ai (200)"
+    "Kaorux3/manga (200)",
+    "Jarjar5ar/motion-studio-ai (200)",
+    "ducha2/rl-u1-lunar-trainer (200)",
+    "processbay/strategyws (200)",
+    "wang37343/ltsm-ai-backend (200)",
+    "wafdy/rppg-stress-monito (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-15T05:06:12Z",
+  "as_of": "2026-12-16T01:11:15Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
