@@ -1,7 +1,7 @@
 # Council of AI — Daily evidence report
 
-Report day: 2026-12-15
-Report SHA-256: 37ba47d89f803202c55fdb9de80f07b68ac0c3db67415102fb32a4fdc683eed0
+Report day: 2026-12-16
+Report SHA-256: 55454093fbf06090841673639af030dab64b97fd731ba7d28479e3f769b02acc
 
 This unsigned report organises retained source snapshots. It is not a fresh model measurement, legal assessment or financial valuation.
 
@@ -21,18 +21,18 @@ These dates and requirements are retained clock assertions and have not been rev
 
 ## Comparison
 
-Compared with report 1884cddab946cd7d4856168c0425c43b3b4f5c653f9eced026c5137024da2a6d: 0 entered the window, 0 left, 0 changed retained rows. 0 source references changed. These counts are not new measurements or legal amendments.
+Compared with report 37ba47d89f803202c55fdb9de80f07b68ac0c3db67415102fb32a4fdc683eed0: 0 entered the window, 0 left, 0 changed retained rows. 0 source references changed. These counts are not new measurements or legal amendments.
 
 ## Findings and next actions
 
-- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/0/mapping; finding ID 3ac88d38546896f33aabb4cb8f7091d8e54f42457a2def0ecaeb34a1a727055d.
-- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/1/mapping; finding ID 2afd863705053807d6a21511c336f2922baba2c5c12855fd7387e1172fc4029c.
-- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/2/mapping; finding ID e65f8d492ff78f9a0ede21b29e12bf6215472c8c84d60aa3750e54b142901f70.
-- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/3/mapping; finding ID c32e3c8cc59b31bd5fd121496b42228b2439240cbb790f887152f6067f2494af.
-- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/4/mapping; finding ID a06da26bb25d0825a348c05852453b091ad75fe3ede7a88a6228a4c6f8656c9e.
-- **DEADLINE_SOURCES_NOT_REVALIDATED** — The report retains the regulatory clock assertions without revalidating their legal sources. Confirm the official source version, applicability and date before relying on a deadline. Source: /signals; finding ID 207ced58753cd6f4c7b6569511357c3cc6d98f3da9848ad97671dccf1c134b57.
-- **SOURCE_ABSENT** — An input is absent: mappings. Supply the scoped source and preserve its revision, date and byte digest. Source: /generated_from/mappings; finding ID cf893e4b6e3923205e129d8f0d57fd7aac02507d6cd62fbf4417f1be734960b7.
-- **CLAIM_DELTA_NOT_COMPUTED** — The retained claim register is a snapshot; a correction delta has not been computed. Compare exact retained claim-register revisions and retain explicit supersession references. Source: /corrections; finding ID 7fcd4ada15e92e6bf9b96b2549792a16cec2a42565bb41d112aee450fc9769c5.
+- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/0/mapping; finding ID 8dfb127b6e585b01706ee1f3b136b3974c64555e7bf43470811d332a89f89c49.
+- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/1/mapping; finding ID 018733a8b66a6dfc88d3721c0b17f60714057546f1f1783e36d5fe55b94ef4b5.
+- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/2/mapping; finding ID 88aa58a71ad23fce02fe5ba98ec8d9164e394e49fbf8f965c3566ce3b7f797e0.
+- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/3/mapping; finding ID 0535a5e5a31eda336cc6dc62f0dfd32b6f0f105ae352866db55ebb5a03b54b13.
+- **PROVISION_MAPPING_PENDING** — The deadline has no current reviewed provision mapping. Review the exact event and versioned provision, then record a mapping bound to both source digests. Source: /signals/4/mapping; finding ID 93492c71f870f331f43c79c6663558efa10c028726649f6ec9d1a8bad23ae3f3.
+- **DEADLINE_SOURCES_NOT_REVALIDATED** — The report retains the regulatory clock assertions without revalidating their legal sources. Confirm the official source version, applicability and date before relying on a deadline. Source: /signals; finding ID cef0abd0d56e3cd4808db9eb1912666b4a60756bfaafeb4275f96c9b52ce2a80.
+- **SOURCE_ABSENT** — An input is absent: mappings. Supply the scoped source and preserve its revision, date and byte digest. Source: /generated_from/mappings; finding ID 230e22dd3c023aae4369d82dda6cd144ea2eff21ee2c028ba9fbbe806533078c.
+- **CLAIM_DELTA_NOT_COMPUTED** — The retained claim register is a snapshot; a correction delta has not been computed. Compare exact retained claim-register revisions and retain explicit supersession references. Source: /corrections; finding ID fa8e1fe4417a7ec8cd5862cc010062468e26edd5327ac5ce075ee060ac9ca6a3.
 
 ## Maintenance metadata
 
@@ -48,4 +48,4 @@ State: UNCHANGED. Selected semantic snapshot: 5247fef1278b2285390cb34f5d25994fa5
 
 Claim-register source timestamp: 2026-11-28T02:05:43Z. General per-source retrieval timestamps are not supplied. Selected declared dates, where present, are in maintenance metadata; report day is not a retrieval time.
 
-[Source JSON](/reports/daily-signal/2026-12-15.json) · [Archive](/reports/daily-signal/) · [GPAI evidence matrix](/gpai) · [Claim maintenance](/claim-maintenance)
+[Source JSON](/reports/daily-signal/2026-12-16.json) · [Archive](/reports/daily-signal/) · [GPAI evidence matrix](/gpai) · [Claim maintenance](/claim-maintenance)
