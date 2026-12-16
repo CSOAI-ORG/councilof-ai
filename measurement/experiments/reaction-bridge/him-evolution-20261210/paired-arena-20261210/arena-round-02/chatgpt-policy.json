@@ -1,0 +1,12 @@
+{
+  "selection": "higher_confidence",
+  "weights": {
+    "disagreement": 1.1,
+    "uncertainty": 1.6,
+    "confidence_gap": -0.5,
+    "difficult": 0.6,
+    "source_conflict": 2.2
+  },
+  "rationale": "Use observable source conflict as the strongest signal for possible common-mode failure; prioritize disagreement and uncertainty, especially on difficult cases. A large confidence gap reduces priority slightly because one instrument may provide a useful fallback. The stronger confidence chooses unreferred predictions, not permission or truth.",
+  "falsifier": "Reject any general improvement claim if this policy fails to reduce held-out error against random review or disagreement-first at the same review count in any scenario; report the failure rather than tune on the held-out bank."
+}
