@@ -1,0 +1,160 @@
+{
+  "all_git_blob_pins_verified": 1597,
+  "archive_sha256": "55b10ac94709eb3e00a3841b6c4e46c0ba6eefca9bda1f8f815f3b9630cfc3cd",
+  "atlas_sha256": "7c118b88d83b01aea17f40ebf95e5f98882d50e6173a4782a4126daa2c45f8d0",
+  "authority": "NONE",
+  "comparison": {
+    "common_module_names": 74,
+    "compact_only": 720,
+    "different_common_files": 73,
+    "identical_common_files": 1,
+    "readable_only": 729,
+    "statement_bytes_match": true
+  },
+  "editions": {
+    "grh": {
+      "acyclic": true,
+      "external_imports": [
+        "Mathlib",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card",
+        "Mathlib.LinearAlgebra.Projectivization.Basic",
+        "Mathlib.LinearAlgebra.Projectivization.Cardinality",
+        "Mathlib.Probability.Kernel.Composition.IntegralCompProd",
+        "Mathlib.Probability.Kernel.Composition.MeasureCompProd",
+        "Mathlib.Probability.Kernel.WithDensity"
+      ],
+      "folder_counts": {
+        "Lib": 495,
+        "Main": 1,
+        "New": 306,
+        "Statements": 1
+      },
+      "largest_import_fan_in": [
+        [
+          "Lib.Base",
+          20
+        ],
+        [
+          "Lib.General.NumberTheory.PadicLimitsValuation",
+          11
+        ],
+        [
+          "Lib.Shimura.Uniformisation.HolomorphicFamilies",
+          11
+        ],
+        [
+          "Lib.Cohomology.Etale.Basic",
+          10
+        ],
+        [
+          "Lib.General.Groups.CongruenceSubgroups",
+          10
+        ],
+        [
+          "Lib.General.Analysis.HolomorphicIntegrals",
+          9
+        ],
+        [
+          "Lib.General.LinearAlgebra.BlockEmbeddings",
+          9
+        ],
+        [
+          "Lib.General.LinearAlgebra.Eigenvalues",
+          9
+        ],
+        [
+          "New.UpperBound.Objects.Rows",
+          9
+        ],
+        [
+          "Lib.Adelic.Unitary.Defs",
+          8
+        ],
+        [
+          "Lib.Adelic.Witt.WittTheorem",
+          8
+        ],
+        [
+          "Lib.PadicComparison.Descent.TestCategory",
+          8
+        ]
+      ],
+      "local_edges": 1733,
+      "main_not_reachable": [],
+      "main_reachable": 803,
+      "module_count": 803,
+      "source_bytes": 30050271
+    },
+    "grh-compact": {
+      "acyclic": true,
+      "external_imports": [
+        "Mathlib"
+      ],
+      "folder_counts": {
+        "Lib": 573,
+        "Main": 1,
+        "New": 219,
+        "Statements": 1
+      },
+      "largest_import_fan_in": [
+        [
+          "Lib.General.LinearAlgebra.Base",
+          11
+        ],
+        [
+          "Lib.Cohomology.Etale.TestRings",
+          7
+        ],
+        [
+          "Lib.Adelic.Witt.FrameAction",
+          6
+        ],
+        [
+          "Lib.General.Analysis.OstrowskiTaussky",
+          6
+        ],
+        [
+          "Lib.General.LinearAlgebra.CommonEigenvectors",
+          6
+        ],
+        [
+          "Lib.Shimura.IntegralModel.NeatLevel",
+          6
+        ],
+        [
+          "Lib.Adelic.Adeles.AdeleIdempotent",
+          5
+        ],
+        [
+          "Lib.Adelic.CuspForms.Petersson",
+          5
+        ],
+        [
+          "Lib.Adelic.Witt.SpaceOperations",
+          5
+        ],
+        [
+          "Lib.CM.FormalGroup.FormalHeight",
+          5
+        ],
+        [
+          "Lib.ClassField.Places.AdeleNorm",
+          5
+        ],
+        [
+          "Lib.ClassField.Places.UnramifiedCharacters",
+          5
+        ]
+      ],
+      "local_edges": 1398,
+      "main_not_reachable": [],
+      "main_reachable": 794,
+      "module_count": 794,
+      "source_bytes": 7420187
+    }
+  },
+  "full_kernel_replay": "NOT_RUN",
+  "repository": "lsernau/grh-lean",
+  "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "scope": "Pinned public source inventory and lexical module imports only; not Lean kernel proof, theorem dependency graph, or independent mathematical acceptance"
+}
