@@ -56,6 +56,61 @@ def test_validate_rejects_manifest_drift():
         raise AssertionError("manifest drift passed")
 
 
+@pytest.mark.parametrize("conflicting", [False, True], ids=["identical", "conflicting"])
+def test_validate_rejects_duplicate_manifest_entries(conflicting):
+    files = fixture()
+    duplicate = json.loads(files["manifest.jsonl"].splitlines()[0])
+    if conflicting:
+        duplicate.update(bytes=0, sha256="0" * 64)
+    # The earlier entry used to disappear when the rows were converted to a dict.
+    files["manifest.jsonl"] = json.dumps(duplicate).encode() + b"\n" + files["manifest.jsonl"]
+    with pytest.raises(ValueError, match="manifest has duplicate entry"):
+        parity.validate("fixture", files)
+
+
+@pytest.mark.parametrize("reader,error", [
+    (spray.kaggle_public_files, spray.Refused), (parity.read_kaggle, ValueError),
+], ids=["publisher", "verifier"])
+@pytest.mark.parametrize("duplicate_path", ["board.json", "other/board.json"], ids=["same-path", "same-basename"])
+@pytest.mark.parametrize("conflicting", [False, True], ids=["identical", "conflicting"])
+def test_kaggle_readers_reject_duplicate_required_files(monkeypatch, reader, error, duplicate_path, conflicting):
+    files = fixture()
+    body = io.BytesIO()
+    with zipfile.ZipFile(body, "w") as archive:
+        archive.writestr(duplicate_path, b"conflicting earlier copy" if conflicting else files["board.json"])
+        for name, data in files.items():
+            if name == duplicate_path:
+                with pytest.warns(UserWarning, match="Duplicate name"):
+                    archive.writestr(name, data)
+            else:
+                archive.writestr(name, data)
+    metadata = json.dumps({"versions": [{"versionNumber": 1, "status": "Ready"}]}).encode()
+    def fetch(url, timeout=120):
+        return metadata if "/view/" in url else body.getvalue()
+    monkeypatch.setattr(spray, "fetch_ok", fetch)
+    monkeypatch.setattr(parity, "get", fetch)
+    with pytest.raises(error, match="duplicate required file: board.json"):
+        reader()
+
+
+@pytest.mark.parametrize("reader", [spray.kaggle_public_files, parity.read_kaggle], ids=["publisher", "verifier"])
+@pytest.mark.parametrize("layout", ["flat", "nested", "mixed"])
+def test_kaggle_readers_preserve_unique_archive_layouts(monkeypatch, reader, layout):
+    files = fixture()
+    body = io.BytesIO()
+    with zipfile.ZipFile(body, "w") as archive:
+        archive.writestr("snapshot/", b"")
+        for name, data in files.items():
+            prefix = "snapshot/" if layout == "nested" or (layout == "mixed" and name == "board.json") else ""
+            archive.writestr(prefix + name, data)
+    metadata = json.dumps({"versions": [{"versionNumber": 1, "status": "Ready"}]}).encode()
+    def fetch(url, timeout=120):
+        return metadata if "/view/" in url else body.getvalue()
+    monkeypatch.setattr(spray, "fetch_ok", fetch)
+    monkeypatch.setattr(parity, "get", fetch)
+    assert reader() == files
+
+
 def test_preflight_refuses_a_newer_hugging_face_snapshot(monkeypatch):
     remote = json.dumps({"as_of": "2026-09-13T00:00:00Z"}).encode()
     monkeypatch.setattr(spray, "fetch_ok", lambda *_args, **_kwargs: remote)
