@@ -18,9 +18,12 @@ import difflib
 import hashlib
 import json
 import os
+import threading
 import time
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import provider_watch_feed
 from common import DATA, http_json, log, now, sha256_bytes, write_json
 
 LLAMA = os.environ.get("LLAMA_URL", "http://model:8080")
@@ -88,6 +91,11 @@ def compare_and_record(target: str, body: bytes, observed_at: str, watch_dir=Non
                    "detected_at": now(), "summary": summarize(old, body)}
             with open(wd / "changes.jsonl", "a") as f:
                 f.write(json.dumps(rec, sort_keys=True) + "\n")
+            if watch_dir is None:  # live watcher: feed the provider-watch format and raise a local alert
+                try:
+                    provider_watch_feed.write_alert(rec, provider_watch_feed.export_change(rec))
+                except Exception as e:
+                    log("watcher", f"feed/alert failed: {type(e).__name__}: {e}")
     body_p.parent.mkdir(parents=True, exist_ok=True)
     body_p.write_bytes(body)
     write_json(meta_p, {"target": target, "sha256": new_sha, "observed_at": observed_at})
@@ -96,7 +104,11 @@ def compare_and_record(target: str, body: bytes, observed_at: str, watch_dir=Non
 
 def fetch(target: str) -> bytes:
     if target == "local-model":
-        return json.dumps(http_json(LLAMA + "/props", timeout=10), sort_keys=True).encode()
+        p = http_json(LLAMA + "/props", timeout=10)
+        # llama.cpp picks a random media_marker per server process; it changes on every restart without the
+        # model changing, so it is left out of the identity capture.
+        p.pop("media_marker", None)
+        return json.dumps(p, sort_keys=True).encode()
     req = urllib.request.Request(target, headers={"User-Agent": "csoai-lab-watcher/0.2 (+measurement lab)"})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read()
@@ -119,7 +131,32 @@ def observe_all():
             log("watcher", "CHANGE " + json.dumps(rec, sort_keys=True)[:300])
 
 
+def tail_jsonl(p, n=50):
+    return [json.loads(x) for x in p.read_text().splitlines()[-n:]] if p.exists() else []
+
+
+class Alerts(BaseHTTPRequestHandler):
+    """Local alert endpoint (ClusterIP / localhost only). Read-only."""
+
+    def do_GET(self):
+        if self.path in ("/alerts", "/changes"):
+            rows = tail_jsonl(WATCH / ("alerts.jsonl" if self.path == "/alerts" else "changes.jsonl"))
+            b = json.dumps({"count_shown": len(rows), "items": rows}, indent=2, sort_keys=True).encode()
+            code = 200
+        elif self.path == "/health":
+            b, code = b'{"ok":true}', 200
+        else:
+            b, code = b'{"error":"not found"}', 404
+        self.send_response(code); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    def log_message(self, *a):
+        pass
+
+
 def main():
+    threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 8093), Alerts).serve_forever, daemon=True).start()
+    log("watcher", "alert endpoint on :8093 (/alerts, /changes)")
     WATCH.mkdir(parents=True, exist_ok=True)
     for _ in range(60):  # give the model server time to load before the first observation
         try:

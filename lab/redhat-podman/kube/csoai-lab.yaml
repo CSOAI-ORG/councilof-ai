@@ -1,8 +1,3 @@
-# Council of AI measurement lab as one Kubernetes Deployment (all services in one pod, on localhost).
-# Local:      bash kube/play-local.sh        (podman kube play; hostPort binds 127.0.0.1 only)
-# OpenShift:  bash kube/render-openshift.sh <namespace> | oc apply -n <namespace> -f -
-#             (swaps images to the internal registry and strips hostPort/hostIP; ClusterIP only, no Route)
-# TEST key only: the signer generates a lab key under did:web:lab.invalid on the PVC. Never production.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -12,6 +7,13 @@ spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 3Gi } }
 ---
+# Council of AI measurement lab as one Kubernetes Deployment (all services in one pod, on localhost).
+# Local:      bash kube/play-local.sh        (podman kube play; hostPort binds 127.0.0.1 only)
+# OpenShift:  bash kube/render-openshift.sh <namespace> | oc apply -n <namespace> -f -
+#             (swaps images to the internal registry and strips hostPort/hostIP; ClusterIP only, no Route)
+# TEST key only: the signer generates a lab key under did:web:lab.invalid on the lab volume. Never production.
+# Storage: PVC csoai-lab (default). Where no claim is free, render with LAB_STORAGE=hostpath, which uses a
+# directory on the node instead (LAB_HOSTPATH, default /tmp/csoai-lab-data) and needs no claim.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -118,13 +120,14 @@ spec:
           - { name: LLAMA_URL, value: "http://localhost:8080" }
           - { name: WATCH_INTERVAL, value: "300" }
           - { name: WATCH_EXTRA_URLS, value: "http://localhost:8091/api/scoreboard?only=rows" }
+        ports: [{ containerPort: 8093 }]
         volumeMounts: [{ name: lab, mountPath: /data }]
         resources:
           requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 50Mi }
           limits: { cpu: "300m", memory: 256Mi, ephemeral-storage: 500Mi }
       volumes:
       - name: lab
-        persistentVolumeClaim: { claimName: csoai-lab }
+        persistentVolumeClaim: { claimName: csoai-lab }  # LAB_STORAGE
 ---
 apiVersion: v1
 kind: Service
@@ -138,3 +141,4 @@ spec:
   - { name: engine, port: 8090, targetPort: 8090 }
   - { name: scoreboard, port: 8091, targetPort: 8091 }
   - { name: verifier, port: 8092, targetPort: 8092 }
+  - { name: alerts, port: 8093, targetPort: 8093 }

@@ -88,6 +88,27 @@ class H(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/run-e2e":
+            # Scheduled pass (CronJob or manual trigger): same in-pod e2e, log kept on the lab volume.
+            import contextlib, io
+            from datetime import datetime, timezone
+            import e2e_inpod
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            seqs = [int(x) for x in q.replace("seqs=", "").split(",") if x.strip().isdigit()] or [9]
+            with LOCK:
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = e2e_inpod.main(seqs)
+            text = buf.getvalue()
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            p = DATA / "e2e-runs" / f"scheduled-{stamp}.log"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+            body = text + f"log saved: e2e-runs/{p.name}\n"
+            b = body.encode()
+            self.send_response(200 if rc == 0 else 500); self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+            return
         if self.path != "/measure":
             return self._send(404, {"error": "not found"})
         try:

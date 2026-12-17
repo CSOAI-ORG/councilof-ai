@@ -1,0 +1,43 @@
+# Scheduled lab pass: every 6 hours a Job calls POST /run-e2e on the lab's ClusterIP Service.
+# The engine runs the in-pod e2e (measure -> TEST card -> verify -> scoreboard -> receiver tamper test ->
+# watcher forced capture and change record) and keeps the log on the lab volume under e2e-runs/.
+# No storage claim, no Route, no external calls. Logs are also in the Job pod output.
+# Apply:   oc apply -n <ns> -f kube/schedule-openshift.yaml
+# Trigger: oc create job -n <ns> csoai-lab-e2e-manual-1 --from=cronjob/csoai-lab-e2e
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: csoai-lab-e2e
+  labels: { app: csoai-lab }
+spec:
+  schedule: "17 */6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels: { app: csoai-lab }
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: trigger
+            image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+            command: ["sh", "-c"]
+            args:
+            - |
+              set -eu
+              echo "$(date -u +%FT%TZ) | scheduled trigger -> POST http://csoai-lab:8090/run-e2e?seqs=9,27"
+              code=$(curl -sS -o /tmp/out.txt -w '%{http_code}' -X POST --max-time 1700 "http://csoai-lab:8090/run-e2e?seqs=9,27")
+              cat /tmp/out.txt
+              echo "$(date -u +%FT%TZ) | http $code"
+              echo "$(date -u +%FT%TZ) | local alerts (GET http://csoai-lab:8093/alerts, last 3)"
+              curl -sS "http://csoai-lab:8093/alerts" | tail -c 2500; echo
+              [ "$code" = 200 ] && grep -q "RESULT PASS" /tmp/out.txt
+            resources:
+              requests: { cpu: 20m, memory: 32Mi, ephemeral-storage: 20Mi }
+              limits: { cpu: 200m, memory: 128Mi, ephemeral-storage: 200Mi }

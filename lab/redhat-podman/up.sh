@@ -15,6 +15,7 @@ rm -rf .vendor && mkdir -p .vendor/spaces .vendor/harness/gspc-top100 .vendor/pa
 cp -r "$ROOT/spaces/gspc-auto-measure" .vendor/spaces/
 cp "$ROOT/harness/gspc-top100/verify_card.py" .vendor/harness/gspc-top100/
 cp -r "$ROOT/packages/gspc-card-verifier" .vendor/packages/
+mkdir -p .vendor/scripts/adapters && cp "$ROOT/scripts/adapters/staged_leaves.py" .vendor/scripts/adapters/
 mkdir -p .vendor/public && cp -r "$ROOT/public/verifier" "$ROOT/public/signed" .vendor/public/
 git -C "$ROOT" rev-parse HEAD > .vendor/SOURCE_REVISION
 
