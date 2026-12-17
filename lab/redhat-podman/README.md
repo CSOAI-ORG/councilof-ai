@@ -98,3 +98,11 @@ Repeat runs give the same `run_id` and the same scores, because decoding is gree
 - Mirror the stack as `podman kube play` YAML, then as an OpenShift Job/CronJob (an earlier OpenShift Developer Sandbox runner already exists).
 - Point the engine at more open-weights models and at free hosted routes, one served model per lab instance.
 - Feed lab receipts into Measure's gates. Only gated output is ever signed with the production key, and that never happens in this lab.
+
+## Schedule, conformance Job, watcher feed (17 Dec 2026)
+
+- **Schedule.** `kube/schedule-openshift.yaml` is a CronJob `csoai-lab-e2e` (`17 */6 * * *` UTC). Each run POSTs `/run-e2e?seqs=9,27` on the lab's ClusterIP Service. The engine runs the in-pod e2e and saves the log under `e2e-runs/` on the existing lab volume, so no new storage claim is needed. Trigger one run with `oc create job -n <ns> <name> --from=cronjob/csoai-lab-e2e`. Evidence: `evidence/openshift-scheduled-e2e-20261217T024634Z.txt`.
+- **Conformance.** `kube/conformance-job.yaml` is a one-shot Job that runs the 147-test `gspc-card-verifier` suite. Evidence: `evidence/openshift-conformance-20261217T022232Z.txt`.
+- **Watcher feed.** Each change record becomes an unsigned card-v0 leaf in the provider-watch format (`scripts/watch/provider_watch.py`), checked by `scripts/adapters/staged_leaves.py::_check`. The state file is `watch/provider-diff/state.json` and the leaves are in `watch/provider-diff/leaves/`. The leaves are hash-only and marked `lab_only`. They are not staged into `public/feeds/` and never signed.
+- **Local alerts.** Each change is appended to `watch/alerts.jsonl` and written to `watch/latest-alert.json`. Both are also served read-only at `GET :8093/alerts` and `/changes` (ClusterIP only). Nothing is sent externally.
+- **Scoreboard rows.** A re-signed card gets a new `signed_at`, so a repeat measurement adds a new row instead of replacing the old one.
