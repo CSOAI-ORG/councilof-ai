@@ -26,6 +26,7 @@ LAB_MODEL = os.environ.get("LAB_MODEL_ID", "HuggingFaceTB/SmolLM2-1.7B-Instruct"
 MODEL_REVISION = os.environ["LAB_MODEL_REVISION"]
 GGUF = {k: os.environ.get(k, "") for k in ["GGUF_REPO", "GGUF_REVISION", "GGUF_FILE", "GGUF_SHA256"]}
 LOCK = threading.Lock()
+RUN_E2E_LOCK = threading.Lock()  # one scheduled pass at a time
 
 
 def infer(prompt: str) -> dict:
@@ -95,7 +96,8 @@ class H(BaseHTTPRequestHandler):
             import e2e_inpod
             q = self.path.split("?", 1)[1] if "?" in self.path else ""
             seqs = [int(x) for x in q.replace("seqs=", "").split(",") if x.strip().isdigit()] or [9]
-            with LOCK:
+            # No LOCK here: the e2e calls POST /measure, which takes LOCK itself (holding it here deadlocks).
+            with RUN_E2E_LOCK:
                 buf = io.StringIO()
                 with contextlib.redirect_stdout(buf):
                     rc = e2e_inpod.main(seqs)

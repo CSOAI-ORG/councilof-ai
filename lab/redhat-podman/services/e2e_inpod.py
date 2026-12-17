@@ -89,7 +89,19 @@ def main(seqs):
     board_changes = [n for n in new if "only=rows" in n["target"]]
     for n in new:
         print(json.dumps(n, sort_keys=True), flush=True)
-    ok &= bool(board_changes)
+    if board_changes:
+        print("scoreboard changed since the baseline capture: change record written", flush=True)
+    else:
+        # A repeat pass can reproduce identical cards, so the scoreboard bytes do not move. Then prove the
+        # change path with the forced-change tests (temporary directory, no network).
+        print("scoreboard unchanged since the baseline (identical repeat measurement); running forced-change tests", flush=True)
+        import subprocess
+        for t in ["test_watcher.py", "test_feed.py"]:
+            p = subprocess.run([sys.executable, t], capture_output=True, text=True, timeout=120)
+            print(t, "exit", p.returncode, (p.stdout.strip().splitlines() or [""])[-1][:160], flush=True)
+            ok &= p.returncode == 0
+    alerts = DATA / "watch" / "alerts.jsonl"
+    print("local alerts so far:", len(alerts.read_text().splitlines()) if alerts.exists() else 0, flush=True)
     say(f"RESULT {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 

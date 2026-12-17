@@ -8,7 +8,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: csoai-lab-e2e
-  labels: { app: csoai-lab }
+  labels: { app: csoai-lab-job }
 spec:
   schedule: "17 */6 * * *"
   timeZone: Etc/UTC
@@ -21,7 +21,7 @@ spec:
       activeDeadlineSeconds: 1800
       template:
         metadata:
-          labels: { app: csoai-lab }
+          labels: { app: csoai-lab-job }
         spec:
           restartPolicy: Never
           containers:

@@ -7,12 +7,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: csoai-lab-conformance
-  labels: { app: csoai-lab }
+  labels: { app: csoai-lab-job }
 spec:
   backoffLimit: 0
   template:
     metadata:
-      labels: { app: csoai-lab }
+      labels: { app: csoai-lab-job }
     spec:
       restartPolicy: Never
       containers:
