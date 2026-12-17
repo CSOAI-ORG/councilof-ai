@@ -1,8 +1,8 @@
 {
  "schema": "https://councilof.ai/schema/card-v0.json",
  "surface": "autoeat.hf.newmodels",
- "subject": "auto-eat hf-model: 10 LIVE of 10 probed (read-only, ungraded)",
- "as_of": "2026-12-16T21:44:23Z",
+ "subject": "auto-eat hf-model: 9 LIVE of 9 probed (read-only, ungraded)",
+ "as_of": "2026-12-17T02:24:16Z",
  "source_urls": [
   "https://huggingface.co/api/models"
  ],
@@ -18,25 +18,25 @@
   },
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
-   "n_probed": 10,
-   "live": 10,
+   "n_probed": 9,
+   "live": 9,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "powermost/sn3-m4-97833681-x105mix (200)",
-    "rocky1410/jenith-vision (200)",
-    "pgs-lab/Modulo-0.8B-GGUF (200)",
-    "pgs-lab/Modulo-0.8B (200)",
-    "Mariia2223/gec-adapt (200)",
-    "nordkayson73482/aws-probe-tk2-b20 (200)"
+    "fastforks/da3mono-large-fp16 (200)",
+    "fastforks/da3metric-large-fp16 (200)",
+    "flintglass/Gemma-4-26B-A4B-PrismGHA-GGUF (200)",
+    "fastforks/rife-4-25-lite-fp16 (200)",
+    "Mijuchy/Mizan (200)",
+    "fastforks/rife-4-26-fp16 (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-16T21:44:23Z",
+  "as_of": "2026-12-17T02:24:16Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
