@@ -33,6 +33,8 @@ oc exec -n <ns> deploy/csoai-lab -c engine -- python e2e_inpod.py 9
 
 `render-openshift.sh` points the images at the namespace's internal registry and removes the hostPort lines. An init container fetches the pinned GGUF and checks its sha256.
 
+First runs on 17 Dec 2026: the podman kube play run (`evidence/kube-play-20261217T015302Z.txt`) and the OpenShift Developer Sandbox run under the `restricted-v2` SCC with no Route (`evidence/openshift-e2e-20261217T020140Z.txt`). Both passed.
+
 ## Watcher change records
 
 Every capture is compared with the one before it. When the bytes change, `lab-data/watch/changes.jsonl` gets a record with the target, old and new sha256, both observation times, the detection time and a short summary, for example `bytes 100->646; changed: rows (list[0]->list[1])`. To force a capture, touch `lab-data/watch/OBSERVE_NOW`. `services/test_watcher.py` is a forced-change test that needs no network.
