@@ -59,6 +59,7 @@ python3 -c 'import json,sys;c=json.load(open(sys.argv[1]));c["body"]["accuracy"]
 say "STEP 6 verifier conformance suite (packages/gspc-card-verifier) in UBI 9 Node"
 podman run --rm localhost/csoai-lab-conformance:local 2>&1 | grep -E '^# (tests|pass|fail)' || true
 
-say "STEP 7 watcher observations (latest)"
+say "STEP 7 watcher: forced-change test of the compare step, then latest observations"
+podman exec csoai-lab_watcher_1 python test_watcher.py || true
 tail -n 2 lab-data/watch/observations.jsonl || true
 say "DONE log=$LOG"

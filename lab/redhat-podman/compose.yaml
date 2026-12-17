@@ -52,6 +52,7 @@ services:
     environment:
       LLAMA_URL: http://model:8080
       WATCH_INTERVAL: "300"
+      WATCH_EXTRA_URLS: http://scoreboard:8091/api/scoreboard?only=rows
     depends_on: [model]
 
   conformance:

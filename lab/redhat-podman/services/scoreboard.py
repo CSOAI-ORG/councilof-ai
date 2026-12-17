@@ -46,6 +46,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             return self._send(200, '{"ok":true}', "application/json")
+        if self.path == "/api/scoreboard?only=rows":
+            return self._send(200, json.dumps({"label": TEST_LABEL, "rows": rows()}, indent=2, sort_keys=True), "application/json")
         if self.path == "/api/scoreboard":
             return self._send(200, json.dumps({"label": TEST_LABEL, "rows": rows(), "watch": watch_tail()}, indent=2), "application/json")
         if self.path == "/":

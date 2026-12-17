@@ -19,6 +19,28 @@ bash down.sh        # stop (keeps lab-data/)
 
 Needs `podman` and `podman-compose`, about 4 GB of disk and no GPU. No tokens, no paid credits.
 
+## Kubernetes / OpenShift
+
+The same stack is also a single Kubernetes Deployment: one pod, every service on localhost, one PVC, and a ClusterIP Service. There is no Route.
+
+```bash
+bash kube/play-local.sh 9                      # podman kube play + in-pod e2e (log in e2e-logs/)
+oc apply -n <ns> -f kube/openshift-builds.yaml # in-cluster UBI 9 builds, inline Dockerfiles
+oc start-build -n <ns> csoai-lab-python --wait && oc start-build -n <ns> csoai-lab-model --wait
+bash kube/render-openshift.sh <ns> | oc apply -n <ns> -f -
+oc exec -n <ns> deploy/csoai-lab -c engine -- python e2e_inpod.py 9
+```
+
+`render-openshift.sh` points the images at the namespace's internal registry and removes the hostPort lines. An init container fetches the pinned GGUF and checks its sha256.
+
+## Watcher change records
+
+Every capture is compared with the one before it. When the bytes change, `lab-data/watch/changes.jsonl` gets a record with the target, old and new sha256, both observation times, the detection time and a short summary, for example `bytes 100->646; changed: rows (list[0]->list[1])`. To force a capture, touch `lab-data/watch/OBSERVE_NOW`. `services/test_watcher.py` is a forced-change test that needs no network.
+
+## Executable bit
+
+These files were committed through the GitHub API, which does not keep file modes. Run the scripts with `bash`, as shown, or run `chmod +x *.sh kube/*.sh` after checkout.
+
 ## What runs
 
 | Service | Image | Reuses (unchanged) | Does |
