@@ -11,10 +11,10 @@ from `registry.access.redhat.com/ubi9/*`. Ports bind to 127.0.0.1 only. Nothing 
 
 ```bash
 cd lab/redhat-podman
-./up.sh          # stage repo code, fetch pinned public weights (sha256-checked), build, start
-./e2e.sh         # full pass: measure -> TEST card -> verify -> scoreboard -> tamper test -> conformance
-./e2e.sh 3 9 15 21 27   # SmolLM2 across all five frozen banks
-./down.sh        # stop (keeps lab-data/)
+bash up.sh          # stage repo code, fetch pinned public weights (sha256-checked), build, start
+bash e2e.sh         # full pass: measure -> TEST card -> verify -> scoreboard -> tamper test -> conformance
+bash e2e.sh 3 9 15 21 27   # SmolLM2 across all five frozen banks
+bash down.sh        # stop (keeps lab-data/)
 ```
 
 Needs `podman` and `podman-compose`, about 4 GB of disk and no GPU. No tokens, no paid credits.

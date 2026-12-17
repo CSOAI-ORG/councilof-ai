@@ -14,7 +14,7 @@ ts(){ date -u +%FT%TZ; }
 say(){ echo "$(ts) | $*"; }
 
 say "STEP 0 bring stack up"
-[ "${SKIP_UP:-0}" = 1 ] || ./up.sh
+[ "${SKIP_UP:-0}" = 1 ] || bash ./up.sh
 
 say "STEP 1 wait for model server through engine /health"
 for i in $(seq 1 120); do curl -fs 127.0.0.1:8090/health >/dev/null && break; sleep 5; done
