@@ -11,25 +11,25 @@
   },
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
-   "n_probed": 10,
-   "live": 10,
+   "n_probed": 9,
+   "live": 9,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "drakulavich/diar-streaming-sortformer-coreml (200)",
-    "drakulavich/kokoro-82m-coreml (200)",
-    "mradermacher/dark-arbor-tool-guard-0.8b-GGUF (200)",
-    "Hero38/Dave-Grohl-FooFighters-2000s-RVC (200)",
-    "ArRENCEAI/9b_Cyber_Defense_Expert (200)",
-    "Xylolabs/Qwen2.5-Math-7B-Instruct-QC (200)"
+    "Xylolabs/gemma-4-26B-A4B-it-Uncensored-MLX-8bit (200)",
+    "AdhamAshraf/persist-mtp-checkpoints (200)",
+    "zelusmeetai/Nemotron-SEA-LION-v5-E4B-Q4_0-GGUF (200)",
+    "arianraje/kafka-archconv-400m-loop-30b (200)",
+    "arianraje/kafka-archconv-400m-loop-100b (200)",
+    "bjornnese/ops-coach-qwen3.5-9b-GGUF (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T13:53:08Z",
+  "as_of": "2026-12-18T18:55:04Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -114,25 +114,20 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 8,
-   "live": 8,
+   "n_probed": 1,
+   "live": 1,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rpiFwLYi6JaT19mLsYdYY8dvBbUUe5ZzJ4 (exists)",
-    "rnUdA2tkzQXrTUWeena6awYCrUZ7xifyG6 (exists)",
-    "rpiFwLYi6HaWnMZQoTcc1KgJoZYtSyBcQR (exists)",
-    "rQ9jghM6JHKd3rQZrX3o5JWLLZ991DBKCZ (exists)",
-    "rpXkk7aww5SDJiithpfJoSPSZ6sVJsrS1W (exists)",
-    "rpiFwLYi6GbikmTcNsJazHB72RfpxnuJqs (exists)"
+    "raeu9p4HvRZkJ96vUzxu4hisbcH2w35ovf (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T13:53:08Z",
+  "as_of": "2026-12-18T18:55:04Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -159,17 +154,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "24f1002713/quartz-z41s-app (200)",
-    "avnishs17/openenv-wordle-static-2dfdaa (200)",
-    "batteryphil/velvet-bio-voice (200)",
-    "Technoverx/OBE-Evaluator (200)",
-    "Ginepro123/math-coach (200)",
-    "Matty-26/M (200)"
+    "Pinali/PinaliPatel_API_Space (200)",
+    "Tongmaker/trending-stocks-dashboard (200)",
+    "Sujalhunbhai/nova-qu99-notes-api (200)",
+    "lemmoor/GANs (200)",
+    "kokokids-eg/study-buddy (200)",
+    "DDDD4xori/ori-sovereign-guardian (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T13:53:08Z",
+  "as_of": "2026-12-18T18:55:04Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
