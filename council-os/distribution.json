@@ -74,7 +74,7 @@
     },
     {
       "id": "mcp-registry-domain",
-      "format": "MCP Registry server.json (schema 2025-12-11), domain namespace, remote-only",
+      "format": "MCP Registry server.json (schema 2025-12-11), domain namespace, remote + npm stdio package",
       "remote_url": "https://councilof.ai/mcp/",
       "remote_url_why": "The door with a trailing slash. The bare https://councilof.ai/mcp is registered under io.github.CSOAI-ORG/gspc (the deprecated alias) and the registry refuses one remote URL under two names, so both published ai.councilof/gspc versions (1.4.2 on 2026-09-26, 1.4.3 on 2026-09-28) carry /mcp/; a descriptor naming the bare URL could not be published. Both forms answer the same MCP initialize (read 2026-09-28). check.mjs pins this to identity.door modulo the one slash.",
       "output": [
@@ -88,7 +88,7 @@
       "listing_channel": "registry.modelcontextprotocol.io via mcp-publisher (login http --domain councilof.ai)",
       "owner_approval_needed": true,
       "approver": "Nick — holds the Ed25519 private key matching /.well-known/mcp-registry-auth",
-      "flagged_org_impact": "None: domain auth does not touch GitHub. No npm package and no repository URL are declared, because the npm package's mcpName names the GitHub namespace and the repository is dark to anonymous readers.",
+      "flagged_org_impact": "None: domain auth does not touch GitHub. From 1.5.1 the npm stdio package is declared (its published release carries mcpName ai.councilof/gspc); no repository URL is declared, because the repository is dark to anonymous readers.",
       "flagged_org_affected": false
     },
     {
