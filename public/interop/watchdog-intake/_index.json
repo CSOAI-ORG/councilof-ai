@@ -1,8 +1,8 @@
 {
  "schema": "csoai.watchdog-signal-index/0.1",
- "as_of": "2026-12-16T19:39:42Z",
- "run_id": "20261216T193942Z",
- "run_artifact": "/interop/watchdog-intake/20261216T193942Z.json",
+ "as_of": "2026-12-18T15:57:32Z",
+ "run_id": "20261218T155732Z",
+ "run_artifact": "/interop/watchdog-intake/20261218T155732Z.json",
  "measure": "PUBLIC SOURCE REACHABILITY AND PARSEABILITY — a count of sources probed",
  "count_grammar": "n counts SOURCES PROBED, the same grammar as effect-binding's 'tool-call servers probed'. It is never pooled with bank-item n and never appears in a mean. REACHABLE means the source answered 200 with a documented shape; UNCHECKABLE means it answered but the body was not the documented shape; UNREACHABLE means it did not answer. These are DIFFERENT facts and are never summed into a single figure that would read like a score.",
  "not_a": [
@@ -92,28 +92,28 @@
    "name": "CISA Known Exploited Vulnerabilities catalog",
    "kind": "advisory-feed",
    "state": "REACHABLE",
-   "count": 1849,
+   "count": 1853,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "bcc77dad5856f437eb877005a84f8a4412339c7b265383483ed02fb35c049ea4"
+   "body_sha256": "22aede28b1f50d9777764f26cae388f66c6c788e043e532932716de414e3e46c"
   },
   {
    "source_id": "nvd-cve-api",
    "name": "NIST National Vulnerability Database CVE API 2.0",
    "kind": "advisory-feed",
    "state": "REACHABLE",
-   "count": 448545,
+   "count": 450016,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "3f10d708491a1e841d70d2a44afc98fbdc48eaa7b51eeb1c6a229ce842441f6b"
+   "body_sha256": "9814b31e49383bccfecf805457638660f6d349753bc503190580079935a237ed"
   },
   {
    "source_id": "ghsa-api",
@@ -127,7 +127,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "65cd466a8ef939a45e3cfed75f0191de07bbf122436ffb9424557676312323b0"
+   "body_sha256": "058990adf71f0b18e3d398a061e2150d12eb5d9eeffed143ce8ab75e35699aea"
   },
   {
    "source_id": "osv-query",
@@ -141,7 +141,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "f33bff6f154ed98851cef9c06be239e4725c39db326aaa1e9fe320d6fd446839"
+   "body_sha256": "64c7b42ea76b8fd1a6698473850c3f4f771d63e3abe6719426649c93f8595ceb"
   },
   {
    "source_id": "mitre-cve",
@@ -161,13 +161,13 @@
    "name": "Go vulnerability database index",
    "kind": "advisory-feed",
    "state": "REACHABLE",
-   "count": 1491,
+   "count": 1502,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "supply-chain"
    ],
-   "body_sha256": "6dbe9c5390e1180d20582100b4848e7dddedc95848e33b3476fd74be74996627"
+   "body_sha256": "f642f3ab40aa590da6a2013f0e97766ae62e7d6b7fcf54db515817e91fb4cb2b"
   },
   {
    "source_id": "depsdev",
@@ -195,20 +195,20 @@
     "serving-fidelity",
     "provenance"
    ],
-   "body_sha256": "fca3bbb4924a28d09bb79c7da932a34e8058118c95b588364f3e2ff2915cddd6"
+   "body_sha256": "3d925d8cbace0576cb21ffeb3e384d3092ba29090ba012a76454bc115c78f853"
   },
   {
    "source_id": "openrouter",
    "name": "OpenRouter model catalog API",
    "kind": "model-registry",
    "state": "REACHABLE",
-   "count": 473,
+   "count": 472,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "serving-fidelity"
    ],
-   "body_sha256": "1a8b0d85a6f094d3708a998889b833da6cacf40c2762d0a58f2012a3eb26387b"
+   "body_sha256": "3ea5357354ab1c6f5b80959c2440c369a686d528a3171528069d4e4e3685276d"
   },
   {
    "source_id": "atlas-current",
@@ -275,14 +275,14 @@
    "name": "Sigstore Rekor transparency log",
    "kind": "transparency-log",
    "state": "REACHABLE",
-   "count": 94073037,
+   "count": 120702285,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "provenance",
     "provenance-controls"
    ],
-   "body_sha256": "ba344894d250503e5ccb93461ac3f43583a805af866727950a136c981786d231"
+   "body_sha256": "7607f0be92a949ab00fa6928bae718dfdaf7833e9ba8ae74e82a8db6e0a61050"
   },
   {
    "source_id": "openssf-scorecard",
