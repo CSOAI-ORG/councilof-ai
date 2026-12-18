@@ -5,7 +5,7 @@ published, submitted or registered. Every step is an owner action.
 
 Targets: 27. Owner approval needed: 26.
 Affected by the flagged CSOAI-ORG GitHub account (blocked, re-routed to CouncilofAI-CSOAI, or losing GitHub-based provenance): 13 (`mcp-registry-github`, `claude-plugin`, `cursor-plugin`, `grok-plugin`, `antigravity-plugin`, `gemini-extension`, `pypi-langchain-csoai`, `pypi-llama-index-tools-csoai`, `pypi-crewai-csoai`, `npm-ai-sdk-gspc`, `npm-mastra-gspc`, `docker-mcp-catalog`, `dify-plugin`).
-Remote server version: 1.5.0 (from `mcp/gspc-server/server.json`; `scripts/harness-x/check.mjs` requires it to equal the live serverInfo.version).
+Remote server version: 1.5.1 (from `mcp/gspc-server/server.json`; `scripts/harness-x/check.mjs` requires it to equal the live serverInfo.version).
 Fleet: 54 tools (49 free, 5 x402-metered) at https://councilof.ai/mcp; https://councilof.ai/mcp/free serves the 49 free tools only. Doctrine sha256 `845fc1d200eb9e867fc8d682750409d6725084bac632726187759f8fefdfbe0a`.
 
 Before any step: `node scripts/harness-x/render.mjs --check && node scripts/harness-x/check.mjs`.
@@ -15,7 +15,7 @@ CONSISTENT / INCONSISTENT (quoting source and live) / UNCHECKABLE (staged daily:
 | id | format | licence | channel | approver |
 |---|---|---|---|---|
 | `mcp-registry-github` | MCP Registry server.json (schema 2025-12-11), GitHub-namespace | n/a (registry metadata); npm package csoai-gspc-mcp is Apache-2.0 | registry.modelcontextprotocol.io via mcp-publisher (login github) | Nick — GitHub login as a CSOAI-ORG member |
-| `mcp-registry-domain` | MCP Registry server.json (schema 2025-12-11), domain namespace, remote-only | n/a (registry metadata) | registry.modelcontextprotocol.io via mcp-publisher (login http --domain councilof.ai) | Nick — holds the Ed25519 private key matching /.well-known/mcp-registry-auth |
+| `mcp-registry-domain` | MCP Registry server.json (schema 2025-12-11), domain namespace, remote + npm stdio package | n/a (registry metadata) | registry.modelcontextprotocol.io via mcp-publisher (login http --domain councilof.ai) | Nick — holds the Ed25519 private key matching /.well-known/mcp-registry-auth |
 | `mcp-registry-domain-free` | MCP Registry server.json (schema 2025-12-11), domain namespace, remote-only, the free door | n/a (registry metadata) | registry.modelcontextprotocol.io via mcp-publisher (login http --domain councilof.ai) | Nick — holds the Ed25519 private key matching /.well-known/mcp-registry-auth |
 | `claude-plugin` | Claude Code plugin (.claude-plugin/plugin.json + marketplace.json + .mcp.json + one skill) | Apache-2.0 | Claude Code plugin marketplace = a public git repo (`/plugin marketplace add <owner>/<repo>`) | Nick — push from a public, unflagged GitHub account |
 | `cursor-plugin` | Cursor plugin (.cursor-plugin/plugin.json + shared .mcp.json + skill) | Apache-2.0 | Cursor marketplace submission (public git repo) | Nick — Cursor account + public repo |
@@ -56,11 +56,11 @@ CONSISTENT / INCONSISTENT (quoting source and live) / UNCHECKABLE (staged daily:
 
 - Output: `distribution/mcp-registry/ai.councilof-gspc/server.json`
 - Version source: `mcp/gspc-server/server.json#/version`
-- Flagged-org impact: None: domain auth does not touch GitHub. No npm package and no repository URL are declared, because the npm package's mcpName names the GitHub namespace and the repository is dark to anonymous readers.
+- Flagged-org impact: None: domain auth does not touch GitHub. From 1.5.1 the npm stdio package is declared (its published release carries mcpName ai.councilof/gspc); no repository URL is declared, because the repository is dark to anonymous readers.
 
 1. `mcp-publisher login http --domain councilof.ai --private-key <64-hex Ed25519 seed>` — the key whose public half is served at /.well-known/mcp-registry-auth.
 2. `mcp-publisher publish distribution/mcp-registry/ai.councilof-gspc/server.json`.
-3. CANONICAL NAME (owner ruling 2026-09-26). The live entry is remote-only; add the npm package to it only after an npm release that carries `mcpName: ai.councilof/gspc`.
+3. CANONICAL NAME (owner ruling 2026-09-26). From 1.5.1 the entry declares the npm stdio package (csoai-gspc-mcp, whose published release carries `mcpName: ai.councilof/gspc`) alongside the remote, gated on the measured npm advertisement state; publish only after the live server serves 1.5.1. The free door (mcp-registry-domain-free) stays remote-only.
 4. The remote is `https://councilof.ai/mcp/` (the door plus one slash): the bare door is registered under the io.github name and the registry refuses one remote URL under two names. Publish a version above the registry's current isLatest; registry versions are immutable.
 
 ## `mcp-registry-domain-free`
@@ -72,7 +72,7 @@ CONSISTENT / INCONSISTENT (quoting source and live) / UNCHECKABLE (staged daily:
 1. The same login as mcp-registry-domain: `mcp-publisher login http --domain councilof.ai --private-key <64-hex Ed25519 seed>`.
 2. `mcp-publisher publish distribution/mcp-registry/ai.councilof-gspc-free/server.json`.
 3. The free door's own name, at the same version as mcp-registry-domain. The remote is `https://councilof.ai/mcp/free`, which serves the 49 free tools and no payment tool. Publish a version above this name's current isLatest; registry versions are immutable.
-4. Read the exact version back: `SERVER_JSON=distribution/mcp-registry/ai.councilof-gspc-free/server.json VER=1.5.0 EXPECTED_NAME=ai.councilof/gspc-free node scripts/mcp-registry-publish.cjs --check` (exit 0 is an active match, is_latest reported separately; exit 2 is absent). A publish whose readback fails is unconfirmed (docs/operations/MCP-REGISTRY-PUBLICATION.md).
+4. Read the exact version back: `SERVER_JSON=distribution/mcp-registry/ai.councilof-gspc-free/server.json VER=1.5.1 EXPECTED_NAME=ai.councilof/gspc-free node scripts/mcp-registry-publish.cjs --check` (exit 0 is an active match, is_latest reported separately; exit 2 is absent). A publish whose readback fails is unconfirmed (docs/operations/MCP-REGISTRY-PUBLICATION.md).
 
 ## `claude-plugin`
 
