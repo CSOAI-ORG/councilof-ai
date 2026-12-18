@@ -20,7 +20,7 @@ import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fileViolations, distributionFiles } from "./doctrine-lint.mjs";
-import { CAPTURE_PATH, cardNote, npmReleaseState } from "./npm-release-state.mjs";
+import { CAPTURE_PATH, cardNote, npmReleaseState, stdioAdvertisement } from "./npm-release-state.mjs";
 import { PUBLISHED_WITH_COUNTS, namesNoNumber } from "./registry-text.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -186,9 +186,26 @@ print(len(errs)); [print(e) for e in errs[:5]]; sys.exit(1 if errs else 0)`);
     if (id === "mcp-registry-github") rec(id, "registry isLatest recorded (deprecated alias: nothing new is published under it)", latest !== null, latest ?? why);
     else rec(id, "registry isLatest == source server version", latest === WANT_VERSION, `registry ${latest ?? why} / source ${WANT_VERSION}`);
   }
-  // the domain variant must not declare an npm package whose mcpName names the other namespace
+  // From 1.5.1 the domain entry declares the npm stdio package, gated on the same measured
+  // advertisement state the renderer uses; the package's mcpName must name this namespace
+  // (asserted below), never the deprecated alias. The free door stays remote-only: the stdio
+  // package registers the paid tools and must not be bound to the free entry.
   const dom = readJson("distribution/mcp-registry/ai.councilof-gspc/server.json");
-  rec("mcp-registry-domain", "remote-only (no npm package bound to another namespace)", !dom.packages, dom.packages ? "has packages" : "remote-only");
+  const srcPkg = readJson("mcp/gspc-server/server.json").packages[0];
+  const advertised = stdioAdvertisement(npmReleaseState(readJson(CAPTURE_PATH)), {
+    preparedVersion: srcPkg.version, doorTools: EXPECT_TOOLS.length,
+  }).advertise;
+  const domPkg = (dom.packages || [])[0];
+  rec("mcp-registry-domain", "npm packages block == measured advertisement state (identifier/version/stdio)",
+    advertised
+      ? !!domPkg && dom.packages.length === 1 && domPkg.registryType === "npm" &&
+        domPkg.identifier === srcPkg.identifier && domPkg.version === srcPkg.version &&
+        domPkg.transport?.type === "stdio"
+      : !dom.packages,
+    advertised ? JSON.stringify(domPkg ?? null) : "withheld");
+  const freeDoc = readJson("distribution/mcp-registry/ai.councilof-gspc-free/server.json");
+  rec("mcp-registry-domain-free", "remote-only (no npm package bound to the free door)", !freeDoc.packages,
+    freeDoc.packages ? "has packages" : "remote-only");
   const npmName = readJson("mcp/gspc-server/package.json").mcpName;
   // Owner ruling 2026-09-26: the canonical name is the domain one; io.github.CSOAI-ORG/gspc is its deprecated alias.
   rec("mcp-registry-domain", "npm package source mcpName == the canonical registry name", npmName === dist.registry_names.canonical && dist.registry_names.canonical === dist.registry_names.domain, npmName);
