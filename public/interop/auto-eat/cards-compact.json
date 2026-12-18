@@ -19,17 +19,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "mvid/NemoChonk-Flash-422B-A24B-Preview-ds4-GGUF (200)",
-    "Dongkkka/2026_BGF_GR00T_Final (200)",
-    "showf/hebnikud-v8 (200)",
-    "Cisco1963/llmplasticity-en_never_8-rand-d0.005-c0.999-r0.2-s42 (200)",
-    "vincespeed/QFN-3.8-IQ3_S-MTP.basalt (200)",
-    "AIphysicalteam4/act_cutlery_v1_100k (200)"
+    "Julianpaez/new-bim-5d-gemma-ONNX (200)",
+    "chervovnik/task-s21-cyl-white-box (200)",
+    "karwin7664/NemoChonk-Nano-95B-A7B-Preview-FITQ-2.0bpw (200)",
+    "ersalomo23/qwen2.5-1.5b-legal-id-sft (200)",
+    "DepraAI/whisper-small (200)",
+    "DepraAI/whisper-base (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T00:34:42Z",
+  "as_of": "2026-12-18T06:34:53Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,20 +82,21 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 1,
-   "live": 1,
+   "n_probed": 6,
+   "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "uncheckable": 4,
+   "live_fraction_of_probed": 0.3333,
    "live_examples": [
-    "1:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:57011 (tokenURI resolvable)"
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11395 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11394 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-17T21:13:36Z",
+  "as_of": "2026-12-18T06:34:53Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -114,23 +115,21 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 4,
-   "live": 4,
+   "n_probed": 2,
+   "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rP4w1qxK8gGEQ9tqX4CJewvVhUiyKehvQn (exists)",
-    "rnojW9H248xH4AKQGKTAShPjAokmAnamr2 (exists)",
-    "r9GaPx3bMXsJpjNZKqUApd7QZFQeWNfjtQ (exists)",
-    "r589RnDpYkpMKycjF9Hmks9SKak6Jm53R (exists)"
+    "rEDbS51puXGVibwrkpNTchAtsjcUjmxDUB (exists)",
+    "r97KeayHuEsDwyU1yPBVtMLLoQr79QcRFe (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-17T21:13:36Z",
+  "as_of": "2026-12-18T06:34:53Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -150,24 +149,24 @@
   "method": "keyless HTTPS GET huggingface.co/api/spaces/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
    "n_probed": 10,
-   "live": 9,
+   "live": 10,
    "placeholder": 0,
-   "held": 1,
+   "held": 0,
    "dead": 0,
    "uncheckable": 0,
-   "live_fraction_of_probed": 0.9,
+   "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Project-Gifted1/pg1-preflight (200)",
-    "washhhhh/mae-que-reza (200)",
-    "Evya1999999999/pron-check (200)",
-    "faresffgg/Silex (200)",
-    "blowee/Cosmos3-Nano-Spin (200)",
-    "hihamey/pororo_classification (200)"
+    "pulchernana/meal_review (200)",
+    "yammy0111/pororo_image_classifier (200)",
+    "Kansanon/Week_03 (200)",
+    "princep/xlerobot-pingpong (200)",
+    "arabago96/RealVis_v5.0_BF16_IP (200)",
+    "lisammi272/floorplan-orientation-recorder (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T00:34:42Z",
+  "as_of": "2026-12-18T06:34:53Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",

@@ -1,8 +1,8 @@
 {
  "schema": "https://councilof.ai/schema/card-v0.json",
  "surface": "autoeat.hf.spaces",
- "subject": "auto-eat hf-space: 9 LIVE of 10 probed (read-only, ungraded)",
- "as_of": "2026-12-18T00:34:42Z",
+ "subject": "auto-eat hf-space: 10 LIVE of 10 probed (read-only, ungraded)",
+ "as_of": "2026-12-18T06:34:53Z",
  "source_urls": [
   "https://huggingface.co/api/spaces"
  ],
@@ -19,24 +19,24 @@
   "method": "keyless HTTPS GET huggingface.co/api/spaces/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
    "n_probed": 10,
-   "live": 9,
+   "live": 10,
    "placeholder": 0,
-   "held": 1,
+   "held": 0,
    "dead": 0,
    "uncheckable": 0,
-   "live_fraction_of_probed": 0.9,
+   "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Project-Gifted1/pg1-preflight (200)",
-    "washhhhh/mae-que-reza (200)",
-    "Evya1999999999/pron-check (200)",
-    "faresffgg/Silex (200)",
-    "blowee/Cosmos3-Nano-Spin (200)",
-    "hihamey/pororo_classification (200)"
+    "pulchernana/meal_review (200)",
+    "yammy0111/pororo_image_classifier (200)",
+    "Kansanon/Week_03 (200)",
+    "princep/xlerobot-pingpong (200)",
+    "arabago96/RealVis_v5.0_BF16_IP (200)",
+    "lisammi272/floorplan-orientation-recorder (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T00:34:42Z",
+  "as_of": "2026-12-18T06:34:53Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
