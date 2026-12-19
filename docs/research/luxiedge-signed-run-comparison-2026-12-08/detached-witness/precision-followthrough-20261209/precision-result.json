@@ -1,0 +1,224 @@
+{
+  "binary64_changed_values": 7,
+  "exact_ratio_recomputations": 8,
+  "exact_raw_hash_atomic_decimal_checks": 30,
+  "language_roundtrips": 30,
+  "limitations": "Historical retained records only; raw text digest and derived amounts, not independent blockchain state, reserves, collateral, or legal title. Source-reported scale, not separate token metadata verification. No source correction warranted by this replay. Controlled sentences require evidence binding. Authority NONE.",
+  "max_absolute_atomic_delta": "13678864921",
+  "max_view_bytes": 1100,
+  "missing": [
+    {
+      "read": "escrow_balance",
+      "record": "usdt:arbitrum",
+      "source_state": "UNCHECKABLE_NATIVE_ISSUANCE",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "usdc:base",
+      "source_state": "UNCHECKABLE_NATIVE_ISSUANCE",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "usdc:arbitrum",
+      "source_state": "UNCHECKABLE_NATIVE_ISSUANCE",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "usdt:polygon",
+      "source_state": "UNCHECKABLE_NATIVE_ISSUANCE",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "wbtc:ethereum",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "cbbtc:base",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "cbbtc:ethereum",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "wxrp:ethereum",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "buidl:ethereum",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "wrapped_total_supply",
+      "record": "weth:arbitrum",
+      "source_state": "UNMEASURED",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "weth:arbitrum",
+      "source_state": "UNMEASURED",
+      "value": null
+    },
+    {
+      "read": "wrapped_total_supply",
+      "record": "usdc:zksync-era",
+      "source_state": "UNMEASURED",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "usdc:zksync-era",
+      "source_state": "UNMEASURED",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "usdt0:optimism",
+      "source_state": "UNCHECKABLE_NATIVE_ISSUANCE",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "usdt0:arbitrum",
+      "source_state": "UNCHECKABLE_NATIVE_ISSUANCE",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "cbxrp:base",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "fxrp:flare",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    },
+    {
+      "read": "escrow_balance",
+      "record": "jpmd:base",
+      "source_state": "INDEXED_CUSTODIAL",
+      "value": null
+    }
+  ],
+  "missing_read_count": 18,
+  "negative_controls": {
+    "authority_escalation": {
+      "source_binding_rejected": true
+    },
+    "different_amount": {
+      "source_binding_rejected": true,
+      "syntax_valid": true
+    },
+    "inconsistent_atomic_decimal": {
+      "source_binding_rejected": true
+    },
+    "wrong_block": {
+      "source_binding_rejected": true,
+      "syntax_valid": true
+    },
+    "wrong_scale": {
+      "source_binding_rejected": true,
+      "syntax_valid": true
+    },
+    "wrong_source": {
+      "source_binding_rejected": true,
+      "syntax_valid": true
+    },
+    "wrong_state": {
+      "source_binding_rejected": true,
+      "syntax_valid": true
+    },
+    "wrong_unit": {
+      "source_binding_rejected": true,
+      "syntax_valid": true
+    }
+  },
+  "present_read_count": 30,
+  "ratios": [
+    {
+      "exact_denominator_atomic": "48331267900248",
+      "exact_numerator_atomic": "52238762917301",
+      "record": "usdc.e:arbitrum",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.080848"
+    },
+    {
+      "exact_denominator_atomic": "19628660419181",
+      "exact_numerator_atomic": "24453340911659",
+      "record": "usdc.e:optimism",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.245797"
+    },
+    {
+      "exact_denominator_atomic": "235001427603819",
+      "exact_numerator_atomic": "235348281336113",
+      "record": "usdt:optimism",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.001475"
+    },
+    {
+      "exact_denominator_atomic": "13690496998127233151347487",
+      "exact_numerator_atomic": "20613704252278380804292072",
+      "record": "dai:optimism",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.505694"
+    },
+    {
+      "exact_denominator_atomic": "5756784766071",
+      "exact_numerator_atomic": "5955705481862",
+      "record": "usdbc:base",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.034554"
+    },
+    {
+      "exact_denominator_atomic": "1812376177072433899115982",
+      "exact_numerator_atomic": "1816774469072487524936956",
+      "record": "dai:base",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.002426"
+    },
+    {
+      "exact_denominator_atomic": "1029131977397452",
+      "exact_numerator_atomic": "1038522805496408",
+      "record": "usdc.e:polygon",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.009124"
+    },
+    {
+      "exact_denominator_atomic": "489527327841704566419683078",
+      "exact_numerator_atomic": "493279537286611913845959193",
+      "record": "dai:polygon",
+      "scale_rule": "source uses wrapped-token decimals for both; canonical-token decimals not separately proved by this replay",
+      "source_six_place_truncated": "1.007664"
+    }
+  ],
+  "record_count": 24,
+  "schema": "csoai.research.precise-language-observation/0.1",
+  "source_as_of": "2026-09-14T10:51:51.468Z",
+  "source_revision": "fbb6ef1615679c9afbc7964c130e8f7c6509c86b",
+  "source_sha256": "39283889353388c211c347250c41c664b3bb72e54fb366be231a3df59949fe4f",
+  "source_states": {
+    "ESCROW_PARITY_READ": 8,
+    "INDEXED_CUSTODIAL": 8,
+    "UNCHECKABLE_NATIVE_ISSUANCE": 6,
+    "UNMEASURED": 2
+  },
+  "statements_sha256": "87aa3d1fa9215b8c76966f0270fa82f4ef0fc99629fd3dbb5c4b1dec6b114eb6",
+  "unsafe_range_values": 7
+}
