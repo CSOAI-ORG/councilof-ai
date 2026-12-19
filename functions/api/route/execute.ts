@@ -33,6 +33,7 @@ export const onRequestGet: PagesFunction = async () =>
     what:
       "GSPC Route execution: the route decision (the caller's policy over published measurements, with the GSPC floor) " +
       "and then one call to the chosen MCP tool, with a receipt signed under " + ROUTE_KID + ".",
+    effect_authority: "This deployment has no conditional executor. First-party actions and paid calls return AUTHORITY_HELD after the usual prerequisites. Confirmation alone cannot release them.",
     phases: {
       "1_read_only": "The edge calls a tool itself only when it is verified read-only: a first-party tool annotated readOnlyHint, or a third-party tool the signed effect-binding probe listed read-only. A tool whose probe observed DIVERGENT (extra argument silently accepted) is refused unless policy.allow_divergent_effect_binding is true.",
       "2_credentials": "Caller credentials are client-side only. A request carrying anything shaped like a credential is refused (CREDENTIALS_REFUSED) and the value is not echoed, logged or stored. A target that needs one comes back as a CLIENT_SIDE plan.",
