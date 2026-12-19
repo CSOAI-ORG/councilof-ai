@@ -114,25 +114,21 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 7,
-   "live": 7,
+   "n_probed": 2,
+   "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "r4gPvNxvfdU2QU7ek9N8B99vraqMLbB26Y (exists)",
-    "rUVtBvwGJkSPEFsRhJ2ckkgGuXF6MXDiZr (exists)",
-    "rrrrreo4sBTnn8KfkFUiFnhxjChzyV5N (exists)",
-    "rBcn63CMxThRZ6whkEsNzt24ThiyuJrLxH (exists)",
-    "r3mcQbvdRa69NZms8Smq2KbiSiYQGeL8MV (exists)",
-    "rN2tGkLGkcGrn9qmtoFtEeUBqBbVZeQk6p (exists)"
+    "rwjp9ZWo9xe2PnnqRrQhKMnzXx834B621c (exists)",
+    "r3WDWRHAHWSoSE9Ft6cEeLqty7xjHzuy6A (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-18T22:47:30Z",
+  "as_of": "2026-12-19T02:09:47Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
