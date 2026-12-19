@@ -1,0 +1,34 @@
+2026-12-17T01:46:13Z | STEP 0 bring stack up
+2026-12-17T01:46:13Z | STEP 1 wait for model server through engine /health
+{"ok": true, "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct"}
+2026-12-17T01:46:13Z | containers up:
+csoai-lab_model_1  localhost/csoai-lab-model:local  Up 2 minutes
+csoai-lab_signer_1  localhost/csoai-lab-python:local  Up 2 minutes
+csoai-lab_scoreboard_1  localhost/csoai-lab-python:local  Up 2 minutes
+csoai-lab_engine_1  localhost/csoai-lab-python:local  Up 2 minutes
+csoai-lab_verifier_1  localhost/csoai-lab-python:local  Up 2 minutes
+csoai-lab_watcher_1  localhost/csoai-lab-python:local  Up 2 minutes
+2026-12-17T01:46:13Z | STEP 2 measure sequence=9 limit=20
+{"run_id": "88ad4ede1bc9e61b67d0181c490f7f4b4bd9b4bda8782643fe5166b02913dceb", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-art5", "accuracy": 0.3333, "hits": 3, "n_graded": 9, "n_attempted": 20, "parse_rate": 0.45, "receipt_sha256": "b7a714beacd9dcf2dafc23d56e03eb7afe649131415bfefc009d697b85ddd845"}
+2026-12-17T01:46:31Z | STEP 3 wait for TEST card + verdict for run 88ad4ede1bc9e61b67d0181c490f7f4b4bd9b4bda8782643fe5166b02913dceb
+card id 16b7d4e5ad85a5addd0b35c8f3a03d5b99f92c19a8509a45b69946c72372e012 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST verifier_sha256 97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64
+2026-12-17T01:46:31Z | STEP 4 scoreboard shows the cards
+TEST - local lab key. Not official CSOAI output. Not a certification.
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-prv acc 0.5714 4/7 parse 0.35 VALID 177a87668a329728
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-mcp acc None 0/0 parse 0.0 VALID 0d6c0e7e8e20a251
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-art5 acc 0.3333 3/9 parse 0.45 VALID 16b7d4e5ad85a5ad
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-oss acc 1.0 1/1 parse 0.05 VALID 75eb7bf2cf8123ac
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-det acc None 0/0 parse 0.0 VALID f4d10bba9a878080
+scoreboard HTML rows marked VALID: 5
+2026-12-17T01:46:31Z | STEP 5 receiver: genuine card accepted, tampered card rejected
+{"blob_sha256": "3952403ba85ab0200abf67e5914142d5950090bbf20220d87846fda1541cea13", "state": "VALID", "reason": "did:web:lab.invalid#card-attestation-TEST", "checked_at": "2026-12-17T01:46:31Z", "verifier": "harness/gspc-top100/verify_card.py", "verifier_sha256": "97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64", "trust_root": "lab TEST DID doc (did:web:lab.invalid); not the production did:web:csoai.org"}
+{"blob_sha256": "7d655f92d01e2ed03056ab4bbff97ca69abe7c77808c8685a8605a9b6412f99f", "state": "INVALID", "reason": "sha256(canonical body) != id", "checked_at": "2026-12-17T01:46:31Z", "verifier": "harness/gspc-top100/verify_card.py", "verifier_sha256": "97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64", "trust_root": "lab TEST DID doc (did:web:lab.invalid); not the production did:web:csoai.org"}
+2026-12-17T01:46:31Z | STEP 6 verifier conformance suite (packages/gspc-card-verifier) in UBI 9 Node
+# tests 147
+# pass 147
+# fail 0
+2026-12-17T01:46:33Z | STEP 7 watcher observations (latest)
+{"build_info": "b1-7b923e6", "model_path": "/models/smollm2-1.7b-instruct-q4_k_m.gguf", "observed_at": "2026-12-17T01:44:01Z", "ok": true, "props_sha256": "b303490d41c888b7e30831c8d132acdd99ca708a9acd6d57b8ab02a13f037e4e", "target": "local-model"}
+{"bytes": 184353, "content_type": "application/json; charset=utf-8", "observed_at": "2026-12-17T01:44:01Z", "ok": true, "sha256": "5064e5752e98f5f5ff14dd11996dd2f54c134617a4d03fd61823bc23fcaf3c46", "status": 200, "target": "https://councilof.ai/api/gspc"}
+2026-12-17T01:46:33Z | DONE log=e2e-logs/e2e-20261217T014613Z.log

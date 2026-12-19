@@ -1,0 +1,32 @@
+# One-shot Job: runs the repo's gspc-card-verifier suite (147 tests) on UBI 9 Node 20 inside the cluster.
+# No storage claim (the suite reads only files baked into the image), no Route.
+# Local:     podman kube play --replace kube/conformance-job.yaml
+# OpenShift: sed 's#localhost/csoai-lab-conformance:local#image-registry.openshift-image-registry.svc:5000/<ns>/csoai-lab-conformance:latest#' \
+#              kube/conformance-job.yaml | oc apply -n <ns> -f -
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: csoai-lab-conformance
+  labels: { app: csoai-lab-job }
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: { app: csoai-lab-job }
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: conformance
+        image: localhost/csoai-lab-conformance:local
+        command: ["sh", "-c"]
+        args:
+        - |
+          echo "$(date -u +%FT%TZ) | gspc-card-verifier suite, source $(cat /opt/app-root/src/SOURCE_REVISION 2>/dev/null || echo local-checkout)"
+          npm test > /tmp/t.log 2>&1; rc=$?
+          grep -E '^# (tests|suites|pass|fail|cancelled|skipped)' /tmp/t.log
+          grep -E '^not ok' /tmp/t.log | head -20
+          echo "$(date -u +%FT%TZ) | exit $rc"
+          exit $rc
+        resources:
+          requests: { cpu: 100m, memory: 128Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "1", memory: 512Mi, ephemeral-storage: 500Mi }
