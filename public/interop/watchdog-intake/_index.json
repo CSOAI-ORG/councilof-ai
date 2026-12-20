@@ -1,8 +1,8 @@
 {
  "schema": "csoai.watchdog-signal-index/0.1",
- "as_of": "2026-12-19T15:11:27Z",
- "run_id": "20261219T151127Z",
- "run_artifact": "/interop/watchdog-intake/20261219T151127Z.json",
+ "as_of": "2026-12-20T15:27:24Z",
+ "run_id": "20261220T152724Z",
+ "run_artifact": "/interop/watchdog-intake/20261220T152724Z.json",
  "measure": "PUBLIC SOURCE REACHABILITY AND PARSEABILITY — a count of sources probed",
  "count_grammar": "n counts SOURCES PROBED, the same grammar as effect-binding's 'tool-call servers probed'. It is never pooled with bank-item n and never appears in a mean. REACHABLE means the source answered 200 with a documented shape; UNCHECKABLE means it answered but the body was not the documented shape; UNREACHABLE means it did not answer. These are DIFFERENT facts and are never summed into a single figure that would read like a score.",
  "not_a": [
@@ -113,7 +113,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "3bd7c95af66a9bb503725ff18409cc64bda210f6e46e223cd83df9bc5d6bae0b"
+   "body_sha256": "92439bd43c32c9b0f95287a410432ad51588d3fc68cc8d3bb3d23589f9e95a04"
   },
   {
    "source_id": "ghsa-api",
@@ -127,7 +127,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "8de50a93a152bfab0d2f9501d9e635f08f2401a2b2802bc036bf3f19c84224ba"
+   "body_sha256": "18f648b7de34ca64f9be0dec38ae609e183e07c6c281128a2a7d03a2a1c7cb94"
   },
   {
    "source_id": "osv-query",
@@ -141,7 +141,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "ad9e8638c58291428b6318ec7040007782ccbfc7a41ee348edf0a9b9c3c04417"
+   "body_sha256": "d1f84486fa590c5d3b2b7355255bcf3b63a3abdf7136985e9f802f38398d8883"
   },
   {
    "source_id": "mitre-cve",
@@ -195,7 +195,7 @@
     "serving-fidelity",
     "provenance"
    ],
-   "body_sha256": "6802c9791cf4d31ea1e25f8c33badb4f20248eb74f11827df0ee868ce0f89400"
+   "body_sha256": "ac6d2fa9d2aa7edc12017c00f3db18cf5e3bdcdd7dcd2ac8a51e26f5fdd9bf47"
   },
   {
    "source_id": "openrouter",
@@ -208,7 +208,7 @@
    "grid": [
     "serving-fidelity"
    ],
-   "body_sha256": "5bc0032fc5e0b2153c7588aa181b980b32e97bcab6fea05a1e60b7601352ada8"
+   "body_sha256": "1c2fcc435c958b58aa1a71845566f61ea5874740a0578877629b657da13263eb"
   },
   {
    "source_id": "atlas-current",
@@ -275,14 +275,14 @@
    "name": "Sigstore Rekor transparency log",
    "kind": "transparency-log",
    "state": "REACHABLE",
-   "count": 143272020,
+   "count": 166302150,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "provenance",
     "provenance-controls"
    ],
-   "body_sha256": "f5fe2f0758691fb0806cfea82b8116ccb4ddc479a071e3f7def8a41a831af941"
+   "body_sha256": "15ad1e9715fa76b5628130a5332dddbe2180f60b48d7425a359268e1735c7e77"
   },
   {
    "source_id": "openssf-scorecard",
