@@ -91,3 +91,50 @@ A published registry version cannot be edited, and its version string cannot be 
 - The texts are in `scripts/harness-x/registry-text.mjs`. While `mcp/gspc-server/server.json` says 1.5.0, the renderer writes exactly the 1.5.0 entries the registry holds. Once the version moves, it writes texts that name kinds of tool, with no number and no tool list. The entries then point at tools/list instead. `functions/mcp/registry-count-free.test.ts` holds this.
 - The next publish needs a new version. Move `mcp/gspc-server/server.json` and `MCP_HTTP_SERVER_VERSION` in `functions/mcp/[[path]].ts` together, then re-render. A publish of 1.5.0 is refused by the registry.
 - Publish both names in the same hour as the deploy that serves the new version, and read them back. Then deprecate 1.5.0 on both, with a message that points to tools/list.
+
+## Publishing the prepared 1.5.1 metadata
+
+PR #5576 prepared the generated `ai.councilof/gspc` and `ai.councilof/gspc-free` manifests. Version 1.5.1 uses count-free text; the canonical gspc entry also declares npm `csoai-gspc-mcp` 0.2.9 over stdio. The free entry remains remote-only. The manifests are generated and must not be edited by hand.
+
+Use the existing HTTP domain-ownership identity for `councilof.ai`. Renew authentication through the official publisher's documented login flow on the authorized publishing host. A cached expired token does not grant publication authority; do not substitute a different namespace or rotate the identity merely to complete this release. The GitHub OIDC workflow above remains scoped to its GitHub namespace.
+
+Before publishing, confirm both live doors answer `initialize` with version 1.5.1 and validate both manifests:
+
+```sh
+mcp-publisher-official validate distribution/mcp-registry/ai.councilof-gspc/server.json
+mcp-publisher-official validate distribution/mcp-registry/ai.councilof-gspc-free/server.json
+```
+
+Check each exact version with the existing read-only helper:
+
+```sh
+SERVER_JSON=distribution/mcp-registry/ai.councilof-gspc/server.json \
+VER=1.5.1 EXPECTED_NAME=ai.councilof/gspc \
+node scripts/mcp-registry-publish.cjs --check
+
+SERVER_JSON=distribution/mcp-registry/ai.councilof-gspc-free/server.json \
+VER=1.5.1 EXPECTED_NAME=ai.councilof/gspc-free \
+node scripts/mcp-registry-publish.cjs --check
+```
+
+For each command, exit 0 means matching active metadata; confirm `is_latest: true`. Exit 2 is the only absence result and permits the authorized publisher to publish that missing version. Exit 1 requires investigation; do not overwrite history or retry a possibly accepted publication blindly.
+
+After the existing domain identity is authenticated, publish only the missing names:
+
+```sh
+mcp-publisher-official publish distribution/mcp-registry/ai.councilof-gspc/server.json
+mcp-publisher-official publish distribution/mcp-registry/ai.councilof-gspc-free/server.json
+```
+
+Repeat the exact-version checks independently after each publication. Only after both 1.5.1 records match, are active and are latest should the previous version be deprecated:
+
+```sh
+mcp-publisher-official status --status deprecated \
+  --message 'Superseded by 1.5.1. Call tools/list on the remote for the current tool set.' \
+  ai.councilof/gspc 1.5.0
+mcp-publisher-official status --status deprecated \
+  --message 'Superseded by 1.5.1. Call tools/list on the remote for the current tool set.' \
+  ai.councilof/gspc-free 1.5.0
+```
+
+Read the lifecycle states back as well. Then update `client/src/lib/permissionlessRevenue.ts` to the registry version actually observed and run the existing distribution and live-parity gates. A source merge, deployment, successful validation, login or attempted POST alone does not close the registry release. Keep catalog discovery checks separate using [x402 catalog discovery and readback](X402-CATALOG-DISCOVERY.md).

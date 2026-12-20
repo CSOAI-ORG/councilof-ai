@@ -1,0 +1,431 @@
+{
+  "bazaarExtension": {
+    "info": {
+      "input": {
+        "method": "GET",
+        "type": "http"
+      },
+      "output": {
+        "example": {
+          "board": "https://councilof.ai/api/gspc",
+          "price_usdc": 0,
+          "root": "https://councilof.ai/root.json",
+          "schema": "csoai.free-door/0.1",
+          "verify": "https://councilof.ai/gspc-verify"
+        },
+        "type": "json"
+      }
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "enum": [
+                "GET"
+              ],
+              "type": "string"
+            },
+            "queryParams": {
+              "additionalProperties": false,
+              "description": "This door takes no query parameters. An unpaid GET answers the zero-amount 402.",
+              "properties": {},
+              "type": "object"
+            },
+            "type": {
+              "const": "http",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "method"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "properties": {
+            "example": {
+              "properties": {
+                "board": {
+                  "type": "string"
+                },
+                "catalog": {
+                  "type": "string"
+                },
+                "paid": {
+                  "type": "object"
+                },
+                "price_usdc": {
+                  "const": 0,
+                  "type": "number"
+                },
+                "root": {
+                  "type": "string"
+                },
+                "schema": {
+                  "const": "csoai.free-door/0.1",
+                  "type": "string"
+                },
+                "totals": {
+                  "description": "/api/gspc totals read live at request time; null when that read failed"
+                },
+                "totals_note": {
+                  "type": "string"
+                },
+                "verify": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "schema",
+                "price_usdc",
+                "board",
+                "root",
+                "verify"
+              ],
+              "type": "object"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    }
+  },
+  "index": null,
+  "paymentRequirements": {
+    "x402Version": 2,
+    "error": "Payment required",
+    "resource": {
+      "url": "https://councilof.ai/api/free-door",
+      "description": "Live board totals and the signed public root, free: the axis totals and Merkle root, served through a real x402 settle. It reads nothing new: the totals are the board's own and the root is the published one. States: each axis MEASURED or UNMEASURED exactly as the board states it. Verification is free forever; the same bytes answer 200 at /api/gspc and /root.json.",
+      "mimeType": "application/json",
+      "serviceName": "CSOAI Free Door",
+      "iconUrl": "https://councilof.ai/apple-touch-icon.png"
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "amount": "0",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+        "maxTimeoutSeconds": 300,
+        "extra": {
+          "name": "USD Coin",
+          "version": "2",
+          "decimals": 6,
+          "symbol": "USDC"
+        }
+      }
+    ],
+    "extensions": {
+      "bazaar": {
+        "info": {
+          "input": {
+            "type": "http",
+            "method": "GET"
+          },
+          "output": {
+            "type": "json",
+            "example": {
+              "schema": "csoai.free-door/0.1",
+              "price_usdc": 0,
+              "board": "https://councilof.ai/api/gspc",
+              "root": "https://councilof.ai/root.json",
+              "verify": "https://councilof.ai/gspc-verify"
+            }
+          }
+        },
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "http"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "GET"
+                  ]
+                },
+                "queryParams": {
+                  "type": "object",
+                  "description": "This door takes no query parameters. An unpaid GET answers the zero-amount 402.",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "type",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "output": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "example": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "string",
+                      "const": "csoai.free-door/0.1"
+                    },
+                    "price_usdc": {
+                      "type": "number",
+                      "const": 0
+                    },
+                    "board": {
+                      "type": "string"
+                    },
+                    "root": {
+                      "type": "string"
+                    },
+                    "verify": {
+                      "type": "string"
+                    },
+                    "catalog": {
+                      "type": "string"
+                    },
+                    "totals": {
+                      "description": "/api/gspc totals read live at request time; null when that read failed"
+                    },
+                    "totals_note": {
+                      "type": "string"
+                    },
+                    "paid": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "price_usdc",
+                    "board",
+                    "root",
+                    "verify"
+                  ]
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "offer-receipt": {
+        "info": {
+          "offers": [
+            {
+              "format": "jws",
+              "acceptIndex": 0,
+              "signature": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6Y3NvYWkub3JnI2JvYXJkLWF0dGVzdGF0aW9uLTEifQ.eyJhbW91bnQiOiIwIiwiYXNzZXQiOiIweDgzMzU4OWZDRDZlRGI2RTA4ZjRjN0MzMkQ0ZjcxYjU0YmRBMDI5MTMiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJwYXlUbyI6IjB4MjEyNjg2NDA0QTdEMUUxZkQ4OEYzNWVENjIwMGMzYUY3QTc4YWUzMSIsInJlc291cmNlVXJsIjoiaHR0cHM6Ly9jb3VuY2lsb2YuYWkvYXBpL2ZyZWUtZG9vciIsInNjaGVtZSI6ImV4YWN0IiwidmFsaWRVbnRpbCI6MTc5NzgwODk0MywidmVyc2lvbiI6MX0.08rr6lIoPKrCyOiEln9v4fY0nkik-2MDoATuDBefaOrywIw9y0i7rhvrkMylO0HOjC1j3EvxBXUKa_sbcifzDQ"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "preflight": [
+    {
+      "check": "url_valid",
+      "detail": "URL is well-formed",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "https",
+      "check": "url_https",
+      "detail": "Resource URL uses HTTPS",
+      "expected": "https",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "endpoint_reachable",
+      "detail": "Endpoint responded with status 402",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "402",
+      "check": "returns_402",
+      "detail": "Endpoint correctly returns HTTP 402 Payment Required",
+      "expected": "402",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "valid_json",
+      "detail": "Response body parsed as JSON",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "2",
+      "check": "x402_version",
+      "detail": "x402 version is 2",
+      "expected": "2",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "PAYMENT-REQUIRED header",
+      "check": "payment_required_header",
+      "detail": "PaymentRequired delivered via the PAYMENT-REQUIRED response header",
+      "expected": "PaymentRequired delivered via PAYMENT-REQUIRED response header",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "has_accepts",
+      "detail": "Found 1 payment method(s) in accepts array",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "exact",
+      "check": "accepts[0].scheme",
+      "detail": "Scheme is exact",
+      "expected": "exact or upto",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "eip155:8453",
+      "check": "accepts[0].network",
+      "detail": "Network eip155:8453 is supported",
+      "expected": "a facilitator-supported network (Base, Solana, Polygon, Arbitrum, World, Monad)",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "check": "accepts[0].asset",
+      "detail": "Asset is USDC",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "0",
+      "check": "accepts[0].amount",
+      "detail": "Amount 0 is below $0.001 minimum (1000 atomic units)",
+      "expected": ">= 1000",
+      "passed": false,
+      "severity": "required"
+    },
+    {
+      "actual": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+      "check": "accepts[0].payTo",
+      "detail": "payTo address present",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "accepts[0].maxTimeoutSeconds",
+      "detail": "maxTimeoutSeconds is set",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "has_resource",
+      "detail": "Resource URL: https://councilof.ai/api/free-door",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "has_bazaar_extension",
+      "detail": "Bazaar extension found",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "bazaar.info",
+      "detail": "Bazaar info block present",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "bazaar.info.input",
+      "detail": "Input metadata present in bazaar info",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "http",
+      "check": "bazaar.info.input.type",
+      "detail": "Input type is \"http\"",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "GET",
+      "check": "bazaar.info.input.method",
+      "detail": "HTTP method is \"GET\"",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "GET",
+      "check": "bazaar.info.input.method.matches_request",
+      "detail": "Declared method GET matches the probed method",
+      "expected": "GET",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "bazaar.info.output",
+      "detail": "Output metadata present in bazaar info",
+      "passed": true,
+      "severity": "advisory"
+    },
+    {
+      "check": "bazaar.info.output.example",
+      "detail": "Output example provided",
+      "passed": true,
+      "severity": "advisory"
+    },
+    {
+      "check": "bazaar.schema",
+      "detail": "Bazaar schema present",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "parse",
+      "detail": "Bazaar discovery extension parsed successfully",
+      "passed": true,
+      "severity": "required"
+    }
+  ],
+  "simulation": {
+    "outcome": "accepted"
+  },
+  "statusCode": 402,
+  "valid": false,
+  "x402Version": 2
+}

@@ -29,6 +29,7 @@
 import { headFromGet } from "./_head";
 import { x402Accepts, buildPaymentRequiredV2, paymentRequiredResponseSigned, verifyX402Payment, type X402Env } from "./_x402";
 import { FREE_DOOR_DESCRIPTION } from "./_x402_descriptions";
+import { ZERO_AMOUNT_DISCOVERY_NOTE } from "./_x402_discovery";
 
 type Env = X402Env;
 
@@ -174,12 +175,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       board: `${url.origin}/api/gspc`,
       root: `${url.origin}/root.json`,
       verify: `${url.origin}/gspc-verify`,
-      // WHY A CATALOGUE LINK BELONGS HERE. This is the only CSOAI resource the x402 Bazaar
-      // indexes — the paid doors are absent, because the Bazaar catalogues a resource off a
-      // CONFIRMED SETTLE and its /discovery/resources is GET-only (checked against the
-      // facilitator's own openapi.json, 2026-09-05: no registration endpoint exists). So an
-      // agent that finds us can find only this door, and until now the paid tiers were named
-      // in prose in the description and nowhere a machine could read.
+      // A discovery client needs the catalogue pointer regardless of how it found this door.
+      // The 2026-09-05 PayAI observation motivated the pointer; it is not a current claim that
+      // this is our only listed resource or that every catalog accepts a zero-amount route.
       //
       // A URL, never a price. Public $ prices are forbidden on every surface and enforced by
       // brand-gate; the catalogue states its own terms, and the protocol carries amounts in
@@ -237,22 +235,17 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // exactly what settling buys. On 2026-09-06 five of nine doors carried neither, and this one
   // carried no csoai block at all — so a buyer reading the challenge could not tell what it was
   // for. This door is the free one: its deliverable says so plainly rather than implying a purchase.
-  // WHY 402 AND NOT 200 FOR A FREE RESOURCE (asked by a developer-persona test, 2026-09-26).
-  // A free resource would normally answer 200. This one answers a zero-amount 402 because the x402
-  // Bazaar catalogues a resource only off a confirmed settle, and a 200 route has nothing to settle
-  // (the /api/gspc seed indexed nothing — see the header of this file). So the 402 is the discovery
-  // mechanism, not a gate: the SAME content is served with 200 and no handshake at
-  // `free_equivalents`. `free_preview` used to point back at this door, i.e. at another 402 —
-  // a pointer to "the free version" that was itself a challenge. It now names a 200 route.
+  // This existing zero-amount contract remains available to compatible clients and catalogs.
+  // It does not establish eligibility in another index: CDP's 2026-12-20 validator rejects
+  // amount 0 while the PayAI reader separately observes this route. Free equivalents need
+  // neither a wallet nor a handshake. Keep the response and manifest explanation together.
   const csoaiBase = {
     free_preview: `${url.origin}/api/gspc`,
     free_equivalents: [`${url.origin}/api/gspc`, `${url.origin}/root.json`],
-    why_402:
-      "A zero-amount 402 so the x402 Bazaar can index this rail (it catalogues only resources that " +
-      "settle). Nothing is charged. The same content answers 200 with no handshake at free_equivalents.",
+    why_402: ZERO_AMOUNT_DISCOVERY_NOTE,
     deliverable:
-      "the Bazaar door itself: this resource is free and settles for zero. It exists so an index " +
-      "can discover the rail; it sells nothing and a settlement here buys nothing.",
+      "Free board totals, public-root links and the catalogue pointer. The advertised amount is zero; " +
+      "this route sells nothing. Index membership must be checked with the named catalog.",
   };
   const withCatalog = { ...body, catalog: `${url.origin}/api/x402` };
   const answer = presented
