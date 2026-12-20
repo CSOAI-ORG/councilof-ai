@@ -1,0 +1,66 @@
+# Council Reader for macOS
+
+A native SwiftUI reader for the existing Council of AI public board and evidence index.
+It uses the official MCP Swift SDK, pinned to **1.0.0**. It creates no backend, measurements,
+scores, subscriptions or payment flow.
+
+## Run
+
+Requires macOS 15 or later. Building requires Swift 6.2.3 or later (Xcode/Command Line Tools
+26.2 or later), as required by the official MCP SDK. These tools must already be installed
+and their license accepted by their owner.
+
+From this directory:
+
+    swift test -c release --jobs 2
+    swift run -c release CouncilReaderCheck --live
+    python3 scripts/build_app.py
+    open build/CouncilReader.app
+
+The build script produces a locally ad-hoc signed app. It is not an App Store release,
+Developer ID signed distribution or notarized download. It does not change Gatekeeper.
+A compatible built arm64 app can run on another Apple Silicon Mac without that machine
+having the build toolchain. iOS, iPadOS, watchOS and tvOS interfaces are not implemented.
+
+## What it does
+
+- Reads only `board_totals` and `measurement_index` at `https://councilof.ai/mcp/free`.
+- Checks displayed board counts against the returned axis inventory.
+- Separates all-axis coverage from the model-comparison subset and its SEPARATED, TIE
+  and UNTESTED states. Unknown states fail visibly; they are not zero or ties.
+- Retains each axis's evidence date, date precision and any “no later than” date bound.
+  Fetching a record again does not renew its measurement.
+- Lists published capsule batches and shows source-reported signature/timestamp states.
+- Reads a selected original JSON record from Council's published capsule directory.
+- Shows a failed refresh explicitly while labeling a previous successful read, if present.
+
+The reader does not independently verify a signature, issue certification, assign a safety
+rating, infer global completeness, alter records or call paid tools. Index populations may
+overlap. No maximum measurement-age policy is invented.
+
+## Network and privacy
+
+Two fixed free tool calls per refresh and one optional record GET per explicit selection.
+The tool allowlist is not user-supplied. There is no sampling, elicitation or model inference.
+HTTP bodies are capped at 2 MiB and connections have finite timeouts. No account or key
+is required; the app does not read local documents, upload files, install a background
+agent, persist records or send telemetry. Ordinary server-side HTTP request logs remain
+under the endpoint operator's control.
+
+## Verification
+
+`CouncilReaderCoreTests` uses small **synthetic reader-contract fixtures**, not experimental
+measurements. Tests exercise count mismatch, missing dates, unavailable data, distinct
+comparison states, tool errors, pending timestamp states and constrained evidence URLs.
+`CouncilReaderCheck --live` uses the same service and parser as the app and emits a scoped
+JSON readback. Its source-reported verification fields are not independent verification.
+
+See `VERIFICATION.md` for the dated device readbacks. Never treat a local build, matching
+parsers or transport success as evidence of a model-quality improvement.
+
+## Sources
+
+- [Official MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk/tree/1.0.0)
+- [Swift SDK 1.0 / Tier 1 announcement](https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1/)
+- [Council board](https://councilof.ai/api/gspc)
+- [Published capsule index](https://councilof.ai/measurement-capsules/latest.json)
