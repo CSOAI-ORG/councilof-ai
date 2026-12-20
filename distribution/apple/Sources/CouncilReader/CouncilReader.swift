@@ -23,13 +23,14 @@ final class ReaderModel: ObservableObject {
             snapshot = try await service.load()
             selectedBatch = snapshot?.index.batches.first?.slug
             record = nil
+            recordError = nil
         } catch {
             self.error = error.localizedDescription
         }
     }
 
     func readRecord(_ batch: EvidenceBatch) async {
-        guard !readingRecord else { return }
+        guard !readingRecord, !isLoading else { return }
         readingRecord = true
         let requestedRevision = revision
         record = nil
@@ -207,7 +208,7 @@ struct EvidenceView: View {
                             }
                             Divider()
                             HStack {
-                                Button("Read original record") { Task { await model.readRecord(batch) } }.disabled(model.readingRecord)
+                                Button("Read original record") { Task { await model.readRecord(batch) } }.disabled(model.readingRecord || model.isLoading)
                                 if model.readingRecord { ProgressView().controlSize(.small) }
                                 Link("Open source", destination: batch.recordURL)
                             }

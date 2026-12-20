@@ -28,7 +28,11 @@ public actor CouncilService {
         let url = try ReaderJSON.evidenceURL(batch.recordURL.absoluteString)
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("CouncilReader/0.1 (+https://councilof.ai)", forHTTPHeaderField: "User-Agent")
-        let session = URLSession(configuration: .ephemeral, delegate: EvidenceRedirects(), delegateQueue: nil)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 20
+        configuration.timeoutIntervalForResource = 30
+        configuration.httpCookieStorage = nil
+        let session = URLSession(configuration: configuration, delegate: EvidenceRedirects(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200,

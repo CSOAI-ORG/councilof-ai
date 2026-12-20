@@ -13,12 +13,15 @@ and their license accepted by their owner.
 From this directory:
 
     swift test -c release --jobs 2
-    swift run -c release CouncilReaderCheck --live
+    swift run -c release --jobs 2 CouncilReaderCheck --live
     python3 scripts/build_app.py
     open build/CouncilReader.app
 
 The build script produces a locally ad-hoc signed app. It is not an App Store release,
 Developer ID signed distribution or notarized download. It does not change Gatekeeper.
+Dependency licenses and the resolved dependency inventory are included in the app under
+`Contents/Resources/ThirdPartyLicenses`.
+
 A compatible built arm64 app can run on another Apple Silicon Mac without that machine
 having the build toolchain. iOS, iPadOS, watchOS and tvOS interfaces are not implemented.
 
