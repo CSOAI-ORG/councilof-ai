@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "OpenAI — model_cards: bytes changed 2026-12-20",
+ "as_of": "2026-12-20T10:56:47Z",
+ "source_urls": [
+  "https://openai.com/safety/evaluations-hub/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "openai",
+  "surface": "model_cards",
+  "url": "https://openai.com/safety/evaluations-hub/",
+  "prev_sha256": "034c78ee2c4f17d4e7f58191b7f81e71298bd0ed83334061b46d40d84be22995",
+  "new_sha256": "8e578e8d98fe82f813b9376fe624213129c39e8580e356893e3f6869c33737de",
+  "prev_bytes_sha256": "fd4df8b4ad17a1636a862ac060c88286f94edf2652d1f9c79cbcde48eb61735f",
+  "new_bytes_sha256": "00dc1b4cc104d3e6a668a842960fb7b1d2289cbaf7ae50d4237980ed321ba044",
+  "prev_fetched_at": "2026-12-18T11:28:16Z",
+  "fetched_at": "2026-12-20T10:56:47Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 57779,
+   "new": 59696
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "486c18b8bbb0daaa366ae79e9cf4c675899b12a27d048df61f6f523ead7210b7",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:openai",
+  "surface:model_cards",
+  "hash-only"
+ ]
+}

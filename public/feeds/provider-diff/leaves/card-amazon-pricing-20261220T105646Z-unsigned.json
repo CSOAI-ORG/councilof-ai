@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Amazon (AWS Bedrock / Nova) — pricing: bytes changed 2026-12-20",
+ "as_of": "2026-12-20T10:57:42Z",
+ "source_urls": [
+  "https://aws.amazon.com/bedrock/pricing/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "amazon",
+  "surface": "pricing",
+  "url": "https://aws.amazon.com/bedrock/pricing/",
+  "prev_sha256": "05e9f33e4124009804f8077f4075c725b4420c923c0551c0467059142c9c88c8",
+  "new_sha256": "10df98111db11a06e4f9ad61885a8571368deb7a5c3d881a3d4f1e5f75c71ac9",
+  "prev_bytes_sha256": "9957313ea3520de0ce86cb222b19fddb2096a20da7b3fd865cdd513dc0a71ec7",
+  "new_bytes_sha256": "83065f9c0ead5147b6944395a7b99d05ccc38d9b44b4e916ac0ba7c9d8dc5c5b",
+  "prev_fetched_at": "2026-12-18T11:29:13Z",
+  "fetched_at": "2026-12-20T10:57:42Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 907821,
+   "new": 791143
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": "Thu, 17 Dec 2026 03:31:27 GMT",
+   "new": "Fri, 18 Dec 2026 19:12:57 GMT"
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "eed1f6863cbb8e647b4ea0889cd268507dfd84e971e614950b7d30dc449a60ff",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:amazon",
+  "surface:pricing",
+  "hash-only"
+ ]
+}
