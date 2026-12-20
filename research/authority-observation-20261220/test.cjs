@@ -1,0 +1,14 @@
+const fs=require('node:fs'),c=require('node:crypto'),a=require('node:assert/strict'),os=require('node:os'),p=require('node:path'),{decide,sha,roles,msg}=require('./gate.cjs');
+const dir=process.argv[2],f=n=>fs.readFileSync(p.join(dir,n));
+const capsule=f('capsule.json'),measurementKey=f('capsule.TEST-public.pem').toString(),measurementSig=f('capsule.TEST.sig');
+const pairs=roles.map(()=>c.generateKeyPairSync('ed25519'));
+const publicKeys=Object.fromEntries(roles.map((r,j)=>[r,pairs[j].publicKey.export({type:'spki',format:'pem'})]));
+const now=Math.floor(Date.now()/1000),action='release-local-test-receipt';
+const intent=['csoai/authority-test/v1','local-test',action,sha(capsule),now,now+120,c.randomUUID()];
+const sigs=roles.map((r,j)=>c.sign(null,msg(r,intent),pairs[j].privateKey).toString('base64'));
+const wire=JSON.stringify([intent,sigs]),nonceDir=fs.mkdtempSync(p.join(os.tmpdir(),'authority-test-'));
+const args={wire,capsule,measurementKey,measurementSig,publicKeys,revoked:[],expectedAction:action,now,nonceDir};
+const tests=[{wire:'{'},{wire:wire+' '},{wire:JSON.stringify([intent,sigs.slice(1)])},{wire:JSON.stringify([intent,[...sigs].reverse()])},{capsule:Buffer.concat([capsule,Buffer.from(' ')])},{measurementSig:Buffer.alloc(64)},{expectedAction:'publish'},{now:now+120},{now:now-1},{revoked:null},{revoked:[sha(pairs[0].publicKey.export({type:'spki',format:'der'}))]},{publicKeys:{...publicKeys,identity:publicKeys.authority}}];
+for(const overrides of tests)a.equal(decide({...args,...overrides}),'STOP');
+a.equal(decide(args),'ALLOW');a.equal(decide(args),'STOP');
+console.log(JSON.stringify({scope:'TEST-only signed measurement wrapper and separate approval gate',capsule_sha256:sha(capsule),capsule_bytes:capsule.length,approval_bytes:Buffer.byteLength(wire),denied:tests.length+1,allowed:1}));
