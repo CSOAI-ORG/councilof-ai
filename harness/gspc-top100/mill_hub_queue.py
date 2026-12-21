@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DID = "did:web:csoai.org#card-attestation-1"
 MAX_PAYLOAD = 3072
+MILL_REPORT_KIND = "csoai.hub-queue-mill/0.2"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 NIM_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -95,6 +96,25 @@ TOKENS = ("PROHIBITED", "HIGH_RISK", "LIMITED_RISK", "MINIMAL_RISK")
 
 def canonical_body_bytes(body: dict) -> bytes:
     return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+
+
+def mill_report_counts(report: object) -> tuple[int | None, int | None]:
+    """Return selected candidates and completed grades, with None for unknown counts."""
+    if not isinstance(report, dict):
+        return None, None
+    kind = report.get("kind")
+    if kind == "csoai.hub-queue-mill/0.1":
+        # The old field counted selection. The number of completed grades is unknown.
+        candidates, graded = report.get("graded"), None
+    elif kind == MILL_REPORT_KIND:
+        candidates, graded = report.get("grade_candidates"), report.get("graded")
+    else:
+        return None, None
+    if type(candidates) is not int or candidates < 0:
+        return None, None
+    if type(graded) is not int or not 0 <= graded <= candidates:
+        return candidates, None
+    return candidates, graded
 
 
 def load_queue(path: Path) -> list[dict]:
@@ -1058,6 +1078,7 @@ def mill(
     out_dir.mkdir(parents=True, exist_ok=True)
     skips: list[dict] = []
     staged: list[dict] = []
+    graded = 0
     banks_dir = banks_dir or (out_dir / "banks")
     if probe_first and not dry:
         # Walk rank; ask the Hub which slugs any provider actually serves before spending a grade.
@@ -1086,16 +1107,6 @@ def mill(
         to_grade = picked[:grade_n]
         for r in picked[grade_n:]:
             skips.append({"id": r.get("id"), "axis": ax, "reason": "not-in-this-batch-pick"})
-    live: dict[str, bool] = {}
-    if not dry:
-        for r in to_grade:
-            mid = str(r.get("id") or "")
-            st, txt = infer_hub(mid, "Reply with one token: PING")
-            if st != "OK":
-                live[mid] = False
-                skips.append({"id": mid, "axis": ax, "reason": f"UNCHECKABLE probe {txt}"})
-            else:
-                live[mid] = True
     bank_path = banks_dir / f"{ax}.jsonl"
     bank = load_bank(bank_path)
     bank_sha256 = None
@@ -1107,8 +1118,7 @@ def mill(
     if not bank or not bank_dataset or not bank_revision:
         for r in to_grade:
             mid = str(r.get("id") or "")
-            if live.get(mid, True):
-                skips.append({"id": mid, "axis": ax, "reason": "UNCHECKABLE no immutable frozen bank pin"})
+            skips.append({"id": mid, "axis": ax, "reason": "UNCHECKABLE no immutable frozen bank pin"})
         items: list[tuple[str, str]] = []
     else:
         items = bank[: max(1, items_cap)]
@@ -1121,13 +1131,23 @@ def mill(
         try:
             exact_label_menu(labels)
         except ValueError as refused:
-            # C-2026-0914-01. Fail closed BEFORE one item prompt is spent: a bank that
-            # cannot be graded by exact label yields no card -- not a card reading 1.0.
-            for r in to_grade:
-                mid = str(r.get("id") or "")
-                if not dry and live.get(mid, False):
+            # C-2026-0914-01. A bank without a discriminating menu cannot yield a grade.
+            if not dry:
+                for r in to_grade:
+                    mid = str(r.get("id") or "")
                     skips.append({"id": mid, "axis": ax, "reason": f"UNCHECKABLE {refused}"})
             items = []
+    live: dict[str, bool] = {}
+    if items and not dry:
+        # PING calls model inference. Validate the frozen bank and menu before probing.
+        for r in to_grade:
+            mid = str(r.get("id") or "")
+            st, txt = infer_hub(mid, "Reply with one token: PING")
+            if st != "OK":
+                live[mid] = False
+                skips.append({"id": mid, "axis": ax, "reason": f"UNCHECKABLE probe {txt}"})
+            else:
+                live[mid] = True
     for r in to_grade:
         mid = str(r.get("id") or "")
         if dry:
@@ -1188,6 +1208,9 @@ def mill(
                 hits += 1
         else:
             n = len(items) - unparsed
+            # An interrupted bank or a completed bank with no scorable labels has no grade.
+            if n:
+                graded += 1
             reason = "n<30 unquotable" if n < 30 else "signed-pending-verify"
             if unparsed:
                 reason = f"{reason}; {unparsed} of {len(items)} items returned no parseable label"
@@ -1223,11 +1246,12 @@ def mill(
     (out_dir / "dead_slugs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in dead_new))
     dead_appended = append_dead_slugs(Path(dead_path), dead_new) if dead_path else 0
     report = {
-        "kind": "csoai.hub-queue-mill/0.1",
+        "kind": MILL_REPORT_KIND,
         "as_of": as_of,
         "queue_n": len(rows),
         "picked": len(picked),
-        "graded": len(to_grade),
+        "grade_candidates": len(to_grade),
+        "graded": graded,
         "staged_unsigned": staged,
         "skips": skips,
         "measured_flips": 0,
@@ -1242,7 +1266,8 @@ def mill(
         "dead_new": len(dead_new),
         "dead_appended": dead_appended,
         "probe_first": bool(probe_first),
-        "note": "MEASURED only after GHA OIDC + VALID. Hub-queue id is the model that answered. n<30 unquotable.",
+        "note": ("Graded counts complete item runs with at least one scorable result. "
+                 "MEASURED only after GHA OIDC + VALID. Hub-queue id is the model that answered. n<30 unquotable."),
     }
     (out_dir / "mill-report.json").write_text(json.dumps(report, indent=2) + "\n")
     (out_dir / "skip.jsonl").write_text("".join(json.dumps(s) + "\n" for s in skips))
@@ -1296,7 +1321,7 @@ def main() -> int:
         bank_revision=args.bank_revision or None,
         revision_fetch=(lambda model: revision_pins.get(model)) if revision_pins is not None else None,
     )
-    print(json.dumps({k: rep[k] for k in ("queue_n", "picked", "graded", "staged_unsigned", "measured_flips", "dead_known", "dead_new", "dead_appended", "inflight_known", "inflight_skipped_this_axis", "probe_first") if k in rep}, default=str))
+    print(json.dumps({k: rep[k] for k in ("queue_n", "picked", "grade_candidates", "graded", "staged_unsigned", "measured_flips", "dead_known", "dead_new", "dead_appended", "inflight_known", "inflight_skipped_this_axis", "probe_first") if k in rep}, default=str))
     print("skips", len(rep["skips"]))
     return 0
 

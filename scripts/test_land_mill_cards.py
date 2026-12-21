@@ -16,6 +16,20 @@ from land_mill_cards import (
 
 
 class RunProvenanceTest(unittest.TestCase):
+    def test_pr_body_preserves_legacy_attempt_counts_without_claiming_grades(self):
+        common = {"queue_n": 4086, "picked": 1000, "staged_unsigned": []}
+        landing = {"landed": [], "skipped": []}
+        legacy = pr_body(landing, {**common, "kind": "csoai.hub-queue-mill/0.1", "graded": 19}, "123")
+        self.assertIn("grade_candidates=19 graded=unknown staged_unsigned=0", legacy)
+        current = pr_body(landing, {**common, "kind": "csoai.hub-queue-mill/0.2",
+                                    "grade_candidates": 19, "graded": 0}, "123")
+        self.assertIn("grade_candidates=19 graded=0 staged_unsigned=0", current)
+        malformed = pr_body(landing, {**common, "kind": "csoai.hub-queue-mill/0.2",
+                                      "grade_candidates": 19, "graded": 20}, "123")
+        self.assertIn("grade_candidates=19 graded=unknown staged_unsigned=0", malformed)
+        unknown = pr_body(landing, {**common, "kind": "unsupported", "graded": 19}, "123")
+        self.assertIn("grade_candidates=unknown graded=unknown staged_unsigned=0", unknown)
+
     def test_landing_binds_run_before_content_addressing(self):
         body = {
             "kind": "gspc.measurement-card",
