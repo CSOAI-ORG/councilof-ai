@@ -25,6 +25,16 @@
 //
 // DOCTRINE: measurement artifacts, never grades. Nothing here prices, sells or promises anything.
 
+/**
+ * A zero amount is the free resource's real price, not a promise of index eligibility.
+ * CDP's 2026-12-20 validator refused amount 0 while PayAI separately retained the route.
+ * Keep this distinction identical on the challenge and the discovery manifest.
+ */
+export const ZERO_AMOUNT_DISCOVERY_NOTE =
+  "A zero-amount x402 response for catalogs that accept zero-price resources. " +
+  "Catalog eligibility and listing are separate checks; a 402 response does not establish either. " +
+  "Nothing is charged. The same content answers 200 without a handshake at free_equivalents.";
+
 export type DiscoveryExtension = {
   info: Record<string, unknown>;
   schema: Record<string, unknown>;
