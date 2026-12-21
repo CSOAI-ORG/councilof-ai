@@ -20,7 +20,7 @@ native compilation, tests and application runtime.
 | Item | Status |
 | --- | --- |
 | Release compilation | Not completed locally; CI verification pending |
-| Debug compilation | In progress; no successful build claimed |
+| Debug compilation | Bounded local attempt incomplete; no successful build claimed |
 | Native contract tests | Ten tests are declared; none have run successfully yet |
 | SDK board and index live read | Not run |
 | Original evidence record read through the native client | Not run |
@@ -30,8 +30,9 @@ native compilation, tests and application runtime.
 | macOS CI release build and artifact | Workflow prepared; no successful run claimed |
 
 The local release attempt reached the SDK's optimization phase before being stopped.
-A debug acceptance build uses the same pinned dependencies. That change of build mode
-does not establish functional success; the pending rows above require actual results.
+The subsequent debug attempt used the same pinned dependencies and was also stopped
+without reaching a usable reader. Dependency artifacts are retained. Neither attempt
+establishes functional success; the pending rows above require actual results.
 
 The ten contract tests use small synthetic fixtures. They cover count inconsistency,
 missing evidence dates, unavailable data, distinct comparison states, tool error
