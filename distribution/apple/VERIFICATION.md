@@ -50,4 +50,4 @@ UTF-8 evidence text. Invalid encoding, malformed JSON and non-object records are
 rejected. They are not measurement experiments.
 
 The reader reports published measurement states. It does not independently verify
-signatures or establish certification, model-quality improvement or global completeness.
+signatures, and it does not establish certification, model-quality improvement or global completeness.
