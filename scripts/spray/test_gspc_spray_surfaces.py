@@ -14,7 +14,7 @@ what a citation resolves to, the *board* kept looking alive while every mirror o
 THE RULE
 ────────
 One surface's refusal is that surface's failure, recorded in that surface's row of the report.
-The other surfaces publish. The report says which failed and why; nothing is silent.
+Independent surfaces still publish. A paired Kaggle write requires both Hugging Face readbacks.
 
 These are offline tests: no network, no credential, no surface is contacted. The surfaces are
 faked so the loop's behaviour is what is under test, not Kaggle's.
@@ -60,20 +60,91 @@ def test_one_surfaces_refusal_does_not_stop_the_others(monkeypatch):
     def kaggle_refuses(tr, snap, **kw):
         raise spray.Refused("Kaggle licence CC0-1.0 differs from board CC-BY-4.0; owner approval required")
 
-    def hf_publishes(tr, snap, **kw):
-        return [_row("hf", "PUBLISHED", "as_of 2026-10-26T00:00:00Z")]
+    def github_publishes(tr, snap, **kw):
+        return [_row("github", "PUBLISHED", "as_of 2026-10-26T00:00:00Z")]
 
-    monkeypatch.setattr(spray, "SURFACES", {"hf": hf_publishes, "kaggle": kaggle_refuses})
+    monkeypatch.setattr(spray, "SURFACES", {"github": github_publishes, "kaggle": kaggle_refuses})
 
-    rows = spray.publish_surfaces(["kaggle", "hf"], {"as_of": "x"}, None,
+    rows = spray.publish_surfaces(["kaggle", "github"], {"as_of": "x"}, None,
                                   {"dry_run": False, "force": False,
                                    "metadata_only": False, "approved_licence_change": None})
 
     by_surface = {r["surface"]: r for r in rows}
-    assert "hf" in by_surface, "the healthy surface did not publish — the refusal escaped the loop"
-    assert by_surface["hf"]["status"] == "PUBLISHED"
+    assert by_surface["github"]["status"] == "PUBLISHED"
     assert by_surface["kaggle"]["status"] == "FAILED"
     assert "Refused" in by_surface["kaggle"].get("detail", ""), "the refusal was not named in the report"
+
+
+@pytest.mark.parametrize("space_status", ["FAILED", "PUBLISHED-UNCONFIRMED"])
+def test_combined_publish_skips_kaggle_after_unconfirmed_hf_write(monkeypatch, space_status):
+    def hf(tr, snap, **kw):
+        return [_row("hf-dataset", "PUBLISHED"), _row("hf-space", space_status)]
+
+    def kaggle(tr, snap, **kw):
+        pytest.fail("Kaggle must not be called without both Hugging Face receipts")
+
+    monkeypatch.setattr(spray, "SURFACES", {"hf": hf, "kaggle": kaggle})
+    rows = spray.publish_surfaces(["hf", "kaggle"], {}, None, {"dry_run": False, "force": False})
+    assert rows[-1]["surface"] == "kaggle"
+    assert rows[-1]["status"] == "FAILED"
+    assert "confirmed Hugging Face" in rows[-1]["detail"]
+
+
+@pytest.mark.parametrize("changed_destination", [None, "datasets", "spaces"])
+def test_combined_publish_checks_all_staged_hf_bytes_before_kaggle(monkeypatch, tmp_path, changed_destination):
+    targets = {"datasets": "fixture/board-dataset", "spaces": "fixture/board-space"}
+    monkeypatch.setattr(spray, "HF_DATASET", targets["datasets"])
+    monkeypatch.setattr(spray, "HF_SPACE", targets["spaces"])
+    staged = {name: name.encode() for name in spray.SNAPSHOT_FILES}
+    for name, data in staged.items():
+        (tmp_path / name).write_bytes(data)
+    reads = set()
+    calls = []
+
+    def hf(tr, snap, **kw):
+        assert snap == tmp_path
+        calls.append("hf")
+        return [_row("hf-dataset", "UNCHANGED"), _row("hf-space", "PUBLISHED")]
+
+    def fetch(url, timeout=60):
+        assert calls == ["hf"]
+        destination = url.split("/")[3]
+        assert "/".join(url.split("/")[4:6]) == targets[destination]
+        name = url.rsplit("/", 1)[1].split("?", 1)[0]
+        reads.add((destination, name))
+        if destination == changed_destination and name == "board.json":
+            return b"different board with the same SNAPSHOT.json"
+        return staged[name]
+
+    def kaggle(tr, snap, **kw):
+        assert snap == tmp_path
+        assert reads == {(repo_type, name) for repo_type in ("datasets", "spaces") for name in staged}
+        calls.append("kaggle")
+        return [_row("kaggle", "PUBLISHED")]
+
+    monkeypatch.setattr(spray, "SURFACES", {"hf": hf, "kaggle": kaggle})
+    monkeypatch.setattr(spray, "fetch_ok", fetch)
+    rows = spray.publish_surfaces(["kaggle", "hf"], {}, tmp_path, {"dry_run": False, "force": False})
+    if changed_destination:
+        assert calls == ["hf"]
+        assert rows[-1]["status"] == "FAILED"
+        assert "exact readback" in rows[-1]["detail"]
+    else:
+        assert calls == ["hf", "kaggle"]
+        assert rows[-1]["status"] == "PUBLISHED"
+
+
+def test_combined_dry_run_keeps_kaggle_preview_available(monkeypatch):
+    def hf(tr, snap, **kw):
+        return [_row("hf", "BLOCKED")]
+
+    def kaggle(tr, snap, **kw):
+        assert kw["dry_run"]
+        return [_row("kaggle", "DRY-RUN")]
+
+    monkeypatch.setattr(spray, "SURFACES", {"hf": hf, "kaggle": kaggle})
+    rows = spray.publish_surfaces(["hf", "kaggle"], {}, None, {"dry_run": True, "force": False})
+    assert [row["status"] for row in rows] == ["BLOCKED", "DRY-RUN"]
 
 
 def test_an_ordinary_exception_also_stays_local(monkeypatch):
