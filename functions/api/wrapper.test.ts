@@ -28,6 +28,9 @@ type StubOpts = {
   noFinalizedTag?: string[];
   hashFor?: Record<string, string>;
   calls?: { host: string; method: string; params: unknown[] }[];
+  decimalsByContract?: Record<string, bigint>;
+  wrappedSupply?: bigint;
+  escrowBalance?: bigint;
   facilitatorCalls?: string[];
   facilitatorBodies?: { path: string; body: any }[];
 };
@@ -55,9 +58,9 @@ function stubChain(opts: StubOpts = {}) {
     if (body.method === "eth_call") {
       const { to, data } = body.params[0] as { to: string; data: string };
       const dai = /6B175474E89094C44Da98b954EedeAC495271d0F|DA10009cBd5D07dd0CeCc66161FC93D7c9000da1|50c5725949A6F0c72E6C4a641F24049A917DB0Cb/i.test(to);
-      if (data === "0x313ce567") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: hex(dai ? 18n : 6n) }));
-      if (data === "0x18160ddd") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: hex(48_501_527_000000n) }));
-      if (data.startsWith("0x70a08231")) return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: hex(52_222_558_000000n) }));
+      if (data === "0x313ce567") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: hex(opts.decimalsByContract?.[to.toLowerCase()] ?? (dai ? 18n : 6n)) }));
+      if (data === "0x18160ddd") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: hex(opts.wrappedSupply ?? 48_501_527_000000n) }));
+      if (data.startsWith("0x70a08231")) return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: hex(opts.escrowBalance ?? 52_222_558_000000n) }));
     }
     return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { message: "unexpected" } }));
   });
@@ -141,6 +144,24 @@ describe("/api/wrapper — doors", () => {
     expect(b.card.payload.escrow_over_wrapped).toBe("1.076719");
     expect(b.card.payload.reads.wrapped_total_supply.normalized).toBe("48501527.000000");
     expect(b.card.subject).toContain("ESCROW_PARITY_READ");
+  });
+
+  it("uses the actual decimal precision on each chain before computing escrow parity", async () => {
+    const entry = findEntry("usdc.e:arbitrum")!;
+    stubChain({ decimalsByContract: { [entry.wrapped.address.toLowerCase()]: 6n, [entry.canonical.address.toLowerCase()]: 18n },
+      wrappedSupply: 2_000_000n, escrowBalance: 3_000_000_000_000_000_000n });
+    const b = await buildPayload(entry);
+    expect(b.payload.state).toBe("ESCROW_PARITY_READ");
+    expect(b.payload.escrow_over_wrapped).toBe("1.500000");
+    expect(b.payload.reads).toMatchObject({ wrapped_total_supply: { decimals: 6, normalized: "2.000000" },
+      escrow_balance: { decimals: 18, normalized: "3.000000000000000000" } });
+  });
+  it("does not offer parity when the canonical decimal precision is invalid", async () => {
+    const entry = findEntry("usdc.e:arbitrum")!;
+    stubChain({ decimalsByContract: { [entry.canonical.address.toLowerCase()]: 256n } });
+    const b = await buildPayload(entry);
+    expect(b.payload.state).toBe("UNMEASURED");
+    expect(b.payload.escrow_over_wrapped).toBeUndefined();
   });
 
   it("a native-issuance pair reads supply but claims no parity; a dead RPC is UNMEASURED with the error recorded", async () => {
