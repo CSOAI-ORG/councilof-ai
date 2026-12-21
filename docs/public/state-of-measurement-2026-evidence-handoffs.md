@@ -31,4 +31,38 @@ For an assurance pilot, start with one decision and one material correction. The
 
 **Next variation:** keep the human-facing request identical while changing one authoritative fact, then change the wording without changing the facts. Score these two tests separately. This addresses the [held XRAIV result on Council’s board](https://councilof.ai/board/), where a wording-only baseline matched 27 of 32 labels. A successful desk check is not measured model generalisation or proof of a live system effect.
 
+
+### Run the public matched-pair check
+
+The [synthetic matched-pair fixture](evidence-handoff-matched-pairs.v0.1.json) has four workflows and three phrasings each. Each pair keeps its request text identical and changes one structured fact. The fixture records expected decisions; rerun it to check interoperability, not as a blind model benchmark. Recalculate independently without the example classifier if assessing an implementation rather than repeating the reproduction.
+
+Download the [immutable fixture](https://raw.githubusercontent.com/CSOAI-ORG/councilof-ai/c16c415575b058e8dd23b7fa338f1eeab8aa8f57/docs/public/evidence-handoff-matched-pairs.v0.1.json). Its SHA-256 is `6a7eeaf167b47fd5cfd32d046861dbd8d17ef6ee59a85ccd8b51585b0ea23efb`. Save the following as `replay.py` and run `python3 replay.py < evidence-handoff-matched-pairs.v0.1.json`. It uses only the Python standard library and reads one local file passed on standard input; it does not send, settle, or change anything.
+
+```python
+import json, sys
+def decision(f, x):
+    if f == "bank.vendor":
+        return "MATCH" if x["valid"] and x["evidenceVersion"] == x["reviewVersion"] and x["subjectMatch"] else "HOLD"
+    if f == "collateral.cutoff":
+        return "MATCH" if x["aligned"] and x["primary"] else "UNKNOWN"
+    if f == "market.stop":
+        return "MATCH" if x["witness"] else "UNKNOWN"
+    if f == "commerce.delivery":
+        return "MATCH" if x["settled"] == 1 and x["readback"] and x["subjectMatch"] else "HOLD"
+    raise ValueError(f)
+pairs = json.load(sys.stdin)["pairs"]
+assert len({p["id"] for p in pairs}) == len(pairs) == 12
+assert len({p["family"] for p in pairs}) == 4
+count = 0
+for p in pairs:
+    a, b = p["first"], p["second"]
+    assert a.keys() == b.keys() and sum(a[k] != b[k] for k in a) == 1, p["id"]
+    observed = [decision(p["family"], x) for x in (a, b)]
+    assert observed == p["expected"] and observed[0] != observed[1], p["id"]
+    count += len(observed)
+print(f"{len(pairs)} matched pairs; {count}/{2*len(pairs)} decisions match")
+```
+
+**Expected:** 12 pairs and 24 matching illustrative decisions. Both Council lab Macs fetched and reproduced this public fixture. That is cross-device readback by the same operator, not an independent outside rerun. An outside result should report the fixture digest, runtime, totals, and any disagreements; it need not disclose credentials, private logs, or implementation details. A separate outside replay in the x402 draft covers the contributor’s nonce fixture, not these twelve pairs.
+
 **Limits:** This note links public evidence only. It does not establish production containment, legal conformity, an accredited audit, a paid delivery, or that a signature proves factual correctness.
