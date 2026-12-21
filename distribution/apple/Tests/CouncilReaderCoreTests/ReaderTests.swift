@@ -27,8 +27,8 @@ private func boardFixture() -> [String: Any] {
         ],
         "measurement_age": ["per_axis": [
             ["axis": "one", "evidence_date": "2026-08-12", "precision": "DAY"],
-            ["axis": "two", "evidence_date": "2026-08-19", "precision": "NOT_AFTER", "age_is_minimum": true],
-            ["axis": "three", "evidence_date": NSNull(), "precision": "UNKNOWN"]
+            ["axis": "two", "evidence_date": "2026-08-19", "precision": "NOT_AFTER", "age_is_minimum": true]
+            // No entry for "three": the server's per_axis lists MEASURED axes only.
         ]]
     ]
 }
@@ -79,6 +79,35 @@ private func indexFixture() -> [String: Any] {
         ["axis": "one", "evidence_date": NSNull()],
         ["axis": "two", "evidence_date": "2026-08-19"],
         ["axis": "three", "evidence_date": NSNull()]
+    ]]
+    #expect(throws: Error.self) { try BoardSnapshot(data: encoded(raw)) }
+}
+
+@Test func acceptsUnmeasuredAxisWithExplicitNullDate() throws {
+    var raw = boardFixture()
+    raw["measurement_age"] = ["per_axis": [
+        ["axis": "one", "evidence_date": "2026-08-12", "precision": "DAY"],
+        ["axis": "two", "evidence_date": "2026-08-19", "precision": "NOT_AFTER", "age_is_minimum": true],
+        ["axis": "three", "evidence_date": NSNull(), "precision": "UNKNOWN"]
+    ]]
+    let board = try BoardSnapshot(data: encoded(raw))
+    #expect(board.axes[2].evidenceDate == "Not recorded")
+}
+
+@Test func rejectsMeasuredAxisWithNoDateEntry() throws {
+    var raw = boardFixture()
+    raw["measurement_age"] = ["per_axis": [
+        ["axis": "one", "evidence_date": "2026-08-12", "precision": "DAY"]
+    ]]
+    #expect(throws: Error.self) { try BoardSnapshot(data: encoded(raw)) }
+}
+
+@Test func rejectsDuplicateDateEntries() throws {
+    var raw = boardFixture()
+    raw["measurement_age"] = ["per_axis": [
+        ["axis": "one", "evidence_date": "2026-08-12", "precision": "DAY"],
+        ["axis": "one", "evidence_date": "2026-08-13", "precision": "DAY"],
+        ["axis": "two", "evidence_date": "2026-08-19", "precision": "NOT_AFTER", "age_is_minimum": true]
     ]]
     #expect(throws: Error.self) { try BoardSnapshot(data: encoded(raw)) }
 }
