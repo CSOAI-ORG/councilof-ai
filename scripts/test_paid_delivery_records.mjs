@@ -352,8 +352,57 @@ await test('Article50 non-string transaction preserves the declared output witho
  const expected=expectedSuccessfulBytes(p,await bytes(await emit(FROZEN_SEAMS[p],globals))),out=await emit(paidExpression(current(p)),globals);
  assert.deepEqual(await bytes(out),expected);assert.equal(kv.puts,0);assert.equal(out.headers.get(STATE),'UNRECORDED_NO_TRANSACTION');
 });
+// The fixed free-door baseline predates the catalog-specific explanation. Declare only
+// its reviewed copy/import changes; every other byte remains compared with BASE.
+const FREE_DOOR_COPY_MIGRATIONS=[
+ ["shared explanation import",
+  "import { FREE_DOOR_DESCRIPTION } from \"./_x402_descriptions\";\n",
+  "import { FREE_DOOR_DESCRIPTION } from \"./_x402_descriptions\";\nimport { ZERO_AMOUNT_DISCOVERY_NOTE } from \"./_x402_discovery\";\n"],
+ ["catalogue comment",
+  "      // WHY A CATALOGUE LINK BELONGS HERE. This is the only CSOAI resource the x402 Bazaar\n      // indexes — the paid doors are absent, because the Bazaar catalogues a resource off a\n      // CONFIRMED SETTLE and its /discovery/resources is GET-only (checked against the\n      // facilitator's own openapi.json, 2026-09-05: no registration endpoint exists). So an\n      // agent that finds us can find only this door, and until now the paid tiers were named\n      // in prose in the description and nowhere a machine could read.\n",
+  "      // A discovery client needs the catalogue pointer regardless of how it found this door.\n      // The 2026-09-05 PayAI observation motivated the pointer; it is not a current claim that\n      // this is our only listed resource or that every catalog accepts a zero-amount route.\n"],
+ ["discovery comment",
+  "  // WHY 402 AND NOT 200 FOR A FREE RESOURCE (asked by a developer-persona test, 2026-09-26).\n  // A free resource would normally answer 200. This one answers a zero-amount 402 because the x402\n  // Bazaar catalogues a resource only off a confirmed settle, and a 200 route has nothing to settle\n  // (the /api/gspc seed indexed nothing — see the header of this file). So the 402 is the discovery\n  // mechanism, not a gate: the SAME content is served with 200 and no handshake at\n  // `free_equivalents`. `free_preview` used to point back at this door, i.e. at another 402 —\n  // a pointer to \"the free version\" that was itself a challenge. It now names a 200 route.\n",
+  "  // This existing zero-amount contract remains available to compatible clients and catalogs.\n  // It does not establish eligibility in another index: CDP's 2026-12-20 validator rejects\n  // amount 0 while the PayAI reader separately observes this route. Free equivalents need\n  // neither a wallet nor a handshake. Keep the response and manifest explanation together.\n"],
+ ["why_402 explanation",
+  "    why_402:\n      \"A zero-amount 402 so the x402 Bazaar can index this rail (it catalogues only resources that \" +\n      \"settle). Nothing is charged. The same content answers 200 with no handshake at free_equivalents.\",\n",
+  "    why_402: ZERO_AMOUNT_DISCOVERY_NOTE,\n"],
+ ["deliverable explanation",
+  "    deliverable:\n      \"the Bazaar door itself: this resource is free and settles for zero. It exists so an index \" +\n      \"can discover the rail; it sells nothing and a settlement here buys nothing.\",\n",
+  "    deliverable:\n      \"Free board totals, public-root links and the catalogue pointer. The advertised amount is zero; \" +\n      \"this route sells nothing. Index membership must be checked with the named catalog.\",\n"]
+];
+function expectedFreeEntrypoint(path,baseline){
+ if(path!=='functions/api/free-door.ts')return baseline;
+ let expected=baseline;
+ for(const [label,before,after] of FREE_DOOR_COPY_MIGRATIONS){
+  assert.equal(expected.split(before).length,2,label+' must occur exactly once in the fixed baseline');
+  expected=expected.replace(before,after);
+ }
+ return expected;
+}
+function assertFreeEntrypoint(path,actual,baseline){
+ assert.equal(actual,expectedFreeEntrypoint(path,baseline));
+}
+await test('free-door declared copy migration keeps the fixed baseline and rejects unrelated changes',async()=>{
+ const path='functions/api/free-door.ts',baseline=original(path),expected=expectedFreeEntrypoint(path,baseline);
+ assertFreeEntrypoint(path,expected,baseline);
+ assert.equal(expectedFreeEntrypoint('functions/api/discover/chainlink.ts',baseline),baseline);
+ for(const [label,before] of FREE_DOOR_COPY_MIGRATIONS){
+  assert.throws(()=>expectedFreeEntrypoint(path,baseline.replace(before,'')),{code:'ERR_ASSERTION'},label+' cannot be missing');
+  assert.throws(()=>expectedFreeEntrypoint(path,baseline+before),{code:'ERR_ASSERTION'},label+' cannot be duplicated');
+ }
+ for(const [label,before,after] of [
+  ['zero price','X402_AMOUNT: "0"','X402_AMOUNT: "1"'],
+  ['payment verification','allowZeroAmount: true','allowZeroAmount: false'],
+  ['free equivalent','free_preview: `${url.origin}/api/gspc`','free_preview: `${url.origin}/api/free-door`'],
+ ]){
+  assert.equal(expected.split(before).length,2,label+' negative control must mutate one occurrence');
+  assert.throws(()=>assertFreeEntrypoint(path,expected.replace(before,after),baseline),{code:'ERR_ASSERTION'},label+' change must fail');
+ }
+ assert.throws(()=>assertFreeEntrypoint(path,expected+'\n// unreviewed source byte\n',baseline),{code:'ERR_ASSERTION'});
+});
 for(const route of ROUTES.filter(r=>r.documented_zero_amount)){
- await test('free entrypoint byte-identical '+route.path,async()=>assert.equal(current(route.entrypoint),original(route.entrypoint)));
+ await test('free entrypoint fixed baseline with declared copy migration '+route.path,async()=>assertFreeEntrypoint(route.entrypoint,current(route.entrypoint),original(route.entrypoint)));
 }
 
 const headModule=await moduleFrom(current('functions/api/_head.ts'));
@@ -836,4 +885,4 @@ for(const p of ['functions/api/_cards_bundle.ts','scripts/cards-bundle-shards.mj
 passed.push('buyer ownership, storage budget, session and MCP controls (count separately reported)');
 const source_sha256=Object.fromEntries([...testedPaths].sort().map(p=>[p,digest(Buffer.from(current(p)))]));
 const test_revision=execFileSync('git',['-c','protocol.allow=never','rev-parse','HEAD'],{encoding:'utf8'}).trim();
-console.log(JSON.stringify({offline:true,test_revision,source_sha256,network_policy:'no external fetch; explicit synthetic transports only',passed:passed.length,cases:passed,paid_api_calls:0,production_changed:false,scope:'helper,27 advertised paid response-emission seams,4 unchanged free entrypoints,full wrapper changes/proof/provider/evidence mocks,actual MCP adapter; other full-route integrations and live acceptance unverified'}));
+console.log(JSON.stringify({offline:true,test_revision,source_sha256,network_policy:'no external fetch; explicit synthetic transports only',passed:passed.length,cases:passed,paid_api_calls:0,production_changed:false,scope:'helper,27 advertised paid response-emission seams,4 free entrypoints with declared copy-only migration,full wrapper changes/proof/provider/evidence mocks,actual MCP adapter; other full-route integrations and live acceptance unverified'}));
