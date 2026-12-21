@@ -64,12 +64,17 @@ under the endpoint operator's control.
 
 `CouncilReaderCoreTests` uses small **synthetic reader-contract fixtures**, not experimental
 measurements. Tests exercise count mismatch, missing dates, unavailable data, distinct
-comparison states, tool errors, pending timestamp states and constrained evidence URLs.
+comparison states, tool errors, pending timestamp states, constrained evidence URLs
+and lossless original evidence text.
 `CouncilReaderCheck --live` uses the same service and parser as the app and emits a scoped
 JSON readback. Its source-reported verification fields are not independent verification.
 
-See `VERIFICATION.md` for the dated device readbacks. Never treat a local build, matching
-parsers or transport success as evidence of a model-quality improvement.
+[VERIFICATION.md](VERIFICATION.md) records the dated pre-publication source snapshot.
+For a tested revision, use its pull request's Checks, the
+[Apple reader workflow runs and artifacts](https://github.com/CSOAI-ORG/councilof-ai/actions/workflows/apple-reader.yml)
+and its dated acceptance receipt in the pull request comments. The receipt pins the
+source head, CI run, artifact and actual device results. Local build, parser and transport
+checks establish reader behavior; they do not measure model-quality improvement.
 
 ## Sources
 

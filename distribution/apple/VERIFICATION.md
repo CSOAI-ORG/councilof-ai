@@ -1,9 +1,17 @@
-# Verification record
+# Pre-publication source snapshot
 
-Work started: 2026-12-20. This record distinguishes source checks, endpoint transport,
-native compilation, tests and application runtime.
+Snapshot: **2026-12-21T00:58:24Z**. Work started on 2026-12-20.
+Prepared source head before publication rebase:
+9ff5412a440b16a341466b4a77453b725e15d08d.
 
-## Completed source and endpoint checks
+This dated record captures source preparation, endpoint transport and the native
+acceptance state at that time. For a tested revision, use its pull request's Checks,
+the [Apple reader workflow runs and artifacts](https://github.com/CSOAI-ORG/councilof-ai/actions/workflows/apple-reader.yml)
+and a later dated acceptance receipt in the pull request comments. That receipt
+pins the tested source head, CI run and artifact, actual device results and remaining
+limitations without changing the tested source.
+
+## Source and endpoint checks completed by the snapshot
 
 - The official MCP Swift SDK 1.0.0 API and its Swift 6.2.3 minimum were inspected.
 - The local build environment reports Apple Silicon, macOS 26.5.1 and Swift 6.2.3.
@@ -16,13 +24,13 @@ native compilation, tests and application runtime.
   original evidence text fidelity and the distinction between per-message limits
   and an evidence total-body limit.
 
-## Native acceptance is pending
+## Native acceptance at the snapshot
 
 | Item | Status |
 | --- | --- |
 | Release compilation | Not completed locally; CI verification pending |
 | Debug compilation | Bounded local attempt incomplete; no successful build claimed |
-| Native contract tests | Twelve tests are declared; none have run successfully yet |
+| Native contract tests | Twelve tests are declared; none had run successfully by the snapshot |
 | SDK board and index live read | Not run |
 | Original evidence record read through the native client | Not run |
 | Packaged app and code-signature verification | Not run |
@@ -33,7 +41,7 @@ native compilation, tests and application runtime.
 The local release attempt reached the SDK's optimization phase before being stopped.
 The subsequent debug attempt used the same pinned dependencies and was also stopped
 without reaching a usable reader. Dependency artifacts are retained. Neither attempt
-establishes functional success; the pending rows above require actual results.
+establishes functional success. Later acceptance belongs in the pinned receipt.
 
 The twelve contract tests use small synthetic fixtures. They cover count inconsistency,
 missing evidence dates, unavailable data, distinct comparison states, tool error
