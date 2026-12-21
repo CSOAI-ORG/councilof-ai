@@ -1,0 +1,32 @@
+{
+  "schema": "csoai.research-replay-index/0.1",
+  "id": "granite-configuration-claim-2026-12-03",
+  "as_of": "2026-12-03",
+  "mode": "PUBLIC_INPUTS_SIMULATED_TRANSITION",
+  "root": "0355c396b27f947a806167d389f694b4c9883a0871328906e89f33940f03221b",
+  "files_sha256": {
+    "README.md": "11000a3ca269f6c011469f4c1125f185d2d14c0f9ae42ebb84238faf71079617",
+    "granite-replay.zip": "13e2f870ee3e2343b36b7f27bf1c382c8b0fcc0588039c141464505cb99723c8",
+    "index.html": "c1f66ff353ff0e199c0a498e16f8683f7f959ad6c49bb962f0eb21d102936ff6",
+    "local-receipt.json": "bceb052b8cca3ff046a42daa0af9d53778374bc3d48ec591d8499c8ae2636f60",
+    "openshift-receipt.json": "bceb052b8cca3ff046a42daa0af9d53778374bc3d48ec591d8499c8ae2636f60",
+    "replay.mjs": "b17743bf881eb2fecad78329873679449c1f6acc5b8765fc97dc32eb9567293e",
+    "root-manifest.json": "d323e72d072cdb04cb10ac93e2871486e17c00956c93e790c76bb8ee2c38f7bf",
+    "roots-node-receipt.json": "8a3b82f35aefdffcb7205cc587579604bfccb705f20a0d60ac80863e9ab349dc",
+    "roots-openshift-receipt.json": "8a3b82f35aefdffcb7205cc587579604bfccb705f20a0d60ac80863e9ab349dc",
+    "roots-python-receipt.json": "14912a384db3f1853506108571ac4b3046de6d4fac59e563083c9b4f495e35c6",
+    "roots.mjs": "a177772146968040f37338fb8c6c4e39f5a23ace77097b5228e5a7ef73322ae5",
+    "sealed-replay.json": "1b81d138befb817caad4cd38d305810b88d3cc446e3006b03f7ea73386d96374",
+    "verify_roots.py": "7234b31a6f75bcffbcea2c7e0368c1f008b2047a81818b0c597c93c0fd022bc5"
+  },
+  "review": {
+    "production_attestation": false,
+    "outside_operator": false,
+    "payment_settled": false
+  },
+  "run": [
+    "node replay.mjs --live",
+    "node roots.mjs",
+    "python3 verify_roots.py"
+  ]
+}
