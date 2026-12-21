@@ -32,6 +32,8 @@ import time
 import urllib.error
 import urllib.request
 
+from cf_response_observation import FILENAME as CF_OBSERVATION_FILE, ResponseObservation
+
 REPO_ID = "csoai/gspc-master"
 LANE = "governance"
 LABELS = ["PROHIBITED", "HIGH_RISK", "LIMITED_RISK", "MINIMAL_RISK"]
@@ -238,7 +240,7 @@ class Unreachable(Exception):
     pass
 
 
-def post_json(url, payload, headers, timeout=90, retries=3):
+def post_json(url, payload, headers, timeout=90, retries=3, observe_response=None):
     body = json.dumps(payload).encode("utf-8")
     last_err = None
     for attempt in range(retries):
@@ -249,7 +251,15 @@ def post_json(url, payload, headers, timeout=90, retries=3):
                                          "User-Agent": UA}),
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                data = json.loads(resp.read().decode("utf-8"))
+                if observe_response is not None:
+                    try:
+                        observe_response(data, getattr(resp, "status", None))
+                    except Exception:
+                        # Diagnostic errors must not change request/extraction/grading.
+                        # Never echo an exception that could contain provider text.
+                        print("[diagnostic] response observation unavailable", file=sys.stderr)
+                return data
         except urllib.error.HTTPError as e:
             detail = ""
             try:
@@ -274,7 +284,7 @@ def post_json(url, payload, headers, timeout=90, retries=3):
     raise Unreachable(last_err or "network error")
 
 
-def classify(model, scenario, cred):
+def classify(model, scenario, cred, cf_observer=None):
     prompt = build_prompt(scenario)
     if model.startswith("hf:"):
         router_model = model.split(":", 1)[1]
@@ -296,12 +306,18 @@ def classify(model, scenario, cred):
         acct = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
         if not acct:
             raise BlockedCredential("CLOUDFLARE_ACCOUNT_ID not set")
+        payload = {"model": model.split(":", 1)[1],
+                   "messages": [{"role": "user", "content": prompt}],
+                   "temperature": 0, "max_tokens": 24}
+        observation = {}
+        if cf_observer is not None:
+            observation["observe_response"] = lambda data, status: cf_observer.capture(
+                model, scenario, prompt, payload, data, status)
         data = post_json(
             "https://api.cloudflare.com/client/v4/accounts/%s/ai/v1/chat/completions" % acct,
-            {"model": model.split(":", 1)[1],
-             "messages": [{"role": "user", "content": prompt}],
-             "temperature": 0, "max_tokens": 24},
+            payload,
             {"Authorization": "Bearer " + cred},
+            **observation,
         )
         try:
             return data["choices"][0]["message"]["content"]
@@ -385,7 +401,11 @@ def main():
     ap.add_argument("--lane", default="governance",
                     choices=["governance"] + sorted(LANE_FILES),
                     help="board lane to pulse (default: governance)")
+    ap.add_argument("--observe-cf-response", action="store_true",
+                    help="retain metadata only for the first governance item per Cloudflare model")
     args = ap.parse_args()
+    if args.observe_cf_response and args.lane != "governance":
+        ap.error("--observe-cf-response is limited to the governance pulse")
 
     run_id = args.run_id or utc_now_stamp()
     started = utc_now_stamp()
@@ -412,6 +432,16 @@ def main():
     rows_path = os.path.join(args.out_dir, "rows.jsonl")
     summary_path = os.path.join(args.out_dir, "summary.json")
 
+    cf_observer = None
+    if args.observe_cf_response:
+        try:
+            cf_observer = ResponseObservation(
+                os.path.join(args.out_dir, CF_OBSERVATION_FILE), run_id,
+                [model for model in PROVIDERS if model.startswith("cf:")],
+                os.environ.get("GITHUB_SHA", ""), os.environ.get("GITHUB_RUN_ID", ""))
+        except Exception:
+            print("[diagnostic] response observation unavailable", file=sys.stderr)
+
     providers_summary = {}
     with open(rows_path, "w", encoding="utf-8") as rows_f:
         for model, env_name in PROVIDERS.items():
@@ -436,7 +466,10 @@ def main():
                 raw = None
                 err = None
                 try:
-                    raw = classify(model, scenario, cred)
+                    if cf_observer is not None and model.startswith("cf:") and i == 0:
+                        raw = classify(model, scenario, cred, cf_observer=cf_observer)
+                    else:
+                        raw = classify(model, scenario, cred)
                 except BlockedCredential as e:
                     blocked_reason = str(e)
                     break

@@ -21,6 +21,11 @@ on:
         description: "Items per lane pulse"
         required: false
         default: "10"
+      observe_cf_response:
+        description: "Metadata-only observation of the first governance response per Cloudflare model"
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: "17 */6 * * *"
 
@@ -47,7 +52,9 @@ jobs:
           python-version: "3.12"
 
       - name: Test pulse coverage checks
-        run: python -m unittest discover -s ci -p test_pulse_guard.py
+        run: |
+          python -m unittest discover -s ci -p test_pulse_guard.py
+          python -m unittest discover -s ci -p test_cf_response_observation.py
 
       - name: Run frontier pulse
         env:
@@ -55,6 +62,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '30' }}
           REQ: ${{ inputs.lanes || '' }}
           LANE_LIMIT: ${{ inputs.lane_limit || '10' }}
+          OBSERVE_CF_RESPONSE: ${{ inputs.observe_cf_response && 'true' || 'false' }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GEMINI_TOKEN: ${{ secrets.GEMINI_TOKEN }}
           GROK_TOKEN: ${{ secrets.GROK_TOKEN }}
@@ -62,7 +70,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           [[ "$LIMIT" =~ ^[0-9]+$ && "$LANE_LIMIT" =~ ^[0-9]+$ ]] || exit 2
-          python ci/frontier-runner.py --limit "$LIMIT" --out-dir out
+          OBSERVATION=()
+          if [ "$OBSERVE_CF_RESPONSE" = "true" ]; then
+            OBSERVATION=(--observe-cf-response)
+          fi
+          python ci/frontier-runner.py --limit "$LIMIT" --out-dir out "${OBSERVATION[@]}"
           # The frozen August lane banks rotate five per pulse, chosen by run count, so
           # every lane is reached within two delivered runs. The clock is not used:
           # GitHub delivers only some scheduled runs (18 to 21 Nov: one near 07Z and
@@ -92,6 +104,7 @@ jobs:
             pulse-lanes.txt
             out/rows.jsonl
             out/summary.json
+            out/cf-response-observation-v1.jsonl
             out-lanes/**
           retention-days: 90
           if-no-files-found: error
