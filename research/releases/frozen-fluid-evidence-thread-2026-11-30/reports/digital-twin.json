@@ -1,0 +1,104 @@
+{
+  "batch_merkle_root": "89cb7d35fbd8b057b727ec11ef3ab4665e1fb8d65abd8a86207e9789e22af351",
+  "capsule_count": 2,
+  "capsule_ids": [
+    "3966b606245470e1306a085206d913d6a4bbd734144f2078082e65c261376740",
+    "f0b6acfb34325192b743fb7782e68f2ecfb17104f4e6b5ac698d4962660726b4"
+  ],
+  "digital_twin_definition": "state model + typed event history + source-bound capsules + authority gates + correction links; capsules alone are not a functioning live digital twin",
+  "gspc_axis_candidates": [
+    "provenance",
+    "provenance-controls",
+    "continuity",
+    "custody-disclosure",
+    "regulatory-framework",
+    "effect-binding",
+    "claim-maintenance",
+    "interop-conformance"
+  ],
+  "issuer_only_state": {
+    "may_transfer": false,
+    "reason": "MISSING_ISSUER_LEDGER_REGISTER_CASH_AND_AUTHORITY",
+    "status": "HOLD"
+  },
+  "limits": [
+    "No Aviva or BlackRock permission, partnership or live data integration implied.",
+    "No blockchain issuer ID, legal register contents, actual owner or cash settlement tested.",
+    "Research key does not represent CSOAI or legal signature.",
+    "Historical separate root witness does not timestamp or include this new experiment.",
+    "Prototype state model implements no real digital-twin simulation/synchronization loop.",
+    "Observed source bytes prove readback; source assertions do not become proved financial facts."
+  ],
+  "public_source_issuer": "Aviva Investors (issuer statements only)",
+  "report_date": "2026-11-30",
+  "research_signature": {
+    "key_kind": "EPHEMERAL_RESEARCH_TEST_KEY_NOT_CSOAI_DID",
+    "ots_status": "NOT_SUBMITTED",
+    "public_key_ed25519_hex": "a6eebbfcb2b3834ea144ceaff930c936edbf414e2e4b06a61abd51fd65486353",
+    "public_root_inclusion": false,
+    "scitt_registration": "NOT_SUBMITTED",
+    "signature_hex": "2e2010fc964a10ac7837d00444c0333aa06eab86147d80c7bed6bc4f0a92aeafdcace87e84aa02a4a0585567b1f98993d513244d90614c68463518c36d44e606",
+    "statement": "Signs only the experimental batch manifest to test cryptographic tamper checks"
+  },
+  "same_subject_binding": "issuer+product+share_class+chain+authoritative IDs required before joining finance/ledger data",
+  "schema": "csoai.proposed-digital-twin-evidence-thread/0.1",
+  "second_asset": "BUIDL (distinct asset; Council historical reader only; intentionally not merged)",
+  "sources": {
+    "csoai_buidl": {
+      "bytes": 7533,
+      "http_status": 200,
+      "observed_at": "2026-11-30T04:23:21.930142+00:00",
+      "rights_scope": "public fact study; not issuer list",
+      "sha256": "cf280c0b6c99359e86767c0f646a287835b33ee6c34bc2a46164c2c23034db56",
+      "source_date": "2026-09-25T11:18:54Z",
+      "source_type": "historical_third_party_ledger_reader_publication",
+      "url": "https://councilof.ai/interop/cross-ledger-buidl-2026-09-25.json"
+    },
+    "csoai_existing_root_witness": {
+      "bytes": 4544,
+      "http_status": 200,
+      "observed_at": "2026-11-30T04:23:21.930142+00:00",
+      "scope": "public root ONLY; no inclusion asserted for this prototype",
+      "sha256": "3e788159654ca5855636a8c2e7111e721d2ed79636acd26fba549e6ef0317d61",
+      "status_as_reported": "CONFIRMED_BITCOIN",
+      "url": "https://councilof.ai/interop/root-witness-latest.json"
+    },
+    "issuer_aviva": {
+      "bytes": 70477,
+      "document_date": "2026-10-26",
+      "http_status": 200,
+      "observed_at": "2026-11-30T04:23:21.930142+00:00",
+      "rights_scope": "public factual citation; no article text redistributed",
+      "sha256": "7cd5186326d9c63f6f4ceba172b94dfe4c1a1946081b6ca9529c6387c7753f2f",
+      "source_type": "issuer_public_announcement",
+      "url": "https://www.avivainvestors.com/en-gb/about/company-news/2026/10/aviva-investors-launches-tokenised-share-class-for-sterling-liquidity-fund/"
+    }
+  },
+  "status": "PUBLIC_SOURCE_PINNED_EXPERIMENTAL_ADAPTER",
+  "synthetic_shadow_scenario": {
+    "may_transfer": false,
+    "reason": "SIMULATED_NOT_LEGAL_SETTLEMENT",
+    "status": "HOLD"
+  },
+  "test_results": {
+    "cross_asset_subject_join_refused": true,
+    "forged_authority_rejected": true,
+    "historical_public_crossledger_record_pinned": true,
+    "missing_register_stays_hold": true,
+    "mutated_observation_rejected": true,
+    "mutated_source_claim_rejected": true,
+    "real_ots_or_scitt_receipt_claimed": false,
+    "real_public_issuer_article_content_pinned": true,
+    "research_ed25519_valid": true,
+    "rfc6962_merkle_recomputed": true,
+    "simulated_finance_remains_hold": true,
+    "tampered_experimental_root_rejected": true,
+    "two_capsule_ids_recomputed": true
+  },
+  "value_propositions_to_test": [
+    "portable proof of observed twin state without controlling asset",
+    "selective disclosure of private register material via issuer-authorized statements rather than copying raw PII",
+    "correction/supersession cascades on revoked asset evidence",
+    "cross-organization reconciliation cost and exception resolution time"
+  ]
+}
