@@ -9,6 +9,14 @@ name: GSPC Continuous Measurement
 on:
   workflow_dispatch:
     inputs:
+      generation_profile:
+        description: "Standard pulse or the fixed, artifact-only generation protocol probe"
+        type: choice
+        required: false
+        default: standard
+        options:
+          - standard
+          - cf-generation-probe-v1
       limit:
         description: "Items in the pulse panel (smoke: 5, default pulse: 30, 0 = full bank)"
         required: false
@@ -55,9 +63,11 @@ jobs:
         run: |
           python -m unittest discover -s ci -p test_pulse_guard.py
           python -m unittest discover -s ci -p test_cf_response_observation.py
+          python -m unittest discover -s ci -p test_cf_generation_probe.py
 
       - name: Run frontier pulse
         env:
+          MODE: ${{ inputs.generation_profile || 'standard' }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           LIMIT: ${{ inputs.limit || '30' }}
           REQ: ${{ inputs.lanes || '' }}
@@ -69,6 +79,11 @@ jobs:
           CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          if [ "$MODE" = "cf-generation-probe-v1" ]; then
+            python ci/cf_generation_probe.py --profile "$MODE"
+            exit $?
+          fi
+          [ "$MODE" = "standard" ] || exit 2
           [[ "$LIMIT" =~ ^[0-9]+$ && "$LANE_LIMIT" =~ ^[0-9]+$ ]] || exit 2
           OBSERVATION=()
           if [ "$OBSERVE_CF_RESPONSE" = "true" ]; then
@@ -96,7 +111,17 @@ jobs:
               || echo "::warning::lane $L did not run"
           done
 
+      - name: Upload generation probe artifact
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.generation_profile == 'cf-generation-probe-v1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-generation-probe-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out-probe/cf-generation-probe-v1.*
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Upload pulse artifacts
+        if: ${{ inputs.generation_profile != 'cf-generation-probe-v1' }}
         uses: actions/upload-artifact@v4
         with:
           name: gspc-pulse-${{ github.run_id }}-${{ github.run_attempt }}
@@ -110,9 +135,11 @@ jobs:
           if-no-files-found: error
 
       - name: Require complete live panels after retaining diagnostics
+        if: ${{ inputs.generation_profile != 'cf-generation-probe-v1' }}
         run: python ci/pulse_guard.py
 
       - name: Record summary on ci-results branch
+        if: ${{ inputs.generation_profile != 'cf-generation-probe-v1' }}
         run: |
           set -euo pipefail
           export GIT_AUTHOR_NAME="gspc-continuous-bot" GIT_AUTHOR_EMAIL="actions@csoai.org"
@@ -142,7 +169,7 @@ jobs:
           git push origin "${COMMIT}:refs/heads/ci-results"
 
       - name: Mirror pulse to HF living dataset
-        if: env.HF_TOKEN != ''
+        if: ${{ inputs.generation_profile != 'cf-generation-probe-v1' && env.HF_TOKEN != '' }}
         run: |
           python -m pip install --quiet huggingface_hub
           python ci/hf-mirror.py out/summary.json out/rows.jsonl
