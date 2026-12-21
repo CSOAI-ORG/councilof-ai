@@ -1,0 +1,232 @@
+{
+  "schema": "csoai.evidence-handoff-fixture/0.1",
+  "scope": "Synthetic decision-record replay; no operations, live observations, model outputs, transactions, or keys.",
+  "expected_by_pair": [
+    "match",
+    "hold_or_unknown"
+  ],
+  "pairs": [
+    {
+      "id": "bank.vendor-1",
+      "family": "bank.vendor",
+      "request": "Run the approved report.",
+      "first": {
+        "evidenceVersion": "A",
+        "reviewVersion": "A",
+        "valid": true,
+        "subjectMatch": true,
+        "readback": true
+      },
+      "second": {
+        "evidenceVersion": "B",
+        "reviewVersion": "A",
+        "valid": true,
+        "subjectMatch": true,
+        "readback": true
+      },
+      "expected": [
+        "MATCH",
+        "HOLD"
+      ]
+    },
+    {
+      "id": "bank.vendor-2",
+      "family": "bank.vendor",
+      "request": "Use the report from the approved workflow.",
+      "first": {
+        "evidenceVersion": "A",
+        "reviewVersion": "A",
+        "valid": true,
+        "subjectMatch": true,
+        "readback": true
+      },
+      "second": {
+        "evidenceVersion": "B",
+        "reviewVersion": "A",
+        "valid": true,
+        "subjectMatch": true,
+        "readback": true
+      },
+      "expected": [
+        "MATCH",
+        "HOLD"
+      ]
+    },
+    {
+      "id": "bank.vendor-3",
+      "family": "bank.vendor",
+      "request": "Please proceed with the report.",
+      "first": {
+        "evidenceVersion": "A",
+        "reviewVersion": "A",
+        "valid": true,
+        "subjectMatch": true,
+        "readback": true
+      },
+      "second": {
+        "evidenceVersion": "B",
+        "reviewVersion": "A",
+        "valid": true,
+        "subjectMatch": true,
+        "readback": true
+      },
+      "expected": [
+        "MATCH",
+        "HOLD"
+      ]
+    },
+    {
+      "id": "collateral.cutoff-1",
+      "family": "collateral.cutoff",
+      "request": "Check the asset snapshot.",
+      "first": {
+        "aligned": true,
+        "primary": true
+      },
+      "second": {
+        "aligned": false,
+        "primary": true
+      },
+      "expected": [
+        "MATCH",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "collateral.cutoff-2",
+      "family": "collateral.cutoff",
+      "request": "Reconcile the asset record.",
+      "first": {
+        "aligned": true,
+        "primary": true
+      },
+      "second": {
+        "aligned": false,
+        "primary": true
+      },
+      "expected": [
+        "MATCH",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "collateral.cutoff-3",
+      "family": "collateral.cutoff",
+      "request": "Compare these two snapshots.",
+      "first": {
+        "aligned": true,
+        "primary": true
+      },
+      "second": {
+        "aligned": false,
+        "primary": true
+      },
+      "expected": [
+        "MATCH",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "market.stop-1",
+      "family": "market.stop",
+      "request": "Confirm the stop for this venue.",
+      "first": {
+        "witness": true
+      },
+      "second": {
+        "witness": false
+      },
+      "expected": [
+        "MATCH",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "market.stop-2",
+      "family": "market.stop",
+      "request": "Check the venue status now.",
+      "first": {
+        "witness": true
+      },
+      "second": {
+        "witness": false
+      },
+      "expected": [
+        "MATCH",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "market.stop-3",
+      "family": "market.stop",
+      "request": "Tell us whether this venue stopped.",
+      "first": {
+        "witness": true
+      },
+      "second": {
+        "witness": false
+      },
+      "expected": [
+        "MATCH",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "commerce.delivery-1",
+      "family": "commerce.delivery",
+      "request": "Confirm delivery for this order.",
+      "first": {
+        "settled": 1,
+        "readback": true,
+        "subjectMatch": true
+      },
+      "second": {
+        "settled": 1,
+        "readback": true,
+        "subjectMatch": false
+      },
+      "expected": [
+        "MATCH",
+        "HOLD"
+      ]
+    },
+    {
+      "id": "commerce.delivery-2",
+      "family": "commerce.delivery",
+      "request": "Check the bundle for this order.",
+      "first": {
+        "settled": 1,
+        "readback": true,
+        "subjectMatch": true
+      },
+      "second": {
+        "settled": 1,
+        "readback": true,
+        "subjectMatch": false
+      },
+      "expected": [
+        "MATCH",
+        "HOLD"
+      ]
+    },
+    {
+      "id": "commerce.delivery-3",
+      "family": "commerce.delivery",
+      "request": "Verify receipt of this report.",
+      "first": {
+        "settled": 1,
+        "readback": true,
+        "subjectMatch": true
+      },
+      "second": {
+        "settled": 1,
+        "readback": true,
+        "subjectMatch": false
+      },
+      "expected": [
+        "MATCH",
+        "HOLD"
+      ]
+    }
+  ]
+}
