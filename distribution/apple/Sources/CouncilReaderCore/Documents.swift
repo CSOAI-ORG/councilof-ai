@@ -165,9 +165,14 @@ public struct BoardSnapshot: Sendable {
             } else if separation != nil {
                 throw ReaderError.invalid("a non-model axis declares a model comparison")
             }
+            // The board lists evidence dates for MEASURED axes only (boardMeasurementAge in
+            // functions/mcp/_board.ts skips unmeasured slots), so an UNMEASURED axis may have no entry.
             let matching = dates.filter { $0["axis"] as? String == name }
-            guard matching.count == 1 else { throw ReaderError.invalid("missing or duplicate evidence date for \(name)") }
-            let date = matching[0]
+            guard matching.count <= 1 else { throw ReaderError.invalid("duplicate evidence date for \(name)") }
+            guard matching.count == 1 || status == "UNMEASURED" else {
+                throw ReaderError.invalid("missing evidence date for \(name)")
+            }
+            let date = matching.first ?? [:]
             let evidenceDate: String
             if let rawDate = date["evidence_date"], !(rawDate is NSNull) {
                 evidenceDate = try ReaderJSON.date(rawDate, "evidence date")
