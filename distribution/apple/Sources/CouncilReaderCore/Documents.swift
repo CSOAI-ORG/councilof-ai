@@ -20,6 +20,14 @@ public enum ReaderJSON {
         return object
     }
 
+    static func evidenceText(_ data: Data) throws -> String {
+        guard let text = String(data: data, encoding: .utf8), Data(text.utf8) == data else {
+            throw ReaderError.invalid("the evidence record is not lossless UTF-8")
+        }
+        _ = try object(data)
+        return text
+    }
+
     public static func payload(_ result: Data) throws -> Data {
         let root = try object(result)
         if root["isError"] as? Bool == true {

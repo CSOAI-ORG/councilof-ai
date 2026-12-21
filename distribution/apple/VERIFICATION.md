@@ -12,8 +12,9 @@ native compilation, tests and application runtime.
   not an SDK or app readback.
 - Scoped source-publication privacy checks passed before preparing publication.
   The configured private-identifier list contained zero entries.
-- Source review corrected the SDK request deadline, optional evidence selection
-  and the distinction between per-message limits and an evidence total-body limit.
+- Source review corrected the SDK request deadline, optional evidence selection,
+  original evidence text fidelity and the distinction between per-message limits
+  and an evidence total-body limit.
 
 ## Native acceptance is pending
 
@@ -21,7 +22,7 @@ native compilation, tests and application runtime.
 | --- | --- |
 | Release compilation | Not completed locally; CI verification pending |
 | Debug compilation | Bounded local attempt incomplete; no successful build claimed |
-| Native contract tests | Ten tests are declared; none have run successfully yet |
+| Native contract tests | Twelve tests are declared; none have run successfully yet |
 | SDK board and index live read | Not run |
 | Original evidence record read through the native client | Not run |
 | Packaged app and code-signature verification | Not run |
@@ -34,10 +35,11 @@ The subsequent debug attempt used the same pinned dependencies and was also stop
 without reaching a usable reader. Dependency artifacts are retained. Neither attempt
 establishes functional success; the pending rows above require actual results.
 
-The ten contract tests use small synthetic fixtures. They cover count inconsistency,
+The twelve contract tests use small synthetic fixtures. They cover count inconsistency,
 missing evidence dates, unavailable data, distinct comparison states, tool error
-responses, pending timestamp states and constrained evidence URLs. They are not
-measurement experiments.
+responses, pending timestamp states, constrained evidence URLs and byte-preserving
+UTF-8 evidence text. Invalid encoding, malformed JSON and non-object records are
+rejected. They are not measurement experiments.
 
 The reader reports published measurement states. It does not independently verify
 signatures or establish certification, model-quality improvement or global completeness.

@@ -144,3 +144,18 @@ private func indexFixture() -> [String: Any] {
         #expect(throws: Error.self) { try ReaderJSON.evidenceURL(bad) }
     }
 }
+
+@Test func preservesOriginalEvidenceBytes() throws {
+    let original = " \r\n{\n  \"z\": 18446744073709551617,\n\t\"unicode\": \"雪😀e\u{301}\", \"a\": 1e+06\n}\t\n"
+    let received = Data(original.utf8)
+    let text = try ReaderJSON.evidenceText(received)
+    #expect(Data(text.utf8) == received)
+    #expect(text.utf8.count == received.count)
+}
+
+@Test func rejectsInvalidEvidenceEncodingOrJSON() throws {
+    let invalidUTF8 = Data([0x7b, 0x22, 0x61, 0x22, 0x3a, 0x22, 0xc3, 0x28, 0x22, 0x7d])
+    #expect(throws: Error.self) { try ReaderJSON.evidenceText(invalidUTF8) }
+    #expect(throws: Error.self) { try ReaderJSON.evidenceText(Data("{broken".utf8)) }
+    #expect(throws: Error.self) { try ReaderJSON.evidenceText(Data("[]".utf8)) }
+}

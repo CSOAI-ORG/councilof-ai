@@ -45,9 +45,7 @@ public actor CouncilService {
             guard data.count < 2 << 20 else { throw ReaderError.invalid("evidence record exceeds the 2 MiB reader limit") }
             data.append(byte)
         }
-        let object = try ReaderJSON.object(data)
-        let pretty = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
-        return String(decoding: pretty, as: UTF8.self)
+        return try ReaderJSON.evidenceText(data)
     }
 
     public func load() async throws -> CouncilSnapshot {
