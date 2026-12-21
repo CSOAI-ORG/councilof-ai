@@ -175,7 +175,7 @@ struct BoardView: View {
 struct EvidenceView: View {
     @ObservedObject var model: ReaderModel
     let index: CapsuleIndex
-    var selected: EvidenceBatch? { index.batches.first { $0.slug == model.selectedBatch } ?? index.batches.first }
+    var selected: EvidenceBatch? { index.batches.first { $0.slug == model.selectedBatch } }
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -220,6 +220,9 @@ struct EvidenceView: View {
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 10)
                     }
+                } else {
+                    ContentUnavailableView("Select an evidence batch", systemImage: "doc.text.magnifyingglass",
+                        description: Text("Choose a published batch from the list."))
                 }
             }
         }.padding(.top, 14).onChange(of: model.selectedBatch) { _, _ in

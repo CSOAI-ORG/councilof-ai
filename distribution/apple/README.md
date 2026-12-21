@@ -17,13 +17,22 @@ From this directory:
     python3 scripts/build_app.py
     open build/CouncilReader.app
 
+For local functional acceptance without release optimization, use
+`swift test -c debug --jobs 2` and `python3 scripts/build_app.py --configuration debug`.
+That produces the separately identified `build/CouncilReader-Debug.app`; CI continues
+to test and package the release configuration.
+
 The build script produces a locally ad-hoc signed app. It is not an App Store release,
 Developer ID signed distribution or notarized download. It does not change Gatekeeper.
 Dependency licenses and the resolved dependency inventory are included in the app under
 `Contents/Resources/ThirdPartyLicenses`.
 
 A compatible built arm64 app can run on another Apple Silicon Mac without that machine
-having the build toolchain. iOS, iPadOS, watchOS and tvOS interfaces are not implemented.
+having the build toolchain. Its bundled diagnostic can perform the same bounded live read:
+
+    build/CouncilReader.app/Contents/Helpers/CouncilReaderCheck --live
+
+iOS, iPadOS, watchOS and tvOS interfaces are not implemented.
 
 ## What it does
 
@@ -45,7 +54,8 @@ overlap. No maximum measurement-age policy is invented.
 
 Two fixed free tool calls per refresh and one optional record GET per explicit selection.
 The tool allowlist is not user-supplied. There is no sampling, elicitation or model inference.
-HTTP bodies are capped at 2 MiB and connections have finite timeouts. No account or key
+JSON response bodies and individual MCP messages are capped at 2 MiB; requests have
+finite deadlines. The original evidence GET has a 2 MiB total-body cap. No account or key
 is required; the app does not read local documents, upload files, install a background
 agent, persist records or send telemetry. Ordinary server-side HTTP request logs remain
 under the endpoint operator's control.

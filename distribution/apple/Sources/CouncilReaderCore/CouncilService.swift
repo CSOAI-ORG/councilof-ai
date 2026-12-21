@@ -65,7 +65,8 @@ public actor CouncilService {
         let config = Client.Configuration(
             isStrict: true, protocolMode: .handshake,
             multiRoundTrip: .init(isEnabled: false),
-            connectTimeout: .seconds(25))
+            connectTimeout: .seconds(25),
+            requestTimeout: .init(.seconds(30)))
         let client = Client(name: "CouncilReader", version: "0.1.0", configuration: config)
         do {
             try await client.connect(transport: transport)

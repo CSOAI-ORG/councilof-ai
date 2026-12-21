@@ -1,16 +1,42 @@
 # Verification record
 
-Date: 2026-12-20. This record separates source checks, transport, compilation, tests and app runtime.
+Work started: 2026-12-20. This record distinguishes source checks, endpoint transport,
+native compilation, tests and application runtime.
 
-## Completed
+## Completed source and endpoint checks
 
-- Official MCP Swift SDK 1.0.0 API and minimum Swift 6.2.3 requirement inspected.
-- Native build machine: Apple Silicon, macOS 26.5.1, Swift 6.2.3 Command Line Tools.
-- Free MCP initialize request returned HTTP 200, server version 1.5.1 and protocol 2025-06-18. This is transport evidence, not an app readback.
-- Initial source-publication privacy check passed for the scoped change.
+- The official MCP Swift SDK 1.0.0 API and its Swift 6.2.3 minimum were inspected.
+- The local build environment reports Apple Silicon, macOS 26.5.1 and Swift 6.2.3.
+- A direct initialize request to the free MCP endpoint returned HTTP 200,
+  server version 1.5.1 and protocol 2025-06-18. This is transport evidence,
+  not an SDK or app readback.
+- Scoped source-publication privacy checks passed before preparing publication.
+  The configured private-identifier list contained zero entries.
+- Source review corrected the SDK request deadline, optional evidence selection
+  and the distinction between per-message limits and an evidence total-body limit.
 
-## In progress
+## Native acceptance is pending
 
-Release compilation, Swift unit tests, the SDK live readback, app bundling and native launch are still pending. No success is claimed for those acceptance items in this revision.
+| Item | Status |
+| --- | --- |
+| Release compilation | Not completed locally; CI verification pending |
+| Debug compilation | In progress; no successful build claimed |
+| Native contract tests | Ten tests are declared; none have run successfully yet |
+| SDK board and index live read | Not run |
+| Original evidence record read through the native client | Not run |
+| Packaged app and code-signature verification | Not run |
+| Native application launch and window readback | Not run |
+| Second Mac runtime check | Not run |
+| macOS CI release build and artifact | Workflow prepared; no successful run claimed |
 
-The reader reports published measurement states. It does not independently verify signatures or establish certification, model-quality improvement or global completeness.
+The local release attempt reached the SDK's optimization phase before being stopped.
+A debug acceptance build uses the same pinned dependencies. That change of build mode
+does not establish functional success; the pending rows above require actual results.
+
+The ten contract tests use small synthetic fixtures. They cover count inconsistency,
+missing evidence dates, unavailable data, distinct comparison states, tool error
+responses, pending timestamp states and constrained evidence URLs. They are not
+measurement experiments.
+
+The reader reports published measurement states. It does not independently verify
+signatures or establish certification, model-quality improvement or global completeness.
