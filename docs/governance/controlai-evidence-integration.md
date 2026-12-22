@@ -30,7 +30,9 @@ The local stdio MCP preview now exposes `working_group_research` with `packId: "
 | CL05 | Stale legal-name claim retained | Superseded; must not be silently deleted |
 | CL06 | Dated legal-name correction | Registry statement, not an audit of filed facts |
 
-The checker validates structure, references, local artifact bytes, dates and runtime scope. `READY_FOR_HUMAN_REVIEW` means the record has the required fields within its review interval. It is not a verification of the claim's truth, source accuracy, reviewer independence, legal compliance or AI safety. Dated checks at or after 6 November require review again. Use the actual reliance date, not the example date. External source SHA-256 values remain null because the research did not retain the exact source bytes; the local observation file has a genuine digest.
+The checker validates structure, references, local artifact bytes, dates and runtime scope. `READY_FOR_HUMAN_REVIEW` means the record has the required fields within its review interval. It is not a verification of the claim's truth, source accuracy, reviewer independence, legal compliance or AI safety. Checks at or after the pack's `reviewAfter` date require review again. Use the actual reliance date, not the example date. External source SHA-256 values remain null because exact external bytes are not included or attested in this pack; the local observation files have genuine digests.
+
+The 14 December 2026 machine review changes CL01 to the second-reading date now listed by Parliament's own Bills API, 5 February 2027, while retaining each earlier reading. It re-reads the Companies House and Apart source pages and replays the two retained CL03 artifacts. The parliamentary stage web page remains inaccessible to this reading; the API supplies the status and date. CL03's latest execution remains 21 November, with its original runtime and negative-control outcomes. The next source review is due from 21 December. Human review and external acceptance remain unassigned.
 
 Replay the retained runtime trace:
 

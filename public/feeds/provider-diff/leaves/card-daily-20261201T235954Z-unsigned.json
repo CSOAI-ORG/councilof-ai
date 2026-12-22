@@ -1,0 +1,44 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "provider-diff daily capture 2026-12-01: 1 changed, 0 uncheckable, 0 unknown of 51",
+ "as_of": "2026-12-01T23:59:54Z",
+ "source_urls": [
+  "https://councilof.ai/feeds/provider-diff/index.json"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms.daily/0.1",
+  "state": "PROBED",
+  "run_at": "2026-12-01T23:59:54Z",
+  "normaliser": "csoai-norm-v1",
+  "n_targets": 51,
+  "n_ok": 51,
+  "n_unchanged": 5,
+  "n_changed": 1,
+  "n_bytes_only": 28,
+  "n_first_capture": 0,
+  "n_uncheckable": 0,
+  "n_unknown": 0,
+  "changed": [
+   "mistral/model_cards"
+  ],
+  "uncheckable": [],
+  "unknown": [],
+  "attests": "for each target listed as unchanged, the normalised sha256 of this capture equals the previous OK capture — an observation of two captures, nothing about the document between them",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "1e17ab94caab4f14e11378a014fc4ce662d70df5b2d2e468b034b7f34ebc84fd",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "targets listed as uncheckable/unknown (nothing observed; never 'unchanged')",
+  "what changed on any changed target",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "daily",
+  "hash-only"
+ ]
+}

@@ -10,6 +10,7 @@ import tempfile
 REPOSITORY = "CSOAI-ORG/councilof-ai"
 DIRECTORY = "public/interop/silent-route-canary-2026-09/"
 FILES = frozenset((DIRECTORY + "baseline.jsonl", DIRECTORY + "drift-dryrun.jsonl"))
+ROLLING_BRANCH = "canary-push/rolling"
 DIGITS = re.compile(r"[1-9][0-9]{0,19}\Z")
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 
@@ -20,7 +21,7 @@ class Failure(Exception):
         self.code = code if type(code) is int else 1
 
 
-def propose(repository, run_id, capture_artifact_id, runner=None):
+def propose(repository, run_id, capture_artifact_id, runner=None, rolling=False):
     runner = runner or subprocess.run
     report = {"schema": "csoai.canary-delivery-receipt/1", "label": "THIN",
               "state": "FAILED", "stage": "CONFIG", "command_exit": 1}
@@ -54,11 +55,15 @@ def propose(repository, run_id, capture_artifact_id, runner=None):
 
     try:
         if (repository != REPOSITORY or not isinstance(run_id, str) or not DIGITS.fullmatch(run_id)
-                or not isinstance(capture_artifact_id, str) or not DIGITS.fullmatch(capture_artifact_id)):
+                or not isinstance(capture_artifact_id, str) or not DIGITS.fullmatch(capture_artifact_id)
+                or type(rolling) is not bool):
             raise Failure("CONFIG")
         report.update(repository=REPOSITORY, run_id=int(run_id),
                       capture_artifact_id=int(capture_artifact_id))
-        branch = "canary-push/" + run_id
+        # Rolling mode keeps ONE branch and ONE open pull request for the series. The
+        # workflow carries unmerged rows forward before the capture, so this push is a
+        # fast-forward of the rolling branch; it is still never forced.
+        branch = ROLLING_BRANCH if rolling else "canary-push/" + run_id
         remote = bounded_text("REMOTE", command("REMOTE", ["git", "remote", "get-url", "origin"]).stdout).strip()
         if remote not in ("https://github.com/" + REPOSITORY,
                           "https://github.com/" + REPOSITORY + ".git",
@@ -80,14 +85,15 @@ def propose(repository, run_id, capture_artifact_id, runner=None):
         report["source_sha"] = head
         command("PUSH", ["git", "push", "origin", "HEAD:refs/heads/" + branch])
         listing = ["gh", "pr", "list", "--repo", REPOSITORY, "--head", branch,
-                   "--state", "all", "--limit", "2", "--json", "number"]
+                   "--state", "open" if rolling else "all", "--limit", "2", "--json", "number"]
         candidates = document("PR_LIST", listing)
         if not isinstance(candidates, list):
             raise Failure("PR_LIST")
         if not candidates:
             command("PR_CREATE", ["gh", "pr", "create", "--repo", REPOSITORY,
                                  "--head", branch, "--base", "master",
-                                 "--title", "canary: capture run " + run_id,
+                                 "--title", ("canary: capture rounds awaiting review (rolling)"
+                                             if rolling else "canary: capture run " + run_id),
                                  "--body", "Automatic THIN canary capture. Safe capture receipt retained "
                                  "by the workflow; this PR is not a merge or deployment."])
             candidates = document("PR_LIST", listing)
@@ -139,8 +145,10 @@ def main(argv=None):
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--capture-artifact-id", required=True)
     parser.add_argument("--receipt", required=True)
+    parser.add_argument("--rolling", action="store_true",
+                        help="reuse the single branch " + ROLLING_BRANCH + " and its open pull request")
     args = parser.parse_args(argv)
-    report = propose(args.repository, args.run_id, args.capture_artifact_id)
+    report = propose(args.repository, args.run_id, args.capture_artifact_id, rolling=args.rolling)
     try:
         write_receipt(args.receipt, report)
     except OSError:

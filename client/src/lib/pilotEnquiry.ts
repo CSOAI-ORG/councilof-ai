@@ -1,11 +1,12 @@
 /** Local email-draft preparation only. No fetch, storage, payment or send action. */
 import { BUYING_ENQUIRIES, CONTACT_MAILBOX } from '@/lib/buying';
 import { workingGroupEnquiry } from './workingGroups';
+import { annualMembershipPlan, membershipGuideLines } from '../../../public/pilots/agent-authority/membership/membership-offers.js';
 
 export const ENQUIRY_EMAIL = CONTACT_MAILBOX;
 export const ENQUIRY_LIMITS = { name: 100, email: 254, subject: 160, message: 5000 } as const;
 export type EnquiryFields = { name: string; email: string; subject: string; message: string };
-export type EnquiryDraft = { subject: string; body: string; copyText: string; mailto: string | null };
+export type EnquiryDraft = { subject: string; body: string; copyText: string; mailto: string | null; composeMailto: string };
 export const PILOT_SUBJECT = 'Evidence Replay Pilot — written scope request';
 export const PILOT_MESSAGE = [
   'Organisation / project:',
@@ -32,6 +33,50 @@ export function wrapperEnquiryHref(pair: string, asOf: string): string {
 export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | 'message'> | null {
   const params = new URLSearchParams(search);
   const arm = params.get('arm');
+  if (arm === 'evidence-membership' && params.has('tier')) {
+    const plan = annualMembershipPlan(`membership-${params.get('tier')}`);
+    if (!plan) return null;
+    return {
+      subject: `${plan.title} — scope and invoice request`,
+      message: [
+        'Commissioning organisation or project sponsor and public website:',
+        `Decision or workflows (up to ${plan.maxWorkflows}):`,
+        `Up to ${plan.maxClaims} active claims and their public source links:`,
+        'What would make the review useful?',
+        'Receiving team or role (no personal contact details):',
+        'Proposed recipient acceptance criteria — required records and format:',
+        'Preferred first delivery date:',
+        'Proposed first recheck date or trigger (to agree):',
+        'These are proposed arrangements. No recipient acceptance or scheduled check is recorded by this request.', '',
+        ...membershipGuideLines(plan),
+        'Please confirm the scope, total fee, tax treatment, delivery date, recipient acceptance criteria, first recheck and review arrangements in writing before I order.',
+        'I will keep private records out of this initial request.',
+      ].join('\n'),
+    };
+  }
+  if (arm === 'evidence-review' || arm === 'evidence-membership') {
+    const membership = arm === 'evidence-membership';
+    return {
+      subject: membership ? 'Annual evidence membership — scope and quote request' : 'Ten-claim evidence review — scope and quote request',
+      message: [
+        'Commissioning organisation or project sponsor and public website:',
+        'Decision or workflow:',
+        'Up to ten claims and their public source links:',
+        'What would make the review useful?',
+        'Receiving team or role (no personal contact details):',
+        'Proposed recipient acceptance criteria — required records and format:',
+        'Preferred first delivery date:',
+        'Proposed first recheck date or trigger (to agree):',
+        'These are proposed arrangements. No recipient acceptance or scheduled check is recorded by this request.',
+        '',
+        membership
+          ? 'Please propose an annual scope with the claim limit, recheck dates, reviewer capacity, reports, fees and renewal terms.'
+          : 'Please quote for up to ten claims, one baseline review and one agreed recheck, with a report, source references and open questions.',
+        'Please confirm the scope, total fee, tax treatment, delivery date, recipient acceptance criteria, first recheck and review arrangements in writing before I order.',
+        'I will keep private records out of this initial request.',
+      ].join('\n'),
+    };
+  }
   if (arm === 'council-membership' || arm === 'council-sponsorship') {
     const membership = arm === 'council-membership';
     return {
@@ -68,8 +113,13 @@ export function enquiryPreset(search: string): Pick<EnquiryFields, 'subject' | '
   }
   if (arm === 'pilot') {
     const source = params.get('source');
-    if (source !== 'traction' && source !== 'standards') return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
-    const entryPage = source === 'standards' ? 'Council of AI standards and references' : 'Council of AI public evidence';
+    let entryPage: string;
+    switch (source) {
+      case 'standards': entryPage = 'Council of AI standards and references'; break;
+      case 'traction': entryPage = 'Council of AI public evidence'; break;
+      case 'evidence-replay': entryPage = 'Evidence Replay'; break;
+      default: return { subject: PILOT_SUBJECT, message: PILOT_MESSAGE };
+    }
     return {
       subject: PILOT_SUBJECT,
       message: [
@@ -142,7 +192,12 @@ export const CONTACT_ENQUIRY_EMAIL = CONTACT_MAILBOX;
 function formatDraft(recipient: string, subject: string, body: string): EnquiryDraft {
   const copyText = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
   let mailto: string | null = null;
+  let composeMailto = `mailto:${recipient}`;
   try {
+    // The fallback never includes a partial message. Its UI asks the sender to
+    // paste the complete copy, even when the subject cannot fit or be encoded.
+    const subjectOnly = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
+    if (subjectOnly.length <= 1800) composeMailto = subjectOnly;
     // URI body uses CRLF; the displayed/copyable draft keeps the original text.
     const transportBody = body.replace(/\r\n|\r|\n/g, '\r\n');
     const uri = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(transportBody)}`;
@@ -150,7 +205,7 @@ function formatDraft(recipient: string, subject: string, body: string): EnquiryD
   } catch {
     // Unpaired UTF-16 is not URI-encodable. Do not crash or discard the draft.
   }
-  return {subject, body, copyText, mailto};
+  return {subject, body, copyText, mailto, composeMailto};
 }
 
 /** Partial Contact-form copy recovery only. Does not validate, submit or send. */

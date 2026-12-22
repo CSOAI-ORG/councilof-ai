@@ -1,0 +1,28 @@
+name: Privacy-minimised XRPL source derivation QA
+on:
+  pull_request:
+    paths:
+      - "scripts/privacy/derive_xrpscan_public.py"
+      - "scripts/privacy/test_derive_xrpscan_public.py"
+      - "scripts/privacy/DERIVED-XRPSCAN.md"
+      - ".github/workflows/xrpscan-privacy-derivation-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  no-source-download-or-publication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax and isolated synthetic refusal tests
+        run: |
+          python3 -m py_compile scripts/privacy/derive_xrpscan_public.py
+          python3 -m unittest -v scripts/privacy/test_derive_xrpscan_public.py

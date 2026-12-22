@@ -15,13 +15,22 @@ export default function GovernancePulse() {
   const [items, setItems] = useState<Delta[]>([]);
   const [q, setQ] = useState("");
   const [loaded, setLoaded] = useState(false);
+  // Why the list may be empty: the source did not answer, answered with no list, or answered with entries.
+  const [feedError, setFeedError] = useState<string>("");
 
   useEffect(() => {
     document.title = "Governance Pulse — CSOAI";
     fetch(FEED, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => { if (Array.isArray(d)) setItems(d.slice().reverse()); setLoaded(true); })
-      .catch(() => setLoaded(true));
+      .then((r) => {
+        if (!r.ok) throw new Error("the source feed returned HTTP " + r.status);
+        return r.json();
+      })
+      .then((d) => {
+        if (Array.isArray(d)) setItems(d.slice().reverse());
+        else setFeedError("the source feed answered without a list of entries");
+        setLoaded(true);
+      })
+      .catch((e) => { setFeedError(e instanceof Error ? e.message : "the source feed did not answer"); setLoaded(true); });
   }, []);
 
   const list = useMemo(() => {
@@ -36,11 +45,11 @@ export default function GovernancePulse() {
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(700px 360px at 80% -10%, rgba(45,212,191,.25), transparent 60%)" }} />
         <div className="relative max-w-5xl mx-auto px-6">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" /></span>
-            <p className="font-mono text-[11px] uppercase tracking-[2px] text-emerald-300/80">Live · synced daily from the grid</p>
+            <span className="relative flex h-2.5 w-2.5">{!feedError && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}<span className={"relative inline-flex h-2.5 w-2.5 rounded-full " + (feedError ? "bg-amber-400" : "bg-emerald-400")} /></span>
+            <p className="font-mono text-[11px] uppercase tracking-[2px] text-emerald-300/80">{!loaded ? "Syncing…" : feedError ? "Feed unavailable" : "Live · synced daily from the grid"}</p>
           </div>
           <h1 className="mt-3 text-4xl sm:text-4xl font-black tracking-tight">Governance Pulse</h1>
-          <p className="mt-4 max-w-2xl text-lg text-emerald-50/90">Every regulation, guidance and enforcement move worldwide — as it happens. Streamed from the CSOAI intelligence agent and surfaced live in the OS.</p>
+          <p className="mt-4 max-w-2xl text-lg text-emerald-50/90">Regulation, guidance and enforcement moves recorded by the CSOAI intelligence agent, shown here when its feed is available.</p>
           <div className="mt-6 max-w-md">
             <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search governance updates" placeholder="Search jurisdiction, framework, topic…" className="w-full rounded-xl border border-emerald-300/30 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder-emerald-200/50 focus:border-emerald-300 focus:outline-none" />
           </div>
@@ -49,12 +58,17 @@ export default function GovernancePulse() {
 
       <section className="max-w-5xl mx-auto px-6 py-10">
         <div className="mb-4 flex items-center justify-between text-sm text-gray-500">
-          <span>{loaded ? list.length + " moves" : "Syncing…"}{q ? " matching" : ""}</span>
+          <span>{!loaded ? "Syncing…" : feedError ? "Feed unavailable" : list.length + " moves" + (q ? " matching" : "")}</span>
           <a href="/global-regulations" className="font-semibold text-emerald-700 hover:text-emerald-800">Open the Regulation Atlas →</a>
         </div>
 
-        {loaded && list.length === 0 ? (
-          <div className="rounded-2xl border border-gray-200 p-8 text-center text-gray-400">No moves match “{q}”.</div>
+        {loaded && feedError ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center text-amber-900">
+            The feed is unavailable right now: {feedError}. Nothing is shown rather than old or invented entries.
+            {" "}The <a href="/global-regulations" className="font-semibold underline">Regulation Atlas</a> stays available.
+          </div>
+        ) : loaded && list.length === 0 ? (
+          <div className="rounded-2xl border border-gray-200 p-8 text-center text-gray-400">{q ? <>No moves match “{q}”.</> : "The feed answered with no entries."}</div>
         ) : (
           <div className="space-y-2">
             {list.slice(0, 120).map((d, i) => (
@@ -76,7 +90,7 @@ export default function GovernancePulse() {
         )}
 
         <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
-          This feed is produced by the CSOAI intelligence agent (the csoai‑dashboard intel hive) and consumed live by the OS — one source of truth, kept current daily. Your Council assistant uses it to keep your guidance fresh without you lifting a finger.
+          This feed is produced by the CSOAI intelligence agent (the csoai‑dashboard intel hive) and read by this page when you open it. When the source does not answer, the page says so instead of showing old entries.
         </div>
       </section>
     </div>

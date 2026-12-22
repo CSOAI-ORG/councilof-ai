@@ -17,6 +17,7 @@ const linksTo = (path: string) => new RegExp(`['"\`]${path}/?['"\`]`);
 
 describe("current pages linked from a primary surface", () => {
   it.each([
+    ["/investors", "the footer's Partners and investors link", footer],
     ["/careers", "the footer's Careers link", footer],
     ["/metered", "the footer's metered evidence catalog link", footer],
     ["/team", "the header nav's Team link", headerNav],

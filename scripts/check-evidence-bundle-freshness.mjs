@@ -16,64 +16,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCardsBundleFile } from "./cards-bundle-shards.mjs";
+import { OBLIGATION_KEYWORDS, matchesAnyEvidenceKeyword } from "../functions/_lib/obligation-keywords.mjs";
+export { OBLIGATION_KEYWORDS };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-export const OBLIGATION_KEYWORDS = {
-  "article-50": [
-    "article 50",
-    "art50",
-    "art 50",
-    "provenance",
-    "c2pa",
-    "watermark",
-    "synthetic",
-    "marking",
-    "agent.disclosure",
-  ],
-  "article-53": [
-    "gpai",
-    "article 53",
-    "art53",
-    "art 53",
-    "system-card",
-    "model card",
-    "model",
-    "provider",
-    "behaviour",
-    "frontier",
-    "training",
-    "copyright",
-  ],
-  dora: [
-    "vendor",
-    "system-card",
-    "model",
-    "provider",
-    "behaviour",
-    "dora",
-    "ict",
-    "third-party",
-    "gemini",
-    "claude",
-    "gpt",
-    "frontier",
-    "fedramp",
-  ],
-  cra: [
-    "vendor",
-    "system-card",
-    "model",
-    "vulnerability",
-    "drift",
-    "behaviour",
-    "cra",
-    "digital element",
-    "product",
-    "frontier",
-  ],
-};
+
 
 export function checkBundleFreshness(bundleObj, { nowIso = new Date().toISOString(), maxAgeDays = 14 } = {}) {
   const nowMs = Date.parse(nowIso);
@@ -90,8 +39,9 @@ export function checkBundleFreshness(bundleObj, { nowIso = new Date().toISOStrin
   for (const [obId, keywords] of Object.entries(OBLIGATION_KEYWORDS)) {
     const matching = signedEntries.filter(([, w]) => {
       const c = w.card;
-      const hay = `${c.subject || ""} ${c.surface || ""} ${Array.isArray(c.tags) ? c.tags.join(" ") : ""}`.toLowerCase();
-      return keywords.some((k) => hay.includes(k));
+      const hay = `${c.subject || ""} ${c.surface || ""} ${Array.isArray(c.tags) ? c.tags.join(" ") : ""}`;
+      // Use the same token/phrase boundaries as the free API and OSCAL generator.
+      return matchesAnyEvidenceKeyword(hay, keywords);
     });
     const newestAsOf =
       matching
@@ -103,7 +53,7 @@ export function checkBundleFreshness(bundleObj, { nowIso = new Date().toISOStrin
     const ageDays = Number.isFinite(newestMs)
       ? Math.max(0, (nowMs - newestMs) / 86_400_000)
       : Infinity;
-    const fresh = matching.length > 0 && Number.isFinite(newestMs) && nowMs - newestMs <= maxAgeMs;
+    const fresh = matching.length > 0 && Number.isFinite(newestMs) && newestMs <= nowMs && nowMs - newestMs <= maxAgeMs;
     obligations.push({
       obligation: obId,
       card_count: matching.length,

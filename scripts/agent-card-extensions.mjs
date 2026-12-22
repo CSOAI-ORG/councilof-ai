@@ -68,6 +68,43 @@ function x402ReceiptState() {
     : "PUBLISHED-NOT-EMITTED";
 }
 
+/**
+ * a2a-x402 (the x402 payments extension for A2A). The door serves it only when a request activates
+ * it, and only for a metered skill's unpaid challenge. That is read from the door's source, like
+ * the two states above: the URI must be one the handler accepts, and the handler must build the
+ * Task. If either goes, the card stops saying the flow is served instead of going on saying it.
+ */
+const A2A_X402_URI = "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.2";
+function a2aX402State() {
+  const list = /export const A2A_X402_EXTENSION_URIS[^=]*=\s*\[([\s\S]*?)\];/.exec(a2a)?.[1] ?? "";
+  const acceptsUri = list.includes(`"${A2A_X402_URI}"`);
+  const buildsTask = /function x402TaskReply\s*\(/.test(a2a) && /TASK_STATE_INPUT_REQUIRED/.test(a2a);
+  const readsPayload = /x402\.payment\.payload/.test(a2a);
+  return acceptsUri && buildsTask && readsPayload ? "SERVED-ON-REQUEST" : "PUBLISHED-NOT-EMITTED";
+}
+
+/**
+ * WHICH calls get a Task. The door issues one only for a narrowly defined public selection, because a
+ * Task id is reversible base64url and must not carry a subject, a URL or any other paid input
+ * (functions/api/a2a.ts x402PublicTaskInput). The first version of this entry said "a metered skill's
+ * unpaid call is answered with a Task", which was true of one call and false of every other: a client
+ * following the card would have waited for a Task id that never comes. So the limits are read from the
+ * same function the door runs, and if that function stops looking the way this reads it, the producer
+ * stops rather than printing limits nobody derived.
+ */
+function a2aX402TaskLimits() {
+  const fn = /export function x402PublicTaskInput\s*\([\s\S]*?\n\}/.exec(a2a)?.[0];
+  if (!fn) throw new Error("a2a.ts: x402PublicTaskInput not found — the card cannot say which calls get a payment Task");
+  const tool = /if \(tool !== "([a-z_]+)"\) return false;/.exec(fn)?.[1];
+  const oneKey = /Object\.keys\(input\)\.length !== 1/.test(fn) && /typeof input\.obligation !== "string"/.test(fn);
+  const set = /const PUBLIC_BUNDLE_OBLIGATIONS = new Set\(\[([^\]]*)\]\)/.exec(a2a)?.[1];
+  const obligations = set ? [...set.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]) : [];
+  const context = /const PUBLIC_TASK_CONTEXT = \/\^\[A-Za-z0-9_-\]\{1,(\d+)\}\$\//.exec(a2a)?.[1];
+  if (!tool || !oneKey || obligations.length === 0 || !context)
+    throw new Error("a2a.ts: x402PublicTaskInput no longer has the shape this producer reads; update both together");
+  return { tool, obligations, contextMax: Number(context) };
+}
+
 const EXTENSIONS = [
   {
     slug: "signed-receipts",
@@ -152,14 +189,50 @@ const EXTENSIONS = [
       website: "https://councilof.ai",
     },
   },
+  {
+    // ADDED 2026-12-05. POST /api/a2a has answered an x402 A2A client with a Task since #4658
+    // (22 Nov 2026), and GET /api/a2a describes it since #4806. The card did not declare the
+    // extension, so a client that discovers us through the card, as the a2a-x402 specification
+    // tells it to, never learned the flow exists and never sent the header that activates it.
+    // required:false is the truth: a client that does not activate it gets the Message it always got.
+    slug: "a2a-x402",
+    uri: A2A_X402_URI,
+    required: false,
+    lead: (state) =>
+      state === "SERVED-ON-REQUEST"
+        ? "a2a-x402 payments extension (v0.2) — SERVED WHEN A REQUEST ACTIVATES IT, on POST /api/a2a."
+        : "a2a-x402 payments extension (v0.2) — PUBLISHED, NOT SERVED: the door does not currently build"
+          + " the payment Task, so treat the paragraph below as the intended shape rather than what this"
+          + " agent does today.",
+    tail: ({ tool, obligations, contextMax }) =>
+      "Activate it with the X-A2A-Extensions (or A2A-Extensions) header naming this URI; the two v0.1 URIs "
+      + "are accepted as well. A TASK IS ISSUED FOR ONE CALL ONLY: the " + tool + " skill with exactly one input, "
+      + "obligation, set to " + obligations.slice(0, -1).join(", ") + " or " + obligations.at(-1) + ", and a contextId that, "
+      + "when sent, is 1 to " + contextMax + " letters, digits, hyphens or underscores. The Task id is reversible "
+      + "base64url, not encrypted, so nothing else may ride in it. Every other metered call, activated or not — "
+      + "another metered skill, or " + tool + " with a subject or any further input — is answered with a Message "
+      + "carrying the same x402 challenge, and is paid on the Message path: send the same selector again with "
+      + "the PaymentPayload object in metadata[\"x402.payment.payload\"]. Do not wait for a Task id there. For the "
+      + "one eligible call, the unpaid reply is a Task in state input-required whose status message carries "
+      + "x402.payment.required, and nothing is charged. Pay by sending a Message that names that taskId with the "
+      + "PaymentPayload object in metadata[\"x402.payment.payload\"]; the reply is the same Task, completed with "
+      + "x402.payment.receipts when the route reports a settlement, or failed with x402.payment.error and the "
+      + "route's reason. The Task is not stored: its id carries the request, GetTask answers TaskNotFound, and "
+      + "only the paying or rejecting Message is answered. Without the header every reply is a Message, as before. "
+      + "Free skills are never gated and verification stays free. Declaring this is not a claim that "
+      + "anyone has paid: a Task proves this agent answered, and a receipt is a claim to check against the chain.",
+  },
 ];
 
 const published = existsSync(EXT_DIR) ? readdirSync(EXT_DIR) : [];
 const out = EXTENSIONS.map((e) => {
   const state = e.slug === "signed-receipts" ? stateOf(e.slug)
     : e.slug === "offer-and-receipt" ? x402ReceiptState()
+    : e.slug === "a2a-x402" ? a2aX402State()
     : "EMITTED";
-  const ext = { uri: e.uri, required: e.required, description: `${e.lead(state)} ${e.tail}`.replace(/\s+/g, " ").trim() };
+  // A tail that depends on the door's limits is a function of them; the others are fixed text.
+  const tail = typeof e.tail === "function" ? e.tail(a2aX402TaskLimits()) : e.tail;
+  const ext = { uri: e.uri, required: e.required, description: `${e.lead(state)} ${tail}`.replace(/\s+/g, " ").trim() };
   // AgentExtension.params (proto field 4) is written only for an entry that declares it.
   return e.params ? { ...ext, params: e.params } : ext;
 });

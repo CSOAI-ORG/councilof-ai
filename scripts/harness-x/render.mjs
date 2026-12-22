@@ -188,6 +188,9 @@ emit("distribution/mcp-registry/ai.councilof-gspc/server.json", j({
   version: REMOTE_VERSION,
   websiteUrl: ID.website,
   remotes: [{ type: "streamable-http", url: DOMAIN_REMOTE }],
+  ...(NPM_STDIO_ADVERTISED
+    ? { packages: [{ registryType: "npm", identifier: NPM_ID, version: NPM_VERSION, transport: { type: "stdio" } }] }
+    : {}),
   _meta: regMeta,
 }));
 // The free door's own name, ai.councilof/gspc-free. Its 1.4.3 and 1.4.4 were published from a
@@ -1768,7 +1771,7 @@ const STEPS = {
   "mcp-registry-domain": [
     "`mcp-publisher login http --domain councilof.ai --private-key <64-hex Ed25519 seed>` — the key whose public half is served at /.well-known/mcp-registry-auth.",
     "`mcp-publisher publish distribution/mcp-registry/ai.councilof-gspc/server.json`.",
-    "CANONICAL NAME (owner ruling 2026-09-26). The live entry is remote-only; add the npm package to it only after an npm release that carries `mcpName: ai.councilof/gspc`.",
+    "CANONICAL NAME (owner ruling 2026-09-26). From 1.5.1 the entry declares the npm stdio package (csoai-gspc-mcp, whose published release carries `mcpName: ai.councilof/gspc`) alongside the remote, gated on the measured npm advertisement state; publish only after the live server serves 1.5.1. The free door (mcp-registry-domain-free) stays remote-only.",
     `The remote is \`${DOMAIN_REMOTE}\` (the door plus one slash): the bare door is registered under the io.github name and the registry refuses one remote URL under two names. Publish a version above the registry's current isLatest; registry versions are immutable.`,
   ],
   "mcp-registry-domain-free": [

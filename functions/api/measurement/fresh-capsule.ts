@@ -65,7 +65,6 @@ const LIMITS = [
   "discovery boundary only (initialize + tools/list); tools/call, credentials and payments were never sent",
   "INCONSISTENT says two public statements disagree, not which one is true",
   "on-demand single read from one network location; not part of any signed batch until a later batch includes it",
-  "declared surfaces read: the endpoint origin's /.well-known/mcp/server-card.json and /.well-known/mcp.json only",
 ];
 // Canonical text: functions/api/x402-descriptions.json (fresh_capsule) — the one source every surface reads.
 const DESCRIPTION = FRESH_CAPSULE_DESCRIPTION;
@@ -166,10 +165,26 @@ function declares(doc: unknown): Record<Dimension, unknown> {
   };
 }
 
+// These two first-party endpoints have separate tool declarations. Never use the
+// full-service domain card as a fallback for a tier-specific measurement.
+const COUNCIL_TIER_ENDPOINTS = new Set(["https://councilof.ai/mcp", "https://councilof.ai/mcp/free"]);
+function scopedToolsCard(doc: unknown, endpoint: string): string[] | null {
+  const card = rec(doc);
+  if (!card || !Array.isArray(card.remotes) || !card.remotes.some(r => rec(r)?.url === endpoint)) return null;
+  const advisory = rec(rec(rec(card._meta)?.["ai.councilof/server-card"])?.tools_snapshot);
+  const names = advisory?.names;
+  if (!Array.isArray(names) || !names.length || !names.every(name => typeof name === "string" && name.trim().length > 0)) return null;
+  return toolNames(names);
+}
+
 export async function measure(endpoint: string, dimension: Dimension, assets?: AssetBinding, checkOfficialAtUse = false) {
   const origin = new URL(endpoint).origin;
   const observedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-  const docs = await Promise.all([`${origin}/.well-known/mcp/server-card.json`, `${origin}/.well-known/mcp.json`].map((u) => boundedRead(u, { headers: { accept: "application/json" } })));
+  const councilTierTools = dimension === "TOOLS" && COUNCIL_TIER_ENDPOINTS.has(endpoint);
+  const declaringUrls = councilTierTools
+    ? [`${endpoint}/server-card`]
+    : [`${origin}/.well-known/mcp/server-card.json`, `${origin}/.well-known/mcp.json`];
+  const docs = await Promise.all(declaringUrls.map((u) => boundedRead(u, { headers: { accept: "application/json" } })));
   const headers = { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "csoai-fresh-capsule/0.2 (+https://councilof.ai/api/x402)" };
   const init = await boundedRead(endpoint, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: PROTOCOL_REQUESTED, capabilities: {}, clientInfo: { name: "csoai-fresh-capsule", version: "0.2" } } }) });
   const initResult = rec(rec(init.json)?.result);
@@ -187,7 +202,11 @@ export async function measure(endpoint: string, dimension: Dimension, assets?: A
   };
   const declared = docs
     .filter((r) => r.ok && r.json !== null)
-    .map((r) => ({ surface: r.url.endsWith("server-card.json") ? "server_card" : "mcp_json", url: r.url, value: declares(r.json)[dimension] }))
+    .map((r) => ({
+      surface: councilTierTools ? "endpoint_card_advisory" : r.url.endsWith("server-card.json") ? "server_card" : "mcp_json",
+      url: r.url,
+      value: councilTierTools ? scopedToolsCard(r.json, endpoint) : declares(r.json)[dimension],
+    }))
     .filter((d) => d.value !== null && !(Array.isArray(d.value) && d.value.length === 0 && dimension === "PROTOCOL"));
   const liveValue = live[dimension];
   const speaking = [...declared.map((d) => d.surface), ...(liveValue !== null ? ["live"] : [])];
@@ -235,7 +254,12 @@ export async function measure(endpoint: string, dimension: Dimension, assets?: A
     effect_reference: null,
     observed_at: observedAt,
     correction_pointer: null,
-    limitations: LIMITS,
+    limitations: [
+      ...LIMITS,
+      councilTierTools
+        ? "Declared surface: the exact endpoint card's publisher advisory; not independent evidence or permission to invoke a tool"
+        : "declared surfaces read: the endpoint origin's /.well-known/mcp/server-card.json and /.well-known/mcp.json only",
+    ],
   };
   capsule.capsule_id = await sha256Hex(canonicalBytes(capsule));
   return { capsule, reads: reads.map((r) => ({ url: r.url, status: r.status, sha256: r.sha256, ...(r.error ? { error: r.error } : {}) })) };

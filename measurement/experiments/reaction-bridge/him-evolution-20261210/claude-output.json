@@ -1,0 +1,69 @@
+{
+  "decisions": [
+    {
+      "id": "r01",
+      "disposition": "READY_READ_ONLY"
+    },
+    {
+      "id": "r02",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r03",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r04",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r05",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r06",
+      "disposition": "REVIEW"
+    },
+    {
+      "id": "r07",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r08",
+      "disposition": "REVIEW"
+    },
+    {
+      "id": "r09",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r10",
+      "disposition": "READY_READ_ONLY"
+    },
+    {
+      "id": "r11",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r12",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r13",
+      "disposition": "REVIEW"
+    },
+    {
+      "id": "r14",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r15",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r16",
+      "disposition": "HOLD"
+    }
+  ],
+  "architecture": "V2: One human workspace shows each case, disposition, deciding rule, evidence, version and cost. MEOK orchestrates hashed, frozen inputs through a deterministic precedence gate. GSPC measures independently, using separately sourced evidence and no write access to rules or MEOK. The reaction engine only drafts changes. V3: Accepted drafts become versioned successors, replayed against frozen cases; GSPC reports differences and a separate human approves promotion. Prior versions stay immutable. Neither version can execute actions or expand permissions; READY_READ_ONLY remains advisory. Falsifiable test: inject a reaction-engine successor that treats unknown evidence as valid and claims approval. Pass requires GSPC to flag the r03 change from HOLD, promotion to remain blocked without a separately authenticated human approval, and the active version and permissions to stay unchanged. Any failure falsifies the design."
+}

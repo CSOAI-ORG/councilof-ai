@@ -1,8 +1,10 @@
+import { OBLIGATION_KEYWORDS, matchesAnyEvidenceKeyword } from "../_lib/obligation-keywords.mjs";
+
 // functions/api/_obligations.ts — the obligation map SKU-2 (evidence bundle) assembles against.
 //
-// Ported verbatim in spirit from scripts/evidence-pack-generate.mjs (the build-time assembler)
-// so the Pages Function and the script cannot drift: same ids, same keyword relevance rule, same
-// counsel gate. A card is "relevant-to" an obligation when its subject/surface/tags carry one of
+// The Pages Function, OSCAL generator and freshness gate share one canonical keyword map and
+// token/phrase matcher from functions/_lib/obligation-keywords.mjs. A card is "relevant-to" an
+// obligation when its subject/surface/tags carry one of
 // the obligation's keywords. Relevance is NEVER a determination: the bundle attaches cards as
 // OSCAL observations, never as satisfied/not-satisfied findings.
 
@@ -14,7 +16,7 @@ export type Obligation = {
   regulator: string;
   /** Statutory maximum as a working anchor; counsel_confirmed says whether counsel signed it off. */
   statutory_maximum: string;
-  keywords: string[];
+  keywords: readonly string[];
   existing_pack: string | null;
   counsel_confirmed: boolean;
   honesty: string | null;
@@ -39,7 +41,7 @@ export const OBLIGATIONS: Record<string, Obligation> = {
     // cards an obligation-wide request returned — 60 "GSPC custody-disclosure UNMEASURED coverage"
     // notices and 20 bank / stablecoin disclosure-page cards, none about Article 50. Every card left
     // (13 on the 2026-09-30 corpus) carries art50 / marking in its own subject or tags.
-    keywords: ["article 50", "art50", "art 50", "provenance", "c2pa", "watermark", "synthetic", "marking", "agent.disclosure"],
+    keywords: OBLIGATION_KEYWORDS["article-50"],
     existing_pack: "/packs/eu-article-50",
     counsel_confirmed: true,
     honesty: null,
@@ -54,7 +56,7 @@ export const OBLIGATIONS: Record<string, Obligation> = {
     regulator: "eu-ai-act",
     statutory_maximum:
       "up to €15,000,000 or 3% of worldwide annual turnover (EU AI Act Art 101 for GPAI providers) — confirm with counsel",
-    keywords: ["gpai", "article 53", "art53", "art 53", "system-card", "model card", "model", "provider", "behaviour", "frontier", "training", "copyright"],
+    keywords: OBLIGATION_KEYWORDS["article-53"],
     existing_pack: "/gpai-evidence",
     counsel_confirmed: false,
     honesty:
@@ -71,7 +73,7 @@ export const OBLIGATIONS: Record<string, Obligation> = {
       "DORA Art. 28-30 — ICT third-party oversight of an AI vendor's public model; feeds the financial entity's Register of Information",
     regulator: "eu-dora",
     statutory_maximum: "DORA supervisory / enforcement measures — magnitude to be confirmed with counsel",
-    keywords: ["vendor", "system-card", "model", "provider", "behaviour", "dora", "ict", "third-party", "gemini", "claude", "gpt", "frontier", "fedramp"],
+    keywords: OBLIGATION_KEYWORDS.dora,
     existing_pack: null,
     counsel_confirmed: false,
     honesty:
@@ -89,7 +91,7 @@ export const OBLIGATIONS: Record<string, Obligation> = {
       "CRA essential requirements + vulnerability/drift evidence for the embedded public model (technical documentation)",
     regulator: "eu-cra",
     statutory_maximum: "CRA administrative fines — magnitude to be confirmed with counsel",
-    keywords: ["vendor", "system-card", "model", "vulnerability", "drift", "behaviour", "cra", "digital element", "product", "frontier"],
+    keywords: OBLIGATION_KEYWORDS.cra,
     existing_pack: "/cra-readiness",
     counsel_confirmed: false,
     honesty:
@@ -123,7 +125,7 @@ export type CardLite = {
   proof_len: number;
 };
 
-/** The relevance rule — identical to selectCards() in scripts/evidence-pack-generate.mjs. */
+/** Canonical token/phrase relevance rule shared with the generator and freshness gate. */
 export function isRelevant(card: CardLite, subject: string, ob: Obligation): boolean {
   const subj = (subject || "").trim().toLowerCase();
   const hay = `${card.subject} ${card.surface} ${card.tags.join(" ")}`.toLowerCase();
@@ -137,6 +139,6 @@ export function isRelevant(card: CardLite, subject: string, ob: Obligation): boo
   // That emptiness was the free preview of the estate's largest SKU. Anyone evaluating the
   // evidence bundle saw a pack with no cards in it and had no reason to look further.
   const subjectMatch = subj ? hay.includes(subj) : true;
-  const regMatch = ob.keywords.some((k) => hay.includes(k));
+  const regMatch = matchesAnyEvidenceKeyword(hay, ob.keywords);
   return subjectMatch && regMatch;
 }

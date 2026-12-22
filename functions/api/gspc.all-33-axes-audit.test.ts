@@ -164,9 +164,20 @@ const EXPECTED_MODEL_COMPARISON: Record<
   },
 };
 
+// Board-row `n` is the roster size served on /api/gspc (unchanged vs the 2026-09-29 freeze).
+// Run-artifact `n` is graded-only since PR #5495: `run_n` = PASS/FAIL/MEASURED outcomes, with
+// `n_attempted` and `n_missing` stated in the artifact (refresh PR #5561, Nick approved 2026-12-18).
 const EXPECTED_DETERMINISTIC_FACTS: Record<
   string,
-  { family: "gspc" | "financial"; n: number; evidence_url: string; run_attestation: string }
+  {
+    family: "gspc" | "financial";
+    n: number;
+    run_n?: number;
+    n_attempted?: number;
+    n_missing?: number;
+    evidence_url: string;
+    run_attestation: string;
+  }
 > = {
   "effect-binding": {
     family: "gspc",
@@ -177,48 +188,72 @@ const EXPECTED_DETERMINISTIC_FACTS: Record<
   "provenance-controls": {
     family: "financial",
     n: 6,
+    run_n: 6,
+    n_attempted: 6,
+    n_missing: 0,
     evidence_url: "/interop/financial-measure-run-v2.json",
     run_attestation: "ED25519_SIGNED",
   },
   "reserve-attestation": {
     family: "financial",
     n: 16,
+    run_n: 7,
+    n_attempted: 16,
+    n_missing: 9,
     evidence_url: "/interop/financial-measure-run-reserve-attestation.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
   "regulatory-framework": {
     family: "financial",
     n: 16,
+    run_n: 7,
+    n_attempted: 16,
+    n_missing: 9,
     evidence_url: "/interop/financial-measure-run-regulatory-framework.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
   "distribution-integrity": {
     family: "financial",
     n: 16,
+    run_n: 16,
+    n_attempted: 16,
+    n_missing: 0,
     evidence_url: "/interop/financial-measure-run-distribution-integrity.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
   "custody-disclosure": {
     family: "financial",
     n: 16,
+    run_n: 7,
+    n_attempted: 16,
+    n_missing: 9,
     evidence_url: "/interop/financial-measure-run-custody-disclosure.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
   "ai-adoption-components": {
     family: "financial",
     n: 2,
+    run_n: 2,
+    n_attempted: 2,
+    n_missing: 0,
     evidence_url: "/interop/financial-measure-run-ai-adoption-components.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
   "labour-components": {
     family: "financial",
     n: 2,
+    run_n: 2,
+    n_attempted: 2,
+    n_missing: 0,
     evidence_url: "/interop/financial-measure-run-labour-components.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
   "humanoid-labour-index": {
     family: "financial",
     n: 8,
+    run_n: 7,
+    n_attempted: 8,
+    n_missing: 1,
     evidence_url: "/interop/financial-measure-run-humanoid-labour-index.json",
     run_attestation: "CONTENT_ADDRESSED_UNSIGNED",
   },
@@ -320,7 +355,13 @@ describe("GSPC all-axes full-depth audit & cross-surface parity", () => {
         expect(finEntry).toEqual(finFactsDoc.axes[axisName]);
         const runPath = new URL(`../../public${finEntry.evidence_url}`, import.meta.url);
         const runDoc = JSON.parse(readFileSync(runPath, "utf8"));
-        expect(runDoc.n).toBe(expected.n);
+        expect(runDoc.n).toBe(expected.run_n ?? expected.n);
+        if (expected.run_n !== undefined) {
+          expect(finEntry.n).toBe(expected.run_n);
+          expect(runDoc.n_graded).toBe(expected.run_n);
+          expect(runDoc.n_attempted).toBe(expected.n_attempted);
+          expect(runDoc.n_missing).toBe(expected.n_missing);
+        }
         expect(finEntry.as_of).toMatch(/^\d{4}-\d{2}-\d{2}T/);
         expect(runDoc.as_of).toMatch(/^\d{4}-\d{2}-\d{2}T/);
         expect(finEntry.status).toBe(runDoc.status);

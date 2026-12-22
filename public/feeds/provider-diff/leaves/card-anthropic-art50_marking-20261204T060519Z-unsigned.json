@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Anthropic — art50_marking: bytes changed 2026-12-04",
+ "as_of": "2026-12-04T06:05:28Z",
+ "source_urls": [
+  "https://support.claude.com/en/articles/16266773-how-claude-marks-ai-generated-content"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "anthropic",
+  "surface": "art50_marking",
+  "url": "https://support.claude.com/en/articles/16266773-how-claude-marks-ai-generated-content",
+  "prev_sha256": "9b9643c6402e3c4a6d5c8d5bbf39a45ea634c998c8010734957fb83fa912af7e",
+  "new_sha256": "25236e1ad43b990e8ba9275d780489c67e42b8d72fedd7f2963a3b8eb2b74039",
+  "prev_bytes_sha256": "280acb850703db6da257192190352b6c5d9f465a2e67e8812f28bb2bfe0e720a",
+  "new_bytes_sha256": "4ad6656ac6131ff34c0319dc89e33472f15c8d1c43e8e69406f25e89a57051a6",
+  "prev_fetched_at": "2026-12-02T00:00:01Z",
+  "fetched_at": "2026-12-04T06:05:28Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 250299,
+   "new": 250389
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "aca38593accb281c93d1164c9826ffcdd1eb830041417d5c2412a2a93bb38884",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:anthropic",
+  "surface:art50_marking",
+  "hash-only"
+ ]
+}

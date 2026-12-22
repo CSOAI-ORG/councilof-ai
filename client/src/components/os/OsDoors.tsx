@@ -343,7 +343,15 @@ function assessCopy(task: string | null) {
   if (task === "pricing-overview") {
     return {
       title: "How the free rail works",
-      lead: "Verify is free forever. A grade is never sold. There are no public prices and no SaaS tiers.",
+      lead: (
+        <>
+          Verify is free forever. A grade is never sold. Machine-request prices
+          appear in each x402 quote. Annual evidence membership has a{" "}
+          <a href="/pilots/agent-authority/membership/#review-options" className="font-semibold text-emerald-800 underline underline-offset-4">separate guide to fees and scope</a>.
+          {" "}Membership checkout is not configured; confirm a written scope and
+          invoice before ordering.
+        </>
+      ),
       body: "Start a signed assessment. What it finds is what it reports. Empty cells stay empty.",
       cta: "Start a free assessment →",
     };

@@ -1,0 +1,69 @@
+name: Publish @csoai/x402 (npm)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      # Trusted publishing authenticates this exact workflow for this package.
+      # setup-node has no registry-url, so it adds no placeholder token.
+      - name: Confirm the requested package and version
+        working-directory: packages/x402
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const p = JSON.parse(readFileSync('package.json', 'utf8'));
+          if (p.name !== '@csoai/x402' || p.version !== process.env.EXPECTED_VERSION ||
+              p.license !== 'Apache-2.0') throw new Error('Package identity, version or licence differs');
+          const response = await fetch('https://registry.npmjs.org/@csoai%2fx402/' + encodeURIComponent(p.version));
+          if (response.status !== 404) throw new Error('Version is already present or registry lookup failed: ' + response.status);
+          console.log(JSON.stringify({ name: p.name, version: p.version }));
+          JS
+
+      - name: Test the package and retained public example
+        working-directory: packages/x402
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          node examples/hosted-20261205/replay.mjs > "$RUNNER_TEMP/x402-example-result.json"
+
+      - name: Inspect the exact public archive
+        run: |
+          cd packages/x402
+          npm pack --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/x402-pack.json"
+          archive="$(node -e 'console.log(require(process.argv[1])[0].filename)' "$RUNNER_TEMP/x402-pack.json")"
+          python3 ../../scripts/privacy/publication_gate.py "$RUNNER_TEMP/$archive"
+
+      - name: Publish the checked archive through trusted OIDC
+        run: |
+          archive="$(node -e 'console.log(require(process.argv[1])[0].filename)' "$RUNNER_TEMP/x402-pack.json")"
+          npm publish "$RUNNER_TEMP/$archive" --access public --provenance
+
+      - name: Read back the published package
+        working-directory: packages/x402
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          npm view "@csoai/x402@$version" version dist.integrity exports bin --json

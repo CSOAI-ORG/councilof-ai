@@ -1,0 +1,44 @@
+{
+  "scope": "synthetic_example_only",
+  "method": {
+    "id": "x402-http-envelope/draft-2",
+    "request_method": "GET",
+    "timeout_ms": 20000,
+    "redirects": "manual",
+    "retries": 0,
+    "payment_expected": true
+  },
+  "population": [
+    "https://one.example.invalid/service",
+    "https://two.example.invalid/service",
+    "https://three.example.invalid/service"
+  ],
+  "captures": [
+    {
+      "url": "https://one.example.invalid/service",
+      "outcome": "response",
+      "status": 402,
+      "header": {
+        "observed": true,
+        "value": "eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9vbmUuZXhhbXBsZS5pbnZhbGlkL3NlcnZpY2UifSwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJhc3NldCI6ImV4YW1wbGUtYXNzZXQiLCJhbW91bnQiOiIxIiwicGF5VG8iOiJleGFtcGxlLW1lcmNoYW50IiwibWF4VGltZW91dFNlY29uZHMiOjYwfV19"
+      },
+      "body": {
+        "observed": true,
+        "value": null
+      }
+    },
+    {
+      "url": "https://two.example.invalid/service",
+      "outcome": "response",
+      "status": 404,
+      "header": {
+        "observed": true,
+        "value": null
+      },
+      "body": {
+        "observed": true,
+        "value": null
+      }
+    }
+  ]
+}

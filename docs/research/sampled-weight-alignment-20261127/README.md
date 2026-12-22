@@ -14,3 +14,17 @@ Existing Venturi capsule 429b6362bc312dec2dbf4083f2ef1662a57d8a335a7a3049011ac14
 
 ## Reuse
 Candidate statistical profile for external provenance review, not Red Hat affiliation. Harness: incompatible shape and mutation controls. Academy: distinguish alignment from lineage and signatures from permission. Claim Maintenance: reread pinned sources without rewriting history. GSPC: held-out model families and qualified independent controls before admission. RAS: no paid delivery claim. Adjacent research only; no production changes.
+
+## Calibration note (2 December 2026)
+Added after merge. Status: self-run follow-up on one CSOAI-operated Mac (Apple M4, CPU), unsigned, not independent and not GSPC-qualified. This study shipped without a calibrated lineage verdict, as the Observations above state. Two later pre-registered runs tested a verdict rule built on the same transport (HTTP 206 range reads, header offsets, same-shape rule). The Observations above stand as measured; they are still not a lineage verdict.
+
+1. Calibration run, 27 November 2026 (protocol sha256 8a8fbaf4fde600772088ea572f40432fb6abd0f00e0a8721774e2e1874612588): 32 pinned checkpoints, 50 labelled pairs. The pre-registered threshold, the maximum median Pearson score over 9 calibration negatives (tau 0.007513), called 18/18 held-out derivatives DERIVED but falsely flagged 5 of 17 held-out unrelated pairs (FPR 0.294, 95% CI 0.103-0.560). All five were SmolLM-135M x SmolLM2-135M pairs. The pre-registered hypothesis was not supported. A function-preserving hidden-dimension plus MLP-neuron permutation evades the test: SmolLM2-135M against a permuted copy of itself scored 0.0039, below tau.
+2. Confirmatory run, 2 December 2026 (protocol sha256 eebf003b0a2ea087f59cba154e14b6eebdfbf1e74cc338a62698b71d581558a9): the post-hoc rule Stouffer Z > 3.773, frozen before any weight bytes were read, was applied unchanged to 45 new pinned pairs. It called 21/21 declared derivatives DERIVED (TPR 95% CI 0.839-1.000) and 0/24 cross-organisation independent pairs DERIVED (FPR 95% CI 0.000-0.142).
+
+Limits of the confirmed rule:
+- The 24 negatives are cross-organisation pairs, almost all with different architectures. The same-architecture independent null, where the 27 November rule failed, is untested.
+- Permutation still evades it: four permuted-child and permuted-self controls scored Z -0.30 to 2.09.
+- A shared random initialisation is flagged as DERIVED: Pythia standard and deduped runs, which start from identical weights and train on different corpora, score Z 35-47. The rule measures shared weight ancestry, not fine-tuning or data reuse.
+- Pairs share models, so the intervals treat dependent pairs as independent and are optimistic. One run on one machine, not replicated.
+
+Any use of these statistics as a lineage verdict should state the Z > 3.773 rule together with these limits.

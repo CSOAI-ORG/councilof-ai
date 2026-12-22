@@ -2,33 +2,33 @@
  "schema": "csoai.signed-run/0.1",
  "payload": {
   "schema": "csoai.signed-artifact/0.1",
-  "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (pod caller token)",
+  "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master)",
   "not_a_grade": "The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the capsules' own instruments measured.",
   "artifact": {
-   "path": "measurement-capsules/v0.2/2026-10-25/self_parity/record.json",
-   "sha256": "c2eaa667467e929ebfa7edb2493ed53a3801f97c6bbf59423c676a3a3bb617e2",
+   "path": "measurement-capsules/v0.2/2026-12-21/self_parity/record.json",
+   "sha256": "c3c0ff3c7f73b281db5d2176a79391457ae22e442cfe774ac37bac78867012df",
    "schema": "csoai.measurement-capsule-batch/0.2",
-   "as_of": "2026-10-25T08:30:14Z"
+   "as_of": "2026-12-21T18:00:23Z"
   },
-  "merkle_root": "9d49eccd500733a464f5ca003b3332bf8ba659e6d6c6ddfa9054d32a290ea69d",
-  "n_capsules": 170,
+  "merkle_root": "ca31aaba0341a63d2f429a3392eba52985336c2899b4afc44242dc68497056c1",
+  "n_capsules": 176,
   "states": {
-   "CONSISTENT": 39,
-   "INCONSISTENT": 13,
+   "CONSISTENT": 33,
+   "INCONSISTENT": 21,
    "NOT_DECLARED": 1,
-   "NOT_LISTED": 33,
-   "UNCHECKABLE": 84
+   "NOT_LISTED": 30,
+   "UNCHECKABLE": 91
   },
-  "capsules_sha256": "eb208f4961f6cae808395b2bdbef43d4041c1417eba48f87177a0f3ac0f79bb3",
+  "capsules_sha256": "664f402c290b189f13d0e87429237f717c24ec0543d443ebd16b637d12d3e5b6",
   "adapter": "self_parity",
   "kind": "measurement.self_parity"
  },
  "signature": {
   "did": "did:web:csoai.org#board-attestation-1",
   "alg": "Ed25519",
-  "sig_ed25519": "178d7671a89f75276130ae7bc6b65722448bd02e63e8447bf9fa72e6405e6ac7ab576126c603ce20aaa4f205f90729c2f6526b7f45aacb5249479360135f8102",
-  "payload_sha256": "7c18f2ae71710ee2a98bb656f0a35fb3fd8e7c547b198c8ef1b1fa0db668ff86",
-  "signed_at": "2026-10-25T08:30:16.136Z"
+  "sig_ed25519": "4a3a493c57ebb3f8dcc94a8a676c31c0efc25d94f969ef55b33f5d23b56bb4a0b6e3a8b0f6b32981de6611262a4d620bc416a99cc4a1740fb0c7191a5f6d4103",
+  "payload_sha256": "f24dfc8092d437843ab26de16689cf22ff6ce5e6ba4b981a4e5c6f823a31d125",
+  "signed_at": "2026-12-21T18:00:24.126Z"
  },
  "local_verification": {
   "result": "VERIFIES",

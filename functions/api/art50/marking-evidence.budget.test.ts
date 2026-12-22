@@ -229,6 +229,9 @@ describe("the MCP tool art50_marking_evidence, forwarded to this route", () => {
     expect(r.structuredContent).toMatchObject({ status: "HTTP_422", http_status: 422, delivery_state: "NOT_DELIVERED" });
     expect(r.structuredContent.reason).toMatch(/JUMBF depth budget exceeded/);
     expect(r.structuredContent.body).toMatchObject({ error: "parser_resource_limit", state: "UNCHECKABLE", payment_taken: false });
+    // A manifest-only input has no URL to re-measure by: no free_preview field at all,
+    // never a bare ?preview=1 (which is a 400 by design).
+    expect(r.structuredContent.body.free_preview).toBeUndefined();
     expect(facilitator).toEqual([]);
   });
 });

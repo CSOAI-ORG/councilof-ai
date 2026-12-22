@@ -72,6 +72,7 @@ jobs:
         id: land
         env:
           GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || secrets.GITHUB_TOKEN }} # SNAPSHOT_PR_TOKEN: a PR opened with it fires pull_request checks; GITHUB_TOKEN cannot
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -88,11 +89,17 @@ jobs:
             exit 0
           fi
           STAMP=$(date -u +%Y-%m-%dT%H%MZ)
-          BR="distribution/auto-${STAMP}"
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Mode carry: an earlier unmerged day's dated artifact stays in the pull request; the
+          # latest pointer and the llms views are this run's.
+          BR="distribution/auto-rolling"
           git checkout -b "$BR"
           git commit -m "distribution: measured 30-day and cumulative windows, gross events per package (${STAMP})"
-          git push origin "HEAD:$BR"
-          URL=$(gh pr create --base master --head "$BR" \
+          URL=$(bash .github/scripts/rolling-pr.sh land --branch "$BR" --mode carry \
             --title "distribution: gross download census, per package (${STAMP})" \
             --body "Re-homed daily loop (RunPod retired 2026-11-18). Gross registry download events, package by package, over each registry's own 30-day window plus cumulative — mirrors, CI installs and crawlers are inside both; neither is a count of people. Lower bounds where a counter did not answer; missing counters are not treated as zero. The dated and latest artifacts are the only staged bytes; /api/footprint carries the honesty labels and never adds stages together.")
           gh workflow run pr-gates.yml --ref "$BR"

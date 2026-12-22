@@ -1,0 +1,56 @@
+name: Cross-venue public evidence readback research QA
+
+on:
+  pull_request:
+    paths:
+      - "research/cross-venue-public-proof-2026-12-05/**"
+      - ".github/workflows/cross-venue-public-proof-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unsigned-readonly-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Offline source refusal, provenance, Job safety and two-venue tests
+        run: node --test research/cross-venue-public-proof-2026-12-05/*.test.mjs
+      - name: Reproduce frozen public-byte cross-venue source comparison
+        run: node research/cross-venue-public-proof-2026-12-05/verify-two-venues.mjs research/cross-venue-public-proof-2026-12-05/local-readback.json research/cross-venue-public-proof-2026-12-05/openshift-readback.json
+      - name: Verify authentic 4 December Council publisher Ed25519 signature and predecessor
+        run: |
+          node research/cross-venue-public-proof-2026-12-05/verify-hf-capsule-index.mjs \
+            research/cross-venue-public-proof-2026-12-05/hf-measurement-index-v0.2-2026-12-04.json \
+            research/cross-venue-public-proof-2026-12-05/hf-measurement-index-v0.2-2026-12-03.json \
+            research/cross-venue-public-proof-2026-12-05/hf-measurement-index-v0.2-2026-12-04.signed.json \
+            research/cross-venue-public-proof-2026-12-05/hf-board-public-did-key.json \
+            research/cross-venue-public-proof-2026-12-05/local-readback.json
+      - name: Generate restricted OpenShift research Job manifest without deployment
+        run: node research/cross-venue-public-proof-2026-12-05/make-openshift-proof-job.mjs --out=/tmp/csoai-proof-job.json --name=csoai-public-proof-readback-manual
+      - name: Reject mislabelled freshness or institutional authority in captured proof
+        run: |
+          node --input-type=module - <<'NODE'
+          import {readFileSync} from "node:fs";
+          const dir="research/cross-venue-public-proof-2026-12-05/";
+          const r=JSON.parse(readFileSync(dir+"two-venue-public-summary.json"));
+          const j=JSON.parse(readFileSync("/tmp/csoai-proof-job.json"));
+          if(r.verdict!=="HOLD_PUBLICATION_FRESHNESS_OR_SOURCE_SCOPE" ||
+             r.issues.join(",")!=="root:HOLD_STALE,feed:HOLD_STALE" ||
+             r.source_authentication_independent_of_cloudflare!==false ||
+             r.scitt_receipt_issued!==false ||
+             r.qualified_institutional_human_decision!==false ||
+             j.kind!=="Job" ||
+             j.spec.template.spec.automountServiceAccountToken!==false ||
+             j.spec.backoffLimit!==0)
+              throw Error("Unsafe or mislabelled cross-venue evidence");
+          // Historical 5 Dec feed HOLD_STALE was an age-only, superseded claim.
+          console.log("PROVENANCE_SIX_SOURCE_BYTES_WITH_HISTORICAL_FEED_SCOPE_CORRECTION");
+          NODE

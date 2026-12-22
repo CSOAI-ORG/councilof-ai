@@ -8,7 +8,11 @@
   "what": "Independent AI-behaviour measurement, packaged for AI platforms. Pull the live GSPC board, verify Ed25519 measurement cards offline, seal artifacts, and census the local harness.",
   "not": "Not a certification, not a badge, not a ranking sold as a verdict. The board and verification are free, forever, for everyone.",
   "repository": "https://github.com/CSOAI-ORG/csoai-agent-plugin",
-  "install_one_liner": "npx -y csoai-agent-plugin install",
+  "install_one_liner": "git clone --no-checkout https://github.com/CSOAI-ORG/csoai-agent-plugin.git csoai-agent-plugin && git -C csoai-agent-plugin checkout --detach ad691d615b831fa814ccafc7aef45c715bb04645 && node csoai-agent-plugin/bin/cli.mjs install",
+  "install_source_revision": "ad691d615b831fa814ccafc7aef45c715bb04645",
+  "install_requirements": ["Git", "Node.js 18 or newer", "Python 3"],
+  "install_selected_host": "node csoai-agent-plugin/bin/cli.mjs install <platform-id>",
+  "list_hosts": "node csoai-agent-plugin/bin/cli.mjs list",
   "skills": ["gspc", "council", "council-os", "verify-card", "sign-artifact", "pack", "platform-measure"],
   "mcp_servers": {
     "gspc": {

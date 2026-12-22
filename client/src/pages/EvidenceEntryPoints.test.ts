@@ -23,4 +23,15 @@ describe("evidence entry points", () => {
     const canonical = html.match(/<link rel="canonical" href="[^"]+">/g);
     expect(canonical).toEqual(['<link rel="canonical" href="https://councilof.ai/benchmarks/forecast-replay/">']);
   });
+
+  it("carries the replay entry page through both links into the local pilot draft", () => {
+    const html = readFileSync(new URL("../../../public/research/evidence-replay/index.html", import.meta.url), "utf8");
+    const links = [...html.matchAll(/href="(\/contact\/\?[^"]+)">Request a scoped pilot/g)];
+    expect(links).toHaveLength(2);
+    for (const [, href] of links) {
+      const url = new URL(href.replaceAll("&amp;", "&"), "https://councilof.ai");
+      expect(enquiryPreset(url.search)?.message).toContain("Entry page: Evidence Replay.");
+    }
+    expect(enquiryPreset("?arm=pilot")?.message).toBe(PILOT_MESSAGE);
+  });
 });

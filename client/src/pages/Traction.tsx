@@ -121,6 +121,10 @@ export default function Traction() {
         <Step n="03" title="Review outside observations" body="Examine source-linked external execution, reproduction and contributions, with each claim boundary kept visible." href="#external-use" />
         <Step n="04" title="Review governance and corrections" body="Inspect declared conflicts and the correction process; verify access, rights and review roles before commissioning work." href="/independence/" />
       </div>
+      <p className="mt-5 max-w-3xl leading-7 text-slate-700">
+        On 8 December 2026, Council checked the signatures in the LuxiEdge study of 32 fixed prompts. All 96 entries verified under the study key and contain 64 distinct signed envelopes. The two RTX 3090 sets have identical signed records for all 32 prompts. The public extract omits prompt and response text. Establishing separate executions on that device requires evidence beyond the signatures.{" "}
+        <a href="https://github.com/CSOAI-ORG/councilof-ai/blob/8cebfea00dde142e6f65de29945894038d9fba93/docs/research/luxiedge-signed-run-comparison-2026-12-08/README.md" className="font-semibold text-emerald-800 underline">Reproduce the signed-field comparison</a>.
+      </p>
       <aside className="mt-6 rounded-xl border border-slate-200 p-5">
         <h3 className="text-lg font-bold">Participate in scoped research</h3>
         <p className="mt-3 leading-7 text-slate-700">The public working-group catalogue describes proposed work and review tasks. A catalogue entry is not human authority, an appointment or an independently staffed service. Participation, permissions and intellectual-property terms must be agreed separately before any consequential work.</p>
@@ -166,6 +170,16 @@ export default function Traction() {
 
     <div id="external-use" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-14">
       <ExternalUseEvidence />
+      <section id="receiver-replay" aria-labelledby="receiver-replay-title" className="mt-6 scroll-mt-24 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+        <h2 id="receiver-replay-title" className="text-xl font-bold">Check what your receiver preserves</h2>
+        <p className="mt-3 max-w-3xl leading-7 text-slate-700">Replay the 5 December comparison of Folio and Aura SKYGRID against 34 frozen Council axis responses. Inspect which IDs, statuses, dataset links and limitations reach the reader. The kit also includes the event log from a managed Cloudflare queue redelivery.</p>
+        <p className="mt-3 text-sm text-slate-700">Unzip the kit and run <code>sh replay.sh --offline</code> on macOS or Linux with Node 22+ and unzip. Inspect the checks and the unsigned return draft. Run <code>sh replay.sh</code> with curl and internet access to replay the pinned Folio and Aura implementations. Add your own receiver observations if you return a result.</p>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-emerald-800">
+          <a className="inline-flex min-h-11 items-center underline" href="/interop/receiver-replay-2026-12-07.zip" download>Download the receiver replay kit (ZIP)</a>
+          <a className="inline-flex min-h-11 items-center underline" href="https://github.com/CSOAI-ORG/councilof-ai/discussions/5230#discussioncomment-20152022">Return an operator result</a>
+          <Link className="inline-flex min-h-11 items-center underline" href="/contact/?arm=pilot&amp;source=traction">Discuss a receiver check</Link>
+        </div>
+      </section>
       <aside className="mt-6 rounded-xl border border-slate-200 p-5" aria-label="Published CMA consultation response">
         <h3 className="text-lg font-bold">Our published response to the CMA's search-choice consultation</h3>
         <p className="mt-3 leading-7 text-slate-700">On 8 October 2026, Council of AI (CSOAI LTD) prepared a non-confidential six-page response to the UK Competition and Markets Authority's consultation on Google's proposed general-search user-choice requirement. The response is available on the UK government's document host. It proposes versioned assessment criteria and outcome measures for informed choice, effective control, fairness, accessibility and follow-up.</p>

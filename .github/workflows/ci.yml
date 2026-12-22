@@ -92,6 +92,8 @@ jobs:
           if checker.conforms('not-a-date-time', 'date-time'):
               raise SystemExit('Malformed date-time accepted')
           PY
+      - name: H.I.M. ceremony and GSPC release review regressions
+        run: node --test packages/him-attest/test/ceremony.test.mjs packages/him-attest/test/review-release.test.mjs
       - name: HITL schema cases, plugin assertions and added controls
         working-directory: docs/standards/osaia-safe-reverification
         run: python test_hitl_authority_effect.py

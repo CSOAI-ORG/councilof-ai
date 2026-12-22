@@ -386,7 +386,7 @@
         "https://councilof.ai/root.json"
       ],
       "method": "GET",
-      "note": "Payable and priced at zero — it settles, and charges nothing. It answers 402 rather than 200 on purpose: the x402 Bazaar catalogues only a resource that settles, so a 200 route cannot be indexed. It belongs in resources rather than quarantined because it is a live 402 route, not a withdrawn one. To read the same content without any x402 handshake, GET a free_equivalents URL — those answer 200.",
+      "note": "A zero-amount x402 response for catalogs that accept zero-price resources. Catalog eligibility and listing are separate checks; a 402 response does not establish either. Nothing is charged. The same content answers 200 without a handshake at free_equivalents.",
       "paid_for": null,
       "url": "https://councilof.ai/api/free-door"
     },

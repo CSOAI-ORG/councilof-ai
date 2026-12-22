@@ -13,10 +13,11 @@ type Server = {
   description: string;
   url: string;
   category: string;
-  frameworks: string[];
-  language: string;
+  // Older entries carry frameworks/language/updatedAt; mcp-server-record-v1 entries may not.
+  frameworks?: string[];
+  language?: string;
   builtInHouse: boolean;
-  updatedAt: string | null;
+  updatedAt?: string | null;
 };
 
 const ALL = (registry.servers as Server[]) || [];
@@ -48,6 +49,7 @@ export default function MCPDetail() {
     );
   }
 
+  const frameworks = Array.isArray(server.frameworks) ? server.frameworks : [];
   const pip = server.slug.replace(/-/g, "_");
   const schema = {
     "@context": "https://schema.org",
@@ -84,12 +86,12 @@ export default function MCPDetail() {
 
         <div className="flex flex-wrap gap-2 mb-8">
           <Badge variant="outline">{server.category}</Badge>
-          {server.frameworks.map((fw) => (
+          {frameworks.map((fw) => (
             <Link key={fw} href={`/mcps?framework=${encodeURIComponent(fw)}`}>
               <Badge className="bg-blue-50 text-blue-700 border-blue-200 cursor-pointer">{fw}</Badge>
             </Link>
           ))}
-          <Badge variant="outline">{server.language}</Badge>
+          {server.language ? <Badge variant="outline">{server.language}</Badge> : null}
         </div>
 
         {/* Install options */}
@@ -113,14 +115,14 @@ export default function MCPDetail() {
           </Link>
         </div>
 
-        {server.frameworks.length > 0 && (
+        {frameworks.length > 0 && (
           <Card className="p-6 bg-emerald-50/50 border-emerald-200 mb-12">
             <div className="flex items-start gap-3">
               <ShieldCheck className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-bold mb-1">Framework-mapped evidence</h3>
                 <p className="text-sm text-gray-600">
-                  This registry entry maps the server to {server.frameworks.join(", ")}. That mapping is not a compliance determination, and a signed result must be verified from the specific response. See the
+                  This registry entry maps the server to {frameworks.join(", ")}. That mapping is not a compliance determination, and a signed result must be verified from the specific response. See the
                   CSOAI Charter on the <Link href="/crosswalks"><span className="text-emerald-700 underline cursor-pointer">Crosswalks</span></Link> page.
                 </p>
               </div>

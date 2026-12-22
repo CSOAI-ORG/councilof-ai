@@ -1,0 +1,60 @@
+{
+  "schema": "csoai.x402-hosted-example/0.1",
+  "operator": "Council of AI",
+  "observed_at_utc": {
+    "first_request": "2026-12-05T02:28:51.076Z",
+    "last_response": "2026-12-05T02:29:02.715Z"
+  },
+  "scope": "Two unpaid GET observations of each of three Council routes; short-interval core-term comparison by the same operator.",
+  "source_revision": "1b4a9c4ad0b6de2b0034da7af8597ee06e1efce5",
+  "hashes": {
+    "pairs.json": "bafb065f24f4b720e24f34905d3cbba896051f1139b050b6f1ba4b0dce638b60",
+    "pairs.json.gz": "7f870f054fdb33aaa45ca92c716b3d7b3f3739f04328efa5a98e6f40c2f1e52e",
+    "expected.json": "99e77fcec1888115b511d704e60a25fd74b82e095edb37731a249aa616a3dadf",
+    "capture-manifest.json": "abc0109ea2457e8f1b01776471e9821d9ff145bd4503c6455e2fcd4440079041",
+    "src/challenge-observation.js": "509a95a23df0e578e20e582cdbc4e3fe1afc8526dab68e1c20a66ba784a89f1e",
+    "src/compare-challenges.js": "143c5b25120a353ce84b7bfc71703d3c4e979b0329fa86d02acb67d011578535"
+  },
+  "capture_count": 6,
+  "http_statuses": [
+    402,
+    402,
+    402,
+    402,
+    402,
+    402
+  ],
+  "pairs": {
+    "free_door": "SAME_CORE_TERMS",
+    "subject_discovery": "SAME_CORE_TERMS",
+    "data_feed": "SAME_CORE_TERMS"
+  },
+  "controls_source": "Freshly captured signed-feed response from this run",
+  "labelled_controls": {
+    "same-field-in-both-locations": "CORE_TERMS_CHANGED",
+    "body-disagrees": "REVIEW_REQUIRED",
+    "capture-missing": "REVIEW_REQUIRED",
+    "canonical-header-with-empty-body": "SAME_CORE_TERMS",
+    "order-unestablished": "REVIEW_REQUIRED"
+  },
+  "in_cluster_results": {
+    "both_containers_exit": 0,
+    "node_replay_bytes": 4996,
+    "repeat_output_matches": true,
+    "portable_events": 3,
+    "receiver_http_status": 200,
+    "event_ids_states_subjects_preserved": true,
+    "protobuf_bytes": 4058
+  },
+  "runtimes": {
+    "node_requested": "registry.access.redhat.com/ubi9/nodejs-22@sha256:34fd500ecdf97c05416d23f85089e7b3ba55c6468ab3c97f54262a458c675524",
+    "node_resolved": "registry.access.redhat.com/ubi9/nodejs-22@sha256:34fd500ecdf97c05416d23f85089e7b3ba55c6468ab3c97f54262a458c675524",
+    "python_requested": "registry.access.redhat.com/ubi9/python-312@sha256:a35f8ad270a22b2e2ca01d7bd10919caeb540518b412354f2933b30d04e91423",
+    "python_resolved": "registry.access.redhat.com/ubi9/python-312@sha256:6a56afa30bbafbda620f5c72de6b74272fd55efe7a2790432f6f33c1bf214485"
+  },
+  "limits": [
+    "The published example replays captured responses using the pinned JavaScript product.",
+    "The described hosted run was operated by Council. External operation or customer acceptance requires separate evidence.",
+    "Optional metadata, signature validity, payment, settlement and delivery are outside the core-term comparison."
+  ]
+}

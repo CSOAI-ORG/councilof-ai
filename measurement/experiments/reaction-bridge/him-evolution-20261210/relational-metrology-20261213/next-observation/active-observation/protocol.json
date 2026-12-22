@@ -1,0 +1,17 @@
+{
+  "baseline": "A Fourier + B morphology",
+  "budget": "at most 20% of test samples may receive one extra view; equal normalized per-view cost, not physical cost",
+  "candidate_views": {
+    "C": "Zernike",
+    "D": "profile correlations",
+    "E": "Karhunen-Loeve",
+    "F": "pixel averages"
+  },
+  "controls": "no acquisition, random best fixed view, uncertainty best fixed, adaptive, all fixed uncertainty views, all views for all samples (unmatched budget), retrospective oracle upper bound",
+  "metrics": "correct, corrected, harmed, observations acquired, selected view, risk; report by fold; no significance or causal claim",
+  "model": "fixed logistic regression C=1, standardization fit on train",
+  "scope": "exploratory follow-up on previously examined public real data, not a newly independent benchmark",
+  "selector": "bin AB max confidence using fixed cutpoints .5,.75,.9; estimate each candidate's correction minus harm per bin from calibration with 20 pseudo-observations shrinking to overall candidate mean; choose highest gain, select top gain with stable case ID ties, omit nonpositive gain",
+  "source_sha256": "898a50a7637f1ed5a8cee2493aaa0e7f4d52795c412f59b0969ec7c3046ee7bd",
+  "split": "five outer stratified folds, seed 913; each fold test once; next fold calibration; remaining 3 train; calibration only selects acquisition"
+}

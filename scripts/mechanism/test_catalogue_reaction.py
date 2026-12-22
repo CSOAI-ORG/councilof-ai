@@ -48,6 +48,26 @@ class CatalogueReactionTest(unittest.TestCase):
         self.assertEqual(request["publisher_listed_url"], directory["publisher_listed_url"])
         self.assertEqual(request["url"], directory["url"])
 
+    def test_policy_metadata_reaches_review_with_ordinary_catalogue_events(self):
+        policy = dict(self.make("ABSENT_FROM_PUBLISHER_INDEX", "c" * 64, None),
+                      publication_kind="AI_POLICY_INITIATIVE_METADATA",
+                      source="oecd-ai-policy-navigator",
+                      url="https://oecd.ai/en/dashboards/policy-initiatives/example")
+        identity = [policy[k] for k in ("source", "identifier", "event", "previous_digest", "digest", "url")]
+        policy["request_id"] = sha(json.dumps(identity, separators=(",", ":")).encode())
+        rows = [self.make(), policy]
+        result = self.derive(rows)
+        self.assertEqual(result["captured_candidates"], 2)
+        request = next(item for item in result["requests"] if item["request_id"] == policy["request_id"])
+        self.assertEqual(request["scope"], "POLICY_INITIATIVE_METADATA_ONLY")
+        self.assertEqual(request["legal_applicability"], "UNASSESSED")
+        self.assertEqual(request["state"], "AWAITING_HUMAN_REVIEW")
+        self.assertEqual(request["measurement_state"], "UNMEASURED")
+        self.assertFalse(request["enactment_verified"])
+        self.assertEqual(result, self.derive(rows))
+        with self.assertRaises(ValueError):
+            self.derive([dict(policy, publication_kind="ENACTED_LAW")])
+
     def test_unavailable_empty_and_refusals(self):
         self.assertIsNone(catalogue_work({"files_sha256": {}}, {}, None)["captured_candidates"])
         self.assertIsNone(self.derive([], {"catalogue_capture_state": "UNAVAILABLE"})["captured_candidates"])

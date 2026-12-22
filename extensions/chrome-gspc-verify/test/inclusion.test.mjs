@@ -8,12 +8,14 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { merkleRootFromProof, checkInclusion, inclusionSha, STATES } from "../lib/gspcVerify.mjs";
+import { merkleRootFromProof, checkInclusion, inclusionSha, STATES, verifyPublicRootEnvelope } from "../lib/gspcVerify.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(here, "../../..");
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const root = readJson(path.join(REPO, "public/root.json"));
+const proofResponse = (body) => async (url) => url.endsWith("/root.json")
+  ? { status: 200, body: root } : { status: body?.error === "not_found" ? 404 : 200, body };
 
 describe("merkle recompute against the committed root", () => {
   it("every committed wrapper's proof reproduces merkle_root", async () => {
@@ -45,13 +47,16 @@ describe("checkInclusion — three states, injected fetch", () => {
   // unbounded and a duplicated-tail leaf cannot be ruled out (CVE-2012-2459 shape).
   const inclusionBody = { schema: "csoai.public-root-proof/0.1", kind: "inclusion", free: true, as_of: root.as_of, sha256: leaf, index: 2, proof: w.proof, merkle_root: root.merkle_root, card_count: root.card_count };
 
+  it("authenticates the actual pinned public-root signature before inclusion", async () => {
+    expect((await verifyPublicRootEnvelope(root)).state).toBe(STATES.VALID);
+  });
   it("inclusion whose path recomputes -> VALID", async () => {
-    const r = await checkInclusion(leaf, async () => ({ status: 200, body: inclusionBody }));
+    const r = await checkInclusion(leaf, proofResponse(inclusionBody));
     expect(r.state).toBe(STATES.VALID);
     expect(r.index).toBe(2);
   });
   it("inclusion whose path does NOT recompute -> INVALID even though the server said inclusion", async () => {
-    const r = await checkInclusion(leaf, async () => ({ status: 200, body: { ...inclusionBody, merkle_root: "ab".repeat(32) } }));
+    const r = await checkInclusion(leaf, proofResponse({ ...inclusionBody, merkle_root: "ab".repeat(32) }));
     expect(r.state).toBe(STATES.INVALID);
   });
   it("a proof past the signed card_count -> INVALID, even though the path recomputes", async () => {
@@ -59,23 +64,20 @@ describe("checkInclusion — three states, injected fetch", () => {
     // leaf set with duplicated tail entries hashes to the SAME merkle_root — proven on
     // the live root 2026-09-04 (140 leaves and 144 leaves, identical root). Recomputing
     // the path is therefore not sufficient; only the signed count bounds the tree.
-    const r = await checkInclusion(leaf, async () => ({
-      status: 200,
-      body: { ...inclusionBody, index: root.card_count, card_count: root.card_count },
-    }));
+    const r = await checkInclusion(leaf, proofResponse({ ...inclusionBody, index: root.card_count, card_count: root.card_count }));
     expect(r.state).toBe(STATES.INVALID);
-    expect(r.reason).toMatch(/signed root commits to only/);
+    expect(r.reason).toMatch(/contradict the authenticated signed root/);
   });
   it("a proof with no card_count -> UNCHECKABLE, never VALID", async () => {
     const { card_count, ...noBound } = inclusionBody;
-    const r = await checkInclusion(leaf, async () => ({ status: 200, body: noBound }));
+    const r = await checkInclusion(leaf, proofResponse(noBound));
     expect(r.state).toBe(STATES.UNCHECKABLE);
-    expect(r.reason).toMatch(/tree size is unbounded/);
+    expect(r.reason).toMatch(/tree-size metadata/);
   });
   it("not_found -> INVALID 'not a leaf' (the MCP verify_inclusion convention)", async () => {
-    const r = await checkInclusion("00".repeat(32), async () => ({ status: 404, body: { error: "not_found", reason: "sha is not a leaf of the last published root", as_of: root.as_of } }));
+    const r = await checkInclusion("00".repeat(32), proofResponse({ error: "not_found", reason: "sha is not a leaf of the last published root", as_of: root.as_of }));
     expect(r.state).toBe(STATES.INVALID);
-    expect(r.reason).toMatch(/Not a leaf/);
+    expect(r.reason).toMatch(/not a leaf/i);
   });
   it("network failure -> UNCHECKABLE, never INVALID", async () => {
     const r = await checkInclusion(leaf, async () => { throw new Error("offline"); });

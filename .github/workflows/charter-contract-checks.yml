@@ -44,6 +44,8 @@ jobs:
           mkdir -p qualification
           node --version > qualification/node-version.txt
           node --test --test-reporter=tap packages/layer0-js/index.test.js 2>&1 | tee qualification/layer0.tap
+      - name: Reconcile lost transport acknowledgements against the receiving process
+        run: node packages/layer0-js/lost-response.mjs > qualification/lost-response.jsonl
       - name: Check the approval contract is packaged without publishing
         working-directory: packages/layer0-js
         shell: bash
@@ -87,3 +89,19 @@ jobs:
           path: qualification
           if-no-files-found: warn
           retention-days: 14
+
+  redelivery-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check delayed and duplicate delivery in Red Hat UBI 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          image='registry.access.redhat.com/ubi9/python-312@sha256:a35f8ad270a22b2e2ca01d7bd10919caeb540518b412354f2933b30d04e91423'
+          docker pull "$image"
+          docker run --rm --network none --read-only --cap-drop ALL --tmpfs /tmp:rw,nosuid,nodev,mode=1777 -v "$PWD/docs/standards/osaia-safe-reverification/redelivery_replay.py:/replay.py:ro" "$image" python3 /replay.py | tee redelivery.jsonl
+          echo 'b610eacdb12a105ae4cf3e0912c4ea2d88937cfc70601277a9cfc04d2bd0fd0a  redelivery.jsonl' | sha256sum -c -

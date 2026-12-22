@@ -1,0 +1,45 @@
+name: Apple reader
+on:
+  pull_request:
+    paths:
+      - 'distribution/apple/**'
+      - '.github/workflows/apple-reader.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'distribution/apple/**'
+      - '.github/workflows/apple-reader.yml'
+permissions:
+  contents: read
+concurrency:
+  group: apple-reader-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-reader:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: distribution/apple
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: |
+            distribution/apple
+      - name: Record toolchain
+        run: swift --version
+      - name: Test the reader contracts
+        run: swift test -c release --jobs 2
+      - name: Build the native application
+        run: python3 scripts/build_app.py
+      - name: Package local preview
+        run: ditto -c -k --keepParent build/CouncilReader.app build/CouncilReader-macOS.zip
+      - name: Retain preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: CouncilReader-macOS
+          path: distribution/apple/build/CouncilReader-macOS.zip
+          if-no-files-found: error
+          retention-days: 14

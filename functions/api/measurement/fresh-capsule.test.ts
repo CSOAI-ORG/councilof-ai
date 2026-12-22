@@ -137,6 +137,51 @@ describe("the measurement", () => {
   });
 });
 
+describe("Council tool claims are endpoint-scoped", () => {
+  const free = ORIGIN + "/mcp/free";
+  const full = ORIGIN + "/mcp";
+  const card = (endpoint: string, names: string[]) => ({
+    remotes: [{ url: endpoint }],
+    _meta: { "ai.councilof/server-card": { tools_snapshot: { names } } },
+  });
+  function councilServer(endpoint: string, publishing: Any | null, names: string[]) {
+    const reads: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      reads.push(url);
+      if (url === endpoint + "/server-card")
+        return publishing ? Response.json(publishing) : new Response(null, { status: 404 });
+      if (url !== endpoint) throw new Error("unexpected source: " + url);
+      const method = JSON.parse(String(init?.body)).method;
+      if (method === "initialize") return Response.json({result:{protocolVersion:"2025-06-18",serverInfo:{version:"1.5.0"}}});
+      if (method === "tools/list") return Response.json({result:{tools:names.map(name=>({name}))}});
+      if (method === "notifications/initialized") return new Response(null,{status:202});
+      throw new Error("unexpected MCP method: " + method);
+    }));
+    return reads;
+  }
+  it.each([free, full])("uses only the matching tier card for %s", async (endpoint) => {
+    const names = endpoint === free ? ["verify_capsule"] : ["verify_capsule", "evidence_bundle"];
+    const calls = councilServer(endpoint, card(endpoint,names), names);
+    const { capsule }=await measure(endpoint,"TOOLS");
+    expect(capsule.measurement_state).toBe("CONSISTENT");
+    expect(capsule.declared).toMatchObject({declared:[{surface:"endpoint_card_advisory",url:endpoint+"/server-card"}]});
+    expect(calls).not.toContain(ORIGIN + "/.well-known/mcp/server-card.json");
+  });
+  it("does not compare the free runtime to a full scope declaration", async () => {
+    councilServer(free,card(full,["verify_capsule","evidence_bundle"]),["verify_capsule"]);
+    expect((await measure(free,"TOOLS")).capsule.measurement_state).toBe("UNCHECKABLE");
+  });
+  it("does not silently substitute a domain card if the scoped card is missing", async () => {
+    councilServer(free,null,["verify_capsule"]);
+    expect((await measure(free,"TOOLS")).capsule.measurement_state).toBe("UNCHECKABLE");
+  });
+  it("still flags a real difference within the same scope", async () => {
+    councilServer(free,card(free,["verify_capsule","server_evidence"]),["verify_capsule"]);
+    expect((await measure(free,"TOOLS")).capsule.measurement_state).toBe("INCONSISTENT");
+  });
+});
+
 describe("the door", () => {
   it("preview is free: the state, unsigned, no source digests", async () => {
     fakeServer({ card: { tools: ["a"] }, tools: ["a"] });

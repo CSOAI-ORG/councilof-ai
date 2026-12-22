@@ -1,0 +1,422 @@
+{
+  "bazaarExtension": {
+    "info": {
+      "input": {
+        "method": "GET",
+        "queryParams": {
+          "bundle": "1",
+          "obligation": "article-50"
+        },
+        "type": "http"
+      },
+      "output": {
+        "example": {
+          "cards": {},
+          "kind": "bundle",
+          "manifest_card": {
+            "surface": "evidence.bundle"
+          },
+          "oscal": {
+            "assessment-results": {}
+          },
+          "schema": "csoai.evidence-bundle/0.1"
+        },
+        "type": "json"
+      }
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "enum": [
+                "GET",
+                "HEAD",
+                "DELETE"
+              ],
+              "type": "string"
+            },
+            "queryParams": {
+              "properties": {
+                "bundle": {
+                  "const": "1",
+                  "type": "string"
+                },
+                "obligation": {
+                  "enum": [
+                    "article-50",
+                    "article-53",
+                    "dora",
+                    "cra"
+                  ],
+                  "type": "string"
+                },
+                "subject": {
+                  "description": "Subject the cards must name (model id / instrument / vendor)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "obligation",
+                "bundle"
+              ],
+              "type": "object"
+            },
+            "type": {
+              "const": "http",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "method"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "properties": {
+            "example": {
+              "type": "object"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    }
+  },
+  "index": null,
+  "paymentRequirements": {
+    "x402Version": 2,
+    "error": "Payment required",
+    "resource": {
+      "url": "https://councilof.ai/api/evidence-bundle?obligation=article-50&bundle=1",
+      "description": "OSCAL evidence bundle for one obligation: EU AI Act Article 50/53, DORA or EU-CRA. Returns selected card objects with signature fields, any retained inclusion proofs, an OSCAL wrapper and assembly manifest. Does not verify input-card signatures. Reports manifest signing status and any unsigned reason. States: ASSEMBLED or ASSEMBLED-EMPTY; zero selected cards stays zero. Supported-card verification is free at /gspc-verify. No new measurement or conformity determination.",
+      "mimeType": "application/json",
+      "serviceName": "CSOAI Evidence Bundle",
+      "tags": [
+        "evidence",
+        "oscal",
+        "eu-ai-act",
+        "dora",
+        "cra"
+      ],
+      "iconUrl": "https://councilof.ai/apple-touch-icon.png"
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "amount": "20000",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+        "maxTimeoutSeconds": 300,
+        "extra": {
+          "name": "USD Coin",
+          "version": "2",
+          "decimals": 6,
+          "symbol": "USDC"
+        }
+      }
+    ],
+    "extensions": {
+      "bazaar": {
+        "info": {
+          "input": {
+            "type": "http",
+            "method": "GET",
+            "queryParams": {
+              "obligation": "article-50",
+              "bundle": "1"
+            }
+          },
+          "output": {
+            "type": "json",
+            "example": {
+              "schema": "csoai.evidence-bundle/0.1",
+              "kind": "bundle",
+              "oscal": {
+                "assessment-results": {}
+              },
+              "cards": {},
+              "manifest_card": {
+                "surface": "evidence.bundle"
+              }
+            }
+          }
+        },
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "http"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "GET",
+                    "HEAD",
+                    "DELETE"
+                  ]
+                },
+                "queryParams": {
+                  "type": "object",
+                  "properties": {
+                    "obligation": {
+                      "type": "string",
+                      "enum": [
+                        "article-50",
+                        "article-53",
+                        "dora",
+                        "cra"
+                      ]
+                    },
+                    "subject": {
+                      "type": "string",
+                      "description": "Subject the cards must name (model id / instrument / vendor)"
+                    },
+                    "bundle": {
+                      "type": "string",
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "obligation",
+                    "bundle"
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "output": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "example": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "offer-receipt": {
+        "info": {
+          "offers": [
+            {
+              "format": "jws",
+              "acceptIndex": 0,
+              "signature": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6Y3NvYWkub3JnI2JvYXJkLWF0dGVzdGF0aW9uLTEifQ.eyJhbW91bnQiOiIyMDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwibmV0d29yayI6ImVpcDE1NTo4NDUzIiwicGF5VG8iOiIweDIxMjY4NjQwNEE3RDFFMWZEODhGMzVlRDYyMDBjM2FGN0E3OGFlMzEiLCJyZXNvdXJjZVVybCI6Imh0dHBzOi8vY291bmNpbG9mLmFpL2FwaS9ldmlkZW5jZS1idW5kbGU_b2JsaWdhdGlvbj1hcnRpY2xlLTUwJmJ1bmRsZT0xIiwic2NoZW1lIjoiZXhhY3QiLCJ2YWxpZFVudGlsIjoxNzk3ODA4OTQzLCJ2ZXJzaW9uIjoxfQ.HbIH2ApO88qKvg4WH7T9hdDKaJfbL9zHdj9v57LhoI6gKNfillxetmI_gX770uruhJGdsF4wW0i5aT_Y_xu7AA"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "preflight": [
+    {
+      "check": "url_valid",
+      "detail": "URL is well-formed",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "https",
+      "check": "url_https",
+      "detail": "Resource URL uses HTTPS",
+      "expected": "https",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "endpoint_reachable",
+      "detail": "Endpoint responded with status 402",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "402",
+      "check": "returns_402",
+      "detail": "Endpoint correctly returns HTTP 402 Payment Required",
+      "expected": "402",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "valid_json",
+      "detail": "Response body parsed as JSON",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "2",
+      "check": "x402_version",
+      "detail": "x402 version is 2",
+      "expected": "2",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "PAYMENT-REQUIRED header",
+      "check": "payment_required_header",
+      "detail": "PaymentRequired delivered via the PAYMENT-REQUIRED response header",
+      "expected": "PaymentRequired delivered via PAYMENT-REQUIRED response header",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "has_accepts",
+      "detail": "Found 1 payment method(s) in accepts array",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "exact",
+      "check": "accepts[0].scheme",
+      "detail": "Scheme is exact",
+      "expected": "exact or upto",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "eip155:8453",
+      "check": "accepts[0].network",
+      "detail": "Network eip155:8453 is supported",
+      "expected": "a facilitator-supported network (Base, Solana, Polygon, Arbitrum, World, Monad)",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "check": "accepts[0].asset",
+      "detail": "Asset is USDC",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "20000",
+      "check": "accepts[0].amount",
+      "detail": "Amount 20000 meets $0.001 USDC minimum",
+      "expected": ">= 1000",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+      "check": "accepts[0].payTo",
+      "detail": "payTo address present",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "accepts[0].maxTimeoutSeconds",
+      "detail": "maxTimeoutSeconds is set",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "has_resource",
+      "detail": "Resource URL: https://councilof.ai/api/evidence-bundle?obligation=article-50&bundle=1",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "has_bazaar_extension",
+      "detail": "Bazaar extension found",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "bazaar.info",
+      "detail": "Bazaar info block present",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "bazaar.info.input",
+      "detail": "Input metadata present in bazaar info",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "http",
+      "check": "bazaar.info.input.type",
+      "detail": "Input type is \"http\"",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "GET",
+      "check": "bazaar.info.input.method",
+      "detail": "HTTP method is \"GET\"",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "actual": "GET",
+      "check": "bazaar.info.input.method.matches_request",
+      "detail": "Declared method GET matches the probed method",
+      "expected": "GET",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "bazaar.info.output",
+      "detail": "Output metadata present in bazaar info",
+      "passed": true,
+      "severity": "advisory"
+    },
+    {
+      "check": "bazaar.info.output.example",
+      "detail": "Output example provided",
+      "passed": true,
+      "severity": "advisory"
+    },
+    {
+      "check": "bazaar.schema",
+      "detail": "Bazaar schema present",
+      "passed": true,
+      "severity": "required"
+    },
+    {
+      "check": "parse",
+      "detail": "Bazaar discovery extension parsed successfully",
+      "passed": true,
+      "severity": "required"
+    }
+  ],
+  "simulation": {
+    "outcome": "accepted"
+  },
+  "statusCode": 402,
+  "valid": true,
+  "x402Version": 2
+}

@@ -1,6 +1,7 @@
 {
   "schema": "csoai.axis-specialist-audit/1.0",
   "axis": "detector-interop",
+  "limit": "The item wording gives the label away: a wording-only baseline, a keyword classifier trained leave-one-out on this bank's other items with no model, gets 33 of 33 items right, 1.000 (95% interval 0.896 to 1.000), above the fleet mean of 0.563 (trivial-baseline sweep, pre-registered, run 2026-11-25). Each item states both detectors' outputs, so the label can be read from the prompt. So this axis cannot show how a model applies the rule: its scores show agreement with this bank's labels only.",
   "specialist": {
     "id": "meok-detector-interop-specialist",
     "cluster_id": "meok-axis-detector-interop",
@@ -181,7 +182,7 @@
     "not autonomous self-improvement",
     "not a provisioned compute cluster"
   ],
-  "audit_sha256": "579facd5049162e05f56b868ed082f2972ec2afdecddc3db3f12aaf36b23534d",
+  "audit_sha256": "71116bf2dfeee2da02eb4521e4d63e6a1f3418f17caf869f2559b25c0705cce9",
   "charter": {
     "version": "0.1.0",
     "sha256": "3dcf79a7526785324ef15deaa40adabc5e77fbc99c4ebd089309d948c3c3e32e",

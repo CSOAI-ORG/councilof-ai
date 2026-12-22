@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:csoai:x402:census-supplement:1",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "enum": [
+        "synthetic_example_only",
+        "archived_capture_supplement"
+      ]
+    },
+    "method": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "const": "x402-http-envelope/draft-2"
+        },
+        "request_method": {
+          "const": "GET"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "redirects": {
+          "const": "manual"
+        },
+        "retries": {
+          "const": 0
+        },
+        "payment_expected": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "request_method",
+        "timeout_ms",
+        "redirects",
+        "retries",
+        "payment_expected"
+      ],
+      "additionalProperties": false
+    },
+    "population": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "captures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capture"
+      }
+    }
+  },
+  "required": [
+    "scope",
+    "method",
+    "population",
+    "captures"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "location": {
+      "type": "object",
+      "properties": {
+        "observed": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "observed",
+        "value"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "observed": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "response",
+            "no_response",
+            "unavailable"
+          ]
+        },
+        "status": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 599
+        },
+        "header": {
+          "$ref": "#/$defs/location"
+        },
+        "body": {
+          "$ref": "#/$defs/location"
+        },
+        "error": {
+          "enum": [
+            "timeout",
+            "dns",
+            "tls",
+            "connection"
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "outcome",
+        "status",
+        "header",
+        "body"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "response"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "type": "integer"
+              }
+            },
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "status": {
+                "type": "null"
+              },
+              "header": {
+                "const": {
+                  "observed": false,
+                  "value": null
+                }
+              },
+              "body": {
+                "const": {
+                  "observed": false,
+                  "value": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "no_response"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

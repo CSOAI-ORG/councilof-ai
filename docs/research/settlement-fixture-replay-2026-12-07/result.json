@@ -1,0 +1,594 @@
+{
+  "business_effects": 0,
+  "executed_payments": 0,
+  "external_operator_receipts": 0,
+  "http_cross_language": 7,
+  "input_sha256": "3aa51379f5b23c689fd8bb37b8201e2e6ef4c18ab44591e4573fb3cc0cab5465",
+  "local_receiver": {
+    "readback": [
+      [
+        "p1",
+        "payer",
+        "submitted",
+        null,
+        "0de58a4e655e760240679eef0a7d3a96e0dc22f53c9593207952910e60458171",
+        "0de58a4e655e760240679eef0a7d3a96e0dc22f53c9593207952910e60458171"
+      ],
+      [
+        "f1",
+        "facilitator",
+        "settled",
+        null,
+        "0cf7119d9d611f4e1f2e720c5cfea5e0b3824c400a8a760a67cd7b19839f3198",
+        "0cf7119d9d611f4e1f2e720c5cfea5e0b3824c400a8a760a67cd7b19839f3198"
+      ],
+      [
+        "s1",
+        "seller",
+        "ack",
+        null,
+        "ac3cba9b06c46169a8195e26babea09f9c01b3d06ae8aedfc72d8122d9e88911",
+        "ac3cba9b06c46169a8195e26babea09f9c01b3d06ae8aedfc72d8122d9e88911"
+      ],
+      [
+        "d1",
+        "seller",
+        "sent",
+        null,
+        "2774b13fe9b9f3a28db3698f7dcf56cf89291b324565c267df78443eff53e5ca",
+        "2774b13fe9b9f3a28db3698f7dcf56cf89291b324565c267df78443eff53e5ca"
+      ],
+      [
+        "b1",
+        "buyer",
+        "received",
+        null,
+        "0f9304c248ede4cf3d72979c1ca2c9ddf92f6ae67e0d4fd09c318c7e2fcd7df3",
+        "0f9304c248ede4cf3d72979c1ca2c9ddf92f6ae67e0d4fd09c318c7e2fcd7df3"
+      ],
+      [
+        "c1",
+        "seller",
+        "correction",
+        "d1",
+        "6f01529a4500dcfd61f9b6981fba48d2073c4d474207e744fce0255196d53d59",
+        "6f01529a4500dcfd61f9b6981fba48d2073c4d474207e744fce0255196d53d59"
+      ]
+    ],
+    "received": 6,
+    "retry_duplicates": 6,
+    "transport": "HTTP loopback with temporary SQLite"
+  },
+  "results": {
+    "detached": {
+      "capsule": "e1d15968ed3aebc9a1047c142674a4ef7d1b944dda3e7e58791af018c5604e33",
+      "index": "40724b682af9b8f052e60ba60c6630e7cb052b24c4acebaef5a6fbf3ba8a4d6d",
+      "membership": "HISTORICAL_MEMBERSHIP_VERIFIED",
+      "production_authority": false,
+      "stale_at_fixture_clock": "AGED_HOLD",
+      "unavailable": "UNAVAILABLE",
+      "wrong_index": "CHECKPOINT_PIN",
+      "wrong_index_resolver_calls": 0
+    },
+    "http": [
+      {
+        "case": "A",
+        "observation": [
+          "header",
+          "not_comparable",
+          "pass",
+          "pass"
+        ]
+      },
+      {
+        "case": "B",
+        "observation": [
+          "body",
+          "not_comparable",
+          "pass",
+          "fail"
+        ]
+      },
+      {
+        "case": "C",
+        "observation": [
+          "both",
+          "match",
+          "pass",
+          "pass"
+        ]
+      },
+      {
+        "case": "D",
+        "observation": [
+          "both",
+          "conflict",
+          "pass",
+          "pass"
+        ]
+      },
+      {
+        "case": "E",
+        "observation": [
+          "unobserved",
+          "unobserved",
+          "fail",
+          "not_measured"
+        ]
+      },
+      {
+        "case": "F-404",
+        "observation": [
+          "none",
+          "not_comparable",
+          "pass",
+          "fail"
+        ]
+      },
+      {
+        "case": "F-500",
+        "observation": [
+          "none",
+          "not_comparable",
+          "pass",
+          "fail"
+        ]
+      }
+    ],
+    "statements": [
+      {
+        "authority": "absent",
+        "case": "G",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "submitted",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "H",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "settled-observed",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "f1",
+            "facilitator",
+            "settled",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "I",
+        "correction": "none",
+        "delivery": "sent-claimed",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "settled-observed",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "f1",
+            "facilitator",
+            "settled",
+            null
+          ],
+          [
+            "s1",
+            "seller",
+            "ack",
+            null
+          ],
+          [
+            "d1",
+            "seller",
+            "sent",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "J",
+        "correction": "none",
+        "delivery": "digest-mismatch",
+        "duplicates": 0,
+        "integrity": "conflict",
+        "payment": "settled-observed",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "f1",
+            "facilitator",
+            "settled",
+            null
+          ],
+          [
+            "s1",
+            "seller",
+            "ack",
+            null
+          ],
+          [
+            "d1",
+            "seller",
+            "sent",
+            null
+          ],
+          [
+            "b2",
+            "buyer",
+            "received",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "K",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "submitted",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "s1",
+            "seller",
+            "ack",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "L",
+        "correction": "supersedes",
+        "delivery": "digest-mismatch",
+        "duplicates": 0,
+        "integrity": "conflict",
+        "payment": "settled-observed",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "f1",
+            "facilitator",
+            "settled",
+            null
+          ],
+          [
+            "s1",
+            "seller",
+            "ack",
+            null
+          ],
+          [
+            "d1",
+            "seller",
+            "sent",
+            null
+          ],
+          [
+            "b1",
+            "buyer",
+            "received",
+            null
+          ],
+          [
+            "c1",
+            "seller",
+            "correction",
+            "d1"
+          ]
+        ]
+      },
+      {
+        "authority": "expired",
+        "case": "M-expired",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "unmeasured",
+        "retained": [
+          [
+            "ax",
+            "mandator",
+            "mandate",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "revoked",
+        "case": "M-revoked",
+        "correction": "revokes",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "unmeasured",
+        "retained": [
+          [
+            "a1",
+            "mandator",
+            "mandate",
+            null
+          ],
+          [
+            "r1",
+            "mandator",
+            "revocation",
+            "a1"
+          ]
+        ]
+      },
+      {
+        "authority": "changed-subject",
+        "case": "M-subject",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "partial",
+        "payment": "unmeasured",
+        "retained": [
+          [
+            "a1",
+            "mandator",
+            "mandate",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "N-payer",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 1,
+        "integrity": "partial",
+        "payment": "submitted",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "N-seller",
+        "correction": "none",
+        "delivery": "buyer-received",
+        "duplicates": 1,
+        "integrity": "partial",
+        "payment": "settled-observed",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "f1",
+            "facilitator",
+            "settled",
+            null
+          ],
+          [
+            "s1",
+            "seller",
+            "ack",
+            null
+          ],
+          [
+            "d1",
+            "seller",
+            "sent",
+            null
+          ],
+          [
+            "b1",
+            "buyer",
+            "received",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "N-distinct-id",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 1,
+        "integrity": "partial",
+        "payment": "submitted",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ]
+        ]
+      },
+      {
+        "authority": "valid",
+        "case": "positive",
+        "correction": "none",
+        "delivery": "buyer-accepted",
+        "duplicates": 0,
+        "integrity": "complete",
+        "payment": "settled-observed",
+        "retained": [
+          [
+            "p1",
+            "payer",
+            "submitted",
+            null
+          ],
+          [
+            "f1",
+            "facilitator",
+            "settled",
+            null
+          ],
+          [
+            "s1",
+            "seller",
+            "ack",
+            null
+          ],
+          [
+            "d1",
+            "seller",
+            "sent",
+            null
+          ],
+          [
+            "b1",
+            "buyer",
+            "received",
+            null
+          ],
+          [
+            "a1",
+            "mandator",
+            "mandate",
+            null
+          ],
+          [
+            "ok",
+            "buyer",
+            "accepted",
+            "b1"
+          ]
+        ]
+      },
+      {
+        "authority": "absent",
+        "case": "cross-issuer",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "issuer-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "changed-bytes",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "digest-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "invalid-signature",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "signature-invalid",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "orphan-correction",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "relation-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "foreign-transaction",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "binding-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "drift-amount_minor",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "binding-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "drift-resource",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "binding-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      },
+      {
+        "authority": "absent",
+        "case": "drift-recipient",
+        "correction": "none",
+        "delivery": "unknown",
+        "duplicates": 0,
+        "integrity": "binding-mismatch",
+        "payment": "unmeasured",
+        "retained": []
+      }
+    ]
+  },
+  "scope": "First-party offline research with Council-generated test keys and a loopback receiver",
+  "statement_cross_language": 21
+}

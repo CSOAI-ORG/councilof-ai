@@ -264,17 +264,32 @@ def test_hf_dataset_card_removes_stale_counts_and_alias_inventory():
     assert rows[1]["sha256"] == spray.sha256_hex(tr["board_bytes"])
 
 
-def test_hf_dataset_snapshot_and_viewer_are_one_optimistic_commit(monkeypatch, tmp_path):
+def timestamp_for(data):
+    from opentimestamps.core.notary import PendingAttestation
+    from opentimestamps.core.op import OpSHA256
+    from opentimestamps.core.serialize import BytesSerializationContext
+    from opentimestamps.core.timestamp import DetachedTimestampFile, Timestamp
+
+    stamp = Timestamp(bytes.fromhex(spray.sha256_hex(data)))
+    stamp.attestations.add(PendingAttestation("https://calendar.example.test"))
+    serialized = BytesSerializationContext()
+    DetachedTimestampFile(OpSHA256(), stamp).serialize(serialized)
+    return serialized.getbytes()
+
+
+@pytest.mark.parametrize("timestamp_case", ["matching", "previous", "unreadable"])
+def test_hf_dataset_snapshot_and_viewer_are_one_optimistic_commit(monkeypatch, tmp_path, timestamp_case):
     import huggingface_hub
 
-    tr = _viewer_truth()
+    tr = {**_viewer_truth(), "root_bytes": b"snapshot"}
+    matching_proof = timestamp_for(tr["root_bytes"])
     for name in spray.SNAPSHOT_FILES:
         (tmp_path / name).write_bytes(tr["board_bytes"] if name == "board.json" else b"snapshot")
     old = {"as_of": "2026-09-22T10:00:00Z"}
     readme = ("# Board\n\nThe default viewer files (`board.parquet` and `board.jsonl`) "
               "were old.\n\n## Other work\nKeep me.\n").encode()
     paths = ([f"snapshot/{name}" for name in spray.SNAPSHOT_FILES]
-             + ["board.parquet", "board.jsonl", "board.json", "living-board.json"])
+             + ["board.parquet", "board.jsonl", "board.json", "living-board.json", "snapshot/root.json.ots"])
     manifest = "".join(json.dumps({"file": path, "sha256": None, "bytes": None, "blob_id": None}) + "\n"
                        for path in paths).encode()
     public = {"snapshot/SNAPSHOT.json": json.dumps(old).encode(), "README.md": readme,
@@ -309,11 +324,24 @@ def test_hf_dataset_snapshot_and_viewer_are_one_optimistic_commit(monkeypatch, t
     monkeypatch.setattr(spray, "_hf_snapshot_bytes_match", lambda page, built: True)
 
     def fake_fetch(url, timeout=60):
+        if url == f"https://councilof.ai/interop/root-{spray.sha256_hex(tr['root_bytes'])[:8]}.json.ots":
+            if timestamp_case == "unreadable":
+                raise RuntimeError("HTTP 404")
+            return matching_proof if timestamp_case == "matching" else timestamp_for(b"previous root")
         path = url.split("/resolve/", 1)[1].split("/", 1)[1].split("?", 1)[0]
         return public[path]
 
     monkeypatch.setattr(spray, "fetch_ok", fake_fetch)
     results = spray.spray_hf(tr, tmp_path, dry_run=False, force=False)
+    if timestamp_case != "matching":
+        assert calls == ["space"]
+        assert [r["status"] for r in results] == ["BLOCKED", "PUBLISHED"]
+        return
+    assert public["snapshot/root.json.ots"] == matching_proof
+    inventory = [json.loads(line) for line in public["manifest.jsonl"].splitlines()]
+    proof_row = next(row for row in inventory if row["file"] == "snapshot/root.json.ots")
+    assert proof_row["sha256"] == spray.sha256_hex(matching_proof)
+    assert proof_row["url"].endswith(f"/root-{spray.sha256_hex(tr['root_bytes'])[:8]}.json.ots")
     assert calls == ["dataset-atomic", "space"]
     assert [r["status"] for r in results] == ["PUBLISHED", "PUBLISHED"]
     assert public["board.jsonl"].count(b"\n") == 2

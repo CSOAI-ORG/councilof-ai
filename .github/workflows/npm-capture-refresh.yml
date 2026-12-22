@@ -39,10 +39,13 @@ on:
   workflow_dispatch: {}
   push:
     branches: [master]
+    # The capture file (distribution/npm/npm-publish-check.json) is NOT a trigger path.
+    # This workflow writes that file and lands it on master itself, so listing it here
+    # made every landing start the next run: a merge loop (5 Dec 2026). A push run is
+    # for a change to the producer, the deriver or this workflow only.
     paths:
       - "scripts/harness-x/npm-publish-live.mjs"
       - "scripts/harness-x/npm-guide-facts.mjs"
-      - "distribution/npm/npm-publish-check.json"
       - ".github/workflows/npm-capture-refresh.yml"
 
 jobs:
@@ -125,11 +128,23 @@ jobs:
       - name: Open a pull request for the regeneration
         if: steps.decide.outputs.landed == '1'
         env:
-          GH_TOKEN: ${{ github.token }}
+          # MEASURED 2026-12-03: every pull request this step opened with the workflow's own
+          # token had its pull_request runs held at "action_required", and the dispatched
+          # pr-gates run does not report the required "build" check, so none could merge.
+          # SNAPSHOT_PR_TOKEN is the token the other snapshot rounds already use.
+          GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || github.token }}
+          ROLLING_PUSH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN }} # pushes made with it fire the pull_request checks on every update
         run: |
           set -euo pipefail
           STAMP=$(date -u +%Y%m%dT%H%MZ)
-          BR="lane/npm-capture-refresh-${STAMP}"
+          # ONE ROLLING PULL REQUEST. This step used to push a new stamped branch and open a new
+          # pull request on every run; unmerged runs piled up. It now keeps one branch and one open
+          # pull request for the series (.github/scripts/rolling-pr.sh): never force-pushed, nothing
+          # merged or closed by the helper. The helper runs `gh pr create` only when the series has
+          # no open pull request.
+          # Every run re-derives the same surfaces from a fresh capture, so the tree is the
+          # latest run (mode latest); earlier captures stay in the branch history.
+          BR="lane/npm-capture-refresh-rolling"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
@@ -140,8 +155,7 @@ jobs:
                   distribution/mcp-registry/io.github.CSOAI-ORG-gspc/server.json \
                   distribution/MANIFEST.json
           git commit -m "npm-capture: re-derive the npm facts from a fresh capture (${STAMP})"
-          git push origin "HEAD:$BR"
-          URL=$(gh pr create --base master --head "$BR" \
+          URL=$(bash .github/scripts/rolling-pr.sh land --branch "$BR" --mode latest \
             --title "npm-capture: re-derive the npm facts from a fresh capture (${STAMP})" \
             --body "The estate's own producer wrote a new dated capture, and every surface that states the npm package's release state was regenerated FROM it.
 

@@ -52,18 +52,34 @@ function verified(key, message, sig) {
     verify(null, Buffer.from(message), key, Buffer.from(sig, 'hex'));
 }
 
+function verifyBoard(board, key) {
+  const {site_attestation: signature, ...body} = board;
+  return signature?.signer === boardDid && signature.alg === 'Ed25519' &&
+    verified(key, canonical(body), signature.sig);
+}
+
+function verifyCorrections(corrections, key) {
+  const signature = corrections.signature;
+  const ledgerBody = Object.fromEntries(Object.entries(corrections)
+    .filter(([name]) => !unsignedLedgerFields.includes(name)));
+  const digest = sha(canonical(ledgerBody, true));
+  return signature?.did === boardDid && signature.id === digest &&
+    signature.attestation?.content_id === digest &&
+    verified(key, canonical(signature.attestation, true), signature.signature);
+}
+
+export function snapshotChecks(did) {
+  const key = pinnedKey(did);
+  return {
+    board: value => verifyBoard(value, key),
+    corrections: value => verifyCorrections(value, key)
+  };
+}
+
 export function checkIntegrity(input) {
   const key = pinnedKey(input.did);
-  const {site_attestation: boardSignature, ...boardBody} = input.board;
-  const board = boardSignature?.signer === boardDid && boardSignature.alg === 'Ed25519' &&
-    verified(key, canonical(boardBody), boardSignature.sig);
-  const ledgerSignature = input.corrections.signature;
-  const ledgerBody = Object.fromEntries(Object.entries(input.corrections)
-    .filter(([key]) => !unsignedLedgerFields.includes(key)));
-  const ledgerDigest = sha(canonical(ledgerBody, true));
-  const corrections = ledgerSignature?.did === boardDid && ledgerSignature.id === ledgerDigest &&
-    ledgerSignature.attestation?.content_id === ledgerDigest &&
-    verified(key, canonical(ledgerSignature.attestation, true), ledgerSignature.signature);
+  const board = verifyBoard(input.board, key);
+  const corrections = verifyCorrections(input.corrections, key);
   const {payload, signature} = input.indexSignature;
   const indexDigest = sha(input.indexBytes);
   const index = signature?.did === boardDid && signature.alg === 'Ed25519' &&

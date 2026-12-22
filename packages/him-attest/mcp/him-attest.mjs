@@ -81,8 +81,15 @@ async function handle({ id, method, params }) {
     }
     if (params?.name === 'him_attest_queue') {
       const pack = readManagedPack(a.pack);
-      const done = new Set((pack.human_decisions || []).map(d => d.task_id));
-      return reply(id, { content: [{ type: 'text', text: JSON.stringify((pack.human_tasks || []).filter(t => !done.has(t)), null, 2) }] });
+      // No enrolled human verifier is wired to the MCP research adapter.
+      // Locally authored human_decisions may have no signature or trusted
+      // identity. They MUST NOT silently suppress required human tasks.
+      // This maintains the original array response shape for queue consumers.
+      if (!Array.isArray(pack.human_tasks) || pack.human_tasks.length > 64 ||
+          !pack.human_tasks.every(t => typeof t === 'string' && /^[a-z0-9][a-z0-9:._-]{0,159}$/i.test(t)))
+        throw new Error('HUMAN_TASK_LIST_NOT_QUALIFIED');
+      const stillUnverified = [...new Set(pack.human_tasks)];
+      return reply(id, { content: [{ type: 'text', text: JSON.stringify(stillUnverified, null, 2) }] });
     }
     return err(id, 'UNKNOWN_TOOL');
   } catch (error) { err(id, error?.code === 'EEXIST' ? 'PACK_ALREADY_EXISTS' : String(error?.message || 'ERROR')); }

@@ -1,0 +1,48 @@
+name: Cloudflare response observation contract
+
+on:
+  pull_request:
+    paths:
+      - ci/frontier-runner.py
+      - ci/cf_response_observation.py
+      - ci/test_cf_response_observation.py
+      - ci/cf_generation_probe.py
+      - ci/test_cf_generation_probe.py
+      - ci/fixtures/cf-generation-probe-v1-case.json
+      - docs/operations/CF-GENERATION-PROBE.md
+      - ci/pulse_guard.py
+      - ci/test_pulse_guard.py
+      - .github/workflows/gspc-continuous.yml
+      - .github/workflows/cf-response-observation.yml
+  push:
+    branches: [master]
+    paths:
+      - ci/frontier-runner.py
+      - ci/cf_response_observation.py
+      - ci/test_cf_response_observation.py
+      - ci/cf_generation_probe.py
+      - ci/test_cf_generation_probe.py
+      - ci/fixtures/cf-generation-probe-v1-case.json
+      - docs/operations/CF-GENERATION-PROBE.md
+      - ci/pulse_guard.py
+      - ci/test_pulse_guard.py
+      - .github/workflows/gspc-continuous.yml
+      - .github/workflows/cf-response-observation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify privacy and unchanged measurement behavior
+        run: |
+          python -m unittest discover -s ci -p test_cf_response_observation.py -v
+          python -m unittest discover -s ci -p test_cf_generation_probe.py -v
+          python -m unittest discover -s ci -p test_pulse_guard.py -v

@@ -172,6 +172,9 @@ describe("the signed leaf fits the 3,072-byte cap before any money moves", () =>
     expect(r.status).toBe(422);
     const b = await r.json();
     expect(b).toMatchObject({ error: "undeliverable", payment_taken: false });
+    expect(b.free_preview).toBe(
+      `${ORIGIN}${EP}?preview=1&url=${encodeURIComponent("https://cdn.example/resaved-ai.jpg")}`,
+    );
     expect(calls.settle).toBe(0);
     expect(calls.verify).toBe(0);
     expect([...store.store.keys()].some((k) => k.startsWith("settled:"))).toBe(false);

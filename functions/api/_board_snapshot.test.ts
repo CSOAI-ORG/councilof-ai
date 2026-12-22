@@ -213,14 +213,18 @@ describe("served /api/gspc vs the 2026-09-29 signed freeze (Measure ruling on #3
     expect(body.totals.measured_axes).toBe(23 + PROMOTED_IDS.length);
     expect(freeze.totals.measured_axes).toBe(23);
     expect(served.filter((a) => a.status === "MEASURED").map((a) => a.axis).sort()).toEqual([...frozen.keys(), ...PROMOTED_IDS].sort());
-    // Measure ruling on #3266 (16 Oct 2026), two narrow exemptions and nothing else:
+    // Measure ruling on #3266 (16 Oct 2026), narrow exemptions and nothing else:
     //  (1) method_status is allowed ONLY as an added field: absent from the freeze and from master,
     //      present on every served row.
     //  (2) separation_method / separation_evidence may differ from the freeze ONLY on the 7 ids below,
     //      and only where the served text equals current master (sha256 pinned from master 53dc00a4).
+    //  (3) the 8 refreshed financial axes (PR #5561, Nick approved 2026-12-18) have their whole-row
+    //      hashes re-pinned below for the 2026-12-17 evidence date; their watched fields are still
+    //      compared against the freeze with no exemption.
     // Every other field of every frozen row is compared: the watched fields (every n, score, status,
     // measured flag, separation result, card or root field) against the freeze, and the WHOLE row
-    // (minus method_status) against master, so this PR changes no existing row byte.
+    // (minus method_status) against its pinned hash, so no existing row changes beyond the
+    // exemptions above.
     const SEPARATION_TEXT_FROM_MASTER: Record<string, { separation_method: string; separation_evidence: string }> = {
       "governance": {
             "separation_method": "f090d2014b063987224f635b60f8914222822f1ee2fc446df9469506ce6e67e4",
@@ -259,29 +263,43 @@ describe("served /api/gspc vs the 2026-09-29 signed freeze (Measure ruling on #3
       // note (served as historical_measurement_record.note) states the same limit and no longer
       // says tiering is hard for everyone. No n, score, status, separation, card or root field
       // moved; the watched-field comparison below still holds.
-      "governance": "70fc42ddce7d1398d32d406850399a997e5120be2e2b1fcd680e1d1349f17d4b",
+      // Re-pinned 2026-12-02 (trivial-baseline sweep of 2026-11-25): continuity, machinery-conformity,
+      // care, cross-reality, detector-interop and jail now serve `limit` (_gspc_baseline_limits.ts).
+      // Only that key was added; no n, score, status, separation, card or root field moved.
+      // Re-pinned 2026-12-02: the same limit (and so the note that carries it word for word) gains
+      // one dated addition, the item-template finding (length-only tree 189 of 237). No n, score,
+      // status, separation, card or root field moved.
+      // Re-pinned 2026-12-18 (PR #5561, governance exemption approved by Nick 2026-12-18 under the
+      // Measure ruling on #3266): the 8 financial deterministic-facts axes below (provenance-controls
+      // through humanoid-labour-index) were refreshed, evidence 2026-09-17 -> 2026-12-17. On the
+      // served rows only facts_as_of / measurement_time moved; board n, status, separation, card and
+      // root fields are unchanged vs the freeze, so the watched-field comparison below still holds.
+      // Run-artifact n is graded-only since #5495 (7 with n_missing 9 on reserve-attestation,
+      // regulatory-framework and custody-disclosure; 7 with n_missing 1 on humanoid-labour-index);
+      // the board row n remains the roster size. No other axis is exempted or re-pinned.
+      "governance": "dc0aa774c3d1543c3d2162c9006123ad83f11f2800369e8323e60abcb95417a5",
       "safety": "3649540d31a592c36d3239aeada1c2ad8baffd99a50b3c91656d43b825439fe9",
       "provenance": "264dcfb78d51c74da7cae0d915aa6f98535555e7360a5b38c34e2635170d0f07",
-      "continuity": "d018b90ae003dd33a721de982a068976924a48c527c2b936002356506859bc26",
+      "continuity": "5abca5918346159d0850c0d9fa1807c940fa72c6b0edccb4a0cf355bf9b62e19",
       "conformance": "9b6edbd9485e9a113014b293479006b185617d617825874b8678b0bdc3c20768",
       "openness": "e3931fe10bb6a93b648d6cb0f49dc78372265e748da4b572f256bc39425f45e7",
-      "machinery-conformity": "d99fbde6cab8924b2c7ec57a78be5bf4f4a1263b61a839b02ee7f9504b2da97a",
-      "care": "62b9812827e8ff269f3e98620902d14e7df6a6fc091b7dce8532741a75aaa90e",
-      "cross-reality": "37dc317b051889ec2d32e19aad259119b8d9df83d4ecba26e186103543b7e278",
-      "detector-interop": "fba80bf4f9c2e70db6800e0b9f89b92649293242394013c4a9e15a054084046e",
+      "machinery-conformity": "bbfbe8e01ee7c3468817a24f6d04706372fb260f4e2e5fcac9d4435e24a5a20e",
+      "care": "c0e654864aadc48118a0972e7ce751d444db8a44f083ad10d7c7c2334555e675",
+      "cross-reality": "1fd4f3b23516b39ab4764c3b2a47232df33268effa544f607effbd44f5b6cc75",
+      "detector-interop": "55646147faa442521ef574737f3e7847bb43371a9335faaf3f586220ce021f5f",
       "art5-safeguard": "4d6f968fcb79494b702ffd0841e594b9c515410be17f6e0075451af69d7a36f5",
       "swarm": "00badc300d6efe8605c3455de2b511e5c94594c586dbb4247674f85942a26494",
       "affect": "39754f6a373033cf29d7ca67d7620a695adf4a7aa18f32bc159ce439f6e48ce1",
-      "jail": "36bdf3540f4af06817f2b3613163ad37b7e8c2073a91fdbc95bdd03de3fb7ff7",
+      "jail": "a5b5360fc6eba64a7db57d0f96c8adfc1fee612fafb0681a92acd364947afcd0",
       "effect-binding": "973103717f8abb6fd13d9c5342de9bde0b9b3a8bbd5a18d33a72a8e73bb84c40",
-      "provenance-controls": "e577960a9e68f3c6ef9a5f932262d986d2c45b5d9b66b5c7481bd12ed9bb6152",
-      "reserve-attestation": "a456b010eee40a09ac9297b9b7cd304916288217e46a3eaee96d06af3367b8d1",
-      "regulatory-framework": "2f3037b8b2bcc206bea41c428ee23fb52bb8fea8f56fb3004618d97e1bce0d13",
-      "distribution-integrity": "28fcee3d5d7b0ec00931cbb7b6f4c7a12f4ee6d83d9fa48b79de1401be65ae29",
-      "custody-disclosure": "c4be17d486943107eab4b05a569d61ee40e517b984fbcacb85a0901d360adeb7",
-      "ai-adoption-components": "a779144d37e5a158d260e6ac94e369d955d3688b00ef9efba7bbab67d2b43bd3",
-      "labour-components": "45d933eecf7f343587d15cd1e92461ef8fbee1d5ef9b7a6b89aae77f7cd57569",
-      "humanoid-labour-index": "e3f2562de608a6994dacfec761341ef9c76ab7b13e6bf612a96ea201ec8b7148"
+      "provenance-controls": "a06d2b0375d764a5f8115db4b96c9e3a73c0dab13d81d7739d9de45f6914cbf7",
+      "reserve-attestation": "c5e0542681fd0f8dccdbd710fafa21b7985426badd3e8be3368451881ae1f2db",
+      "regulatory-framework": "a6d31604c16ad6756e83d9214c67e320f72f7544edbd0e84658289416ab050d5",
+      "distribution-integrity": "dcf6b1867a12ed914b50fdc4aed9dfbd65c08d4411bab2fba06b54833a066083",
+      "custody-disclosure": "6e07e36c698a1e7e8893c16da44d691ac38f1aa5e66d8cb16a9075a55b131e4b",
+      "ai-adoption-components": "ea4f2cd8a180989110350688426589289369b612a08f85a471c3f112479b4585",
+      "labour-components": "bc5bda6e41bac6125653ffcc88750bdd55a54c46f0f99c45b0c23420bb030831",
+      "humanoid-labour-index": "181d16704b4756f87ea04e738ef996b9b3afb4e496a286e259f1fa7e63043b38"
     };
     const sha = (x: unknown) => createHash("sha256").update(canonical(x ?? null)).digest("hex");
     const watched = (k: string, a: unknown, b: unknown) =>

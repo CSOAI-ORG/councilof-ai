@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {evaluate} from './statements.mjs';
+const inputs = resolve(process.argv[2]);
+const rd = n => readFileSync(join(inputs,n));
+const {observeHttp} = await import(pathToFileURL(join(inputs,'measurement-profile.mjs')));
+const {authenticate,receive,appraisal} = await import(pathToFileURL(join(inputs,'receiver.mjs')));
+const vectors = JSON.parse(readFileSync(new URL('vectors.json',import.meta.url)));
+const keys = JSON.parse(readFileSync(new URL('lab-public-keys.json',import.meta.url)));
+const http = vectors.http.map(({case:id,capture}) => {
+  const r=observeHttp(capture,vectors.method);
+  return {case:id,observation:[r.terms_source,r.terms_agreement,r.availability.state,r.challenge_correctness.state]};
+});
+const statements = vectors.statements.map(row=>({case:row.case,...evaluate(row,keys,vectors.binding,vectors.at)}));
+const cp = await authenticate(rd('index.json'),rd('index.signed.json'));
+const vector = JSON.parse(rd('vector.json')), env = Buffer.from(vector.envelope_hex,'hex');
+let reads=0;
+const absent = await receive(env,cp,vector.capsule.id,async()=>{reads++;return null});
+assert.equal(absent.body_state,'UNAVAILABLE');
+assert.equal(absent.id,vector.capsule.id);
+const wrong = Buffer.from(env);
+wrong[4] ^= 1;
+const rejected = await receive(wrong,cp,vector.capsule.id,async()=>{reads++;return null});
+assert.deepEqual([rejected.state,rejected.reason,reads],['REJECTED','CHECKPOINT_PIN',1]);
+const stale = appraisal(cp,Date.parse('2026-12-09T00:00:00Z'));
+assert.equal(stale.checkpoint_publication,'AGED_HOLD');
+console.log(JSON.stringify({http,statements,detached:{index:cp.pin,capsule:absent.id,membership:absent.state,unavailable:absent.body_state,
+  wrong_index:rejected.reason,wrong_index_resolver_calls:0,stale_at_fixture_clock:stale.checkpoint_publication,production_authority:false}}));

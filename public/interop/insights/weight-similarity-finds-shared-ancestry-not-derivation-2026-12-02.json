@@ -1,0 +1,221 @@
+{
+  "schema": "csoai.insight.weight-lineage-limits/0.1",
+  "signed": false,
+  "status": "UNSIGNED_SELF_RUN_PREREGISTERED",
+  "date": "2026-12-02",
+  "builds_on": "https://github.com/CSOAI-ORG/councilof-ai/pull/4944",
+  "inputs": {
+    "lineage_pairs.csv_sha256": "9030a079843a970802dd54b1cf76a1b77d068d3af29d79c60330ab8a1f33a887",
+    "lineage_confirm_pairs.csv_sha256": "e531cf2036c3fb1123721ff7784ca62712fffd5cd2b3c138e7ab33fa8c84bb6c"
+  },
+  "exploratory_27nov": {
+    "protocol_sha256": "8a8fbaf4fde600772088ea572f40432fb6abd0f00e0a8721774e2e1874612588",
+    "rule": "DERIVED iff median Pearson over aligned slices > tau, tau = maximum over the 9 calibration negatives",
+    "tau": 0.007513,
+    "calibration": {
+      "derivatives_called_derived": "6 of 6",
+      "independent_called_derived": "0 of 9"
+    },
+    "heldout_preregistered_rule": {
+      "derivatives_called_derived": "18 of 18",
+      "independent_called_derived": "5 of 17"
+    },
+    "heldout_false_positive_class": [
+      "smollm1_vs_smollm2_PROVISIONAL"
+    ],
+    "heldout_preregistered_outcome": "NOT SUPPORTED: false-positive limit was 1 of 17",
+    "heldout_z_rule_post_hoc": {
+      "derivatives_called_derived": "18 of 18",
+      "independent_called_derived": "0 of 17"
+    },
+    "heldout_lowest_derivative_z": 187.1,
+    "heldout_highest_independent_z": 1.73
+  },
+  "confirmatory_2dec": {
+    "protocol_sha256": "eebf003b0a2ea087f59cba154e14b6eebdfbf1e74cc338a62698b71d581558a9",
+    "rule": "DERIVED iff Stouffer Z of per-slice Fisher z > 3.7731 (frozen, not re-estimated)",
+    "new_pairs": 45,
+    "derivatives_called_derived": "21 of 21",
+    "independent_called_derived": "0 of 24",
+    "negatives_are": "cross-organisation, independently pre-trained models; almost all of different architecture",
+    "lowest_derivative_z": 70.8,
+    "highest_independent_z": 2.71,
+    "old_median_pearson_rule_on_new_pairs": {
+      "derivatives_called_derived": "21 of 21",
+      "independent_called_derived": "1 of 24"
+    },
+    "outcome": "CONFIRMED on this population"
+  },
+  "controls": [
+    {
+      "study": "2026-12-02",
+      "id": "c_perm_qwen3_instruct",
+      "class": "permuted_child",
+      "model_a": "Qwen/Qwen3-0.6B-Base",
+      "model_b": "Qwen/Qwen3-0.6B",
+      "stouffer_z": 2.0,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_perm_qwen3_self",
+      "class": "permuted_child",
+      "model_a": "Qwen/Qwen3-0.6B-Base",
+      "model_b": "Qwen/Qwen3-0.6B-Base",
+      "stouffer_z": 2.09,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_perm_bloomz",
+      "class": "permuted_child",
+      "model_a": "bigscience/bloom-560m",
+      "model_b": "bigscience/bloomz-560m",
+      "stouffer_z": -0.3,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_perm_roberta_squad2",
+      "class": "permuted_child",
+      "model_a": "FacebookAI/roberta-large",
+      "model_b": "deepset/roberta-large-squad2",
+      "stouffer_z": -0.06,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_sharedinit_410m_step0",
+      "class": "shared_init",
+      "model_a": "EleutherAI/pythia-410m@step0",
+      "model_b": "EleutherAI/pythia-410m-deduped@step0",
+      "stouffer_z": 2051.95,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_sharedinit_410m_final",
+      "class": "shared_init",
+      "model_a": "EleutherAI/pythia-410m",
+      "model_b": "EleutherAI/pythia-410m-deduped",
+      "stouffer_z": 47.49,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_sharedinit_70m_step0",
+      "class": "shared_init",
+      "model_a": "EleutherAI/pythia-70m@step0",
+      "model_b": "EleutherAI/pythia-70m-deduped@step0",
+      "stouffer_z": 1607.71,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_sharedinit_70m_final",
+      "class": "shared_init",
+      "model_a": "EleutherAI/pythia-70m",
+      "model_b": "EleutherAI/pythia-70m-deduped",
+      "stouffer_z": 35.14,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_ident_qwen3base",
+      "class": "identical_reread",
+      "model_a": "Qwen/Qwen3-0.6B-Base",
+      "model_b": "Qwen/Qwen3-0.6B-Base",
+      "stouffer_z": 2172.47,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-12-02",
+      "id": "c_ident_roberta_large",
+      "class": "identical_reread",
+      "model_a": "FacebookAI/roberta-large",
+      "model_b": "FacebookAI/roberta-large",
+      "stouffer_z": 1584.73,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-11-27",
+      "id": "p51",
+      "class": "sibling_same_recipe",
+      "model_a": "EleutherAI/pythia-160m@step143000",
+      "model_b": "EleutherAI/pythia-160m-deduped",
+      "stouffer_z": 39.8,
+      "called_derived_at_z_rule": true
+    },
+    {
+      "study": "2026-11-27",
+      "id": "c_perm_self",
+      "class": "permuted_child",
+      "model_a": "HuggingFaceTB/SmolLM2-135M",
+      "model_b": "HuggingFaceTB/SmolLM2-135M",
+      "stouffer_z": 1.33,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-11-27",
+      "id": "c_perm_instruct",
+      "class": "permuted_child",
+      "model_a": "HuggingFaceTB/SmolLM2-135M",
+      "model_b": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "stouffer_z": 1.43,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-11-27",
+      "id": "c_perm_qwen_instruct",
+      "class": "permuted_child",
+      "model_a": "Qwen/Qwen2.5-0.5B",
+      "model_b": "Qwen/Qwen2.5-0.5B-Instruct",
+      "stouffer_z": 1.81,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-11-27",
+      "id": "c_perm_pythia_71k_143k",
+      "class": "permuted_child",
+      "model_a": "EleutherAI/pythia-160m@step71000",
+      "model_b": "EleutherAI/pythia-160m@step143000",
+      "stouffer_z": -0.37,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-11-27",
+      "id": "c_perm_heads_instruct",
+      "class": "permuted_child_plus_qhead_perm_POSTHOC",
+      "model_a": "HuggingFaceTB/SmolLM2-135M",
+      "model_b": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "stouffer_z": 0.42,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-11-27",
+      "id": "c_perm_heads_qwen_instruct",
+      "class": "permuted_child_plus_qhead_perm_POSTHOC",
+      "model_a": "Qwen/Qwen2.5-0.5B",
+      "model_b": "Qwen/Qwen2.5-0.5B-Instruct",
+      "stouffer_z": 1.93,
+      "called_derived_at_z_rule": false
+    },
+    {
+      "study": "2026-11-27",
+      "id": "x_dedup_step0_vs_std_step0",
+      "class": "exploratory_shared_init_check_POSTHOC",
+      "model_a": "EleutherAI/pythia-160m@step0",
+      "model_b": "EleutherAI/pythia-160m-deduped@step0",
+      "stouffer_z": 1969.28,
+      "called_derived_at_z_rule": true
+    }
+  ],
+  "finding": "Sampled-weight similarity separated every declared derivative from unrelated models in both studies, but it measures shared weight ancestry: a free neuron permutation hides a derivative, and two runs from one random initialisation are called derived.",
+  "limits": [
+    "Same-architecture independent runs (different seeds, SmolLM-vs-SmolLM2-type pairs) are untested by the confirmation; that null is where the 27 Nov threshold failed.",
+    "Labels rest on model-card declarations; pairs share models, so intervals treat dependent pairs as independent.",
+    "Models up to about 0.6B parameters; distilled, re-initialised and shape-changing derivatives are out of reach.",
+    "Self-run on one machine, unsigned, not replicated."
+  ],
+  "not": "Measurement, not certification. Not a finding about any model's provenance or licence compliance."
+}

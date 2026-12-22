@@ -30,6 +30,14 @@ describe("obligation map — SKU-2 assembles against real obligations, never det
     expect(isRelevant(card, "claude", OBLIGATIONS["article-53"])).toBe(false);
   });
 
+  it("DORA requires ICT as a complete token, not a substring of jurisdiction", () => {
+    const base = { sha256: "c".repeat(64), did: null, as_of: null, proof_len: 0 };
+    const xrpl = { ...base, subject: "XRPL EUR.gh public state", surface: "xrpl.asset.state", tags: ["jurisdiction:permissionless"] };
+    const ict = { ...base, subject: "ICT third-party risk oversight", surface: "public.notice", tags: [] };
+    expect(isRelevant(xrpl, "", OBLIGATIONS.dora)).toBe(false);
+    expect(isRelevant(ict, "", OBLIGATIONS.dora)).toBe(true);
+  });
+
   it("article-50 relevance is about marking, not any card that says 'disclosure' (2026-09-30)", () => {
     const a50 = OBLIGATIONS["article-50"];
     const base = { sha256: "b".repeat(64), did: null, as_of: null, proof_len: 3 };

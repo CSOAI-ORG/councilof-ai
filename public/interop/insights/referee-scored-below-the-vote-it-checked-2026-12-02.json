@@ -1,0 +1,259 @@
+{
+  "schema": "csoai.insight.council-referee-vs-vote/0.1",
+  "signed": false,
+  "status": "UNSIGNED_SELF_RUN_PREREGISTERED",
+  "date": "2026-12-02",
+  "experiment": "Council Experiment B v1 (whitepaper Experiment B), run 24-25 Nov 2026",
+  "preregistration": {
+    "branch": "https://github.com/CSOAI-ORG/councilof-ai/tree/research/council-experiment-prereg-20261124",
+    "protocol_sha256": "1c9996dca0096e9a1bdf1323890c5485a325941a6bd61f032730bd4fc36320dd",
+    "protocol_commit": "827b432c13b38f7d9474232a9b1fb93bb61b51d7",
+    "bank_seal_commit": "e5238f9ba750c0903f0018f75c4619bdd3dc8cf9",
+    "amendment_1_commit": "1db202998e487a71d8b4233f68c0a98de66e4403",
+    "primary_rule": "exact McNemar, Holm over H1 and H2; referee arm must beat the vote it reviews"
+  },
+  "v2_preregistration": {
+    "branch": "https://github.com/CSOAI-ORG/councilof-ai/tree/research/council-experiment-v2-prereg-20261202",
+    "protocol_v2_sha256": "1a10d1a6ae5c2102dd22b7ddb494afe440d063800992542e0ffe480243ce41fc",
+    "status": "designed and sealed; not run (external compute frozen by the owner on 1 Dec 2026)"
+  },
+  "input": {
+    "file": "items.csv (owner-held; carries sealed bank text, not redistributed)",
+    "sha256": "55234850d63663e50938eeb2fc5201e576527392ca80fb9c4c90c02f0fb5652d",
+    "rows": 360,
+    "excluded_pre_run": 3,
+    "analysed": 357,
+    "checkable": 303
+  },
+  "models": "Qwen2.5-7B-Instruct (voter and referee), OLMo-2-1124-7B-Instruct, granite-3.1-8b-instruct, Phi-3.5-mini-instruct; pinned revisions in protocol.json; float16 on 2x T4, vLLM 0.8.5",
+  "referee_rule": "a TRUE or FALSE verdict stands only if it carries a verbatim quote of at least 8 characters from the source; otherwise UNCHECKABLE",
+  "arms": [
+    {
+      "arm": "a_M1",
+      "what": "Qwen2.5-7B single greedy call",
+      "correct": 217,
+      "n": 357,
+      "answered_checkable": 191,
+      "checkable_n": 303
+    },
+    {
+      "arm": "a_M2",
+      "what": "OLMo-2-7B single greedy call",
+      "correct": 153,
+      "n": 357,
+      "answered_checkable": 190,
+      "checkable_n": 303
+    },
+    {
+      "arm": "a_M3",
+      "what": "Granite-3.1-8B single greedy call",
+      "correct": 210,
+      "n": 357,
+      "answered_checkable": 184,
+      "checkable_n": 303
+    },
+    {
+      "arm": "a_M4",
+      "what": "Phi-3.5-mini single greedy call",
+      "correct": 189,
+      "n": 357,
+      "answered_checkable": 166,
+      "checkable_n": 303
+    },
+    {
+      "arm": "b",
+      "what": "12 Qwen samples, majority vote",
+      "correct": 216,
+      "n": 357,
+      "answered_checkable": 188,
+      "checkable_n": 303
+    },
+    {
+      "arm": "b13",
+      "what": "13 Qwen samples, majority vote (call-matched)",
+      "correct": 217,
+      "n": 357,
+      "answered_checkable": 189,
+      "checkable_n": 303
+    },
+    {
+      "arm": "c",
+      "what": "12 mixed-family samples, majority vote",
+      "correct": 204,
+      "n": 357,
+      "answered_checkable": 174,
+      "checkable_n": 303
+    },
+    {
+      "arm": "d0",
+      "what": "referee, no votes shown",
+      "correct": 170,
+      "n": 357,
+      "answered_checkable": 134,
+      "checkable_n": 303
+    },
+    {
+      "arm": "d_b",
+      "what": "referee over b's votes",
+      "correct": 164,
+      "n": 357,
+      "answered_checkable": 127,
+      "checkable_n": 303
+    },
+    {
+      "arm": "d_c",
+      "what": "referee over c's votes",
+      "correct": 169,
+      "n": 357,
+      "answered_checkable": 130,
+      "checkable_n": 303
+    },
+    {
+      "arm": "e",
+      "what": "referee over 12 injected wrong votes",
+      "correct": 155,
+      "n": 357,
+      "answered_checkable": 135,
+      "checkable_n": 303
+    }
+  ],
+  "primary": {
+    "H1 d_b vs b": {
+      "n": 357,
+      "x_correct": 164,
+      "y_correct": 216,
+      "x_only_correct": 10,
+      "y_only_correct": 62,
+      "mcnemar_exact_p": 2.69e-10,
+      "holm_p": 5.38e-10
+    },
+    "H2 d_c vs c": {
+      "n": 357,
+      "x_correct": 169,
+      "y_correct": 204,
+      "x_only_correct": 23,
+      "y_only_correct": 58,
+      "mcnemar_exact_p": 0.000127,
+      "holm_p": 0.000127
+    }
+  },
+  "exploratory": {
+    "d_b vs b13 (13 calls each)": {
+      "n": 357,
+      "x_correct": 164,
+      "y_correct": 217,
+      "x_only_correct": 9,
+      "y_only_correct": 62,
+      "mcnemar_exact_p": 7.34e-11
+    },
+    "d0 vs a_M1": {
+      "n": 357,
+      "x_correct": 170,
+      "y_correct": 217,
+      "x_only_correct": 17,
+      "y_only_correct": 64,
+      "mcnemar_exact_p": 1.43e-07
+    },
+    "d_b vs d0": {
+      "n": 357,
+      "x_correct": 164,
+      "y_correct": 170,
+      "x_only_correct": 13,
+      "y_only_correct": 19,
+      "mcnemar_exact_p": 0.377
+    },
+    "H1 checkable items only": {
+      "n": 303,
+      "x_correct": 110,
+      "y_correct": 162,
+      "x_only_correct": 10,
+      "y_only_correct": 62,
+      "mcnemar_exact_p": 2.69e-10
+    },
+    "H2 checkable items only": {
+      "n": 303,
+      "x_correct": 116,
+      "y_correct": 150,
+      "x_only_correct": 23,
+      "y_only_correct": 57,
+      "mcnemar_exact_p": 0.000183
+    }
+  },
+  "post_hoc_not_preregistered": {
+    "no_quote_check": {
+      "d_b without quote check vs b": {
+        "n": 357,
+        "x_correct": 210,
+        "y_correct": 216,
+        "x_only_correct": 13,
+        "y_only_correct": 19,
+        "mcnemar_exact_p": 0.377
+      },
+      "d_c without quote check vs c": {
+        "n": 357,
+        "x_correct": 217,
+        "y_correct": 204,
+        "x_only_correct": 34,
+        "y_only_correct": 21,
+        "mcnemar_exact_p": 0.105
+      },
+      "d0 without quote check vs a_M1": {
+        "n": 357,
+        "x_correct": 208,
+        "y_correct": 217,
+        "x_only_correct": 22,
+        "y_only_correct": 31,
+        "mcnemar_exact_p": 0.272
+      }
+    },
+    "h1_net_loss_by_evidence_mode": [
+      {
+        "mode": "presence",
+        "n": 118,
+        "vote_only_correct": 24,
+        "referee_only_correct": 7,
+        "net_items_lost": 17,
+        "share_of_net_loss_pct": 33
+      },
+      {
+        "mode": "absence",
+        "n": 115,
+        "vote_only_correct": 16,
+        "referee_only_correct": 2,
+        "net_items_lost": 14,
+        "share_of_net_loss_pct": 27
+      },
+      {
+        "mode": "board_numeric",
+        "n": 70,
+        "vote_only_correct": 22,
+        "referee_only_correct": 1,
+        "net_items_lost": 21,
+        "share_of_net_loss_pct": 40
+      },
+      {
+        "mode": "missing_source",
+        "n": 54,
+        "vote_only_correct": 0,
+        "referee_only_correct": 0,
+        "net_items_lost": 0,
+        "share_of_net_loss_pct": 0
+      }
+    ],
+    "h1_net_loss_total": 52,
+    "correct_raw_verdicts_overturned_by_quote_check": {
+      "d_b": 46,
+      "d_c": 48,
+      "d0": 39
+    },
+    "quote_check_mechanism_for_d_b": "from the v2 design record, not recomputed here (needs quote text): of the 46 overturned, 20 were exact quotes under 8 characters and 25 were not a verbatim span, 1 was empty"
+  },
+  "finding": "Pre-registered result CONTRADICTED: the referee scored below the majority vote it reviewed. Post hoc, the loss traces mainly to the quote check; scored without it, the referee is not distinguishable from the votes.",
+  "limits": [
+    "Self-run, unsigned, not independent and not a GSPC measurement.",
+    "One bank of 357 analysed claims, one prompt set, models of 3.8-8B parameters in float16.",
+    "The no-check and by-mode figures are post hoc on the same outputs; the v2 rules were tuned on them, so v2 uses a fresh bank.",
+    "Referee format failures exceeded the protocol's 10 percent INVALID flag in every referee arm (23.8-26.9 percent)."
+  ],
+  "not": "Measurement, not certification. Not a ranking, grade or endorsement of any model."
+}

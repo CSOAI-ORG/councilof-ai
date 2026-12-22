@@ -1,0 +1,72 @@
+name: rolling-pr-selftest
+
+# Tests .github/scripts/rolling-pr.sh, the helper that keeps one rolling branch and one open
+# pull request per automation series. No secrets: a bare repository stands in for the remote
+# and a stub stands in for gh. The last step checks, with a dummy value, that the helper's
+# push-token override replaces the credential actions/checkout stores instead of adding to it.
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/rolling-pr.sh"
+      - ".github/scripts/test_rolling_pr.py"
+      - ".github/workflows/rolling-pr-selftest.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: bash -n .github/scripts/rolling-pr.sh
+      - name: Rolling branch rounds against a local remote (full and depth-1 checkouts)
+        run: |
+          set +e
+          python3 -B .github/scripts/test_rolling_pr.py > "$RUNNER_TEMP/selftest.log" 2>&1
+          rc=$?
+          tail -n 150 "$RUNNER_TEMP/selftest.log"
+          if [ "$rc" -ne 0 ]; then
+            msg=$(tail -c 6000 "$RUNNER_TEMP/selftest.log" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))')
+            echo "::error title=rolling-pr selftest failed::$msg"
+          fi
+          exit "$rc"
+      - name: Push-token override replaces the checkout credential (dummy value, no secret)
+        env:
+          ROLLING_PUSH_TOKEN: not-a-real-token
+        run: |
+          set +e
+          control="$RUNNER_TEMP/curl-control.txt"
+          override="$RUNNER_TEMP/curl-override.txt"
+          # Neither trace is ever printed: the control holds the job's own credential.
+          GIT_TRACE_CURL="$control" GIT_TRACE_REDACT=0 git ls-remote origin HEAD >/dev/null 2>&1
+          echo "control ls-remote exit: $?"
+          GIT_TRACE_CURL="$override" GIT_TRACE_REDACT=0 bash .github/scripts/rolling-pr.sh with-push-token git ls-remote origin HEAD >/dev/null 2>&1
+          echo "override ls-remote exit: $? (a refusal is expected: the value is not a token)"
+          want=$(printf 'x-access-token:%s' "$ROLLING_PUSH_TOKEN" | base64 | tr -d '\n')
+          python3 - "$control" "$override" "$want" <<'PY'
+          import re, sys
+          def sent(path):
+              try:
+                  text = open(path, encoding="utf-8", errors="replace").read()
+              except OSError:
+                  return None
+              return set(re.findall(r"Send header: authorization: basic (\S+)", text, flags=re.I))
+          control, override, want = sent(sys.argv[1]), sent(sys.argv[2]), sys.argv[3]
+          def fail(message):
+              print("::error title=push-token override::" + message)
+              sys.exit(1)
+          if not control:
+              fail("control: no credential header was traced, so the check cannot discriminate")
+          if want in control:
+              fail("control: the dummy value was sent without the override")
+          if not override:
+              fail("override: no credential header was traced")
+          if override != {want}:
+              fail("override: %d distinct credential value(s) sent; the checkout credential was not replaced" % len(override))
+          print("control sent %d credential value(s), none the dummy; override sent exactly the dummy" % len(control))
+          PY

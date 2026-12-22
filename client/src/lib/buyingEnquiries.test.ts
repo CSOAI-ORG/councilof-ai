@@ -60,6 +60,19 @@ describe("existing invoice products: buying answer to email draft", () => {
     const draft = prepareContactEmail({ name: "Buyer", email: "buyer@example.org", subject: preset.subject, message });
     expect(draft.mailto).toBeNull();
     expect(draft.copyText).toContain(message);
+    const email = new URL(draft.composeMailto);
+    expect(email.pathname).toBe(CONTACT_MAILBOX);
+    expect([...email.searchParams.keys()]).toEqual(['subject']);
+    expect(email.searchParams.get('subject')).toBe(preset.subject);
+  });
+
+  it.each(['Unencodable subject \ud800', 'Long subject '.repeat(200)])('retains a fixed mailbox and the complete copy when the subject cannot use an email link', subject => {
+    const message = 'The full scope and receiver requirements remain in this draft.';
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', subject, message });
+    expect(draft.mailto).toBeNull();
+    expect(draft.composeMailto).toBe(`mailto:${CONTACT_MAILBOX}`);
+    expect(draft.copyText).toContain(subject);
+    expect(draft.copyText).toContain(message);
   });
 
   it("states the send boundary and keeps fresh booking and verification truthful", () => {
@@ -70,6 +83,55 @@ describe("existing invoice products: buying answer to email draft", () => {
     expect(answer).toContain("booking is not live");
     expect(answer).not.toMatch(/[£$€]\s?\d/);
     expect(answer).not.toMatch(/guarantee|certif/i);
+  });
+});
+
+describe('evidence review and annual membership entry points', () => {
+  it.each([
+    '?arm=evidence-review',
+    '?arm=evidence-membership',
+    '?arm=evidence-membership&tier=sme',
+    '?arm=evidence-membership&tier=enterprise',
+  ])('keeps the commissioning and acceptance handoff in %s', search => {
+    const preset = enquiryPreset(search)!;
+    for (const field of ['Commissioning organisation or project sponsor', 'Receiving team or role', 'Proposed recipient acceptance criteria', 'Proposed first recheck date or trigger']) {
+      expect(preset.message).toContain(field);
+    }
+    expect(preset.message).toContain('No recipient acceptance or scheduled check is recorded by this request.');
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
+    expect(draft.copyText).toContain(preset.message);
+  });
+
+  it.each([
+    ['sme', '£7,500', '10 active claims'],
+    ['enterprise', '£40,000', '50 active claims'],
+  ])('retains the %s guide in the fallback contact form', (tier, fee, claims) => {
+    const preset = enquiryPreset(`?arm=evidence-membership&tier=${tier}&amount=1&to=elsewhere@example.org`)!;
+    expect(preset.subject).toContain('scope and invoice request');
+    expect(preset.message).toContain(fee);
+    expect(preset.message).toContain(claims);
+    expect(preset.message).toContain('subject to confirmed capacity');
+    expect(preset.message).not.toContain('elsewhere@example.org');
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
+    expect(draft.copyText).toContain(preset.message);
+    expect(draft.mailto).toBeNull();
+    const email = new URL(draft.composeMailto);
+    expect(email.pathname).toBe(CONTACT_MAILBOX);
+    expect(email.searchParams.get('subject')).toBe(preset.subject);
+    expect(email.searchParams.has('body')).toBe(false);
+  });
+  it.each(['', 'constructor', '__proto__', 'custom'])('refuses an unknown annual tier %j', tier => {
+    expect(enquiryPreset(`?arm=evidence-membership&tier=${tier}`)).toBeNull();
+  });
+  it.each(['evidence-review', 'evidence-membership'])('preserves the chosen scope for %s', arm => {
+    const preset = enquiryPreset(`?arm=${arm}&to=elsewhere@example.org&subject=Override`)!;
+    expect(preset.subject).toContain(arm === 'evidence-review' ? 'Ten-claim evidence review' : 'Annual evidence membership');
+    expect(preset.message).toContain('Up to ten claims and their public source links');
+    expect(preset.message).toContain('before I order');
+    const draft = prepareContactEmail({ name: 'Buyer', email: 'buyer@example.org', ...preset });
+    expect(draft.copyText).toContain(preset.message);
+    expect(draft.copyText).not.toContain('elsewhere@example.org');
+    if (draft.mailto) expect(new URL(draft.mailto).pathname).toBe(CONTACT_MAILBOX);
   });
 });
 

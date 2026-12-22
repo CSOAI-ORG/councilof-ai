@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "xAI — pricing: bytes changed 2026-12-03",
+ "as_of": "2026-12-03T05:15:59Z",
+ "source_urls": [
+  "https://x.ai/api"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "xai",
+  "surface": "pricing",
+  "url": "https://x.ai/api",
+  "prev_sha256": "9b4eec3a50dca6a76ccfcdf01b63bdd07b32b0b6209769ebc853b357c71014f2",
+  "new_sha256": "e6a95fdb83479e24fa307b2424b2da8eb7018766110960c269d149c566c84dbe",
+  "prev_bytes_sha256": "40162eb1f05b4e2c46e8fdda4d44bd99bd35d44e3ed818e64902942df1cc3896",
+  "new_bytes_sha256": "dd69caba8f05db49a911413b951eae58bd7c17195507dc48fb50a23870a27877",
+  "prev_fetched_at": "2026-11-30T17:07:13Z",
+  "fetched_at": "2026-12-03T05:15:59Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 305349,
+   "new": 375631
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "48f0bf5c37af2b7d4a42d580df5b234699ad4fb51b5b20e6b13e85fe650e8776",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:xai",
+  "surface:pricing",
+  "hash-only"
+ ]
+}
