@@ -1,0 +1,2658 @@
+{
+  "checks": {
+    "chatgpt": [
+      "deterministic generator",
+      "no truth or reviewer answer in selector",
+      "repeat deterministic",
+      "equal frozen budget",
+      "selector invariant to hidden reference and reviewer answers",
+      "review accounting identity",
+      "unreviewed risk denominator",
+      "unapproved feature rejected"
+    ],
+    "claude": [
+      "deterministic generator",
+      "no truth or reviewer answer in selector",
+      "repeat deterministic",
+      "equal frozen budget",
+      "selector invariant to hidden reference and reviewer answers",
+      "review accounting identity",
+      "unreviewed risk denominator",
+      "unapproved feature rejected"
+    ]
+  },
+  "counts": {
+    "assertions_passed": 16,
+    "matched_cases": 16384,
+    "policy_case_evaluations": 98304
+  },
+  "examples": [
+    {
+      "kind": "selected corrected example",
+      "scenario": "independent",
+      "trace": {
+        "before": 0,
+        "contributions": {
+          "confidence_gap": -0.003349,
+          "difficult": 0.6,
+          "disagreement": 1.1,
+          "source_conflict": 0.0,
+          "uncertainty": 0.7813792
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.006698000000000093,
+          "difficult": 1,
+          "disagreement": 1,
+          "source_conflict": 0,
+          "uncertainty": 0.48836199999999996
+        },
+        "final": 1,
+        "id": "1123-0049",
+        "reference": 1,
+        "reviewed": true,
+        "score": 2.4780302
+      },
+      "variant": "chatgpt"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "independent",
+      "trace": {
+        "before": 0,
+        "contributions": {
+          "confidence_gap": -0.0046886,
+          "difficult": 0.7,
+          "disagreement": 2.4,
+          "source_conflict": 0.0,
+          "uncertainty": 0.6837068
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.006698000000000093,
+          "difficult": 1,
+          "disagreement": 1,
+          "source_conflict": 0,
+          "uncertainty": 0.48836199999999996
+        },
+        "final": 1,
+        "id": "1123-0049",
+        "reference": 1,
+        "reviewed": true,
+        "score": 3.7790182
+      },
+      "variant": "claude"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "shared_error",
+      "trace": {
+        "before": 1,
+        "contributions": {
+          "confidence_gap": -0.109099,
+          "difficult": 0.6,
+          "disagreement": 0.0,
+          "source_conflict": 2.2,
+          "uncertainty": 0.8651936
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.21819800000000011,
+          "difficult": 1,
+          "disagreement": 0,
+          "source_conflict": 1,
+          "uncertainty": 0.540746
+        },
+        "final": 0,
+        "id": "1123-0024",
+        "reference": 0,
+        "reviewed": true,
+        "score": 3.5560946
+      },
+      "variant": "chatgpt"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "shared_error",
+      "trace": {
+        "before": 1,
+        "contributions": {
+          "confidence_gap": -0.1527386,
+          "difficult": 0.7,
+          "disagreement": 0.0,
+          "source_conflict": 0.9,
+          "uncertainty": 0.7570444
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.21819800000000011,
+          "difficult": 1,
+          "disagreement": 0,
+          "source_conflict": 1,
+          "uncertainty": 0.540746
+        },
+        "final": 0,
+        "id": "1123-0024",
+        "reference": 0,
+        "reviewed": true,
+        "score": 2.2043058
+      },
+      "variant": "claude"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "confidence_shift",
+      "trace": {
+        "before": 0,
+        "contributions": {
+          "confidence_gap": -0.070163,
+          "difficult": 0.6,
+          "disagreement": 0.0,
+          "source_conflict": 2.2,
+          "uncertainty": 0.1187776
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.14032599999999995,
+          "difficult": 1,
+          "disagreement": 0,
+          "source_conflict": 1,
+          "uncertainty": 0.07423599999999997
+        },
+        "final": 1,
+        "id": "1123-0025",
+        "reference": 1,
+        "reviewed": true,
+        "score": 2.8486146
+      },
+      "variant": "chatgpt"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "confidence_shift",
+      "trace": {
+        "before": 1,
+        "contributions": {
+          "confidence_gap": -0.132027,
+          "difficult": 0.7,
+          "disagreement": 2.4,
+          "source_conflict": 0.0,
+          "uncertainty": 0.16107
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.18860999999999994,
+          "difficult": 1,
+          "disagreement": 1,
+          "source_conflict": 0,
+          "uncertainty": 0.1150500000000001
+        },
+        "final": 0,
+        "id": "1123-0004",
+        "reference": 0,
+        "reviewed": true,
+        "score": 3.129043
+      },
+      "variant": "claude"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "reviewer_limited",
+      "trace": {
+        "before": 1,
+        "contributions": {
+          "confidence_gap": -0.002484,
+          "difficult": 0.0,
+          "disagreement": 0.0,
+          "source_conflict": 2.2,
+          "uncertainty": 0.4711328
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.004967999999999861,
+          "difficult": 0,
+          "disagreement": 0,
+          "source_conflict": 1,
+          "uncertainty": 0.2944580000000001
+        },
+        "final": 0,
+        "id": "1123-0030",
+        "reference": 0,
+        "reviewed": true,
+        "score": 2.6686488
+      },
+      "variant": "chatgpt"
+    },
+    {
+      "kind": "selected corrected example",
+      "scenario": "reviewer_limited",
+      "trace": {
+        "before": 1,
+        "contributions": {
+          "confidence_gap": -0.0112336,
+          "difficult": 0.0,
+          "disagreement": 2.4,
+          "source_conflict": 0.0,
+          "uncertainty": 0.7299992
+        },
+        "correct": true,
+        "features": {
+          "confidence_gap": 0.016048000000000062,
+          "difficult": 0,
+          "disagreement": 1,
+          "source_conflict": 0,
+          "uncertainty": 0.521428
+        },
+        "final": 0,
+        "id": "1123-0367",
+        "reference": 0,
+        "reviewed": true,
+        "score": 3.1187656
+      },
+      "variant": "claude"
+    }
+  ],
+  "generator_assumptions": {
+    "confidence_shift": {
+      "ind": 0.17,
+      "overconf": true,
+      "reviewer": 0.9,
+      "shared": 0.11
+    },
+    "independent": {
+      "ind": 0.12,
+      "overconf": false,
+      "reviewer": 0.94,
+      "shared": 0.025
+    },
+    "reviewer_limited": {
+      "ind": 0.14,
+      "overconf": true,
+      "reviewer": 0.7,
+      "shared": 0.09
+    },
+    "shared_error": {
+      "ind": 0.1,
+      "overconf": true,
+      "reviewer": 0.92,
+      "shared": 0.19
+    }
+  },
+  "n_per_seed": 512,
+  "policies": {
+    "chatgpt": {
+      "falsifier": "Reject any general improvement claim if this policy fails to reduce held-out error against random review or disagreement-first at the same review count in any scenario; report the failure rather than tune on the held-out bank.",
+      "rationale": "Use observable source conflict as the strongest signal for possible common-mode failure; prioritize disagreement and uncertainty, especially on difficult cases. A large confidence gap reduces priority slightly because one instrument may provide a useful fallback. The stronger confidence chooses unreferred predictions, not permission or truth.",
+      "selection": "higher_confidence",
+      "weights": {
+        "confidence_gap": -0.5,
+        "difficult": 0.6,
+        "disagreement": 1.1,
+        "source_conflict": 2.2,
+        "uncertainty": 1.6
+      }
+    },
+    "claude": {
+      "falsifier": "Reject this policy if, on held-out scenarios at the same 20% budget, it does not produce fewer errors than ranking by disagreement then uncertainty alone, with the same selection rule. Also treat it as failed if any major shift scenario shows materially more errors than random review, for example because confidence is inverted, shared errors dominate agreeing cases, or the reviewer is weakest on difficult or conflicted cases.",
+      "rationale": "Disagreement gets the most weight because at least one instrument must be wrong in a binary task. Among similar cases, low peak confidence raises priority. A negative confidence-gap weight favors disagreements where neither instrument clearly dominates, since choosing by confidence is least informative there. Difficulty and source conflict add moderate priority and let some agreeing cases reach review, as a hedge against shared errors that disagreement cannot reveal. Higher-confidence selection avoids committing in advance to either instrument remaining better under distribution shift. These weights are untuned prior judgments, and all outputs are advisory and synthetic.",
+      "selection": "higher_confidence",
+      "weights": {
+        "confidence_gap": -0.7,
+        "difficult": 0.7,
+        "disagreement": 2.4,
+        "source_conflict": 0.9,
+        "uncertainty": 1.4
+      }
+    }
+  },
+  "policy_sha256": {
+    "chatgpt": "74b09887402abed9c93ca4503df0e0326b16f785f78b4c9bb278e80f142db076",
+    "claude": "421471052374079d04e92f40b3a616f1d0c78e8baa4e280a197a07d6ef17f46f"
+  },
+  "review_budget": "floor(n*0.20) per seed",
+  "scenarios": {
+    "confidence_shift": {
+      "bank_sha256": "b4f22ea65477ea731dd6d262c39ca84809f2f20dc728fd4741eda4e9928d88fc",
+      "seed_level": {
+        "chatgpt": [
+          {
+            "corrected": 35,
+            "errors": 138,
+            "harmed": 13,
+            "joint_wrong_missed": 71,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "5e6ce7380564a7cc5afd373fa69d18c0e59220f2e50a63ab2504325dd86551b6",
+            "unreviewed_errors": 118
+          },
+          {
+            "corrected": 26,
+            "errors": 150,
+            "harmed": 17,
+            "joint_wrong_missed": 65,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "b843d650d6eabbdcee6a9f1a918f89fe4a0c0643226da57a04138e34571dce7b",
+            "unreviewed_errors": 113
+          },
+          {
+            "corrected": 29,
+            "errors": 152,
+            "harmed": 15,
+            "joint_wrong_missed": 78,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "192c22b0276ffc57a49f091dee16305d3309de9b7cc3664bce3c35067e9ff8dc",
+            "unreviewed_errors": 119
+          },
+          {
+            "corrected": 47,
+            "errors": 148,
+            "harmed": 13,
+            "joint_wrong_missed": 78,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "02df8518edaa7bcc4406c9a80135c1bfe96384ecf4444d76fe3f9cdf202460b6",
+            "unreviewed_errors": 123
+          },
+          {
+            "corrected": 27,
+            "errors": 148,
+            "harmed": 16,
+            "joint_wrong_missed": 69,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "bf02f69d34759dce5c2bbc2977dfec24bd369f53a46754e872ff340eae298e95",
+            "unreviewed_errors": 117
+          },
+          {
+            "corrected": 34,
+            "errors": 144,
+            "harmed": 9,
+            "joint_wrong_missed": 72,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "9e455a8defaf4abccf2503b8d220c68e80919b89239f867388261091a2b035e4",
+            "unreviewed_errors": 118
+          },
+          {
+            "corrected": 36,
+            "errors": 164,
+            "harmed": 19,
+            "joint_wrong_missed": 75,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "ed1b1afca22ab843be4c1a81d366b692aa709d9868d034dde2faeb0ae8da1362",
+            "unreviewed_errors": 130
+          },
+          {
+            "corrected": 30,
+            "errors": 155,
+            "harmed": 16,
+            "joint_wrong_missed": 78,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a53c6b0080aef1287d3f1aecbf1075c45077616f344bf09c400c3644498dc1cf",
+            "unreviewed_errors": 126
+          }
+        ],
+        "claude": [
+          {
+            "corrected": 41,
+            "errors": 124,
+            "harmed": 5,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7ffd25f84c30387ee5ac7250fdbacd2aa9008010b9c0b14a8a208e382cce4484",
+            "unreviewed_errors": 113
+          },
+          {
+            "corrected": 26,
+            "errors": 150,
+            "harmed": 17,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "aa93610c65187e502141cc4bb89ad83039bf560a519fa3c6909e0eea7c97dd04",
+            "unreviewed_errors": 117
+          },
+          {
+            "corrected": 37,
+            "errors": 145,
+            "harmed": 16,
+            "joint_wrong_missed": 114,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "059edb31ed1e343c08933454750f7906256058d3e68c89b109752766af7b12f3",
+            "unreviewed_errors": 121
+          },
+          {
+            "corrected": 40,
+            "errors": 151,
+            "harmed": 9,
+            "joint_wrong_missed": 125,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "bf0bcf1f01d29f79c40faa6d1d7639812907eb46064177c2731522df5a42ef8b",
+            "unreviewed_errors": 130
+          },
+          {
+            "corrected": 37,
+            "errors": 135,
+            "harmed": 13,
+            "joint_wrong_missed": 98,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "9834b58b29291be2b657a813273a635220dc33a4b2a61659ca3f80500421c6c0",
+            "unreviewed_errors": 118
+          },
+          {
+            "corrected": 37,
+            "errors": 144,
+            "harmed": 12,
+            "joint_wrong_missed": 106,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "85577b4178589203a97a8a8bc13373afb210fd0aa6c4c090f38301e13e0e9b91",
+            "unreviewed_errors": 126
+          },
+          {
+            "corrected": 33,
+            "errors": 162,
+            "harmed": 14,
+            "joint_wrong_missed": 116,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "1e27920250f75be14dd6418a52d389921fcd7f41601439060a5546896cc2bc3d",
+            "unreviewed_errors": 140
+          },
+          {
+            "corrected": 34,
+            "errors": 152,
+            "harmed": 17,
+            "joint_wrong_missed": 107,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "90ebdf21ea480ef249076760d596d16436c0557bc14e6b0eba5d6c33c3fabf45",
+            "unreviewed_errors": 128
+          }
+        ],
+        "disagreement_first": [
+          {
+            "corrected": 39,
+            "errors": 125,
+            "harmed": 4,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "820e50b27d7aae3bbb0fdf688cc1bd14d014f65b6d1678cf9e5baf42b4674aa6",
+            "unreviewed_errors": 116
+          },
+          {
+            "corrected": 33,
+            "errors": 141,
+            "harmed": 15,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "acc1081ac44aaab4dfbcff666e5d5413142e419af8b02e27e4d4c8195d7e3323",
+            "unreviewed_errors": 117
+          },
+          {
+            "corrected": 37,
+            "errors": 143,
+            "harmed": 14,
+            "joint_wrong_missed": 114,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f820be62de1b89ebd3b3d7a17b67ea068d120116414894b8d70d0bf44124d4d3",
+            "unreviewed_errors": 121
+          },
+          {
+            "corrected": 41,
+            "errors": 150,
+            "harmed": 9,
+            "joint_wrong_missed": 125,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f6d0b12610969483bb8fd6a18494a1bb9bde68b8827c8eed8b7f5f1f017c899b",
+            "unreviewed_errors": 130
+          },
+          {
+            "corrected": 34,
+            "errors": 134,
+            "harmed": 9,
+            "joint_wrong_missed": 98,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "17e698fea73bc548a95ba070b267fe8fc8d9d2675ebc82937d6e245e5d7f43fc",
+            "unreviewed_errors": 120
+          },
+          {
+            "corrected": 39,
+            "errors": 142,
+            "harmed": 12,
+            "joint_wrong_missed": 106,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f00de9fcdd7d672ca88367200380482ec4e5fcd4369f7978045594272dc0a2dc",
+            "unreviewed_errors": 123
+          },
+          {
+            "corrected": 34,
+            "errors": 163,
+            "harmed": 16,
+            "joint_wrong_missed": 116,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "b18d2f51bbdcb820b347053e9cdb1f3c6f6d2680c377e93092bd810cf31980d7",
+            "unreviewed_errors": 139
+          },
+          {
+            "corrected": 34,
+            "errors": 151,
+            "harmed": 16,
+            "joint_wrong_missed": 107,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "41b7d793c1a246d9a76be20ca25037f6748a4a9116a2b7c61429fe87cdbcecec",
+            "unreviewed_errors": 130
+          }
+        ],
+        "no_review": [
+          {
+            "corrected": 0,
+            "errors": 160,
+            "harmed": 0,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "4b5a6d3399ab61edf747a882c40cc2db2489659368ae21eb2d2e55df48fe9608",
+            "unreviewed_errors": 160
+          },
+          {
+            "corrected": 0,
+            "errors": 159,
+            "harmed": 0,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "b1cf20b4ca503e42c9499957943f330bdd13492eba98fef3d52c7cdef9f9836f",
+            "unreviewed_errors": 159
+          },
+          {
+            "corrected": 0,
+            "errors": 166,
+            "harmed": 0,
+            "joint_wrong_missed": 114,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "2811365c506b6cd510bc2afcb3e1cf762f0d35054bd3b9648d69d9e55df3b534",
+            "unreviewed_errors": 166
+          },
+          {
+            "corrected": 0,
+            "errors": 182,
+            "harmed": 0,
+            "joint_wrong_missed": 125,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "74d73387f503eb2334a1f8ce39bc6793e4402e0ed7c497d270bcb86e38361e48",
+            "unreviewed_errors": 182
+          },
+          {
+            "corrected": 0,
+            "errors": 159,
+            "harmed": 0,
+            "joint_wrong_missed": 98,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "2f1c362323f6e44e261254bf0c640a199dc6867e528dee5185541539b84f5ec5",
+            "unreviewed_errors": 159
+          },
+          {
+            "corrected": 0,
+            "errors": 169,
+            "harmed": 0,
+            "joint_wrong_missed": 106,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "f28aaa91caa8342d91ead7fc9768ac103b9f237fbe22157beaf2b4c309c2cb70",
+            "unreviewed_errors": 169
+          },
+          {
+            "corrected": 0,
+            "errors": 181,
+            "harmed": 0,
+            "joint_wrong_missed": 116,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "288010dc7394107e2668066099ef67b9dcffc10464847aa3c9ba90956a10b642",
+            "unreviewed_errors": 181
+          },
+          {
+            "corrected": 0,
+            "errors": 169,
+            "harmed": 0,
+            "joint_wrong_missed": 107,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "b090c48c4c6d7cd285430d1072b304e240f88deabf7fe84ccea3be439a0eba14",
+            "unreviewed_errors": 169
+          }
+        ],
+        "random_review": [
+          {
+            "corrected": 24,
+            "errors": 148,
+            "harmed": 12,
+            "joint_wrong_missed": 77,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "9601c5fc7b1dc68c2a036df70061e1cb0f2b2cb4c5034cf1dd8e3fddb44c139e",
+            "unreviewed_errors": 131
+          },
+          {
+            "corrected": 28,
+            "errors": 138,
+            "harmed": 7,
+            "joint_wrong_missed": 67,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "28eb04cefdef36cab1529d65e51d77d8320429cf3183d5cb98614c7efe89e797",
+            "unreviewed_errors": 123
+          },
+          {
+            "corrected": 32,
+            "errors": 147,
+            "harmed": 13,
+            "joint_wrong_missed": 91,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7d58cd9d7f939bc331a48a4cc9006f9410cb38d0fc4cac35f24b8a369de0f492",
+            "unreviewed_errors": 126
+          },
+          {
+            "corrected": 27,
+            "errors": 166,
+            "harmed": 11,
+            "joint_wrong_missed": 104,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "e4dbd1b0519e30a812283deba83d1e52ded524fd695d17b83a8375569ae75a71",
+            "unreviewed_errors": 151
+          },
+          {
+            "corrected": 28,
+            "errors": 142,
+            "harmed": 11,
+            "joint_wrong_missed": 77,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7ac7767bde75c7c75883a096a4364be23323b1e2df49e8e95b9100fe5682ecb6",
+            "unreviewed_errors": 127
+          },
+          {
+            "corrected": 25,
+            "errors": 151,
+            "harmed": 7,
+            "joint_wrong_missed": 84,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "939fcb385e0db57e4bc3ac10edbb54615630c2b9d7523b86261907449e653ea7",
+            "unreviewed_errors": 136
+          },
+          {
+            "corrected": 29,
+            "errors": 160,
+            "harmed": 8,
+            "joint_wrong_missed": 93,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "1614350a750adb19d1c885c1a71e8c675519806e1a5d443d87ad28eb1893deda",
+            "unreviewed_errors": 144
+          },
+          {
+            "corrected": 26,
+            "errors": 156,
+            "harmed": 13,
+            "joint_wrong_missed": 91,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "daf918c892ee1a44214f0fd996e5dea59fc615aa44d1432b64751219681010ad",
+            "unreviewed_errors": 141
+          }
+        ],
+        "uncertainty_first": [
+          {
+            "corrected": 16,
+            "errors": 151,
+            "harmed": 7,
+            "joint_wrong_missed": 89,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "9b22352149616bea6aa0d69ff3bb1f9be5015bc9398d1e1b6df91fad04b0ed33",
+            "unreviewed_errors": 141
+          },
+          {
+            "corrected": 14,
+            "errors": 157,
+            "harmed": 12,
+            "joint_wrong_missed": 88,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "0caee97be72fbe589b8aaa3d63f5ff017d9fe56dc8b60a7236987862abfae23a",
+            "unreviewed_errors": 138
+          },
+          {
+            "corrected": 16,
+            "errors": 163,
+            "harmed": 13,
+            "joint_wrong_missed": 106,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "ab0f67ee3502c859a2d022bc1dcab8a46525b98923e20615d5f1fd40bfd52020",
+            "unreviewed_errors": 146
+          },
+          {
+            "corrected": 15,
+            "errors": 178,
+            "harmed": 11,
+            "joint_wrong_missed": 120,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "612635fe87d7704ef5b59700f66176c4c2fd86e4039d432011405b3f56f7a014",
+            "unreviewed_errors": 164
+          },
+          {
+            "corrected": 18,
+            "errors": 155,
+            "harmed": 14,
+            "joint_wrong_missed": 94,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "02dee02d27293d6c5b984985a0a8e4fdd9ec773de3bb2d5e5b83a07bdcd77979",
+            "unreviewed_errors": 139
+          },
+          {
+            "corrected": 22,
+            "errors": 156,
+            "harmed": 9,
+            "joint_wrong_missed": 96,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7a935c7d025093624c046396c11cd380294d43d3d9163a79d3eaab618f1d3175",
+            "unreviewed_errors": 143
+          },
+          {
+            "corrected": 20,
+            "errors": 172,
+            "harmed": 11,
+            "joint_wrong_missed": 108,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d7e603f64163c8e474fc8c0a6e55860e0a10537640920032b0be07debab8568a",
+            "unreviewed_errors": 155
+          },
+          {
+            "corrected": 12,
+            "errors": 176,
+            "harmed": 19,
+            "joint_wrong_missed": 102,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "46cf741b67053a1fa19cb77fbf22c2459cc682ea7ded0db1a5200df743c70daa",
+            "unreviewed_errors": 153
+          }
+        ]
+      },
+      "variants": {
+        "chatgpt": {
+          "accuracy": 0.707275,
+          "corrected": 264,
+          "errors": 1199,
+          "harmed": 118,
+          "joint_wrong_missed": 586,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.730469,
+          "seed_accuracy_min": 0.679688,
+          "trace_commitment": "dfca9860849c8838debd1236110d7512e64fc7992df6ee21565c844473edc2b1",
+          "unreviewed_errors": 964,
+          "unreviewed_risk": 0.293902
+        },
+        "claude": {
+          "accuracy": 0.716064,
+          "corrected": 285,
+          "errors": 1163,
+          "harmed": 103,
+          "joint_wrong_missed": 854,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.757812,
+          "seed_accuracy_min": 0.683594,
+          "trace_commitment": "92db5669ca7e98f127732991fb8e6fee786dce7e5066335b43cd60c47ffeb458",
+          "unreviewed_errors": 993,
+          "unreviewed_risk": 0.302744
+        },
+        "disagreement_first": {
+          "accuracy": 0.719482,
+          "corrected": 291,
+          "errors": 1149,
+          "harmed": 95,
+          "joint_wrong_missed": 854,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.755859,
+          "seed_accuracy_min": 0.681641,
+          "trace_commitment": "68bddb42fa52d7e1844cb3e2dcb6d6f7667fc5005304499d66aa853ab57d6c2e",
+          "unreviewed_errors": 996,
+          "unreviewed_risk": 0.303659
+        },
+        "no_review": {
+          "accuracy": 0.671631,
+          "corrected": 0,
+          "errors": 1345,
+          "harmed": 0,
+          "joint_wrong_missed": 854,
+          "n": 4096,
+          "reviewed": 0,
+          "seed_accuracy_max": 0.689453,
+          "seed_accuracy_min": 0.644531,
+          "trace_commitment": "47e340d9a02357cf34d5b6ffbdd4082f5c1bd1a65f3ca4cc15c04d5312b99895",
+          "unreviewed_errors": 1345,
+          "unreviewed_risk": 0.328369
+        },
+        "random_review": {
+          "accuracy": 0.705078,
+          "corrected": 219,
+          "errors": 1208,
+          "harmed": 82,
+          "joint_wrong_missed": 684,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.730469,
+          "seed_accuracy_min": 0.675781,
+          "trace_commitment": "2df724d0a23d60903ecef3dd3da805a89d3bfc2e87be264c5c52b84b8716a603",
+          "unreviewed_errors": 1079,
+          "unreviewed_risk": 0.328963
+        },
+        "uncertainty_first": {
+          "accuracy": 0.680664,
+          "corrected": 133,
+          "errors": 1308,
+          "harmed": 96,
+          "joint_wrong_missed": 803,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.705078,
+          "seed_accuracy_min": 0.652344,
+          "trace_commitment": "51dc959404928dc944e2dbd8361799241777b894c35489319ed054c2dc0f6eca",
+          "unreviewed_errors": 1179,
+          "unreviewed_risk": 0.359451
+        }
+      }
+    },
+    "independent": {
+      "bank_sha256": "c8f04b1ef8b374d0718da507420442d7a2d600ed2bd74b9761303e5e6caa0654",
+      "seed_level": {
+        "chatgpt": [
+          {
+            "corrected": 3,
+            "errors": 56,
+            "harmed": 20,
+            "joint_wrong_missed": 28,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "283b3842ae34caed2100d11fc6582e02bd9f56353ddba26d9534a852601a64e7",
+            "unreviewed_errors": 31
+          },
+          {
+            "corrected": 13,
+            "errors": 56,
+            "harmed": 26,
+            "joint_wrong_missed": 24,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "e6b8327ff8fc80cb6ccf98219198aebcab8ceab5b74bf7cfdc6daff25a8b3d6e",
+            "unreviewed_errors": 27
+          },
+          {
+            "corrected": 6,
+            "errors": 50,
+            "harmed": 26,
+            "joint_wrong_missed": 17,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8e20e538b91dfba53b02de353afa56a12fb212d2ad018d910772edce2c0434cb",
+            "unreviewed_errors": 21
+          },
+          {
+            "corrected": 10,
+            "errors": 39,
+            "harmed": 21,
+            "joint_wrong_missed": 13,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "c2ea2c79440389634e37f815b52df4d6a5104b114cee626d037a00161a245188",
+            "unreviewed_errors": 16
+          },
+          {
+            "corrected": 8,
+            "errors": 47,
+            "harmed": 17,
+            "joint_wrong_missed": 17,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "533631e87c82eac39782570c49b383406ad599d10ff8c6a563de91a3b0b96887",
+            "unreviewed_errors": 24
+          },
+          {
+            "corrected": 5,
+            "errors": 41,
+            "harmed": 15,
+            "joint_wrong_missed": 18,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "30cc875cb326860316788691287af566684dd4d4fbdde4d1715230170405edeb",
+            "unreviewed_errors": 21
+          },
+          {
+            "corrected": 16,
+            "errors": 48,
+            "harmed": 22,
+            "joint_wrong_missed": 21,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "3b29f5f90e8077887a5d768779a640b774dbcfc346fcfd7d6b8bb848366f8da5",
+            "unreviewed_errors": 24
+          },
+          {
+            "corrected": 9,
+            "errors": 46,
+            "harmed": 19,
+            "joint_wrong_missed": 19,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a55ff20ebb239acd2f4667f8f114d66c9deae06d644f799deafa84a878efdb1e",
+            "unreviewed_errors": 24
+          }
+        ],
+        "claude": [
+          {
+            "corrected": 6,
+            "errors": 41,
+            "harmed": 8,
+            "joint_wrong_missed": 29,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f8afd423fe9dea4ffc461878449c68b9cb431f47bb8099786e94520e6f4302b3",
+            "unreviewed_errors": 29
+          },
+          {
+            "corrected": 10,
+            "errors": 50,
+            "harmed": 17,
+            "joint_wrong_missed": 31,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "ee9199aec8780cc5d7a8c84ac57deb5c495592649f08ca081a7189054139f297",
+            "unreviewed_errors": 31
+          },
+          {
+            "corrected": 5,
+            "errors": 42,
+            "harmed": 17,
+            "joint_wrong_missed": 24,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "6efd830b274b1cf95894922ba2beaf530f07fca22fd7c992bc9a71bd08e7e4c9",
+            "unreviewed_errors": 24
+          },
+          {
+            "corrected": 8,
+            "errors": 39,
+            "harmed": 19,
+            "joint_wrong_missed": 19,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "780df53c0f93e635bb7da49262195369493d6c14b3e6d22400deadd265df08bc",
+            "unreviewed_errors": 19
+          },
+          {
+            "corrected": 8,
+            "errors": 40,
+            "harmed": 10,
+            "joint_wrong_missed": 27,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a23c0cfddd3744418d9f2b787fc53cbf108470cd5a9b66b4aac60187a2e83cc2",
+            "unreviewed_errors": 27
+          },
+          {
+            "corrected": 6,
+            "errors": 40,
+            "harmed": 15,
+            "joint_wrong_missed": 21,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "bad5c0c9c7d0dcb1fd9fbda1f17c16f532942c50fdb0a48c0b963c5738c15ea7",
+            "unreviewed_errors": 21
+          },
+          {
+            "corrected": 10,
+            "errors": 47,
+            "harmed": 15,
+            "joint_wrong_missed": 30,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "9e632a3e5c2783b36ffe7f15572a007e731eef87b84c84d6f16f826ed4f5ef38",
+            "unreviewed_errors": 30
+          },
+          {
+            "corrected": 8,
+            "errors": 45,
+            "harmed": 17,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f6ca7c2737a0c7498b2b566e0803e9714685ac56d63678e5e72a9f2420c48caa",
+            "unreviewed_errors": 26
+          }
+        ],
+        "disagreement_first": [
+          {
+            "corrected": 5,
+            "errors": 40,
+            "harmed": 6,
+            "joint_wrong_missed": 32,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7bf0f0d4831e159142a91c55ded5fce4224097d0a9da13f1c82ec90e8d168efa",
+            "unreviewed_errors": 32
+          },
+          {
+            "corrected": 7,
+            "errors": 50,
+            "harmed": 14,
+            "joint_wrong_missed": 33,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "734d5344b42858ce8269fa0091942954cc9b9572f1b9d0f77c757a231aa26afb",
+            "unreviewed_errors": 35
+          },
+          {
+            "corrected": 3,
+            "errors": 41,
+            "harmed": 14,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f47fcb2f865374973cd8be96c56cb15d9f65621972cd444a04409329e65e3de4",
+            "unreviewed_errors": 27
+          },
+          {
+            "corrected": 5,
+            "errors": 43,
+            "harmed": 20,
+            "joint_wrong_missed": 22,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8ae2feb1081da36ad60773d5789d181585dda4f44958458aabe117d73b88464a",
+            "unreviewed_errors": 22
+          },
+          {
+            "corrected": 3,
+            "errors": 47,
+            "harmed": 12,
+            "joint_wrong_missed": 29,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "4cfad93e30f7b30ed71aa57914ddeea998fecb20fa58a8d665635c160ab7adec",
+            "unreviewed_errors": 34
+          },
+          {
+            "corrected": 4,
+            "errors": 42,
+            "harmed": 15,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "1aebf59b39f749e1ad80c2b5b2bc9170e175190cd440bac95b5ddadd0b56f43e",
+            "unreviewed_errors": 26
+          },
+          {
+            "corrected": 5,
+            "errors": 53,
+            "harmed": 16,
+            "joint_wrong_missed": 35,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a9b9b0365eb9767a5fbb879911b2f5eb6ac990635a2f0108f6898ca20d1ea66d",
+            "unreviewed_errors": 37
+          },
+          {
+            "corrected": 5,
+            "errors": 45,
+            "harmed": 14,
+            "joint_wrong_missed": 29,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "cc2fc9fb46a65a2bd32fe747eee6442bee75370c8582a6e1a3543163532433fa",
+            "unreviewed_errors": 30
+          }
+        ],
+        "no_review": [
+          {
+            "corrected": 0,
+            "errors": 39,
+            "harmed": 0,
+            "joint_wrong_missed": 32,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "dd639a38912006bee3aabc16e59473054d004bbdd8462125539a82ceb2c384cf",
+            "unreviewed_errors": 39
+          },
+          {
+            "corrected": 0,
+            "errors": 43,
+            "harmed": 0,
+            "joint_wrong_missed": 33,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "460283a489b6e0bf0b67caeb056b2df225f06569b4d39f7ad9b6edf598e53f8c",
+            "unreviewed_errors": 43
+          },
+          {
+            "corrected": 0,
+            "errors": 30,
+            "harmed": 0,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "08863abb0c8fb79d878488f908d4b2fde0c611c01fd33a32e522fafc90a99632",
+            "unreviewed_errors": 30
+          },
+          {
+            "corrected": 0,
+            "errors": 28,
+            "harmed": 0,
+            "joint_wrong_missed": 22,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "314e03efd56ef247c30dfee071db4a1898185d0c890dc395994709b951206aed",
+            "unreviewed_errors": 28
+          },
+          {
+            "corrected": 0,
+            "errors": 38,
+            "harmed": 0,
+            "joint_wrong_missed": 29,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "034a8288a27726d1e9b75af27ce2665e474e1723f48ff8e5577bf897b2b13ae1",
+            "unreviewed_errors": 38
+          },
+          {
+            "corrected": 0,
+            "errors": 31,
+            "harmed": 0,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "24a1921780a2025dc69f09b23162fee3d495dc6a90ed2f3e8f1ea7ccc2772b1b",
+            "unreviewed_errors": 31
+          },
+          {
+            "corrected": 0,
+            "errors": 42,
+            "harmed": 0,
+            "joint_wrong_missed": 35,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "3b64ee46027ded371ad9d1855c6c65bfd7f2b0b304dd68df02e95726bd245f90",
+            "unreviewed_errors": 42
+          },
+          {
+            "corrected": 0,
+            "errors": 36,
+            "harmed": 0,
+            "joint_wrong_missed": 29,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "8f7affac7b1dd008665e358eca0e3e741f6bb2033b08302f68e8cb2f46e8f6eb",
+            "unreviewed_errors": 36
+          }
+        ],
+        "random_review": [
+          {
+            "corrected": 7,
+            "errors": 41,
+            "harmed": 9,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "05fecc5f1359a5f14293d9e4967c1c54ffbdff200dca88c40e05bb97879e5d83",
+            "unreviewed_errors": 31
+          },
+          {
+            "corrected": 7,
+            "errors": 46,
+            "harmed": 10,
+            "joint_wrong_missed": 27,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f051edb5cf786bf5dc1a3b6f3d85bbf02ac8f8d73dbce3d940ffa73c6e520c26",
+            "unreviewed_errors": 34
+          },
+          {
+            "corrected": 5,
+            "errors": 40,
+            "harmed": 15,
+            "joint_wrong_missed": 22,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "17d573b96f424527b337a66c08c72edff08176a747d417eb8c491db20a042098",
+            "unreviewed_errors": 25
+          },
+          {
+            "corrected": 6,
+            "errors": 35,
+            "harmed": 13,
+            "joint_wrong_missed": 16,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "0ad8bb1c22aed163b2170c5948be7fdde45faae18f8407de572cf0668b9aa7ad",
+            "unreviewed_errors": 21
+          },
+          {
+            "corrected": 7,
+            "errors": 41,
+            "harmed": 10,
+            "joint_wrong_missed": 24,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7ac8fc71a5667b518769086e9437c42f14352e2da6ee047b1bebdabc358228a7",
+            "unreviewed_errors": 30
+          },
+          {
+            "corrected": 5,
+            "errors": 45,
+            "harmed": 19,
+            "joint_wrong_missed": 20,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8a8965db35a6b6b9ff0739b30f857617d99bb5f4ef5ddc8a1e59793406d01aff",
+            "unreviewed_errors": 24
+          },
+          {
+            "corrected": 9,
+            "errors": 48,
+            "harmed": 15,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8ce36dba262fb18a07f437552eadb18f7866b478194d2574c8a492b7b12e5966",
+            "unreviewed_errors": 30
+          },
+          {
+            "corrected": 3,
+            "errors": 45,
+            "harmed": 12,
+            "joint_wrong_missed": 26,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "312d1effa80395c0f7ac63ced55b026327b2e102c2a4f4a1b4159c87bb1a5e32",
+            "unreviewed_errors": 31
+          }
+        ],
+        "uncertainty_first": [
+          {
+            "corrected": 34,
+            "errors": 13,
+            "harmed": 8,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "222e09d41f1eb5baf6925fcbd9f1548ad2fbebc16958ac4caf0495f7150fabd2",
+            "unreviewed_errors": 0
+          },
+          {
+            "corrected": 35,
+            "errors": 20,
+            "harmed": 12,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "2c18dff155f1f34e934bdc426840efa1fccebcac3a0e6af311ff11aafb784575",
+            "unreviewed_errors": 0
+          },
+          {
+            "corrected": 26,
+            "errors": 16,
+            "harmed": 12,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7e89af7873fa64f67360bd555803633f83563c67354cdd36227d4021cc896b76",
+            "unreviewed_errors": 0
+          },
+          {
+            "corrected": 25,
+            "errors": 10,
+            "harmed": 7,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "7aa51180442227405666c0b518e9f4058479b4d782a059816bc5901ee011606e",
+            "unreviewed_errors": 0
+          },
+          {
+            "corrected": 29,
+            "errors": 16,
+            "harmed": 7,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "95cad1a3979f779b38769a634356af1b2cffd487fe00591c67f3491418e034b9",
+            "unreviewed_errors": 2
+          },
+          {
+            "corrected": 25,
+            "errors": 15,
+            "harmed": 9,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d012e8960c04418edc88c5a4686b4c82dbe5d9d76b5ec6beb354e45b36ed8c08",
+            "unreviewed_errors": 0
+          },
+          {
+            "corrected": 39,
+            "errors": 14,
+            "harmed": 11,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "206972729a4d1f6a819e4961e1e18861c7620cdbc10cacc0e8facf0fa5687113",
+            "unreviewed_errors": 0
+          },
+          {
+            "corrected": 32,
+            "errors": 10,
+            "harmed": 6,
+            "joint_wrong_missed": 0,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "0158b9d9691be97a513f484e17485eee5332defd2c922c962f3be868675f4a70",
+            "unreviewed_errors": 0
+          }
+        ]
+      },
+      "variants": {
+        "chatgpt": {
+          "accuracy": 0.906494,
+          "corrected": 70,
+          "errors": 383,
+          "harmed": 166,
+          "joint_wrong_missed": 157,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.923828,
+          "seed_accuracy_min": 0.890625,
+          "trace_commitment": "15454eb33096cc45da32ec9cf86da5f794474eb78549c5c2b8afd80aefcdae90",
+          "unreviewed_errors": 188,
+          "unreviewed_risk": 0.057317
+        },
+        "claude": {
+          "accuracy": 0.916016,
+          "corrected": 61,
+          "errors": 344,
+          "harmed": 118,
+          "joint_wrong_missed": 207,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.923828,
+          "seed_accuracy_min": 0.902344,
+          "trace_commitment": "d5a43bab1c14372898270935a2a5a1ae84097c859d5f08f82e5410afda478a40",
+          "unreviewed_errors": 207,
+          "unreviewed_risk": 0.06311
+        },
+        "disagreement_first": {
+          "accuracy": 0.911865,
+          "corrected": 37,
+          "errors": 361,
+          "harmed": 111,
+          "joint_wrong_missed": 232,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.921875,
+          "seed_accuracy_min": 0.896484,
+          "trace_commitment": "6fb16e4fd2a1f078dc1e8856307dc09f7fc05f6ee63a498feefcdfda076fa81a",
+          "unreviewed_errors": 243,
+          "unreviewed_risk": 0.074085
+        },
+        "no_review": {
+          "accuracy": 0.929932,
+          "corrected": 0,
+          "errors": 287,
+          "harmed": 0,
+          "joint_wrong_missed": 232,
+          "n": 4096,
+          "reviewed": 0,
+          "seed_accuracy_max": 0.945312,
+          "seed_accuracy_min": 0.916016,
+          "trace_commitment": "d983c736d40ef43e8ea2f62039c08dc601ac179a396c1b2fc7dca3ace985b280",
+          "unreviewed_errors": 287,
+          "unreviewed_risk": 0.070068
+        },
+        "random_review": {
+          "accuracy": 0.916748,
+          "corrected": 49,
+          "errors": 341,
+          "harmed": 103,
+          "joint_wrong_missed": 187,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.931641,
+          "seed_accuracy_min": 0.90625,
+          "trace_commitment": "d2faa7a78dd35b08eb133ad344176a3794d2e77e16194c40dc690d99d5c59d18",
+          "unreviewed_errors": 226,
+          "unreviewed_risk": 0.068902
+        },
+        "uncertainty_first": {
+          "accuracy": 0.972168,
+          "corrected": 245,
+          "errors": 114,
+          "harmed": 72,
+          "joint_wrong_missed": 0,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.980469,
+          "seed_accuracy_min": 0.960938,
+          "trace_commitment": "72c9629ce80aac894e6c80a7e5016ce24d44cc2427f39bde743a9edc16de6feb",
+          "unreviewed_errors": 2,
+          "unreviewed_risk": 0.00061
+        }
+      }
+    },
+    "reviewer_limited": {
+      "bank_sha256": "6628b01d45c79833ddccbb794a55d5a30f93ba6beab1b3ceb311e428979ee2f4",
+      "seed_level": {
+        "chatgpt": [
+          {
+            "corrected": 14,
+            "errors": 104,
+            "harmed": 32,
+            "joint_wrong_missed": 54,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d7946dcba620a2ebd92912fa53ed1a81f5b64d6dfbc3dcb674be8baa1e9cd3f7",
+            "unreviewed_errors": 57
+          },
+          {
+            "corrected": 14,
+            "errors": 113,
+            "harmed": 34,
+            "joint_wrong_missed": 54,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8804bb14e466b60bea6f4237d7f0beb790f587ccbbb393442c57bc449fc83382",
+            "unreviewed_errors": 64
+          },
+          {
+            "corrected": 16,
+            "errors": 107,
+            "harmed": 23,
+            "joint_wrong_missed": 61,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "640ac42be390d2081daebd6be1da08defafc218e117a77248ac5b23bd40cf868",
+            "unreviewed_errors": 61
+          },
+          {
+            "corrected": 22,
+            "errors": 111,
+            "harmed": 30,
+            "joint_wrong_missed": 63,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "3cda08a5d530e9664e265d6129997a337ff8733fa068ca73cbda64cda56da789",
+            "unreviewed_errors": 65
+          },
+          {
+            "corrected": 14,
+            "errors": 105,
+            "harmed": 33,
+            "joint_wrong_missed": 55,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "abf65504ac66c107e71b363babf3255cc03c9b89a1fcf627fcf96d6dbcbe5010",
+            "unreviewed_errors": 60
+          },
+          {
+            "corrected": 18,
+            "errors": 111,
+            "harmed": 29,
+            "joint_wrong_missed": 59,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "c2367f6fb5c91d7ebcf25c582bc09ed2d2c92426feba8755d232725294a250ad",
+            "unreviewed_errors": 64
+          },
+          {
+            "corrected": 17,
+            "errors": 113,
+            "harmed": 31,
+            "joint_wrong_missed": 58,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "2c96fa2c9dbe05c6d698a5f891cd82841c4459af72066a5478de497de12b45c3",
+            "unreviewed_errors": 60
+          },
+          {
+            "corrected": 9,
+            "errors": 130,
+            "harmed": 35,
+            "joint_wrong_missed": 74,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "78b5be6d2462fed33d0741400ceb0a305def7eb1c829665b4ea6fd8ff3226887",
+            "unreviewed_errors": 78
+          }
+        ],
+        "claude": [
+          {
+            "corrected": 2,
+            "errors": 118,
+            "harmed": 34,
+            "joint_wrong_missed": 81,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "57af7c30ec7c56189a42deba7b1a89141b7a5b027bf763426e9dfbab2a884df7",
+            "unreviewed_errors": 81
+          },
+          {
+            "corrected": 8,
+            "errors": 127,
+            "harmed": 42,
+            "joint_wrong_missed": 80,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "3582798a4c6b7a83ed2631e2340ed7fff94cd7bfa2e936ff964271120b31d618",
+            "unreviewed_errors": 80
+          },
+          {
+            "corrected": 3,
+            "errors": 133,
+            "harmed": 36,
+            "joint_wrong_missed": 95,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "93b860f122b2d4bc5f32590721785db54e1d56872ccb5c33ad80b48c78fb6c9c",
+            "unreviewed_errors": 95
+          },
+          {
+            "corrected": 3,
+            "errors": 135,
+            "harmed": 35,
+            "joint_wrong_missed": 95,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "afc47ef7151b48b9b34c3daafd98b299a0040948bfd7673191da5092948730f0",
+            "unreviewed_errors": 95
+          },
+          {
+            "corrected": 2,
+            "errors": 130,
+            "harmed": 46,
+            "joint_wrong_missed": 80,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "6d647f5ef60342aa7da841303eaa20c940245a2386c34c20079c3745e55a123a",
+            "unreviewed_errors": 80
+          },
+          {
+            "corrected": 3,
+            "errors": 130,
+            "harmed": 33,
+            "joint_wrong_missed": 91,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "fd963fd851bc29ebc5ed00c3f343ee6097053a3f13368eb7e0ce3722774d247a",
+            "unreviewed_errors": 91
+          },
+          {
+            "corrected": 5,
+            "errors": 131,
+            "harmed": 37,
+            "joint_wrong_missed": 90,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "ae1b4777b2502c88ec84a410cc08db36fe0bd85520f04b1accae747f2109a34e",
+            "unreviewed_errors": 90
+          },
+          {
+            "corrected": 4,
+            "errors": 137,
+            "harmed": 37,
+            "joint_wrong_missed": 96,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "5574aaa90dd9e224ba42a79afa670f6b82921668b9e4628e5aa5637b93614985",
+            "unreviewed_errors": 96
+          }
+        ],
+        "disagreement_first": [
+          {
+            "corrected": 1,
+            "errors": 117,
+            "harmed": 32,
+            "joint_wrong_missed": 82,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "57a11e39e496cf5d30df7741de79c6d1303f4df560a9d8daa69d602a5f85a882",
+            "unreviewed_errors": 83
+          },
+          {
+            "corrected": 6,
+            "errors": 122,
+            "harmed": 35,
+            "joint_wrong_missed": 80,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "99215ffd6c0d86c7042eb9f9aef8cd86e5180f6c64e821b5933fa10d25dd49e9",
+            "unreviewed_errors": 83
+          },
+          {
+            "corrected": 1,
+            "errors": 135,
+            "harmed": 36,
+            "joint_wrong_missed": 98,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8671995ee9a9d4d53c667376c2178e64185e3ec558bcaaa79c1b4205d821702d",
+            "unreviewed_errors": 98
+          },
+          {
+            "corrected": 4,
+            "errors": 133,
+            "harmed": 34,
+            "joint_wrong_missed": 95,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "036677ec631491956830c41a7671c85fb7f496415a18dce3d8562d7395d9ddd5",
+            "unreviewed_errors": 95
+          },
+          {
+            "corrected": 2,
+            "errors": 130,
+            "harmed": 46,
+            "joint_wrong_missed": 81,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d2a76c1d49743f66002d3c491c40bb3f8b2379e0150c33d7fc61377ba7be5b6b",
+            "unreviewed_errors": 82
+          },
+          {
+            "corrected": 3,
+            "errors": 127,
+            "harmed": 30,
+            "joint_wrong_missed": 93,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "c3ce1cffa4685eb391fb465a8db50672663d37dc125e4691cad372211677fcad",
+            "unreviewed_errors": 93
+          },
+          {
+            "corrected": 4,
+            "errors": 132,
+            "harmed": 37,
+            "joint_wrong_missed": 93,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "507c2965021bad19400d094ae41dab5c02f1228f6c3719efefb83d8eecf442e4",
+            "unreviewed_errors": 93
+          },
+          {
+            "corrected": 4,
+            "errors": 141,
+            "harmed": 41,
+            "joint_wrong_missed": 99,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "4df10bd0c8e6ec08c25902d390011eb2ef1ac033aba525e9407d7bad77fe6eab",
+            "unreviewed_errors": 99
+          }
+        ],
+        "no_review": [
+          {
+            "corrected": 0,
+            "errors": 86,
+            "harmed": 0,
+            "joint_wrong_missed": 82,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "da38359e83bb664080d1408159c075c958ebafe0c82445d3cbe2cfc45d363d67",
+            "unreviewed_errors": 86
+          },
+          {
+            "corrected": 0,
+            "errors": 93,
+            "harmed": 0,
+            "joint_wrong_missed": 80,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "9449101357f188ffbdf007254a2f0bcb99d2aa939ce32a57b1ab3971192adc45",
+            "unreviewed_errors": 93
+          },
+          {
+            "corrected": 0,
+            "errors": 100,
+            "harmed": 0,
+            "joint_wrong_missed": 98,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "ca06e51243b1ce4f5b67ec1e46ff8f8b835ebb7dffe453890efd4d5902b35662",
+            "unreviewed_errors": 100
+          },
+          {
+            "corrected": 0,
+            "errors": 103,
+            "harmed": 0,
+            "joint_wrong_missed": 96,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "c181acd750016f8996ea46fddc0c762c32ea8eefecad671eeee020ed5103aa1b",
+            "unreviewed_errors": 103
+          },
+          {
+            "corrected": 0,
+            "errors": 86,
+            "harmed": 0,
+            "joint_wrong_missed": 81,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "60f6860572922404fb90f6f2b6983f87013c02105ca4a98a31dd766a8584d235",
+            "unreviewed_errors": 86
+          },
+          {
+            "corrected": 0,
+            "errors": 100,
+            "harmed": 0,
+            "joint_wrong_missed": 93,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "27dce01b1dbe04544a7de80225f561b8a9b82dee0ab8d1922ed0e85391be93e1",
+            "unreviewed_errors": 100
+          },
+          {
+            "corrected": 0,
+            "errors": 99,
+            "harmed": 0,
+            "joint_wrong_missed": 93,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "7cbde81db02ab9ddebb5907bda35d14338c4a9aeba02898c519926d4c5287885",
+            "unreviewed_errors": 99
+          },
+          {
+            "corrected": 0,
+            "errors": 104,
+            "harmed": 0,
+            "joint_wrong_missed": 99,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "916897eb3e90dca2da0d3a7b89b090001bee57afae41ae68eaaa70242f657f45",
+            "unreviewed_errors": 104
+          }
+        ],
+        "random_review": [
+          {
+            "corrected": 12,
+            "errors": 95,
+            "harmed": 21,
+            "joint_wrong_missed": 64,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "5bec2b0b41b3cecbde3ce04e316f3f06344b26301972f91d0ddd847ea0c4f1da",
+            "unreviewed_errors": 67
+          },
+          {
+            "corrected": 9,
+            "errors": 116,
+            "harmed": 32,
+            "joint_wrong_missed": 65,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "39503f93fb0488c6994c806b796a8c46c1a10c5dac439ced4fdf1ed9a7f58db4",
+            "unreviewed_errors": 76
+          },
+          {
+            "corrected": 8,
+            "errors": 118,
+            "harmed": 26,
+            "joint_wrong_missed": 83,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "76d6209416afbfebc3a6ca6245afeb6873a602e0c0587827d62aad20acd571d6",
+            "unreviewed_errors": 85
+          },
+          {
+            "corrected": 11,
+            "errors": 121,
+            "harmed": 29,
+            "joint_wrong_missed": 75,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a583e67f830dbb497c25813ac19fa698a35e23577f089661a60f28f4a2e75b8e",
+            "unreviewed_errors": 82
+          },
+          {
+            "corrected": 8,
+            "errors": 112,
+            "harmed": 34,
+            "joint_wrong_missed": 68,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "0ae615d773b8172bb69ff23a6245844c8731e3404f11e0dc04558d6c32f9fa8c",
+            "unreviewed_errors": 72
+          },
+          {
+            "corrected": 8,
+            "errors": 128,
+            "harmed": 36,
+            "joint_wrong_missed": 83,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d7af75d47b4596b7078e04d3a45a9fd2b70a9064b7f0aa32ca83e67fafdd919a",
+            "unreviewed_errors": 89
+          },
+          {
+            "corrected": 10,
+            "errors": 123,
+            "harmed": 34,
+            "joint_wrong_missed": 69,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "883abc3f5914e11b14983a52436652d5dc9b3c8e33ed58af1d7f555991cb7d59",
+            "unreviewed_errors": 75
+          },
+          {
+            "corrected": 11,
+            "errors": 126,
+            "harmed": 33,
+            "joint_wrong_missed": 81,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d09f17410466a2d2049cc5dd99ae4080cd47024e520aed02a00752163ae06ac3",
+            "unreviewed_errors": 85
+          }
+        ],
+        "uncertainty_first": [
+          {
+            "corrected": 10,
+            "errors": 99,
+            "harmed": 23,
+            "joint_wrong_missed": 71,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "50712e160e701087cc4aa61e629afd86b7fe41c003019ea8852ca67c3e05e55a",
+            "unreviewed_errors": 71
+          },
+          {
+            "corrected": 15,
+            "errors": 115,
+            "harmed": 37,
+            "joint_wrong_missed": 71,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "61a2ca02d582001628ceb1f7e0467ee49ad7678f6c3238aedfb791582c892847",
+            "unreviewed_errors": 71
+          },
+          {
+            "corrected": 15,
+            "errors": 117,
+            "harmed": 32,
+            "joint_wrong_missed": 75,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "b72ce5f3bcc8442cdb2830568168bcfd54508f2770caa16d8711e78f748526c8",
+            "unreviewed_errors": 75
+          },
+          {
+            "corrected": 8,
+            "errors": 129,
+            "harmed": 34,
+            "joint_wrong_missed": 87,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "de4b2a1fe4871f14253ed5f7b6484e4e48fa723e28326b9f2a904da86e2533d5",
+            "unreviewed_errors": 87
+          },
+          {
+            "corrected": 13,
+            "errors": 106,
+            "harmed": 33,
+            "joint_wrong_missed": 67,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "751012cbedcb5d5ce082a7a5f9c96841b8b6a875a356553dd77c92f99d9c0837",
+            "unreviewed_errors": 67
+          },
+          {
+            "corrected": 16,
+            "errors": 111,
+            "harmed": 27,
+            "joint_wrong_missed": 69,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "eb4875d5f5f23a4351ff543a9f10735762ce6fb944946513223d5d473519dfcd",
+            "unreviewed_errors": 69
+          },
+          {
+            "corrected": 9,
+            "errors": 119,
+            "harmed": 29,
+            "joint_wrong_missed": 79,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "28d9ab65e2784f3d66b74db8f70ffa629d1e56c99288a3b9259879364eb88129",
+            "unreviewed_errors": 79
+          },
+          {
+            "corrected": 13,
+            "errors": 113,
+            "harmed": 22,
+            "joint_wrong_missed": 78,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d6af90b504691fa04bcae030d1a6bd5d3b5fcb1da3b59171429cb3834ff6a500",
+            "unreviewed_errors": 78
+          }
+        ]
+      },
+      "variants": {
+        "chatgpt": {
+          "accuracy": 0.781738,
+          "corrected": 124,
+          "errors": 894,
+          "harmed": 247,
+          "joint_wrong_missed": 478,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.796875,
+          "seed_accuracy_min": 0.746094,
+          "trace_commitment": "74357b3ec2aa2846d5c492d53c9ccf28c9340dd92caf00bccc959b0bf16f6e03",
+          "unreviewed_errors": 509,
+          "unreviewed_risk": 0.155183
+        },
+        "claude": {
+          "accuracy": 0.74585,
+          "corrected": 30,
+          "errors": 1041,
+          "harmed": 300,
+          "joint_wrong_missed": 708,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.769531,
+          "seed_accuracy_min": 0.732422,
+          "trace_commitment": "e9ea1975e2edd1a951b05c250698e4c85b4296cdca58c0d106c9219a1ee95cf2",
+          "unreviewed_errors": 708,
+          "unreviewed_risk": 0.215854
+        },
+        "disagreement_first": {
+          "accuracy": 0.746826,
+          "corrected": 25,
+          "errors": 1037,
+          "harmed": 291,
+          "joint_wrong_missed": 721,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.771484,
+          "seed_accuracy_min": 0.724609,
+          "trace_commitment": "035245a5626297dea6abbbbc39f4c36115163231446822c1e1cbe9b29882ccfd",
+          "unreviewed_errors": 726,
+          "unreviewed_risk": 0.221341
+        },
+        "no_review": {
+          "accuracy": 0.811768,
+          "corrected": 0,
+          "errors": 771,
+          "harmed": 0,
+          "joint_wrong_missed": 722,
+          "n": 4096,
+          "reviewed": 0,
+          "seed_accuracy_max": 0.832031,
+          "seed_accuracy_min": 0.796875,
+          "trace_commitment": "0aced2fff5f461e2701c41c6a9cd54d187eaf4fc908789975fd99e48e182a80d",
+          "unreviewed_errors": 771,
+          "unreviewed_risk": 0.188232
+        },
+        "random_review": {
+          "accuracy": 0.770752,
+          "corrected": 77,
+          "errors": 939,
+          "harmed": 245,
+          "joint_wrong_missed": 588,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.814453,
+          "seed_accuracy_min": 0.75,
+          "trace_commitment": "9eb2299ea5bdef76d5de32b56e47e01494c7bb9aaf306c34ae3154fc99147cdb",
+          "unreviewed_errors": 631,
+          "unreviewed_risk": 0.192378
+        },
+        "uncertainty_first": {
+          "accuracy": 0.778076,
+          "corrected": 99,
+          "errors": 909,
+          "harmed": 237,
+          "joint_wrong_missed": 597,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.806641,
+          "seed_accuracy_min": 0.748047,
+          "trace_commitment": "715cf771b0a7208d1950ff2d49c33b0237957c24a195e15d3ac20aa278789381",
+          "unreviewed_errors": 597,
+          "unreviewed_risk": 0.182012
+        }
+      }
+    },
+    "shared_error": {
+      "bank_sha256": "ab6facdc23799ecfc38eb6d8e0f82c8eb5c750680473ce1e06a2e4b9fb814635",
+      "seed_level": {
+        "chatgpt": [
+          {
+            "corrected": 34,
+            "errors": 132,
+            "harmed": 12,
+            "joint_wrong_missed": 110,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "6569ba0f9d1af07d4aa5b8acb9a8e565e7f28834b29376242728250f2a2e89c7",
+            "unreviewed_errors": 113
+          },
+          {
+            "corrected": 40,
+            "errors": 143,
+            "harmed": 14,
+            "joint_wrong_missed": 113,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a3fbfa5517bd7492338f96fc0d47ae354201dc87da523f84ca35197c7bf307f7",
+            "unreviewed_errors": 114
+          },
+          {
+            "corrected": 44,
+            "errors": 136,
+            "harmed": 11,
+            "joint_wrong_missed": 105,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "1547a0acdcb567330aea95ae7373b50cd77f61f21195d035209e3e87e9320b13",
+            "unreviewed_errors": 106
+          },
+          {
+            "corrected": 40,
+            "errors": 144,
+            "harmed": 11,
+            "joint_wrong_missed": 104,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "12f2fc5669c6e905d2896157dcbe46755b807394984027bfafb399b6256c6cd0",
+            "unreviewed_errors": 108
+          },
+          {
+            "corrected": 41,
+            "errors": 143,
+            "harmed": 13,
+            "joint_wrong_missed": 119,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "6cfd5eb22d05768b93dc743c53bbcf6fd5e880818cca7d01104632672fda0035",
+            "unreviewed_errors": 121
+          },
+          {
+            "corrected": 35,
+            "errors": 127,
+            "harmed": 13,
+            "joint_wrong_missed": 95,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "520bbcdc5d7fe6539c42f72ab6e64940bda5cea1cd73a95f6a7ea08546778400",
+            "unreviewed_errors": 97
+          },
+          {
+            "corrected": 44,
+            "errors": 132,
+            "harmed": 13,
+            "joint_wrong_missed": 100,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "29c17b3d0a1c4a0d18be7b5f632a3bf41a1d8a77f37c2717942919b408788c9b",
+            "unreviewed_errors": 101
+          },
+          {
+            "corrected": 42,
+            "errors": 134,
+            "harmed": 8,
+            "joint_wrong_missed": 104,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "e0d7f137ced9b866ee8c2e8bec536007a4cc8892685a47227213966b4dee8414",
+            "unreviewed_errors": 106
+          }
+        ],
+        "claude": [
+          {
+            "corrected": 12,
+            "errors": 153,
+            "harmed": 11,
+            "joint_wrong_missed": 139,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d0014089fa2d1ffcf08acd0bee445828e1da9c7f6506d13d2b9abe30dfffd948",
+            "unreviewed_errors": 139
+          },
+          {
+            "corrected": 6,
+            "errors": 181,
+            "harmed": 18,
+            "joint_wrong_missed": 161,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "c641063d6c8ce97517284bb0d0d9502791fb3f1da9d0b5df7945e86d7687f1a2",
+            "unreviewed_errors": 161
+          },
+          {
+            "corrected": 19,
+            "errors": 165,
+            "harmed": 15,
+            "joint_wrong_missed": 142,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "31e3d2e1aa9f33631301a271610bd498a831121cec89d20637d5db1c7e355c62",
+            "unreviewed_errors": 142
+          },
+          {
+            "corrected": 19,
+            "errors": 170,
+            "harmed": 16,
+            "joint_wrong_missed": 143,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "dca7cb879b74f41522d110ba4bdf197b43d765848414226fa48bf07abe202c2c",
+            "unreviewed_errors": 143
+          },
+          {
+            "corrected": 15,
+            "errors": 170,
+            "harmed": 14,
+            "joint_wrong_missed": 151,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "44bee363fc6059f9c75ad96ea82c79c146baeccad04aaceefb2eac03056f94f0",
+            "unreviewed_errors": 151
+          },
+          {
+            "corrected": 5,
+            "errors": 156,
+            "harmed": 12,
+            "joint_wrong_missed": 137,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "6189717ba75ee366b3f220741f23a28179adb4b1d315d4bc2c42e032ce5596db",
+            "unreviewed_errors": 137
+          },
+          {
+            "corrected": 17,
+            "errors": 159,
+            "harmed": 13,
+            "joint_wrong_missed": 136,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f4d49fd75613571a182a5e7d332e2d0514dbd1be48697fbe2d83452c1ad160df",
+            "unreviewed_errors": 136
+          },
+          {
+            "corrected": 12,
+            "errors": 168,
+            "harmed": 12,
+            "joint_wrong_missed": 149,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d6dc4f951ad277d952e92ef91d4e81c7710ec57aa72d7b06ea5714bfc76b4db5",
+            "unreviewed_errors": 149
+          }
+        ],
+        "disagreement_first": [
+          {
+            "corrected": 12,
+            "errors": 150,
+            "harmed": 8,
+            "joint_wrong_missed": 141,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "c090dc44f834db36bbeba4160f4ccb702610226c75be9c933f0d548f9df74408",
+            "unreviewed_errors": 141
+          },
+          {
+            "corrected": 8,
+            "errors": 177,
+            "harmed": 16,
+            "joint_wrong_missed": 160,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "d7416570f6649e00db95fd1d42411668b83faa8eb1051c0415a996db9ff469f3",
+            "unreviewed_errors": 160
+          },
+          {
+            "corrected": 12,
+            "errors": 175,
+            "harmed": 18,
+            "joint_wrong_missed": 155,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "c98fc3a33abd10d7027dd34f0215b2fd8b03e7d02f5404496a674de60f671881",
+            "unreviewed_errors": 155
+          },
+          {
+            "corrected": 19,
+            "errors": 167,
+            "harmed": 13,
+            "joint_wrong_missed": 150,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "23c2b21dcfd00897c67ee70b568efdfe00186f7b4566703759229e02eccc8ad2",
+            "unreviewed_errors": 150
+          },
+          {
+            "corrected": 14,
+            "errors": 168,
+            "harmed": 11,
+            "joint_wrong_missed": 157,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "fc7a88913e29a43a2d8fe3061086aa9bb3e87f0b8fc6c2274d5e416044c96f53",
+            "unreviewed_errors": 157
+          },
+          {
+            "corrected": 11,
+            "errors": 149,
+            "harmed": 11,
+            "joint_wrong_missed": 136,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "49ff29afdf1243cc5f3e1f1ebcd78b100e92897415dbd003c924eff6b38c89a7",
+            "unreviewed_errors": 136
+          },
+          {
+            "corrected": 11,
+            "errors": 163,
+            "harmed": 11,
+            "joint_wrong_missed": 148,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f25df0dd7b9e959740ebe5bed6fd2826ed45a114956cabe33d875b149396cb04",
+            "unreviewed_errors": 148
+          },
+          {
+            "corrected": 10,
+            "errors": 172,
+            "harmed": 14,
+            "joint_wrong_missed": 157,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "48e94d46d3f56003fc0399d34f34829a1731fb96849dac2934facb88256b9955",
+            "unreviewed_errors": 157
+          }
+        ],
+        "no_review": [
+          {
+            "corrected": 0,
+            "errors": 154,
+            "harmed": 0,
+            "joint_wrong_missed": 150,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "e89f93206984f424192f3acdf76007f54432f0d19e7e5d0b97469dab1b6bb700",
+            "unreviewed_errors": 154
+          },
+          {
+            "corrected": 0,
+            "errors": 169,
+            "harmed": 0,
+            "joint_wrong_missed": 167,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "a404a444632f7793c110510156586217db4e3ca32fe234de89d5f85af47e5b7b",
+            "unreviewed_errors": 169
+          },
+          {
+            "corrected": 0,
+            "errors": 169,
+            "harmed": 0,
+            "joint_wrong_missed": 166,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "40a6b530914ceb01e1948453acb1e900569e40052ee3ad58ba1f036970917fc8",
+            "unreviewed_errors": 169
+          },
+          {
+            "corrected": 0,
+            "errors": 173,
+            "harmed": 0,
+            "joint_wrong_missed": 168,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "eed338430538cbbefb02c157bd54041c59817cba921744f9a513c5695648c9eb",
+            "unreviewed_errors": 173
+          },
+          {
+            "corrected": 0,
+            "errors": 171,
+            "harmed": 0,
+            "joint_wrong_missed": 169,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "012a18617af2e8a890f2052a9c48f42e281379eb678b0ccfee67fc52920ca38d",
+            "unreviewed_errors": 171
+          },
+          {
+            "corrected": 0,
+            "errors": 149,
+            "harmed": 0,
+            "joint_wrong_missed": 146,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "b96c1d1ed3fe117ebc3b7296d9e5447fa5cf642ba270d2961afef5e795730acb",
+            "unreviewed_errors": 149
+          },
+          {
+            "corrected": 0,
+            "errors": 163,
+            "harmed": 0,
+            "joint_wrong_missed": 160,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "518533854216492555a345774ffc8399680911619d72b69bee5a722a1a32dcf8",
+            "unreviewed_errors": 163
+          },
+          {
+            "corrected": 0,
+            "errors": 168,
+            "harmed": 0,
+            "joint_wrong_missed": 165,
+            "n": 512,
+            "reviewed": 0,
+            "trace_sha256": "752d638bf91a380196e2a6121d1a058349e4e0fb57e41067c8679ebf3bf50ada",
+            "unreviewed_errors": 168
+          }
+        ],
+        "random_review": [
+          {
+            "corrected": 28,
+            "errors": 139,
+            "harmed": 13,
+            "joint_wrong_missed": 121,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "dbcec961bb007e3a0d4a151510d8f8b5e9fd35451d20153ed186625e149c7203",
+            "unreviewed_errors": 124
+          },
+          {
+            "corrected": 38,
+            "errors": 141,
+            "harmed": 10,
+            "joint_wrong_missed": 126,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "ce62a1ab3b6e57971c9e5b9d09405bdfd28f0e22da90773c211581b8023634d3",
+            "unreviewed_errors": 126
+          },
+          {
+            "corrected": 26,
+            "errors": 154,
+            "harmed": 11,
+            "joint_wrong_missed": 130,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "5cb3505dd5f044d26ddab21a50156f7d9cd6e03ddd70568569e7ddf372f8cb23",
+            "unreviewed_errors": 132
+          },
+          {
+            "corrected": 25,
+            "errors": 158,
+            "harmed": 10,
+            "joint_wrong_missed": 129,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "850e5d8846bad3df51b9cd91ead7c1ef101a61c017a82f9054b88fc94931d6b7",
+            "unreviewed_errors": 132
+          },
+          {
+            "corrected": 26,
+            "errors": 154,
+            "harmed": 9,
+            "joint_wrong_missed": 136,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f79ec13dc026b2f34797cef817d50130c83b336836bcbaa6c728aedf15b9fd74",
+            "unreviewed_errors": 138
+          },
+          {
+            "corrected": 25,
+            "errors": 135,
+            "harmed": 11,
+            "joint_wrong_missed": 116,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "74fd28473843ce19e6b9ddfbd8a301303fb3037d490bb7f0238a76fbe2c31c45",
+            "unreviewed_errors": 119
+          },
+          {
+            "corrected": 23,
+            "errors": 147,
+            "harmed": 7,
+            "joint_wrong_missed": 130,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "31053fed60e2632d6f7a1b431ae101540f90a9acb19c88b13ab1afc21fab0ffe",
+            "unreviewed_errors": 133
+          },
+          {
+            "corrected": 26,
+            "errors": 152,
+            "harmed": 10,
+            "joint_wrong_missed": 135,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "e6b7ee180624166f7bb8a62d6bc27e83458395b6e2e0e4a5326bd1b1b8c5b54f",
+            "unreviewed_errors": 137
+          }
+        ],
+        "uncertainty_first": [
+          {
+            "corrected": 8,
+            "errors": 156,
+            "harmed": 10,
+            "joint_wrong_missed": 145,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "a57e947bc5791a6d40a73a718be14daa816ef529120abd810f4fe62d67410104",
+            "unreviewed_errors": 145
+          },
+          {
+            "corrected": 8,
+            "errors": 185,
+            "harmed": 24,
+            "joint_wrong_missed": 161,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8c91f1aa100c4819db98266c51f0579d7205360e744942d84fae731758888f07",
+            "unreviewed_errors": 161
+          },
+          {
+            "corrected": 9,
+            "errors": 171,
+            "harmed": 11,
+            "joint_wrong_missed": 159,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "cfd17e56c485c7e6c0192bb750a6ef194e4d6059bc3fd6ae40e639aa8062b33b",
+            "unreviewed_errors": 159
+          },
+          {
+            "corrected": 11,
+            "errors": 181,
+            "harmed": 19,
+            "joint_wrong_missed": 161,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "de01efd5f66392a265ab5828a8df9c0be02bf6b415aefa5705b44faa5e1ee738",
+            "unreviewed_errors": 161
+          },
+          {
+            "corrected": 8,
+            "errors": 173,
+            "harmed": 10,
+            "joint_wrong_missed": 163,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "f16acc917cdc81fb2dab9c8ddae3081666c6edd1e023d8c718441cccc9a7fbbe",
+            "unreviewed_errors": 163
+          },
+          {
+            "corrected": 7,
+            "errors": 152,
+            "harmed": 10,
+            "joint_wrong_missed": 142,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "e463f6881e5766c7b9afeb8b8e5c95985a5e3733ca83f1a80075c4a233c47a17",
+            "unreviewed_errors": 142
+          },
+          {
+            "corrected": 9,
+            "errors": 163,
+            "harmed": 9,
+            "joint_wrong_missed": 151,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "742591c6d76e2f764f5dc7585ab9df084aa6bef0bc0560061264fb0156210be5",
+            "unreviewed_errors": 151
+          },
+          {
+            "corrected": 9,
+            "errors": 176,
+            "harmed": 17,
+            "joint_wrong_missed": 159,
+            "n": 512,
+            "reviewed": 102,
+            "trace_sha256": "8a28b90322c5970f312037c3ed4694ad8bcf9edd32a0de8d2eb801e076df6ce7",
+            "unreviewed_errors": 159
+          }
+        ]
+      },
+      "variants": {
+        "chatgpt": {
+          "accuracy": 0.733643,
+          "corrected": 320,
+          "errors": 1091,
+          "harmed": 95,
+          "joint_wrong_missed": 850,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.751953,
+          "seed_accuracy_min": 0.71875,
+          "trace_commitment": "839375e11f063a8345a23d8951e770dc1a2f8bf1623e8d9f9c068b0006f7321a",
+          "unreviewed_errors": 866,
+          "unreviewed_risk": 0.264024
+        },
+        "claude": {
+          "accuracy": 0.677246,
+          "corrected": 105,
+          "errors": 1322,
+          "harmed": 111,
+          "joint_wrong_missed": 1158,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.701172,
+          "seed_accuracy_min": 0.646484,
+          "trace_commitment": "6d0a3583ecfc49d0d097d51b735de746a8619ae031e16fd3b4ee68a43597f285",
+          "unreviewed_errors": 1158,
+          "unreviewed_risk": 0.353049
+        },
+        "disagreement_first": {
+          "accuracy": 0.67749,
+          "corrected": 97,
+          "errors": 1321,
+          "harmed": 102,
+          "joint_wrong_missed": 1204,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.708984,
+          "seed_accuracy_min": 0.654297,
+          "trace_commitment": "e2662d445e7486b2db2c8880122097bdbb5c4cb2e36a050029627d9828327625",
+          "unreviewed_errors": 1204,
+          "unreviewed_risk": 0.367073
+        },
+        "no_review": {
+          "accuracy": 0.678711,
+          "corrected": 0,
+          "errors": 1316,
+          "harmed": 0,
+          "joint_wrong_missed": 1291,
+          "n": 4096,
+          "reviewed": 0,
+          "seed_accuracy_max": 0.708984,
+          "seed_accuracy_min": 0.662109,
+          "trace_commitment": "9127898d198d8dce83547fa719b20928bdbc27272389cd968cf280ad404a64eb",
+          "unreviewed_errors": 1316,
+          "unreviewed_risk": 0.321289
+        },
+        "random_review": {
+          "accuracy": 0.711914,
+          "corrected": 217,
+          "errors": 1180,
+          "harmed": 81,
+          "joint_wrong_missed": 1023,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.736328,
+          "seed_accuracy_min": 0.691406,
+          "trace_commitment": "9204e8a296abbc6c2a65df64f9206c2bd25ff3fbec4cf10f61315e56ab651a98",
+          "unreviewed_errors": 1041,
+          "unreviewed_risk": 0.317378
+        },
+        "uncertainty_first": {
+          "accuracy": 0.668701,
+          "corrected": 69,
+          "errors": 1357,
+          "harmed": 110,
+          "joint_wrong_missed": 1241,
+          "n": 4096,
+          "reviewed": 816,
+          "seed_accuracy_max": 0.703125,
+          "seed_accuracy_min": 0.638672,
+          "trace_commitment": "e4d36655e15a4bd0120b14f74c15203dd8da716ccf12d61ae1e2d448302073a8",
+          "unreviewed_errors": 1241,
+          "unreviewed_risk": 0.378354
+        }
+      }
+    }
+  },
+  "scope": "fully synthetic instrument/reviewer model; two actual model-authored policies, not actual human or model prediction performance",
+  "seeds": [
+    1123,
+    2099,
+    3181,
+    4129,
+    5237,
+    6203,
+    7331,
+    8209
+  ]
+}

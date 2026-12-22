@@ -1,0 +1,25 @@
+# Paired model research arena — H.I.M. V2/V3/V3.1
+10 December 2026. Synthetic research, not real AI accuracy, human competence, authority, production readiness or external acceptance. Extends PR #5441 and the existing reaction bridge, not a new gateway, canonical measurement schema or GSPC axis.
+
+## Thesis
+A review budget is not an obligation to use it. Independent candidate designs and a fixed scorer reveal when disagreement, uncertainty, source conflict and reviewer competence change the value of a referral. Agreement alone is not correctness. The system must expose counterexamples and hold consequential promotion outside the simulation.
+
+## Observed model calls and frozen inputs
+Claude Sonnet 5.5 was called twice on the M4 through the existing Claude Code subscription with tools disabled and a process-local authentication selection. ChatGPT independently supplied a bounded numerical policy on the M2, with source and policy hashed before inspecting Claude's output or running the simulation. The task bytes and both outputs were verified; no claim of symmetric provider context, independent grading custody, or model separation. The common runner and synthetic generator were authored by ChatGPT, and their assumptions can favor a design. Only public decision rationales, not hidden reasoning or raw CLI sessions, are retained.
+
+## Method and results
+V2: four synthetic error regimes, eight seeds per regime, 512 cases per seed, 102 review slots per seed (floor 20%). 16,384 matched cases, 98,304 policy-case evaluations, 16 validation assertions. Both fixed policies fail universal improvement; uncertainty-first wins the independent-error regime.
+V3: 12,288 synthetic calibration cases from six new seeds in each regime; 16,384 matched test cases from eight disjoint seeds; 196,608 policy-case evaluations. Both learned policies use 3,264 review slots. On the same V3 test bank, no review: 3,711 errors; random: 3,616; ChatGPT fixed: 3,491; ChatGPT adaptive: 3,252; Claude fixed: 3,853; Claude adaptive: 3,208. Both reduce pooled errors versus their own fixed policy, but both worsen the limited-reviewer scenario (745 no-review errors versus 797/802). ChatGPT adaptive also worsens the independent regime by 10 errors. Neither qualifies as universally robust. Claude's fixed falsifier used disagreement then uncertainty; this extra baseline was added prospectively to the V3 follow-up, not silently added to the frozen V2 runner.
+V3.1: additional post-V3 diagnostic frozen before a third set of eight distinct test seeds per regime. Uses known calibration strata only to screen for positive worst-stratum estimated review gain; one standard-error screening margin is not a formal simultaneous confidence bound. No cases qualified, so it exactly reproduced no-review results, forfeiting useful referrals. Abstention alone is not effectiveness. 16,384 matched test cases, 114,688 policy-case evaluations.
+Across the three separate test banks: 49,152 matched synthetic cases and 409,600 policy-case evaluations, plus the shared 12,288-case V3 calibration bank. These are synthetic policy evaluations, not live model inference calls. Seed-level results and deterministic trace commitments are retained. No inference about real people, paid usage or regulated decision safety.
+
+## Reproduce offline
+From this directory, Python 3 standard library only:
+    python3 arena-round-02/arena.py --chatgpt arena-round-02/chatgpt-policy.json --claude arena-round-02/claude-policy.json --output /tmp/him-v2.json
+    python3 arena-round-03/adaptive.py --chatgpt arena-round-03/chatgpt-policy.json --claude arena-round-03/claude-policy.json --output /tmp/him-v3.json
+    python3 robust.py --output /tmp/him-v31.json
+Compare regenerated JSON to the retained results; the result hashes are committed in manifest.json. No hidden truth or reviewer answer is allowed in held-out ranking; calibration has access to synthetic labels by design. Per-policy explanations and falsifiers are retained.
+
+## Operational next test, not a release
+Use the existing CouncilOS/H.I.M. interface, Route Receipt, GSPC frozen bank and MEOK shadow runtime. Recruit a consenting qualified reviewer and an independent grader custodian; predeclare competence requirements, cost, acceptable error/coverage and review burden on a rights-cleared non-consequential task. Compare a deterministic baseline, separate model proposals, qualified review, matched sham referral and abstention. Compare reviewer accuracy by task and version; do not infer from identity. If a task requires genuine human permission, abstention means HOLD rather than executing without approval. Freeze baseline bytes, retain disagreements and corrections; no automatic policy promotion. Buyer use remains the existing scoped Agent Evidence Sprint, not another product or unsupported service claim.
+Sources: https://www.anthropic.com/news/claude-science-ai-workbench ; https://www.anthropic.com/research/demystifying-evals-for-ai-agents ; https://arxiv.org/abs/2610.35930 . Use existing private commercial intake and independent recipient acceptance, no new scheduler or signing keys.

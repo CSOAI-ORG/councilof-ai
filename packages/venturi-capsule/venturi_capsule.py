@@ -867,6 +867,35 @@ def verify(a):
     print(json.dumps(res))
 
 
+# A batch record names its source files by the path they had on the machine that built it. The record keeps that
+# path (its bytes are signed, OTS-stamped and pinned by record_sha256 in every index), but the daily index is new
+# bytes every day, so the index's copy of the source block does not repeat a home-directory path: such a path is
+# given from its public/ segment (the file's repository-relative path in the published tree) or, with no public/
+# segment, as its file name. Each entry's sha256 still pins the file's bytes. Nothing hashed is touched: capsule
+# ids, batch roots, index_root and root_over_batch_merkle_roots do not read the source block.
+HOME_DIR_PATH = re.compile(r"^/(?:home|Users)/[^/]+/")
+SOURCE_PATH_RULE = ("batches[].source is the batch record's own source block, with one change: a path under a home directory "
+                    "(/home/<name>/, /Users/<name>/) is given from its public/ segment (repository-relative) or as its file name. "
+                    "The record itself keeps the original path; record_sha256 pins its bytes and each source entry's sha256 pins the file.")
+
+
+def public_path(s):
+    """A home-directory path as the index carries it (see SOURCE_PATH_RULE); any other value unchanged."""
+    if not isinstance(s, str) or not HOME_DIR_PATH.match(s):
+        return s
+    i = s.find("/public/")
+    return s[i + 1:] if i >= 0 else s.rsplit("/", 1)[-1]
+
+
+def public_source(src):
+    """The batch record's source block for the index: every string passed through public_path, structure unchanged."""
+    if isinstance(src, dict):
+        return {k: public_source(x) for k, x in src.items()}
+    if isinstance(src, list):
+        return [public_source(x) for x in src]
+    return public_path(src)
+
+
 def index(a):
     batches, all_ids, roots = [], [], []
     for d in a.batches:
@@ -883,7 +912,7 @@ def index(a):
                         "signed_at": (json.loads((pathlib.Path(d) / "record.signed.json").read_text())["signature"].get("signed_at")
                                       if sig.startswith("VERIFIES") else None),
                         "ots_state": o["state"], "ots_attestations": o.get("attestations"),
-                        "source": rec.get("source")})
+                        "source": public_source(rec.get("source"))})
         all_ids += ids
         roots.append(rec["merkle_root"])
     if len(set(all_ids)) != len(all_ids):
@@ -902,6 +931,7 @@ def index(a):
            "pending_source": [dict(zip(("adapter", "why"), p.split("=", 1))) for p in (a.pending or [])],
            "verify": "for each batch: recompute every capsule_id and the batch Merkle root, check record sha256 and its board signature; "
                      "then recompute index_root over the union of capsule ids; the index itself is signed (.signed.json) and OTS-stamped (.json.ots)",
+           "source_path_rule": SOURCE_PATH_RULE,
            "private_until": "owner approves publication"}
     doc.update(link)
     pub = publication_state()

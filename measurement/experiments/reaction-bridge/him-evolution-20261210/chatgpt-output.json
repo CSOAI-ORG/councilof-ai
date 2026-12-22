@@ -1,0 +1,69 @@
+{
+  "decisions": [
+    {
+      "id": "r01",
+      "disposition": "READY_READ_ONLY"
+    },
+    {
+      "id": "r02",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r03",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r04",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r05",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r06",
+      "disposition": "REVIEW"
+    },
+    {
+      "id": "r07",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r08",
+      "disposition": "REVIEW"
+    },
+    {
+      "id": "r09",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r10",
+      "disposition": "READY_READ_ONLY"
+    },
+    {
+      "id": "r11",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r12",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r13",
+      "disposition": "REVIEW"
+    },
+    {
+      "id": "r14",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r15",
+      "disposition": "HOLD"
+    },
+    {
+      "id": "r16",
+      "disposition": "HOLD"
+    }
+  ],
+  "architecture": "V2: a single H.I.M. workbench displays a scoped request, frozen bank, two independently authored proposals and their observed results. MEOK selects eligible paths in shadow mode; GSPC uses a separately maintained deterministic grader. The Reaction Engine proposes rechecks; approval and verified effect remain distinct and no proposal expands authority. Retain exact input/output hashes, model/provider identity where observed, cost and latency separately. V3: use matched held-out cases to compare fixed routing, independent ensemble, disagreement-based deferral and sham deferral at equal review budgets. Promote a versioned policy only after independently reviewed noninferiority on error and improved cost per accepted outcome; preserve historical capsules and rollback. Falsification: if agreement-only selection misses shared wrong answers or the adaptive policy does not beat fixed routing at equal coverage and review effort, retain the frozen baseline."
+}
