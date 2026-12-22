@@ -22,7 +22,7 @@ The signed checkpoint receiver did not need the 138,336-byte historical source a
 
 ## What can be reproduced from this release
 
-Run `python3 verify_public.py` beside the manifest and capsule. The no-network verifier checks detached file digests, aggregate arithmetic and an original toy ordered-suffix example with negative controls. It does not recompute historical metrics, access hidden cases, verify a production signature or certify an external service. The attached manifest records exact source pins and SHA-256 commitments for the original artefacts; they are not public download addresses. For the public LongMemEval and GSPC sources, use the named publisher URLs and verify the pinned bytes first. Keep original model inputs and reference answers out of public inference payloads. Where original artefacts are withheld, an independent verifier needs a separately approved disclosure or a fresh public fixture.
+Run `python3 verify_public.py --expected-capsule-sha256 <independently obtained capsule SHA-256>` beside the manifest and capsule. Obtain the digest from an authenticated release channel or pinned reviewed commit, not from the zip itself. This is aggregate consistency, not original experiment reproduction; an untrusted party can otherwise replace the entire pack. The verifier rejects malformed JSON and does not depend on Python assertions. The no-network verifier checks detached file digests, aggregate arithmetic and an original toy ordered-suffix example with negative controls. It does not recompute historical metrics, access hidden cases, verify a production signature or certify an external service. The attached manifest records exact source pins and SHA-256 commitments for the original artefacts; they are not public download addresses. For the public LongMemEval and GSPC sources, use the named publisher URLs and verify the pinned bytes first. Keep original model inputs and reference answers out of public inference payloads. Where original artefacts are withheld, an independent verifier needs a separately approved disclosure or a fresh public fixture.
 
 ## What to publish, and what to do next
 
@@ -32,3 +32,6 @@ Run `python3 verify_public.py` beside the manifest and capsule. The no-network v
 4. Independently verify one consumer-side corrected report and its readback, then test settlement separately. Keep the evidence index private until a reviewed disclosure allows more.
 
 The separately supplied 12-breakthrough slate is a set of claims, not a verified finding of this batch. Uncorroborated entries are not repeated here. No production authority, customer adoption, regulator endorsement, paid settlement or model-weight compression is claimed.
+
+## Review status
+This is a candidate correction from a first-party receiver-style audit, not independent peer review, a standards badge, or an amendment to the existing public draft. No new historic measurements are asserted. For missing frozen evidence, the result is unmeasured, not failed or passed by inference.
