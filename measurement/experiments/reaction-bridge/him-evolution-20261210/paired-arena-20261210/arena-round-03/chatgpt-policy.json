@@ -1,0 +1,13 @@
+{
+  "group_keys": [
+    "source_conflict",
+    "disagreement",
+    "uncertainty_bin",
+    "difficult"
+  ],
+  "prior_strength": 60,
+  "min_group_count": 80,
+  "min_gain": 0.04,
+  "rationale": "Estimate marginal reviewer utility rather than difficulty alone. Source conflict and disagreement distinguish common-mode and divergent errors; confidence uncertainty and difficulty allow the calibration data to identify where intervention is more likely to harm. Shrink small groups toward the pooled mean and abstain unless estimated benefit is positive with a margin. The review cap is a maximum, not a quota.",
+  "falsifier": "Reject general benefit if the policy increases error versus no review on a held-out scenario or fails to beat matched random review while consuming the same slots. Do not adjust on held-out cases; retain conditional estimates and the negative results."
+}

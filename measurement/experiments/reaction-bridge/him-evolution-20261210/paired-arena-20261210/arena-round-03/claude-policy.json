@@ -1,0 +1,13 @@
+{
+  "falsifier": "On held-out seeds, reject this policy if total errors across all four scenarios are not below both no review and random review, or if realized net gain per referral is below 0.02. Also reject any claim of robustness if it adds more than 2% errors over no review in any single scenario, even if pooled results improve. Compare errors and referral counts against every fixed policy; a fixed policy with no more errors and fewer referrals would defeat the case for this adaptive design. If it refers almost nothing, that supports abstention only, not useful review targeting. Repeat across additional seeds before treating small differences as meaningful.",
+  "group_keys": [
+    "disagreement",
+    "difficult",
+    "source_conflict",
+    "uncertainty_bin"
+  ],
+  "min_gain": 0.04,
+  "min_group_count": 100,
+  "prior_strength": 50,
+  "rationale": "First-round results suggest review can harm, and no fixed signal won everywhere: uncertainty-first helped greatly in the independent scenario but not under shared error or limited review. This policy learns where review has net benefit from 24 observable groups. Source conflict and difficulty may indicate when the reviewer or the confident choice is less reliable. I omit confidence-gap bins to avoid splitting calibration data into 72 sparse groups. Moderate shrinkage, a 100-case minimum and a 0.04 gain threshold reduce referrals driven by noise. Unused review capacity is acceptable. The main limitation is that pooling can average helpful and harmful scenarios within one observable group."
+}

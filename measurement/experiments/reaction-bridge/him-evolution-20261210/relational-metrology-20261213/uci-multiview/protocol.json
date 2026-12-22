@@ -1,0 +1,31 @@
+{
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "AB",
+    "AC",
+    "BC",
+    "ABC",
+    "AB_shuffled_C",
+    "all_six"
+  ],
+  "dataset": "UCI Multiple Features, Robert Duin 1998, DOI 10.24432/C5HC70, CC BY 4.0",
+  "limitations": "Same source glyph, derived views are not independent physical instruments. Public benchmark and fixed model choices, not external validation or a proof of causal synergy. No tuning on held-out rows.",
+  "metrics": "out-of-fold accuracy; paired recovered/harmed count against AB; descriptive exact binomial p on discordances (CV dependence limits inference); logistic log loss difference",
+  "models": [
+    "logistic",
+    "knn5",
+    "rbf_svc"
+  ],
+  "negative_control": "C independently shuffled within training and test folds with fixed seed, without using class; A repeated as identical prediction is not extra information",
+  "primary": "logistic regression, compare aligned A+B+C against A+B on identical held-out rows",
+  "sample_unit": "recorded digit; 200 per class in source order",
+  "source": "https://archive.ics.uci.edu/static/public/72/multiple+features.zip",
+  "split": "5-fold stratified cross-validation, random_state=391; each digit is held out once; fit scaling and models on training rows only",
+  "views": {
+    "A": "Fourier coefficients (76)",
+    "B": "morphological features (6)",
+    "C": "Zernike moments (47)"
+  }
+}
