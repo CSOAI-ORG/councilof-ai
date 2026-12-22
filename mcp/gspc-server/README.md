@@ -5,6 +5,8 @@
 [![license](https://img.shields.io/npm/l/csoai-gspc-mcp)](https://github.com/CSOAI-ORG/councilof-ai/blob/master/LICENSE)
 
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-csoai-org-councilof-ai-8a48d338/badge.svg)](https://www.tensorblock.co/mcp/servers/github-csoai-org-councilof-ai-8a48d338)
+
 [![Live GSPC board badge — the counts are drawn live; read them from GET https://councilof.ai/api/gspc. Not a certificate. Three states only: VALID · INVALID · UNCHECKABLE.](https://councilof.ai/badge/gspc.svg)](https://councilof.ai/gspc-scoreboard)
 
 <!-- No board totals or tool counts are typed in this README: they go stale between releases. The live board is GET https://councilof.ai/api/gspc (totals.public_count); the live tool list is tools/list. tools-match-door.test.ts fails if a count is typed here again. -->
