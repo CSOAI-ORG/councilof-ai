@@ -28,9 +28,9 @@ REPO=HERE.parents[1]
 FABRIC_FILE=(REPO/"packages"/"evidence-fabric"/"event.py")
 if not FABRIC_FILE.is_file():
     FABRIC_FILE=HERE/"pinned_evidence_event.py"
-VENTURI_FILE=(REPO/"packages"/"venturi-capsule"/"venturi_capsule.py")
+VENTURI_FILE=HERE/"venturi_ref"/"venturi_capsule.py"
 if not VENTURI_FILE.is_file():
-    VENTURI_FILE=HERE/"venturi_ref"/"venturi_capsule.py"
+    VENTURI_FILE=(REPO/"packages"/"venturi-capsule"/"venturi_capsule.py")
 
 SCHEMA = "csoai.rwa-him-source-change-review-candidates/0.1"
 CASE_SCHEMA = "csoai.rwa-unassigned-review-candidate/0.1"

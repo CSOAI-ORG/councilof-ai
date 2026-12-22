@@ -7,8 +7,8 @@ from rwa_venturi_capsule_candidate import (
 from rlusd_evidence_event import load_fabric
 HERE=pathlib.Path(__file__).resolve().parent
 REPO=HERE.parents[1]
-ORIGINAL_VENTURI=REPO/"packages"/"venturi-capsule"/"venturi_capsule.py"
-VENTURI_FILE=ORIGINAL_VENTURI if ORIGINAL_VENTURI.is_file() else HERE/"venturi_ref"/"venturi_capsule.py"
+PINNED_VENTURI=HERE/"venturi_ref"/"venturi_capsule.py"
+VENTURI_FILE=PINNED_VENTURI if PINNED_VENTURI.is_file() else REPO/"packages"/"venturi-capsule"/"venturi_capsule.py"
 ORIGINAL_FABRIC=REPO/"packages"/"evidence-fabric"/"event.py"
 FABRIC_FILE=ORIGINAL_FABRIC if ORIGINAL_FABRIC.is_file() else HERE/"pinned_evidence_event.py"
 VENTURI=load_venturi(VENTURI_FILE)
