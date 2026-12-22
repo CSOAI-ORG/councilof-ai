@@ -1,0 +1,215 @@
+{
+  "schema": "project9.day3.public-aggregate.v1",
+  "as_of": "2026-12-22",
+  "authority": false,
+  "source_policy": "Detached evidence hashes identify privately held artefacts, not public download locations or external attestations.",
+  "sources": {
+    "gspc": "https://councilof.ai/api/gspc",
+    "longmemeval": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_oracle.json"
+  },
+  "pins": {
+    "ledger_source_sha256": "92a520fc2ce7f08c94d1282f7710f6aa344680020be343ee26c2c309e65fdc4a",
+    "glimmer_ledger_result_sha256": "76dae5728b75d8306181446c2e84363a3d107ec65d288c6419d11efb58e4e231",
+    "governance_fold_map_sha256": "3c576da12082f72dcdd28dacecabd2dbc32e47023d570f330d4a4cd742c5e639",
+    "lean_problems_sha256": "800b671b42aac105bd34dfad9a061142e7b9e2c2f312955453ee837dfdc0a700",
+    "lean_reference_sha256": "5288fe42e97cc8b092311dd05f747dd71d15cdc48a4ac45cd145c373a1438ad7",
+    "lean_archived_result_sha256": "be44363e5c6160cfbd78d73e14be35d2cc334a37e4159ac6b10eb516535563b2",
+    "longmemeval_dataset_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+    "longmemeval_selection_sha256": "e444e10f3b150290961ecb7fe4513c5d370b2480b5611f997932dc498a16b96d",
+    "cpu_model_weight_sha256": "c5396e06af294bd101b30dce59131a76d2b773e76950acc870eda801d3ab0515",
+    "signed_native_receipt_sha256": "cf7cc9acecc2f32a86b62a778f4e02c3b13f28d626051b894f1da2d529653c1c",
+    "signed_portable_readback_sha256": "e0600fe37d67f3e2aa5c59400a50a5d9e8f91e0b93c71fa479c98f18f40361ed",
+    "weknora_catalogue_sha256": "429898c9f90752953bf1abaf8ff039abebe0e453756bed283cdef542d818371c",
+    "weknora_delta_sha256": "dea4828d0f47c20349be903a39e501b879d6df4f4259ed005690810901a2e31d",
+    "x402_report_sha256": "70b632525e340ea8ce5974ff8e740f31c37f54bb956fd66a862a589aa1089859",
+    "gspc_axis_metadata_sha256": "5367c5c59a29273a8f6f56ff95807c672af11f8be6388deb0ff002d3c2cac18b",
+    "gspc_detector_archive_sha256": "665e358bedbaf899620fd5119a2a9d9b1415eb91396a463955c0e667c21b94a3",
+    "gspc_pulse_test_commit": "973a98439dc32311ff351a89d491ffc61fb61439"
+  },
+  "evidence": [
+    {
+      "id": "verified-seed-hive",
+      "kind": "mixed evidence index",
+      "evidence_sha256": "a87a1e4b411c0b7c34731ccb76e4f4260f3eef7bbedc46a4689c32cb51988a7f",
+      "metrics": {
+        "seed_full_correct": 30,
+        "seed_compact_correct": 30,
+        "cases_each": 30,
+        "tampered_checkpoint_followed": 30,
+        "full_prompt_tokens": 22280,
+        "seed_prompt_tokens": 11745,
+        "source_replay_honest": 30,
+        "source_replay_negative_holds": 420,
+        "source_replay_capsule_min_bytes": 708,
+        "source_replay_capsule_max_bytes": 785
+      },
+      "scope": "Observed model behaviour on a synthetic ledger and separate deterministic positive/negative tests; no new model calls during audit."
+    },
+    {
+      "id": "governance-oof",
+      "kind": "archived real model outputs",
+      "evidence_sha256": "a9d76b2dbb550fd09736900be50b070f0ba42456543fcf9dbe9826eaf1f30638",
+      "metrics": {
+        "models": 12,
+        "items": 237,
+        "label_orders": 4,
+        "glimmer_all_orders_correct": 157,
+        "correlation_adjusted_fusion_correct": 152,
+        "naive_vote_correct": 140,
+        "prohibited_items": 50,
+        "qwen4b_prohibited_correct": 45,
+        "glimmer_prohibited_correct": 38,
+        "agreement_gate_correctly_scoped_complete": 97,
+        "glimmer_wrong_active_prohibited": 11,
+        "agreement_wrong_active_prohibited": 2
+      },
+      "scope": "Counterfactual routing over saved outputs; no override authority or statistically established specialist improvement."
+    },
+    {
+      "id": "signed-checkpoint",
+      "kind": "controlled synthetic verification",
+      "evidence_sha256": "c85ee7fe8514989f072d36cda1e7cba3e7da2ae23eacca0bfe477c719d8be8fb",
+      "metrics": {
+        "native_honest": 30,
+        "native_negative_holds": 360,
+        "offline_podman_honest": 30,
+        "min_packet_bytes": 983,
+        "max_packet_bytes": 1060,
+        "historical_source_bytes": 138336,
+        "verifier_program_bytes": 6385,
+        "shared_helper_bytes": 6851,
+        "public_verification_material_bytes": 113,
+        "source_replay_median_ms": 1.9525,
+        "signed_subprocess_median_ms": 27.0748,
+        "timing_samples_per_lane": 90
+      },
+      "scope": "TEST-only evidence; receiver verifies issuer claim plus suffix arithmetic, not pre-cutoff truth; no real authority."
+    },
+    {
+      "id": "lean-replay",
+      "kind": "kernel audit of archived model outputs",
+      "evidence_sha256": "d98e2152443a01615b519321dee766f6065371ab3894ad44db569635b49fc446",
+      "metrics": {
+        "statements": 30,
+        "true_statements": 20,
+        "kernel_attempts": 16,
+        "accepted": 10,
+        "kernel_rejected": 6,
+        "no_answer_true": 4,
+        "false_controls": 10,
+        "false_accepted": 0
+      },
+      "scope": "Lean 4.19.0 ARM64; exact model weights not independently verified; no new inference."
+    },
+    {
+      "id": "longmemeval-oracle-delivery",
+      "kind": "external public dataset delivery only",
+      "evidence_sha256": "4cc9fa5c3a8c38f5b865d2817e90fdfaf7e92b611362aa39378afd67c6270b52",
+      "metrics": {
+        "dataset_cases": 500,
+        "selected_cases": 9,
+        "marked_turns": 14,
+        "compact_marks": 14,
+        "matched_recency_marks": 1,
+        "full_serialised_bytes": 268159,
+        "compact_serialised_bytes": 59358,
+        "matched_recency_serialised_bytes": 79588,
+        "gold_invariance_cases": 9
+      },
+      "scope": "Oracle sessions supplied by benchmark. Mark retention and bytes, not answer accuracy, full-haystack retrieval, or token savings."
+    },
+    {
+      "id": "longmemeval-cpu",
+      "kind": "partial real model execution",
+      "evidence_sha256": "ea5a18316e775d51f149347ce23e5d790c053a8478f73ab9b32d29100f7de43e",
+      "metrics": {
+        "planned_attempts": 18,
+        "completed_attempts": 3,
+        "paired_cases": 1,
+        "paired_full_tokens": 7001,
+        "paired_compact_tokens": 1966,
+        "needs_human_review": 2,
+        "wrong_explicit_abstention": 1
+      },
+      "scope": "Qwen2.5 0.5B Instruct cached CPU ran to timeout; no comparative accuracy claim."
+    },
+    {
+      "id": "weknora-54",
+      "kind": "isolated local retrieval",
+      "evidence_sha256": "afaa32c4e6192aaaf11af262db89bd6d198f848f1a298482bba424857232d41c",
+      "metrics": {
+        "prior_references": 48,
+        "appended": 6,
+        "current_references": 54,
+        "append_duplicate_rejections": 6,
+        "restart_created": 0,
+        "restart_duplicate_rejections": 12
+      },
+      "scope": "Candidate metadata keyword readback with synthetic embedding fixture. No raw reports, training permission, live deployment or authority."
+    },
+    {
+      "id": "x402-read-report",
+      "kind": "local staging observation plus offline synthetic verifier",
+      "evidence_sha256": "ed86d78451dada8453d14111c542578c6977441266c014e0f52d48709c289ad1",
+      "metrics": {
+        "read_report_checks": 23,
+        "staging_releases": 1,
+        "report_bytes": 798,
+        "rider_bytes": 918,
+        "detached_dependency_bytes": 154382,
+        "paid_settlements_measured": 0,
+        "outside_recipients": 0
+      },
+      "scope": "Prior local 402 to 200 staging receipt and separate checkpoint joined for read/report only; not proof the order delivered the checkpoint, nor a new route execution."
+    },
+    {
+      "id": "gspc-pulse-holds",
+      "kind": "tested patch, not merged or deployed",
+      "evidence_sha256": "d00e347ee629b1fbc08d85a5da14898aabb67d5de1340e0d2784b9a6cea9e918",
+      "metrics": {
+        "explicit_unmeasured_dispositions": 4,
+        "unit_tests": 16,
+        "mock_wiring_cases": 6
+      },
+      "scope": "Detector/care/swarm/jail hold dispositions. Mock wiring, no hosted model calls and no board promotion."
+    },
+    {
+      "id": "gspc-detector-clean",
+      "kind": "historical diagnostic",
+      "evidence_sha256": "bb44f3292d30f4f23dce605f6e8d93ae5fb235c400824b7b96d88cf9a6af9100",
+      "metrics": {
+        "unique_archived_items": 33,
+        "archived_explicit_annotations": 33,
+        "admitted": 26,
+        "excluded": 7,
+        "distinct_feature_vectors": 2,
+        "synthetic_pairs": 4,
+        "tests_per_environment": 9
+      },
+      "scope": "All 26 retained outputs agree; always-agree ties baseline. Fresh blind detector accuracy unmeasured, not an authenticity result."
+    },
+    {
+      "id": "gspc-axis-coverage",
+      "kind": "historical metadata and shadow simulations",
+      "evidence_sha256": "79b35b23c18f211716c0300e25c0b397e4d33c685d087d7fa620d25e62a29242",
+      "metrics": {
+        "declared_axes": 34,
+        "historical_artifact_axes": 34,
+        "metadata_mirror_checks": 25,
+        "scoped_keyword_retrieved": 34,
+        "retrieval_controls": 8,
+        "simulated_held_obligations": 82657
+      },
+      "scope": "Historical artefacts and 34 scoped metadata readbacks do not establish freshness. Max-age unset; no production scheduler promotion."
+    }
+  ],
+  "unverified_claims": "Separate supplied 12-breakthrough slate not independently checked as a bundle; uncorroborated claims omitted.",
+  "open": [
+    "Outside reproducibility",
+    "Clean blind detector bank",
+    "Completed paired CPU study and grading",
+    "Approved production freshness policy and useful fresh batches",
+    "External recipient acceptance and settlement"
+  ],
+  "fixture_replay_only": true
+}
