@@ -33,6 +33,8 @@ jobs:
       - name: Validate signed prefix, feed consistency and Dataset Viewer configs
         working-directory: gspc-pulse
         run: python ci/hf_dataset_mirror.py --check
+      - name: Fail closed (exit 2) on zero-provider / empty pulse tail before Hugging Face publish
+        run: python3 scripts/operations/pulse_mirror_guard.py --pulse-dir gspc-pulse
       - name: Publish only when the public source revision changes
         working-directory: gspc-pulse
         env:
