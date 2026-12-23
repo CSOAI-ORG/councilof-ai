@@ -112,7 +112,7 @@
       <a href="/">Home</a> · <a href="/gspc-verify">GSPC Verify</a> · <a href="https://github.com/CSOAI-ORG/councilof-ai/tree/master/docs/public">Source Corpus</a>
     </nav>
     <div class="banner">
-      <strong>Doctrine boundary:</strong> We measure; we never certify, and verification is free forever. Nothing on this page is a legal determination, regulatory clearance, or compliance certificate.
+      <strong>Doctrine boundary:</strong> We measure; we never certify, and verification is free forever. Nothing on this page is a legal determination, regulatory clearance, or regulatory sign-off.
     </div>
     <div class="artefacts">
       <div class="card">
@@ -142,7 +142,7 @@
     </tbody></table></div>
     <p>**Re-check the x402 count:** download the [commit-pinned JSON](https://gist.githubusercontent.com/sarmadahsan/dbb4860cedf72f9df4ace87cc8ba369d/raw/ef76fba06ef5f83bd7c9da0fad810f721ff7d705/client-intent-nonce.json), compare its SHA-256 with <code>94fee4315d393b071a173d8a82ba5aada4d0a7d3a3cb1856a4354ad6156b1c0b</code>, and group the 20 records by <code>test</code>, <code>result</code>, and <code>settlements</code>. Expect five failures with two recorded settlements, four failures with zero, and one unmeasured row with zero in each cohort. This checks the published file, not the current chain or how often the behaviour occurs elsewhere. No passing observation appears in that fixture; a passing client check would not itself establish settlement.</p>
     <h2>The evidence an assessor receives</h2>
-    <p>1. **Scope:** exact claim, subject/version, test or method version, date, population and exclusions. Put a decision threshold in a separate field if one was declared before scoring; if none was supplied, do not invent a pass.</p>
+    <p>1. **Scope:** exact claim, subject/version, test or method version, date, population and exclusions. Put a decision threshold in a separate field if one was declared before scoring; if none was supplied, no pass is recorded.</p>
     <p>2. **Observation:** distinguish the observed result from the provider’s declaration. Keep missing input, an unmeasured check and a verified zero distinct. Record which observations can be rerun and which are only attributable to a source.</p>
     <p>3. **Recheck:** provide an immutable source reference and expected readback. Record independently observed effects separately from what the originating system says it did. A reviewer’s acceptance is a separate decision tied to the exact evidence and action; a correction changes what can be relied on.</p>
     <p>For an assurance pilot, start with one decision and one material correction. The receiver should be able to show which version they got and whether the previous decision has to be reopened. Keep the replay freely inspectable. The commercial service is to repeat measurements or monitor changes for a buyer, not to sell a favourable result.</p>
