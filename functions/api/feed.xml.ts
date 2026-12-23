@@ -103,6 +103,22 @@ export function findingsItem(fi: any, origin: string): (FeedItem & { sort: numbe
   };
 }
 
+export function notesItems(idx: any, origin: string): Array<FeedItem & { sort: number }> {
+  const rows: any[] = Array.isArray(idx?.notes) ? idx.notes : [];
+  return rows
+    .filter((n) => typeof n?.title === "string" && n.title && typeof n?.url === "string" && n.url)
+    .map((n) => {
+      const d = new Date(String(n.date ?? ""));
+      return {
+        title: `Note: ${n.title}`,
+        link: new URL(n.url, origin).toString(),
+        date: rfc822(n.date),
+        sort: Number.isNaN(d.getTime()) ? 0 : d.getTime(),
+        desc: `${n.description ?? ""} Read from /notes/index.json, which is derived from the note pages themselves.`.trim(),
+      };
+    });
+}
+
 export function millRootItem(ptr: any, origin: string): FeedItem | null {
   if (!ptr || typeof ptr !== "object") return null;
   const n = ptr.n_leaves;
@@ -118,14 +134,15 @@ export function millRootItem(ptr: any, origin: string): FeedItem | null {
 }
 
 export async function deriveItems(origin: string): Promise<FeedItem[]> {
-  const [board, index, fi, ptr] = await Promise.all([
+  const [board, index, fi, ptr, notes] = await Promise.all([
     fetchBoardItem(origin),
     fetchJson(origin, "/reports/index.json"),
     fetchJson(origin, "/signed/findings_index.json"),
     fetchJson(origin, "/interop/card-root-latest.json"),
+    fetchJson(origin, "/notes/index.json"),
   ]);
   const mill = millRootItem(ptr, origin);
-  const derived = [...reportItems(index, origin)];
+  const derived = [...reportItems(index, origin), ...notesItems(notes, origin)];
   const f = findingsItem(fi, origin);
   if (f) derived.push(f);
   if (!derived.length) {

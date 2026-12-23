@@ -16,12 +16,13 @@ const report = (i: number, status = "UNMEASURED") => ({
   api: `/api/report?subject=model-${i}&axis=governance`, canonical_sha256: "f".repeat(64),
 });
 
-const install = (opts: { gspc?: boolean; gspcCount?: string; index?: any; findings?: any; cardRoot?: any } = {}) => {
+const install = (opts: { gspc?: boolean; gspcCount?: string; index?: any; findings?: any; cardRoot?: any; notes?: any } = {}) => {
   vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input : input.url);
     if (url.pathname === "/api/gspc") return opts.gspc === false ? new Response("down", { status: 503 }) : Response.json({ totals: { public_count: opts.gspcCount ?? "23 axis · 23 measured", model_fleets: 1, fact_runs: 9, items: 900 } });
     if (url.pathname === "/reports/index.json") return opts.index === null ? new Response("nf", { status: 404 }) : Response.json(opts.index ?? { reports: [report(1, "MEASURED"), report(2)] });
     if (url.pathname === "/signed/findings_index.json") return opts.findings === null ? new Response("nf", { status: 404 }) : Response.json(opts.findings ?? { as_of: "2026-08-19T09:24:39Z", counts: { findings: 335, models: 64, axes: 16, regulators: 3, possible_cells: 1024, unmeasured_cells: 689 } });
+    if (url.pathname === "/notes/index.json" && opts.notes !== undefined) return opts.notes === null ? new Response("nf", { status: 404 }) : Response.json(opts.notes);
     if (url.pathname === "/interop/card-root-latest.json" && opts.cardRoot !== undefined) return opts.cardRoot === null ? new Response("nf", { status: 404 }) : typeof opts.cardRoot === "string" ? new Response(opts.cardRoot, { status: 200 }) : Response.json(opts.cardRoot);
     return new Response("nf", { status: 404 });
   }));
@@ -118,5 +119,26 @@ describe("/api/feed.xml derives its items", () => {
         expect(items).toEqual(baseline);
       }
     });
+  });
+
+  it("dated notes from /notes/index.json join the derived items, newest first, with the page's own date and words", async () => {
+    install({ notes: { notes: [
+      { slug: "lab-record-2026-12-23", title: "Lab record, 23 December 2026 (entries 85 to 96)", description: "12 signed entries.", url: "https://councilof.ai/notes/lab-record-2026-12-23/", date: "2026-12-23" },
+      { slug: "undated", title: "Undated note", description: "No date on its page.", url: "/notes/undated/", date: null },
+    ] } });
+    const items = await deriveItems("https://councilof.ai");
+    expect(items[1].title).toBe("Note: Lab record, 23 December 2026 (entries 85 to 96)");
+    expect(items[1].date).toBe("Wed, 23 Dec 2026 00:00:00 GMT");
+    expect(items[1].link).toBe("https://councilof.ai/notes/lab-record-2026-12-23/");
+    const undated = items.find((i) => i.title === "Note: Undated note")!;
+    expect(undated.date).toBeUndefined();
+    expect(undated.link).toBe("https://councilof.ai/notes/undated/");
+  });
+
+  it("an unreadable notes index adds nothing and changes nothing", async () => {
+    install();
+    const baseline = await deriveItems("https://councilof.ai");
+    install({ notes: null });
+    expect(await deriveItems("https://councilof.ai")).toEqual(baseline);
   });
 });
