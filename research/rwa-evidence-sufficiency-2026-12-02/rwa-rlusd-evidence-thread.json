@@ -1,0 +1,454 @@
+{
+  "events": [
+    {
+      "anchors": {
+        "ots": "none",
+        "rekor": {
+          "log_index": null,
+          "uuid": null
+        }
+      },
+      "claim": {
+        "read_at": "2026-12-02T04:20:38.313430+00:00",
+        "source_sha256": "a68ace1b182f4428897b7aca5c14fdd0b9dba1cfa3b857212ceb4ad0c90a92da",
+        "source_url": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl",
+        "text": "The publisher's documented RLUSD XRPL issuer account matches the selected AccountRoot metadata returned by two public RPC endpoints at a pinned validated ledger index."
+      },
+      "declared": {
+        "currency_hex": "524C555344000000000000000000000000000000",
+        "issuer_account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+        "issuer_statement_cryptographically_signed": false,
+        "network": "XRPL Mainnet"
+      },
+      "event_id": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+      "limits": [
+        "AccountRoot metadata from two RPC endpoints is not independent consensus verification or token supply evidence.",
+        "The issuer page, reserve page and legal terms have different factual and temporal scopes.",
+        "The exact accountant report and controlling register were not independently examined in this experiment.",
+        "Legal title, eligibility, applicable law, reserve backing and redemption settlement require separately authorised sources and review.",
+        "No SCITT Transparency Service registration, COSE Receipt, OTS proof, human approval or action effect exists for this event.",
+        "This research event is an unsigned PARTIAL observation, not a canonical measurement capsule, GSPC board score or accepted institutional evidence."
+      ],
+      "maintenance": null,
+      "method": {
+        "code_sha256": "6d1e254b77487e063928870c5e4b2861e8b10e5e460002df159f2855a38dd554",
+        "holder": "csoai",
+        "id": "csoai.rwa-rlusd-issuer-accountroot/0.1",
+        "version": "0.1"
+      },
+      "negative_control": {
+        "expected": null,
+        "got": "NOT_RUN",
+        "id": null
+      },
+      "observed": {
+        "actual_token_supply": "UNMEASURED",
+        "beneficial_ownership": "UNMEASURED",
+        "cash_settlement": "UNMEASURED",
+        "independent_issuer_signed_statement": "NOT_OBTAINED",
+        "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+        "ledger_index": 108708008,
+        "operator_count": 2,
+        "research_report_sha256": "39334f2704ba240317f68de6428011aa343bf72b5f564241eae10ae252618516",
+        "rpc_read_state": "TWO_ENDPOINT_ACCOUNTROOT_METADATA_AGREEMENT_ONLY",
+        "selected_account_data_sha256": "4b9fd27b378f15de95dcdb8ca5a1ba590143e0cfec4cde15b57d437fa9429bf0"
+      },
+      "schema": "csoai.evidence-event/0.1",
+      "signature": null,
+      "state": "PARTIAL",
+      "subject": {
+        "declared_by": "Ripple official developer documentation",
+        "kind": "web_page",
+        "locator": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl"
+      },
+      "supersedes": null,
+      "value": null
+    },
+    {
+      "anchors": {
+        "ots": "none",
+        "rekor": {
+          "log_index": null,
+          "uuid": null
+        }
+      },
+      "claim": {
+        "read_at": "2026-12-02T04:40:00+00:00",
+        "source_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+        "source_url": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf",
+        "text": "The issuer-hosted October report presents dated reserves and outstanding stablecoin units for its approved network aggregate."
+      },
+      "declared": {
+        "as_of": "2026-10-30",
+        "asset": "RLUSD",
+        "frozen_units_included_in_reported_liabilities": "40845373",
+        "issuer_report_date": "2026-11-23",
+        "liabilities_reported_units": "2431297558",
+        "network_scope": "ALL_APPROVED_NETWORKS_AS_REPORTED",
+        "reported_reserve_usd": "2563810766"
+      },
+      "event_id": "sha256:61d8fae6c7d919e73e938f18555baa69f5189dd3dacdeacb905bd12289a75b45",
+      "limits": [
+        "The reserve table was transcribed from the issuer-hosted PDF and arithmetically checked; underlying bank balances were not independently read.",
+        "Reported outstanding units cover approved networks, not the one XRPL AccountRoot observed separately.",
+        "As-of 30 October and issued 23 November; it cannot establish reserve sufficiency on 2 December.",
+        "No qualified holder redemption right, fund title, legal compliance finding or financial transaction is asserted.",
+        "No signer identity, COSE/SCITT receipt, OTS, professional approval or Council official measurement is issued here."
+      ],
+      "maintenance": null,
+      "method": {
+        "code_sha256": "0e453dff32c24895d6f075ad6861d249adb93d67763cf2015423a1c01b6fdc34",
+        "holder": "csoai",
+        "id": "csoai.rwa-reserve-period-source-readback/0.1",
+        "version": "0.1"
+      },
+      "negative_control": {
+        "expected": null,
+        "got": "NOT_RUN",
+        "id": null
+      },
+      "observed": {
+        "accountant_signing_key_authenticated": "NOT_OBTAINED",
+        "calculated_report_date_coverage_percent": "105.4503",
+        "calculated_report_date_surplus_usd": "132513208",
+        "pdf_original_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+        "source_total_reserve_by_class": {
+          "cash_usd_deposits": "393335074",
+          "government_money_market_funds": "379268055",
+          "us_treasury_bills": "1791207637"
+        },
+        "summed_from_reported_classes_usd": "2563810766",
+        "underlying_custodian_bank_accounts_read": "NOT_OBTAINED",
+        "verification_tier": "ISSUER_HOSTED_DOCUMENT_HASH_PLUS_EXPLICIT_VISUAL_TRANSCRIPTION"
+      },
+      "schema": "csoai.evidence-event/0.1",
+      "signature": null,
+      "state": "PARTIAL",
+      "subject": {
+        "declared_by": "Issuer-hosted independent accountant report (PDF)",
+        "kind": "web_page",
+        "locator": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf"
+      },
+      "supersedes": null,
+      "value": null
+    },
+    {
+      "anchors": {
+        "ots": "none",
+        "rekor": {
+          "log_index": null,
+          "uuid": null
+        }
+      },
+      "claim": {
+        "read_at": "2026-12-02T04:40:00+00:00",
+        "source_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+        "source_url": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf",
+        "text": "A multi-network October issuer reserve report and a later single-network XRPL AccountRoot observation cannot establish current token liability-to-reserve reconciliation."
+      },
+      "declared": {
+        "issuer_claimed_title_or_ownership": false,
+        "issuer_document_date": "2026-11-23",
+        "report_as_of": "2026-10-30",
+        "report_network_scope": "ALL_APPROVED_NETWORKS",
+        "xrpl_observation_network_scope": "XRPL_ACCOUNTROOT_ONLY"
+      },
+      "event_id": "sha256:9349d81f40453f297245f8f761591c23d5cbda510dd76125520379d7444445b6",
+      "limits": [
+        "At-report-date reserve and liability figures are an aggregate issuer publication, while the later XRPL AccountRoot contains metadata, not the supply across chains.",
+        "An event or receipt alone does not convey beneficial ownership, loan collateral eligibility, custody or bank settlement.",
+        "Official publication of a proposed or future regulation is not proof that it is currently applicable to this instrument or entity.",
+        "Institution-appointed human review is needed for any consequential legal, redemption or transfer decision.",
+        "No GSPC score, external academic review, SCITT receipt, root ceremony, crypto signature or automatic correction is claimed."
+      ],
+      "maintenance": null,
+      "method": {
+        "code_sha256": "0e453dff32c24895d6f075ad6861d249adb93d67763cf2015423a1c01b6fdc34",
+        "holder": "csoai",
+        "id": "csoai.rwa-attestation-to-ledger-temporal-join/0.1",
+        "version": "0.1"
+      },
+      "negative_control": {
+        "expected": null,
+        "got": "NOT_RUN",
+        "id": null
+      },
+      "observed": {
+        "accountroot_event_id": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+        "actual_asset_holder_eligibility": "NOT_OBSERVED",
+        "comparison_state": "HOLD_SCOPE_AND_TIME_NOT_COMPARABLE",
+        "network_total_supply_from_rpc": "UNMEASURED",
+        "regulatory_applicability": "HUMAN_REVIEW_REQUIRED",
+        "regulatory_source_count": 4,
+        "reported_outstanding_multi_network_units": "2431297558",
+        "reported_reserve_usd": "2563810766",
+        "reserve_event_id": "sha256:61d8fae6c7d919e73e938f18555baa69f5189dd3dacdeacb905bd12289a75b45",
+        "source_age_days": 33,
+        "xrpl_observation_index": 108708008
+      },
+      "schema": "csoai.evidence-event/0.1",
+      "signature": null,
+      "state": "UNCHECKABLE",
+      "subject": {
+        "declared_by": "CSOAI independent RWA research comparison",
+        "kind": "model_run",
+        "locator": "RLUSD::report-2026-10-30-vs-XRPL-AccountRoot-2026-12-02"
+      },
+      "supersedes": null,
+      "value": null
+    }
+  ],
+  "report_join": {
+    "authority": {
+      "actual_bank_reserves_verified_from_underlying_records": false,
+      "actual_institutional_human_authenticated": false,
+      "actual_redemption_or_settlement": false,
+      "gspc_board_admitted": false,
+      "legal_beneficial_ownership_proved": false,
+      "regulatory_applicability_reviewed": false,
+      "scitt_receipt_issued": false,
+      "signed_report_as_csoai": false
+    },
+    "gspc": {
+      "candidate_axes": [
+        "provenance-controls",
+        "reserve-attestation",
+        "custody-disclosure",
+        "regulatory-framework",
+        "interop-conformance",
+        "continuity",
+        "measurer-integrity",
+        "claim-maintenance",
+        "effect-binding"
+      ],
+      "new_measurement_or_capsule": false
+    },
+    "issuer_source_report": {
+      "assertion_dates": [
+        "2026-10-13",
+        "2026-10-30"
+      ],
+      "bytes": 662780,
+      "issue_date": "2026-11-23",
+      "issuer_page_is_not_crypto_signature": true,
+      "network_scope": "AGGREGATE_APPROVED_NETWORKS",
+      "pdf_bytes_independently_re_read": false,
+      "pdf_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+      "pdf_url": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf",
+      "report_period": "2026-10"
+    },
+    "limits": [
+      "Report values are from an issuer-hosted accountant opinion and visually transcribed table, not independent accountant signature validation.",
+      "The report spans all approved networks and contains frozen units in outstanding; this XRPL AccountRoot observation is not multi-network supply.",
+      "The later dashboard values cannot be added to or aligned with this report unless their exact dates, scopes and sources are separately qualified.",
+      "A reported reserve surplus as of Oct 30 is not current reserve sufficiency, legal entitlement or a redemption promise to an arbitrary address."
+    ],
+    "observed_at": "2026-12-02T04:40:00+00:00",
+    "reported_periods": [
+      {
+        "accountant_report_independently_authenticated_by_this_experiment": false,
+        "as_of": "2026-10-13",
+        "calculated_coverage_percent": "105.3608",
+        "calculated_surplus_usd": "128435329",
+        "frozen_units_already_in_total": "304308",
+        "full_multi_chain_supply_queried_by_this_experiment": false,
+        "reported_outstanding_units_approved_networks": "2395845163",
+        "reported_reserve_usd": "2524280492",
+        "reserve_composition_usd": {
+          "cash_usd_deposits": "335591753",
+          "government_money_market_funds": "536849429",
+          "us_treasury_bills": "1651839310"
+        },
+        "source_observed_issuer_report": true
+      },
+      {
+        "accountant_report_independently_authenticated_by_this_experiment": false,
+        "as_of": "2026-10-30",
+        "calculated_coverage_percent": "105.4503",
+        "calculated_surplus_usd": "132513208",
+        "frozen_units_already_in_total": "40845373",
+        "full_multi_chain_supply_queried_by_this_experiment": false,
+        "reported_outstanding_units_approved_networks": "2431297558",
+        "reported_reserve_usd": "2563810766",
+        "reserve_composition_usd": {
+          "cash_usd_deposits": "393335074",
+          "government_money_market_funds": "379268055",
+          "us_treasury_bills": "1791207637"
+        },
+        "source_observed_issuer_report": true
+      }
+    ],
+    "schema": "csoai.rwa-reserve-asset-temporal-join/0.1",
+    "temporal_join": {
+      "as_of_age_days_at_accountroot_capture": 33,
+      "dates_coincident": false,
+      "liability_vs_xrpl_accountroot_reconciled": false,
+      "reason": "MULTI_NETWORK_ISSUER_REPORT_VS_SINGLE_NETWORK_ACCOUNTROOT_METADATA_AT_DIFFERENT_TIME",
+      "report_issuance_lag_days": 24,
+      "scope_equivalent": false,
+      "state": "HOLD_SCOPE_AND_TIME_NOT_COMPARABLE"
+    },
+    "xrpl_observation": {
+      "independent_consensus_proof": false,
+      "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+      "ledger_index": 108708008,
+      "network": "XRPL_ONLY",
+      "observed_at": "2026-12-02T04:20:38.313430+00:00",
+      "observed_data": "ACCOUNTROOT_METADATA_NOT_SUPPLY",
+      "two_rpc_operators_agree": true
+    }
+  },
+  "source_legality": {
+    "all_global_regulation_covered": false,
+    "as_of": "2026-12-02",
+    "covered_jurisdictions": [
+      "UK",
+      "US-FEDERAL",
+      "US-NY"
+    ],
+    "individual_issuer_applicability_established": false,
+    "legal_compliance_issued": false,
+    "no_automatic_corrections": true,
+    "nydfs_proposal_source_qualified": false,
+    "owner_review_required": true,
+    "schema": "csoai.rwa-regulatory-status-asof/0.1",
+    "source_count": 4,
+    "source_rows": [
+      {
+        "captured_http_status": 200,
+        "id": "nydfs-usd-stablecoin-guidance-2022",
+        "jurisdiction": "US-NY",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": "2022-06-08",
+        "reported_effective_date": null,
+        "source_sha256": "be68811207608f32fb40f27302ccc77b9b72c2895e1efc87d0a309dd0d1ca5b0",
+        "source_type": "ISSUED_AGENCY_GUIDANCE",
+        "state": "ISSUED_GUIDANCE_CURRENT_APPLICABILITY_NEEDS_LEGAL_REVIEW"
+      },
+      {
+        "captured_http_status": 403,
+        "id": "nydfs-part-202-proposal-2026",
+        "jurisdiction": "US-NY",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": "2026-06-09",
+        "reported_effective_date": null,
+        "source_sha256": null,
+        "source_type": "PROPOSED_RULE",
+        "state": "UNAVAILABLE_PROPOSAL_NOT_A_CURRENT_RULE"
+      },
+      {
+        "captured_http_status": 200,
+        "id": "occ-final-genius-2026",
+        "jurisdiction": "US-FEDERAL",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": "2026-10-23",
+        "reported_effective_date": "2027-01-18",
+        "source_sha256": "d067c2a5231b64fea56a1c0917e20ffe0b878bcaeb3d4dd7e09a64e82de1da6f",
+        "source_type": "PUBLISHED_FINAL_RULE_FUTURE_EFFECTIVE",
+        "state": "PUBLISHED_FUTURE_EFFECTIVE_NOT_CURRENT"
+      },
+      {
+        "captured_http_status": 200,
+        "id": "fca-crypto-regime-2027",
+        "jurisdiction": "UK",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": null,
+        "reported_effective_date": "2027-10-25",
+        "source_sha256": "7619362a7acf7c46d28abea7ad61ff1731fd356f9a8bf59de2b84fe8dcf261fe",
+        "source_type": "OFFICIAL_PUBLISHED_FUTURE_REGULATORY_REGIME",
+        "state": "PUBLISHED_FUTURE_EFFECTIVE_NOT_CURRENT"
+      }
+    ]
+  },
+  "thread": {
+    "actual_regulatory_applicability": "HUMAN_REVIEW_REQUIRED",
+    "asset_transfer": false,
+    "customer_payment": false,
+    "dependencies": [
+      {
+        "from": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+        "relation": "COMPARE_AS_INCOMPARABLE_SCOPE_NOT_SUPERSEDE",
+        "to": "sha256:9349d81f40453f297245f8f761591c23d5cbda510dd76125520379d7444445b6"
+      },
+      {
+        "from": "sha256:61d8fae6c7d919e73e938f18555baa69f5189dd3dacdeacb905bd12289a75b45",
+        "relation": "COMPARE_AS_INCOMPARABLE_SCOPE_NOT_SUPERSEDE",
+        "to": "sha256:9349d81f40453f297245f8f761591c23d5cbda510dd76125520379d7444445b6"
+      }
+    ],
+    "events": [
+      {
+        "event_id": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+        "kind": "ISSUER_XRPL_ACCOUNTROOT_METADATA",
+        "state": "PARTIAL"
+      },
+      {
+        "event_id": "sha256:61d8fae6c7d919e73e938f18555baa69f5189dd3dacdeacb905bd12289a75b45",
+        "kind": "ISSUER_HOSTED_RESERVE_REPORT_DATE",
+        "state": "PARTIAL"
+      },
+      {
+        "event_id": "sha256:9349d81f40453f297245f8f761591c23d5cbda510dd76125520379d7444445b6",
+        "kind": "CROSS_SYSTEM_RECONCILIATION_SCOPE_GATE",
+        "state": "UNCHECKABLE"
+      }
+    ],
+    "global_legal_coverage": "NOT_ESTABLISHED",
+    "graph_plain_jcs_sha256_not_merkle": "d9085520eb383f6ef6b1fd0fb923cf91e399f825eb6dea1eadf0c1b800361555",
+    "human_decision_receipt": null,
+    "institutional_effect_receipt": null,
+    "issuer_subject": "RLUSD::XRPL::Ripple-public-doc",
+    "ots_receipt": null,
+    "regulatory_versions": [
+      {
+        "captured_http_status": 200,
+        "id": "nydfs-usd-stablecoin-guidance-2022",
+        "jurisdiction": "US-NY",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": "2022-06-08",
+        "reported_effective_date": null,
+        "source_sha256": "be68811207608f32fb40f27302ccc77b9b72c2895e1efc87d0a309dd0d1ca5b0",
+        "source_type": "ISSUED_AGENCY_GUIDANCE",
+        "state": "ISSUED_GUIDANCE_CURRENT_APPLICABILITY_NEEDS_LEGAL_REVIEW"
+      },
+      {
+        "captured_http_status": 403,
+        "id": "nydfs-part-202-proposal-2026",
+        "jurisdiction": "US-NY",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": "2026-06-09",
+        "reported_effective_date": null,
+        "source_sha256": null,
+        "source_type": "PROPOSED_RULE",
+        "state": "UNAVAILABLE_PROPOSAL_NOT_A_CURRENT_RULE"
+      },
+      {
+        "captured_http_status": 200,
+        "id": "occ-final-genius-2026",
+        "jurisdiction": "US-FEDERAL",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": "2026-10-23",
+        "reported_effective_date": "2027-01-18",
+        "source_sha256": "d067c2a5231b64fea56a1c0917e20ffe0b878bcaeb3d4dd7e09a64e82de1da6f",
+        "source_type": "PUBLISHED_FINAL_RULE_FUTURE_EFFECTIVE",
+        "state": "PUBLISHED_FUTURE_EFFECTIVE_NOT_CURRENT"
+      },
+      {
+        "captured_http_status": 200,
+        "id": "fca-crypto-regime-2027",
+        "jurisdiction": "UK",
+        "legal_applicability": "HUMAN_REVIEW_REQUIRED",
+        "publication_date": null,
+        "reported_effective_date": "2027-10-25",
+        "source_sha256": "7619362a7acf7c46d28abea7ad61ff1731fd356f9a8bf59de2b84fe8dcf261fe",
+        "source_type": "OFFICIAL_PUBLISHED_FUTURE_REGULATORY_REGIME",
+        "state": "PUBLISHED_FUTURE_EFFECTIVE_NOT_CURRENT"
+      }
+    ],
+    "schema": "csoai.rwa-evidence-thread/0.1",
+    "scitt_receipt": null,
+    "scope_limit": "PUBLISHER_SOURCE_AND_SAME_LEDGER_PUBLIC_ACCOUNTROOT_NOT_LEGAL_ASSET_RECONCILIATION",
+    "signed_root": null,
+    "source_relation": "DID_NOT_SUPERSEDE_OR_CERTIFY_ORIGINAL_DOCUMENT"
+  }
+}
