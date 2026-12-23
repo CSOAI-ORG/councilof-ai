@@ -65,7 +65,8 @@ export default function HomeHero() {
             <a href="https://find-and-update.company-information.service.gov.uk/company/16939677" rel="noopener noreferrer">
               Companies House 16939677
             </a>
-            ) founded in January 2026 by Nicholas Templeman. We test AI models and agents on fixed, published
+            ), founded in January 2026 and working inside the standards bodies and programmes listed on{" "}
+            <a href="/about/">our About page</a>. We test AI models and agents on fixed, published
             question sets, grade the answers by a published rule rather than by another AI, and publish each
             result with its test, sample size and date. Results are signed so anyone can check them for free,
             and our own mistakes go in a public corrections ledger. We measure; we do not approve or accredit
