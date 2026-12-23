@@ -1,0 +1,55 @@
+{
+ "what": "Council of AI check of OpenAI's EIM1 misalignment report page, 23 December 2026",
+ "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+ "captures": [
+  {
+   "fetched_at": "2026-12-23T10:47:43Z",
+   "bytes_sha256": "28d4cf134d0d99a0d3525606b4e074a31822d9a15fa668a3a4b4636f00e0d5f0"
+  },
+  {
+   "fetched_at": "about 2026-12-23T10:48Z (second not logged)",
+   "bytes_sha256": "23afc1769efa7a5149926f30531e2f92a4b9c19fc05508a19fc02e9fb5e9da89"
+  },
+  {
+   "fetched_at": "2026-12-23T12:06:23Z",
+   "bytes_sha256": "4f9c0d908c572fcf5e498d3e4b60a837a7bc604ba15c7b20310087f94eeddbbe"
+  }
+ ],
+ "html_byte_stable": false,
+ "text_sha256": "99f18cc79602cff51bab9ec0b6f29628ad0df290ba8654d0e8c0531cba3d05bd",
+ "text_words": 978,
+ "normaliser": "the 10:47Z normaliser unchanged: <article> element (else <main>), script and style dropped, tags stripped, entities unescaped, whitespace collapsed",
+ "text_same_at_every_capture": true,
+ "page_says_at_last_capture": {
+  "first_posted": "Dec 20, 2026",
+  "last_updated": "Dec 20, 2026",
+  "calls_itself_preliminary": true
+ },
+ "index_report_pages_linked": 29,
+ "index_pages_about_eim1": 1,
+ "full_report_posted_by_last_capture": false,
+ "verdict": {
+  "Q1_unchanged": "MET",
+  "Q2_full_report": "NOT YET"
+ },
+ "lab_chain": {
+  "prereg": {
+   "seq": 97,
+   "sealed_at": "2026-12-23T12:06:04+00:00"
+  },
+  "result": {
+   "seq": 98,
+   "sealed_at": "2026-12-23T12:06:58+00:00"
+  }
+ },
+ "corrections": [
+  "precommit.json says written_at 2026-12-23T12:10Z. That time was typed, not read from a clock, and is wrong: the prereg was sealed at 12:06:04Z, before the fetch at 12:06:23Z. The chain's sealed_at is the authoritative time.",
+  "page_last_updated and page_first_posted were cut out of the text with a fixed-width slice, so the raw values carry one stray character ('Dec 20, 2026 S', 'Dec 20, 2026 L'). The dates read 'Dec 20, 2026' for both; the slice is a reporting fault, not a change on the page."
+ ],
+ "not_measured": [
+  "whether anything the report says is true",
+  "OpenAI's model, its safety case or its controls",
+  "anything beyond what the page and the index page show at fetch time"
+ ],
+ "content_policy": "OpenAI's page text and bytes are not stored in this record or republished; only hashes, dates and counts."
+}
