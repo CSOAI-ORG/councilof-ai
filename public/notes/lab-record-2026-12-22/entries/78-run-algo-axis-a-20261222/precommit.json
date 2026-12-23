@@ -1,0 +1,15 @@
+{
+ "type": "result",
+ "written": "2026-12-22T15:00:54Z",
+ "of": "entry 77 (prereg-algo-axis-a-20261222)",
+ "rater_1": "Claude",
+ "rater_2": "UNMEASURED",
+ "summary": "8 designated social-media VLOPs x 5 public-disclosure questions, from pages fetched on the M4 on 22 Dec 2026 (34 fetch attempts, 18 pages kept by sha256). Rater 1 YES counts: Q1 1, Q2 1, Q4 1, Q5 3. Meta's transparency site answered HTTP 400 and X's HTTP 403 to a plain GET, LinkedIn's help centre is disallowed by robots.txt, and Google's transparency hub needs JavaScript, so most cells for those four platforms describe the fetch method, not the platform. Q2 and Q4 discovery searches were not run: those cells are UNMEASURED unless another page answered them.",
+ "deviations": [
+  "Q2 and Q4 discovery searches were not run (cost and time); those cells are UNMEASURED unless a page fetched for another question answered them, which the procedure allows",
+  "the Q3 and Q5 searches were limited to each platform's own domains; the Q1 searches were not, and returned no own-domain page for TikTok, YouTube, X or Pinterest; no second Q1 search was run",
+  "one Meta search per question covered both Facebook and Instagram, which share one transparency site"
+ ],
+ "not": "not a finding that any platform does or does not comply with the DSA or the Online Safety Act; UNREACHABLE and NOT_IN_FETCHED_TEXT describe this fetch method, not the platform",
+ "fetch_page_sha256": "c35b9d3b3d12ee929cffcc5b593b353d3ac5eef4098351d70fc265a99eb44024"
+}

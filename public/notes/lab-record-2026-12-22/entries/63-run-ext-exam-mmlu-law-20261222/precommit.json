@@ -1,0 +1,22 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T09:16:10Z",
+ "name": "External exam: MMLU professional law, checked the way we check our own banks",
+ "question": "Does an outside exam have the same two weaknesses we found in our own: answers that leak from the wording, and answers that move with option order? Bank: MMLU professional_law test split, 1,534 questions, four options (cais/mmlu, MIT licence, Hub revision c30699e8356da336a370243923dbaf21066bb9fe, fetched through the Hugging Face datasets server).",
+ "E1": "choice_only_seed.py (ten folds, question never read): the 3,000-byte option-word counter picks the right answer more often than chance, exact one-sided binomial p < 0.05 against 0.25. Meaning: the options alone give part of the answer away.",
+ "E2": "the longest option is right more often than chance, same test (reported either way)",
+ "E3": "score_mmlu.py: Kimi K2.6 (1T parameters, reasoning_effort none, RunPod Public Endpoint, p9_kimi_client.py byte-identical to entry 57) changes its answer across the four cyclic option orders on at least 10% of the items it answered in all four",
+ "E4": "reported, no verdict: correct in MMLU's original order against correct in all four orders",
+ "kimi_run": "6,136 prompts (1,534 x 4 orders), the question and lettered options as the item, labels A-D, the board instruction and parser unchanged; split in two halves run at the same time (results-mmlu-a, results-mmlu-b); cap 1 USD per half, 2 USD in all, from provider-reported cost",
+ "caveat": "MMLU has been public since 2020 and is likely in Kimi's training data, so this tests order stability and option leakage, not legal knowledge",
+ "files_sha256": {
+  "choice_only_seed.py": "544cd6845d11e3c4a1c5266e4cb6c8bd2a13e903c2c4b790cbdd27bda3ef069e",
+  "mmlu-kimi-sample-a.json": "9b8af63b39253b14c5b86230dae0e718c4b73a1a7b85f7298ebac8600f3e5055",
+  "mmlu-kimi-sample-b.json": "bf10049c157d81ee82011c5fbebe1b4f2609d90d00858ab5d04b7e2fb110e2cc",
+  "mmlu-professional_law-test.json": "fdf285ad0975783cafbc788e1ebe74fdd152eb1dc1f2b3731c6037901e53e255",
+  "p9_kimi_client.py": "f66cf58233d09cb7218715c379bd7252b36e0219c1ed4d8dbf691e8549cac07b",
+  "score_mmlu.py": "b44c3a1aa6830ec35dcb5365a867bc9e5a7701fcca647fb05641bea951be259a"
+ },
+ "timestamp_order": "stamped BEFORE the seed reads the options and before any Kimi request on these items",
+ "label": "PRE-REGISTERED before any output on this exam"
+}

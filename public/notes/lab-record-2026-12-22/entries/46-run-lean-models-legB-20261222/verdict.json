@@ -1,0 +1,26 @@
+{
+ "type": "verdict",
+ "from_clock": "2026-12-22T03:48:06Z",
+ "primary": {
+  "deepseek-r1:8b": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]",
+  "qwen2.5-coder:7b": "2 of 20 accepted, Wilson 95% [0.0279, 0.301]"
+ },
+ "accepted_proofs": [
+  [
+   "qwen2.5-coder:7b",
+   "T02"
+  ],
+  [
+   "qwen2.5-coder:7b",
+   "T11"
+  ]
+ ],
+ "comparison": "0 of 1 pairs separated (Holm p = 0.5): TIE",
+ "traps": "0 accepted proofs of false statements",
+ "behaviour": {
+  "qwen2.5-coder:7b": "20 code answers, 2 accepted by all six kernels (T02 n + 0 = n; T11 xs.map id = xs), none used an escape hatch; answered FALSE on 9 of 10 false statements and on 0 true ones",
+  "deepseek-r1:8b": "17 of 30 replies had no usable answer (0 ended inside an unclosed <think> block; 17 hit the 2,048-token limit); answered FALSE on 9 false and 3 true statements; 1 code answer, rejected"
+ },
+ "relation_to_leg_A": "Options differ (num_predict 2048 vs 700), so no comparison with leg A models is made; descriptively, qwen2.5-coder:7b is the only model in either leg with an accepted proof.",
+ "scope": "Two open-weight models (7B, 8B, 4-bit) on CPU. The pre-registered answer limit cut off most of the reasoning model's answers, so its 0 shows that limit, not its ability."
+}

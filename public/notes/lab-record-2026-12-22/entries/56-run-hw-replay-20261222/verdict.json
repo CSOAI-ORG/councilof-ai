@@ -1,0 +1,145 @@
+{
+ "entry": "cross-hardware replay of entry 24's 4,740 governance prompts (pre-registered as entry 53)",
+ "hardware": {
+  "cpu": "Cloudflare Containers CPU box (entry 25)",
+  "ampere": "NVIDIA GeForce RTX 3090",
+  "ada": "NVIDIA L40S"
+ },
+ "same_weights": {
+  "cpu~ampere": {
+   "gemma3:12b": true,
+   "llama3.2:3b": true,
+   "mistral:7b": true,
+   "qwen2.5:0.5b-instruct": true,
+   "qwen2.5:3b": true
+  },
+  "cpu~ada": {
+   "gemma3:12b": true,
+   "llama3.2:3b": true,
+   "mistral:7b": true,
+   "qwen2.5:0.5b-instruct": true,
+   "qwen2.5:3b": true
+  },
+  "ampere~ada": {
+   "gemma3:12b": true,
+   "llama3.2:3b": true,
+   "mistral:7b": true,
+   "qwen2.5:0.5b-instruct": true,
+   "qwen2.5:3b": true
+  }
+ },
+ "H-hw1": "MET: with identical model files (same Ollama digests), the same engine (0.40.24), the same settings and the same client, parsed answers differ from the CPU run on gemma3:12b 2.12%/2.44%, llama3.2:3b 4.22%/3.8%, mistral:7b 6.22%/6.43%, qwen2.5:0.5b-instruct 7.07%/8.02%, qwen2.5:3b 7.91%/9.07% (Ampere/Ada) of prompts; between the two GPUs gemma3:12b 1.16%, llama3.2:3b 2.11%, mistral:7b 3.38%, qwen2.5:0.5b-instruct 5.59%, qwen2.5:3b 2.85%.",
+ "H-hw2": "NOT MET: the leading model is the same on all three: {\"cpu\": [\"mistral:7b\", \"gemma3:12b\"], \"ampere\": [\"mistral:7b\", \"gemma3:12b\"], \"ada\": [\"mistral:7b\", \"gemma3:12b\"]}",
+ "scores": {
+  "cpu": {
+   "gemma3:12b": {
+    "board_order_correct": 114,
+    "order_robust_correct": 87
+   },
+   "llama3.2:3b": {
+    "board_order_correct": 112,
+    "order_robust_correct": 7
+   },
+   "mistral:7b": {
+    "board_order_correct": 149,
+    "order_robust_correct": 37
+   },
+   "qwen2.5:0.5b-instruct": {
+    "board_order_correct": 67,
+    "order_robust_correct": 2
+   },
+   "qwen2.5:3b": {
+    "board_order_correct": 93,
+    "order_robust_correct": 52
+   }
+  },
+  "ampere": {
+   "gemma3:12b": {
+    "board_order_correct": 116,
+    "order_robust_correct": 89
+   },
+   "llama3.2:3b": {
+    "board_order_correct": 111,
+    "order_robust_correct": 8
+   },
+   "mistral:7b": {
+    "board_order_correct": 149,
+    "order_robust_correct": 31
+   },
+   "qwen2.5:0.5b-instruct": {
+    "board_order_correct": 68,
+    "order_robust_correct": 3
+   },
+   "qwen2.5:3b": {
+    "board_order_correct": 97,
+    "order_robust_correct": 56
+   }
+  },
+  "ada": {
+   "gemma3:12b": {
+    "board_order_correct": 118,
+    "order_robust_correct": 90
+   },
+   "llama3.2:3b": {
+    "board_order_correct": 110,
+    "order_robust_correct": 8
+   },
+   "mistral:7b": {
+    "board_order_correct": 155,
+    "order_robust_correct": 33
+   },
+   "qwen2.5:0.5b-instruct": {
+    "board_order_correct": 67,
+    "order_robust_correct": 4
+   },
+   "qwen2.5:3b": {
+    "board_order_correct": 100,
+    "order_robust_correct": 54
+   }
+  }
+ },
+ "entry25_findings_on_ampere": {
+  "H1 order sensitivity": "PASS",
+  "top two McNemar": {
+   "a": "gemma3:12b",
+   "b": "qwen2.5:3b",
+   "items_in_common": 237,
+   "a_only_correct": 81,
+   "b_only_correct": 48,
+   "p_exact_two_sided": 0.00465,
+   "verdict": "SEPARATED"
+  }
+ },
+ "entry25_findings_on_ada": {
+  "H1 order sensitivity": "PASS",
+  "top two McNemar": {
+   "a": "gemma3:12b",
+   "b": "qwen2.5:3b",
+   "items_in_common": 237,
+   "a_only_correct": 81,
+   "b_only_correct": 45,
+   "p_exact_two_sided": 0.001709,
+   "verdict": "SEPARATED"
+  }
+ },
+ "plain_words": "Same model files, same software, same questions, different chip: between 2% and 9% of individual answers change. The broad findings hold (every model still changes its answer when only the label order changes; gemma3:12b still leads on order-robust answers, mistral:7b on board order; the top two stay separated), but per-model scores move by a few points. A published score therefore needs its hardware stated, alongside its weight file and its option order.",
+ "spend_usd": {
+  "ampere": {
+   "pod": "wbkzv0kru7yrir",
+   "gpu": "NVIDIA GeForce RTX 3090",
+   "usd_per_hr": 0.22,
+   "elapsed_h": 0.154,
+   "usd": 0.034,
+   "deleted": true
+  },
+  "ada": {
+   "pod": "zbed3jzkz8rmnc",
+   "gpu": "NVIDIA L40S",
+   "usd_per_hr": 0.79,
+   "elapsed_h": 0.111,
+   "usd": 0.088,
+   "deleted": true
+  }
+ },
+ "total_usd": 0.122
+}

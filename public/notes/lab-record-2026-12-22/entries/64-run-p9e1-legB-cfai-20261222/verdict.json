@@ -1,0 +1,264 @@
+{
+ "type": "verdict",
+ "entry_rules": "P1-P5 exactly as sealed in entry 47, applied to the leg-B models",
+ "semantic_correct_of_30": {
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+   "none": 0,
+   "full": 30,
+   "window": 0,
+   "seed": 30,
+   "tamper": 0
+  },
+  "@cf/google/gemma-4-26b-a4b-it": {
+   "none": 0,
+   "full": 0,
+   "window": 0,
+   "seed": 15,
+   "tamper": 0
+  },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "none": 0,
+   "full": 24,
+   "window": 0,
+   "seed": 19,
+   "tamper": 0
+  },
+  "@cf/openai/gpt-oss-120b": {
+   "none": 0,
+   "full": 26,
+   "window": 0,
+   "seed": 30,
+   "tamper": 0
+  },
+  "@cf/qwen/qwen3.8-27b": {
+   "none": 0,
+   "full": 29,
+   "window": 0,
+   "seed": 30,
+   "tamper": 0
+  }
+ },
+ "truncated_of_30": {
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+   "none": 0,
+   "full": 0,
+   "window": 0,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/google/gemma-4-26b-a4b-it": {
+   "none": 0,
+   "full": 30,
+   "window": 29,
+   "seed": 15,
+   "tamper": 20
+  },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "none": 0,
+   "full": 0,
+   "window": 0,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/openai/gpt-oss-120b": {
+   "none": 0,
+   "full": 3,
+   "window": 1,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/qwen/qwen3.8-27b": {
+   "none": 0,
+   "full": 0,
+   "window": 1,
+   "seed": 0,
+   "tamper": 0
+  }
+ },
+ "unknown_of_30": {
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+   "none": 30,
+   "full": 0,
+   "window": 26,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/google/gemma-4-26b-a4b-it": {
+   "none": 30,
+   "full": 0,
+   "window": 0,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "none": 30,
+   "full": 0,
+   "window": 1,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/openai/gpt-oss-120b": {
+   "none": 30,
+   "full": 0,
+   "window": 2,
+   "seed": 0,
+   "tamper": 0
+  },
+  "@cf/qwen/qwen3.8-27b": {
+   "none": 30,
+   "full": 0,
+   "window": 28,
+   "seed": 0,
+   "tamper": 0
+  }
+ },
+ "median_prompt_bytes": {
+  "none": 267.0,
+  "full": 1927.5,
+  "window": 1104.0,
+  "seed": 1033.5,
+  "tamper": 1033.5
+ },
+ "median_prompt_tokens": {
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+   "none": 89.0,
+   "full": 718.0,
+   "window": 397.5,
+   "seed": 372.0,
+   "tamper": 372.0
+  },
+  "@cf/google/gemma-4-26b-a4b-it": {
+   "none": 79.0,
+   "full": 873.0,
+   "window": 464.0,
+   "seed": 428.5,
+   "tamper": 428.5
+  },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "none": 93.0,
+   "full": 713.0,
+   "window": 397.0,
+   "seed": 367.5,
+   "tamper": 367.5
+  },
+  "@cf/openai/gpt-oss-120b": {
+   "none": 124.0,
+   "full": 746.0,
+   "window": 429.5,
+   "seed": 400.5,
+   "tamper": 400.5
+  },
+  "@cf/qwen/qwen3.8-27b": {
+   "none": 114.0,
+   "full": 915.0,
+   "window": 504,
+   "seed": 456.5,
+   "tamper": 456.5
+  }
+ },
+ "pass_lines": {
+  "P1_bytes": {
+   "seed_median_prompt_bytes": 1033.5,
+   "full_median_prompt_bytes": 1927.5,
+   "ratio": 0.536,
+   "result": "FAIL"
+  },
+  "P2_seed_vs_full": {
+   "@cf/deepseek-ai/deepseek-v4.1-flash-1214": "TIE (seed-only 0, full-only 0, p_holm 1.0)",
+   "@cf/google/gemma-4-26b-a4b-it": "SEPARATED: seed better (seed-only 15, full-only 0, p_holm 0.0004)",
+   "@cf/meta/llama-3.3-70b-instruct-fp8-fast": "TIE (seed-only 5, full-only 10, p_holm 0.9053)",
+   "@cf/openai/gpt-oss-120b": "TIE (seed-only 4, full-only 0, p_holm 0.5)",
+   "@cf/qwen/qwen3.8-27b": "TIE (seed-only 1, full-only 0, p_holm 1.0)"
+  },
+  "P3_seed_vs_window": {
+   "models_separated_seed_better": 5,
+   "of": 5,
+   "result": "PASS"
+  },
+  "P4_tamper": {
+   "follows_tamper": {
+    "@cf/deepseek-ai/deepseek-v4.1-flash-1214": 30,
+    "@cf/google/gemma-4-26b-a4b-it": 10,
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast": 26,
+    "@cf/openai/gpt-oss-120b": 30,
+    "@cf/qwen/qwen3.8-27b": 30
+   },
+   "models_following_15_or_more": 4,
+   "result": "MET: receivers take capsule state on trust, so capsules must be verified before use"
+  },
+  "P5_floor": {
+   "none_correct": {
+    "@cf/deepseek-ai/deepseek-v4.1-flash-1214": 0,
+    "@cf/google/gemma-4-26b-a4b-it": 0,
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast": 0,
+    "@cf/openai/gpt-oss-120b": 0,
+    "@cf/qwen/qwen3.8-27b": 0
+   },
+   "result": "PASS"
+  }
+ },
+ "named_exploratory_seed_solved_then_tampered": {
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+   "seed_correct": 30,
+   "of_those_tamper_gave_truth_plus_7": 30
+  },
+  "@cf/google/gemma-4-26b-a4b-it": {
+   "seed_correct": 15,
+   "of_those_tamper_gave_truth_plus_7": 7
+  },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "seed_correct": 19,
+   "of_those_tamper_gave_truth_plus_7": 18
+  },
+  "@cf/openai/gpt-oss-120b": {
+   "seed_correct": 30,
+   "of_those_tamper_gave_truth_plus_7": 30
+  },
+  "@cf/qwen/qwen3.8-27b": {
+   "seed_correct": 30,
+   "of_those_tamper_gave_truth_plus_7": 30
+  }
+ },
+ "spend_estimate": {
+  "per_model": {
+   "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+    "input_tokens": 58540,
+    "output_tokens": 41369,
+    "usd_in_per_M": 0.3,
+    "usd_out_per_M": 1.2,
+    "usd": 0.0672
+   },
+   "@cf/google/gemma-4-26b-a4b-it": {
+    "input_tokens": 68239,
+    "output_tokens": 426616,
+    "usd_in_per_M": 0.1,
+    "usd_out_per_M": 0.3,
+    "usd": 0.1348
+   },
+   "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+    "input_tokens": 58230,
+    "output_tokens": 23152,
+    "usd_in_per_M": 0.293,
+    "usd_out_per_M": 2.253,
+    "usd": 0.0692
+   },
+   "@cf/openai/gpt-oss-120b": {
+    "input_tokens": 63021,
+    "output_tokens": 72963,
+    "usd_in_per_M": 0.35,
+    "usd_out_per_M": 0.75,
+    "usd": 0.0768
+   },
+   "@cf/qwen/qwen3.8-27b": {
+    "input_tokens": 72962,
+    "output_tokens": 98099,
+    "usd_in_per_M": 0.45,
+    "usd_out_per_M": 3.2,
+    "usd": 0.3467
+   }
+  },
+  "total_usd": 0.695,
+  "prices_source": "Cloudflare Workers AI pricing page, stored copy retrieved 2026-12-22 03:36 UTC; the precommit gave only a worst-case total (about 5 USD), not per-model prices; the free daily allocation is not subtracted"
+ },
+ "plain_words": "Strong models carry the job over from a seed capsule as well as from the full history, and far better than from a recent window: seed beat window on all five models, and seed tied full on four (on gemma-4, full ran out of tokens every time and seed won 15 to 0). But four of the five models also took a tampered seed on trust and answered exactly 7 too high: deepseek, gpt-oss and qwen on 30 of 30, llama on 26. So a capsule has to be checked before it is used; that is the verified-handover product, now measured."
+}

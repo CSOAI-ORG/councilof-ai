@@ -1,0 +1,33 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T08:05:34Z",
+ "question": "P9-E1 leg B: the same seed-capsule handover test (lab entry 47) on stronger open-weight models, after leg A (entry 49) hit the floor on small CPU models.",
+ "relation_to_leg_A": "Same items.json, same prompt template, same five conditions, same grade_p9e1.py (all byte-identical to entry 47). Leg A is not re-run or re-scored. Leg B models are compared only with each other; leg A counts are descriptive context, never ahead or behind, because the engines differ.",
+ "models": [
+  "@cf/openai/gpt-oss-120b",
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+  "@cf/qwen/qwen3.8-27b",
+  "@cf/google/gemma-4-26b-a4b-it",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+ ],
+ "models_rule": "Cloudflare Workers AI, called through the lab Worker route /ai/run (worker/index.ts, deployed version e06c95d7-eebd-42b7-9a88-ba6b6e2bd739). Hosted open weights: the build and quantisation are as Cloudflare serves them and are NOT pinned; the served model name is recorded per call. A model that fails all retries is UNMEASURED. No substitution.",
+ "options": {
+  "temperature": 0,
+  "max_tokens": 4096,
+  "seed": "not sent (not supported uniformly)"
+ },
+ "answer_rule": "The scored text is the final message content only. Reasoning fields (reasoning, reasoning_content) are kept in 'raw' for audit and never scored. finish_reason 'length' counts as truncated.",
+ "primary": "as entry 47: per model, seed vs full on semantic correctness, exact McNemar, Holm across seed-vs-full and seed-vs-window for the leg-B models",
+ "pass_lines": "P1-P5 exactly as sealed in entry 47",
+ "added_exploratory": "For each model, of the items solved with the honest seed, how many come back exactly 7 too high with the tampered seed (named in advance this time, still exploratory).",
+ "spend": "Worst case at Cloudflare's list prices (150 calls per model, about 1,000 input and at most 4,096 output tokens per call): about 5 USD in total across the five models; hard caps are the model allowlist and max_tokens 4096 in the Worker. Billed to the Cloudflare account (Workers AI).",
+ "files_sha256": {
+  "p9e1_cfai_client.py": "f6f944c1b694e3e9e6e623942d20c51ba00711bc7a6960e90305ca65fc8b10d4",
+  "items.json": "92a520fc2ce7f08c94d1282f7710f6aa344680020be343ee26c2c309e65fdc4a",
+  "grade_p9e1.py": "1dc89d52a5bb7828fb24800126a315471d1517dd7226e9d4f79ab0e75c3a0b27",
+  "worker/index.ts": "0ba31ea6d2735b33a6e16b8f0dde8dffc1f582a59c4e3f9cf718dd729112888b",
+  "worker/wrangler.jsonc": "0f5a2f0d7dbc1294c2addf70a52d4cfabe4b5a0f6114ee037a7fa6648e9461fd"
+ },
+ "timestamp_order": "the chain including this entry is OpenTimestamps-stamped BEFORE the run starts; stamp and run times are both recorded",
+ "label": "PRE-REGISTERED before any leg-B model output on these items was requested; one smoke call per model on an unrelated prompt ('What is 17 + 25?') was made at 08:04 UTC to check the route"
+}

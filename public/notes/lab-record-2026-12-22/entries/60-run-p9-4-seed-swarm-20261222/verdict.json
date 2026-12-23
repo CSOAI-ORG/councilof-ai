@@ -1,0 +1,177 @@
+{
+ "G1_grow_from_a_seed": {
+  "bytes_at_40": 37103,
+  "bytes_at_end": 170134,
+  "correct_items_159_237": 79,
+  "correct_items_80_158": 78,
+  "of": 79,
+  "of_end": 79,
+  "result": "MET (size kept growing, accuracy flat: the pond grows, the fish does not)"
+ },
+ "H1_ttt": {
+  "mcnemar": {
+   "a_only": 8,
+   "b_only": 1,
+   "p": 0.039062
+  },
+  "online_fusion_after40": 194,
+  "result": "MET",
+  "static_after40": 187
+ },
+ "H2_fading_stationary": {
+  "fading_minus_plain": -16,
+  "of": 197,
+  "result": "MET (no gain over 2 points)"
+ },
+ "H3_fading_authority_change": {
+  "fading_60": 44,
+  "mcnemar": {
+   "a_only": 3,
+   "b_only": 4,
+   "p": 1.0
+  },
+  "plain_60": 45,
+  "result": "NOT MET"
+ },
+ "H4_council_vs_best_single_B": {
+  "best_single": "online_W",
+  "best_single_correct": 158,
+  "council": 161,
+  "mcnemar": {
+   "a_only": 5,
+   "b_only": 2,
+   "p": 0.453125
+  },
+  "result": "MET"
+ },
+ "H5_router_vs_council_B": {
+  "council": 161,
+  "mcnemar": {
+   "a_only": 1,
+   "b_only": 6,
+   "p": 0.125
+  },
+  "result": "NOT MET",
+  "router": 156
+ },
+ "H6_fusion_vs_best_single": {
+  "A": {
+   "best_single": "online_P",
+   "best_single_correct": 188,
+   "fusion": 194,
+   "mcnemar": {
+    "a_only": 6,
+    "b_only": 0,
+    "p": 0.03125
+   },
+   "result": "MET"
+  },
+  "B": {
+   "best_single": "online_W",
+   "best_single_correct": 158,
+   "fusion": 161,
+   "mcnemar": {
+    "a_only": 5,
+    "b_only": 2,
+    "p": 0.453125
+   },
+   "result": "MET"
+  }
+ },
+ "H7_replication": {
+  "linux_this_workspace": "3241ca422bec3e21eb3bc63f7511f64cb5f1c434319b641e3f597627e121dac5",
+  "m4_python_3.14.7": "3241ca422bec3e21eb3bc63f7511f64cb5f1c434319b641e3f597627e121dac5",
+  "m2_python_3.9.6": "3241ca422bec3e21eb3bc63f7511f64cb5f1c434319b641e3f597627e121dac5",
+  "result": "MET: byte-identical on all three machines"
+ },
+ "counts_after_first_40": {
+  "A": {
+   "council": 190,
+   "fading": 178,
+   "fusion": 194,
+   "fusion_fading": 178,
+   "online_F": 151,
+   "online_P": 188,
+   "online_W": 186,
+   "online_words_only": 186,
+   "router": 186,
+   "static": 187
+  },
+  "B": {
+   "council": 161,
+   "fading": 155,
+   "fusion": 161,
+   "fusion_fading": 155,
+   "online_F": 129,
+   "online_P": 155,
+   "online_W": 158,
+   "online_words_only": 158,
+   "router": 156,
+   "static": 159
+  },
+  "of": 197,
+  "B_60_after_switch": {
+   "council": 45,
+   "fading": 44,
+   "fusion": 45,
+   "fusion_fading": 44,
+   "online_F": 40,
+   "online_P": 44,
+   "online_W": 44,
+   "online_words_only": 44,
+   "router": 43,
+   "static": 45
+  }
+ },
+ "growth_A": [
+  [
+   20,
+   21753
+  ],
+  [
+   40,
+   37103
+  ],
+  [
+   60,
+   56161
+  ],
+  [
+   80,
+   71856
+  ],
+  [
+   100,
+   86772
+  ],
+  [
+   120,
+   100689
+  ],
+  [
+   140,
+   113157
+  ],
+  [
+   160,
+   125434
+  ],
+  [
+   180,
+   137508
+  ],
+  [
+   200,
+   149380
+  ],
+  [
+   220,
+   160994
+  ],
+  [
+   237,
+   170134
+  ]
+ ],
+ "plain_words": "Learning while working helps (H1). Fading memory costs accuracy when nothing changes (H2) and did not help when the source of truth switched to Kimi K2.6 (H3), so it should be off by default and switched on only where drift is measured. A council of three seed specialists edges the best single one (H4, not significant); routing to the recently best specialist does worse than the council (H5); one fused seed over all three views is best (H6). Grown from a seed, the fused model's size kept rising from about 37 KB at 40 items to about 170 KB at 237 while its accuracy stayed flat (G1): on a saturated task the store grows and the skill does not. The whole run is byte-identical on Linux, the M4 and the M2 (H7)."
+}

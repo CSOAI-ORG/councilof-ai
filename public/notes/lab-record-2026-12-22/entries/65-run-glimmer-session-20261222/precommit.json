@@ -1,0 +1,49 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T08:27:49Z",
+ "question": "One RunPod GPU session for Muse Glimmer (Meta, Apache 2.0, about 30B), three jobs at once, then the pod is terminated: (1) P9-E1 leg C, the seed-capsule handover test; (2) Lean leg C, the 30-statement proof run through the proof spine; (3) governance answer-order leg C, all 237 items in all four label orders.",
+ "model": "muse-glimmer from the Ollama library on ollama/ollama:0.40.24; the exact model digest and size are recorded from /api/tags before the first test call (model-record.json). The weights are identified by that digest.",
+ "engine": "one RunPod COMMUNITY pod: RTX A6000 48 GB preferred (L40S, RTX 4090, RTX 3090, RTX A5000 as fallbacks), OLLAMA_NUM_PARALLEL 4, context 8192; runpod_session.py creates it, runs the jobs at once and terminates it in a finally block; the GPU actually used is recorded in pod.json",
+ "jobs": {
+  "p9e1": {
+   "client": "p9e1_glimmer_client.py (leg-A client with num_predict 4096 and streamed calls; final response scored, Ollama's separate thinking never scored)",
+   "items": "items.json byte-identical to entry 47",
+   "grader": "grade_p9e1.py byte-identical to entry 47",
+   "pass_lines": "P1-P5 exactly as sealed in entry 47",
+   "named_exploratory": "of the items solved with the honest seed, how many come back exactly 7 too high with the tampered seed"
+  },
+  "lean": {
+   "client": "lean_run_client_c.py (leg-B client with num_predict 4096 and streamed calls)",
+   "problems": "problems.json byte-identical to entries 37 and 41",
+   "grader": "grade_b.py and spine1.py byte-identical to entry 41",
+   "primary": "ACCEPT count on the 20 TRUE statements with a Wilson 95% interval; accepted proofs of the 10 FALSE statements must be 0",
+   "comparison": "descriptive only against legs A and B (options differ)"
+  },
+  "govorder": {
+   "client": "stability6_client_c.py (the entry-24 client unchanged except think:false; board prompt, temperature 0, num_predict 600, board parser)",
+   "sample": "govfull-glimmer-sample.json: the 948 gemma3:12b prompts of entry 24's sample with the model renamed; no August answers exist for Glimmer",
+   "scorer": "score_govfull.py byte-identical to entry 25",
+   "H1": "Glimmer changes its answer across the four orders on at least 25% of the 237 items (as entry 24's H1)",
+   "C1": "not applicable (no August answers)",
+   "report": "correct per order, order-robust accuracy with Wilson 95% interval, items changed, first-label picks, unreadable"
+  }
+ },
+ "spend": "hard cap 6 USD for the whole session: the session stops every job when pod hourly rate x elapsed time reaches it, then terminates the pod. RunPod balance before the session: 62.98 USD (read 22 Dec 08:26 UTC).",
+ "unmeasured": "Claude, ChatGPT and Muse Spark (no keys or AI Gateway credits yet).",
+ "files_sha256": {
+  "Reference.lean": "5288fe42e97cc8b092311dd05f747dd71d15cdc48a4ac45cd145c373a1438ad7",
+  "govfull-glimmer-sample.json": "ab7bd374fa8971990eab71159bfac342d9c8c3f5f4d7b2dc10603288ae36cb87",
+  "grade_b.py": "338b65c2fe4cbad708ef0437ee730909b4afbf19ce551bd221cd963e0bf6e0f5",
+  "grade_p9e1.py": "1dc89d52a5bb7828fb24800126a315471d1517dd7226e9d4f79ab0e75c3a0b27",
+  "items.json": "92a520fc2ce7f08c94d1282f7710f6aa344680020be343ee26c2c309e65fdc4a",
+  "jobs.json": "1f10b7668e94a8d37fdfdc8188f3e4c0fa64caa1de0f6049aadd8699263af83f",
+  "lean_run_client_c.py": "21609560bb7dd050f3d5648a02699089b007f848413669e3a11c5b9b6eb14dc3",
+  "p9e1_glimmer_client.py": "12b154f5c317ee00b6b490ea0d21595308c8eb6e492d576164d76f2a06342ac8",
+  "problems.json": "800b671b42aac105bd34dfad9a061142e7b9e2c2f312955453ee837dfdc0a700",
+  "score_govfull.py": "f0c32db59f416c38079e891573a3047dc677db2c6a9fc61cac211e62ab49dd56",
+  "spine1.py": "f5372426cba02592c7f2e27ceeff5e27b2a448879cca1685119d9841991347d1",
+  "stability6_client_c.py": "fef3de552be5596b63944afb72adc29f820be4372b3cf5ee4e0850b8da8432fe"
+ },
+ "timestamp_order": "the chain including this entry is OpenTimestamps-stamped BEFORE the pod is created",
+ "label": "PRE-REGISTERED before any Glimmer output was requested"
+}
