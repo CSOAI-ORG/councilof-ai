@@ -1,0 +1,10 @@
+{
+ "type": "deviation-and-rerun",
+ "written": "2026-12-22T14:47:42Z",
+ "of": "entry 67 (prereg-board-refresh-r1-20261222), pod leg only",
+ "what_happened": "The first R1 pod (csoai-lab-board-refresh-r1, 9wbxn9rw42rzrw, RTX 4090, 0.34 USD/h) ran Ollama on the CPU: /api/ps at 14:43Z showed deepseek-r1:8b with size_vram 0. In 2.4 hours the client wrote 70 rows for the first model, 60 of them HTTP 524 transport errors. Claude stopped the client at 14:44Z; the session's finally block deleted the pod at 14:44:55Z (elapsed 2.706 h, about 0.92 USD).",
+ "kept": "the failed attempt's rows (board-refresh/results-pod/deepseek-r1-8b.jsonl sha256 bc5655e6db0aeebdacdaf2a394b4aa2e1d18733bfd136544372ddad9707adac3) and its session.log (sha256 fde91c91f850408b293dc6313dd82cc39032ec8bf5978b51e68d09b3ff8dcfa4) stay as the record; none of those rows is graded",
+ "rerun": "same sample, client, models, image, env and GPU order as entry 67 (stability6_client_d.py sha256 6ae7cc22db15d2dd9646bcd249097ab645c9048177962c93a1fa635cb188b821, refresh-pod-sample.json sha256 9bc43694d6248f1bb30f63012955d1c637340e7376c5788d6ba28023ee190361, jobs.json sha256 7d989be7308e99fca652e9a1b124da9a0d3018fb224523771162eb7da9d73985), into a fresh results folder. The one change: runpod_session6.py (sha256 ff6615607776d04f54b7bc1a96a1e0b42e29b6294ab637943c61d6ca52fcf510, made from v5 by patch_v6.py sha256 484e30e657f21f733c8624fd375da001635a0b1c61d7a1cec7a44033272c7de4) loads qwen2.5:0.5b-instruct first and requires size_vram > 0; a pod that fails is deleted and the next GPU type is tried. Pod name csoai-lab-board-refresh-r1-rerun.",
+ "budget": "entry 67's pod cap of 4 USD covers both attempts: the rerun's max_usd is 3.08 (4 minus 0.92), session.json sha256 36255e1d3949166f91038ffc755655701a032d93ec0c6dbeee0eb356683c5674",
+ "pass_lines": "unchanged: H1 to H4 exactly as sealed in entry 67; the hosted leg is unaffected and still running (qwen3.8-27b at 628 of 779 at 14:45Z)"
+}

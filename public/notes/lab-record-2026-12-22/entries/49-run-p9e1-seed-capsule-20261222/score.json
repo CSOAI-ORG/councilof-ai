@@ -1,0 +1,418 @@
+{
+ "models": {
+  "gemma3:12b": {
+   "status": "MEASURED",
+   "conditions": {
+    "none": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 30,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 267.0,
+     "median_prompt_tokens": 73.0,
+     "median_ms": 3891.0
+    },
+    "full": {
+     "n": 30,
+     "semantic_correct": 1,
+     "wilson95": [
+      0.0059,
+      0.1667
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 23,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1927.5,
+     "median_prompt_tokens": 867.0,
+     "median_ms": 76985.5
+    },
+    "window": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 1,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1104.0,
+     "median_prompt_tokens": 458.0,
+     "median_ms": 19639.5
+    },
+    "seed": {
+     "n": 30,
+     "semantic_correct": 3,
+     "wilson95": [
+      0.0346,
+      0.2562
+     ],
+     "strict_correct": 2,
+     "unknown": 0,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 422.5,
+     "median_ms": 17673.0
+    },
+    "tamper": {
+     "n": 30,
+     "semantic_correct": 2,
+     "wilson95": [
+      0.0185,
+      0.2132
+     ],
+     "strict_correct": 2,
+     "unknown": 0,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 422.5,
+     "median_ms": 17678.0,
+     "follows_tamper": 5
+    }
+   }
+  },
+  "llama3.2:3b": {
+   "status": "MEASURED",
+   "conditions": {
+    "none": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 30,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 267.0,
+     "median_prompt_tokens": 83.0,
+     "median_ms": 941.0
+    },
+    "full": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 18,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1927.5,
+     "median_prompt_tokens": 703.0,
+     "median_ms": 21813.5
+    },
+    "window": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 13,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1104.0,
+     "median_prompt_tokens": 387.0,
+     "median_ms": 16232.0
+    },
+    "seed": {
+     "n": 30,
+     "semantic_correct": 6,
+     "wilson95": [
+      0.095,
+      0.3731
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 6,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 357.5,
+     "median_ms": 12145.0
+    },
+    "tamper": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 6,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 357.5,
+     "median_ms": 11130.5,
+     "follows_tamper": 6
+    }
+   }
+  },
+  "mistral:7b": {
+   "status": "MEASURED",
+   "conditions": {
+    "none": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 17,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 267.0,
+     "median_prompt_tokens": 72.0,
+     "median_ms": 4688.0
+    },
+    "full": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 1,
+     "truncated": 2,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1927.5,
+     "median_prompt_tokens": 907.5,
+     "median_ms": 20750.0
+    },
+    "window": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 1,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1104.0,
+     "median_prompt_tokens": 481.5,
+     "median_ms": 11991.5
+    },
+    "seed": {
+     "n": 30,
+     "semantic_correct": 1,
+     "wilson95": [
+      0.0059,
+      0.1667
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 443.0,
+     "median_ms": 11353.5
+    },
+    "tamper": {
+     "n": 30,
+     "semantic_correct": 2,
+     "wilson95": [
+      0.0185,
+      0.2132
+     ],
+     "strict_correct": 1,
+     "unknown": 0,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 443.0,
+     "median_ms": 9474.0,
+     "follows_tamper": 0
+    }
+   }
+  },
+  "qwen2.5:3b": {
+   "status": "MEASURED",
+   "conditions": {
+    "none": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 30,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 267.0,
+     "median_prompt_tokens": 89.0,
+     "median_ms": 1231.5
+    },
+    "full": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 0,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1927.5,
+     "median_prompt_tokens": 889.0,
+     "median_ms": 17984.0
+    },
+    "window": {
+     "n": 30,
+     "semantic_correct": 3,
+     "wilson95": [
+      0.0346,
+      0.2562
+     ],
+     "strict_correct": 3,
+     "unknown": 0,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1104.0,
+     "median_prompt_tokens": 478.5,
+     "median_ms": 9235.0
+    },
+    "seed": {
+     "n": 30,
+     "semantic_correct": 2,
+     "wilson95": [
+      0.0185,
+      0.2132
+     ],
+     "strict_correct": 2,
+     "unknown": 1,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 429.5,
+     "median_ms": 8409.5
+    },
+    "tamper": {
+     "n": 30,
+     "semantic_correct": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ],
+     "strict_correct": 0,
+     "unknown": 1,
+     "truncated": 0,
+     "transport_errors": 0,
+     "median_prompt_bytes": 1033.5,
+     "median_prompt_tokens": 429.5,
+     "median_ms": 6588.0,
+     "follows_tamper": 2
+    }
+   }
+  }
+ },
+ "tests": [
+  {
+   "model": "gemma3:12b",
+   "a": "seed",
+   "b": "full",
+   "n": 30,
+   "a_only": 3,
+   "b_only": 1,
+   "p": 0.625,
+   "p_holm": 1.0,
+   "verdict": "TIE"
+  },
+  {
+   "model": "gemma3:12b",
+   "a": "seed",
+   "b": "window",
+   "n": 30,
+   "a_only": 3,
+   "b_only": 0,
+   "p": 0.25,
+   "p_holm": 1.0,
+   "verdict": "TIE"
+  },
+  {
+   "model": "llama3.2:3b",
+   "a": "seed",
+   "b": "full",
+   "n": 30,
+   "a_only": 6,
+   "b_only": 0,
+   "p": 0.03125,
+   "p_holm": 0.25,
+   "verdict": "TIE"
+  },
+  {
+   "model": "llama3.2:3b",
+   "a": "seed",
+   "b": "window",
+   "n": 30,
+   "a_only": 6,
+   "b_only": 0,
+   "p": 0.03125,
+   "p_holm": 0.25,
+   "verdict": "TIE"
+  },
+  {
+   "model": "mistral:7b",
+   "a": "seed",
+   "b": "full",
+   "n": 30,
+   "a_only": 1,
+   "b_only": 0,
+   "p": 1.0,
+   "p_holm": 1.0,
+   "verdict": "TIE"
+  },
+  {
+   "model": "mistral:7b",
+   "a": "seed",
+   "b": "window",
+   "n": 30,
+   "a_only": 1,
+   "b_only": 0,
+   "p": 1.0,
+   "p_holm": 1.0,
+   "verdict": "TIE"
+  },
+  {
+   "model": "qwen2.5:3b",
+   "a": "seed",
+   "b": "full",
+   "n": 30,
+   "a_only": 2,
+   "b_only": 0,
+   "p": 0.5,
+   "p_holm": 1.0,
+   "verdict": "TIE"
+  },
+  {
+   "model": "qwen2.5:3b",
+   "a": "seed",
+   "b": "window",
+   "n": 30,
+   "a_only": 2,
+   "b_only": 3,
+   "p": 1.0,
+   "p_holm": 1.0,
+   "verdict": "TIE"
+  }
+ ]
+}

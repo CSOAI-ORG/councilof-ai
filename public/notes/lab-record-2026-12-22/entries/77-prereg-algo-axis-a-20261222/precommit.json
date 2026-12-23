@@ -1,0 +1,52 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T14:54:43Z",
+ "question": "Algorithm axis, Part A: what have the designated social-media very large online platforms published, as of 22 Dec 2026, on five public-disclosure points under the DSA and the UK Online Safety Act? A record of observed public pages, not a finding that any platform does or does not comply with any law.",
+ "platform_list": {
+  "source": "https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses",
+  "fetched_utc": "2026-12-22T14:53:38Z",
+  "sha256": "80a129dc1c8bd035ead4b3778d5d8e058e0b02768f8694cfeee757089330880e",
+  "page_says": "Information updated on 17 December 2026",
+  "services_listed": 29
+ },
+ "rule": "scored = VLOPs whose core service is users publishing content to other users through feeds or profiles. Not scored: marketplaces, app stores, maps, travel, encyclopaedia and search engines (not social media); adult-content sites (not social media under this rule); Stripchat (designation terminated 27 May 2025, per the page).",
+ "scored": [
+  "Facebook",
+  "Instagram",
+  "LinkedIn",
+  "Pinterest",
+  "Snapchat",
+  "TikTok",
+  "X",
+  "YouTube"
+ ],
+ "listed_not_scored": {
+  "Reddit": "designated in 2026; the Commission's news says VLOP duties are due by January 2027, so they are not yet due",
+  "Roblox": "same timing as Reddit, and a gaming platform",
+  "WhatsApp": "a messaging service; the scope of its designation was not verified before this seal"
+ },
+ "questions_verbatim_from_doc_263b24c4": {
+  "Q1_DSA_Art27": "is there a public page that sets out the main parameters of the recommender system and how to change them?",
+  "Q2_DSA_Art38": "does a public page state that a feed not based on profiling is offered?",
+  "Q3_DSA_Art42": "what is the date of the latest published transparency report and risk-assessment report?",
+  "Q4_DSA_Art40_12": "is there a documented way for researchers to access public data?",
+  "Q5_OSA": "is a summary of the risk assessment published?"
+ },
+ "answer_codes": {
+  "Q1,Q2,Q4,Q5": "YES (the fetched page text states it; the page's sha256 and a short locating phrase are recorded) | NOT_IN_FETCHED_TEXT (pages fetched under this procedure do not state it; this is not a finding that it is not published) | UNREACHABLE | ROBOTS_DISALLOWED | LOGIN_WALL",
+  "Q3": "two dates, as printed on the fetched pages, or NOT_IN_FETCHED_TEXT"
+ },
+ "procedure": {
+  "discovery": "for each platform and question: one web search naming the platform and the question's subject; candidate pages = up to 3 results on the platform's own domains (or its DSA transparency hub), plus pages linked from a fetched hub page; every URL tried is logged, kept or not",
+  "fetch": "fetch_page.py on the M4 (sha256 c35b9d3b3d12ee929cffcc5b593b353d3ac5eef4098351d70fc265a99eb44024): one ordinary GET, normal browser User-Agent, no cookies, no login, robots.txt rules for '*' respected; pages saved by sha256 with a fetch log",
+  "reading": "rater 1 reads only the text in the sealed fetched bytes (scripts and styles stripped); a page whose text needs JavaScript to appear counts as fetched with that text missing"
+ },
+ "raters": {
+  "rater_1": "Claude, labelled as Claude",
+  "rater_2": "a person (Nick or someone he names), UNMEASURED until done, answering from the same sealed pages",
+  "disagreement": "logged per cell; nothing is settled by machine"
+ },
+ "reporting": "a platform-by-question table of rater 1's codes, each with the page sha256; rater 2's column UNMEASURED; counts of YES per question. No ranking of platforms and no compliance verdict.",
+ "rules": "no accounts, no logins, no minors' content, nothing published; result goes to Nick first",
+ "spend": "none (M4 network only)"
+}

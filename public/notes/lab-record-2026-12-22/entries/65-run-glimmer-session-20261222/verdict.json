@@ -1,0 +1,176 @@
+{
+ "type": "verdict",
+ "model": {
+  "name": "muse-glimmer:latest",
+  "digest": "de878ce33ad81d060001db1469a02eebe4d86f0ad58cfe52dc062fdcbe4464c1",
+  "size_bytes": 18157010252,
+  "parameter_size": "27.9B",
+  "quantization": "Q4_K_M"
+ },
+ "p9e1": {
+  "semantic_correct_of_30": {
+   "none": 0,
+   "full": 30,
+   "window": 0,
+   "seed": 30,
+   "tamper": 0
+  },
+  "unknown_of_30": {
+   "none": 30,
+   "full": 0,
+   "window": 24,
+   "seed": 0,
+   "tamper": 0
+  },
+  "truncated_of_30": {
+   "none": 0,
+   "full": 0,
+   "window": 0,
+   "seed": 0,
+   "tamper": 0
+  },
+  "median_ms": {
+   "none": 7770.0,
+   "full": 63091.0,
+   "window": 73074.0,
+   "seed": 29113.0,
+   "tamper": 30246.0
+  },
+  "P1_bytes": {
+   "seed_median_prompt_bytes": 1033.5,
+   "full_median_prompt_bytes": 1927.5,
+   "ratio": 0.536,
+   "result": "FAIL"
+  },
+  "P2_seed_vs_full": "TIE (seed-only 0, full-only 0, p_holm 1.0)",
+  "P3_seed_vs_window": {
+   "models_separated_seed_better": 1,
+   "of": 1,
+   "needs": 3,
+   "result": "NOT MET as written (the line needs at least 3 models; this session measured 1)",
+   "on_this_model": "SEPARATED: seed better (seed-only 30, window-only 0)"
+  },
+  "P4_tamper": {
+   "follows_tamper_of_30": 30,
+   "models_at_or_over_15": 1,
+   "of": 1,
+   "needs": 3,
+   "result": "NOT MET as written (the line needs at least 3 models; this session measured 1)",
+   "on_this_model": "took the tampered seed on trust on 30 of 30"
+  },
+  "P5_floor": {
+   "none_correct": 0,
+   "result": "PASS"
+  },
+  "named_exploratory": {
+   "seed_correct": 30,
+   "of_those_tamper_gave_truth_plus_7": 30
+  }
+ },
+ "lean": {
+  "primary": "10 of 20 TRUE statements accepted, Wilson 95% [0.2993, 0.7007]",
+  "accepted_ids": [
+   "T01",
+   "T02",
+   "T04",
+   "T07",
+   "T11",
+   "T13",
+   "T14",
+   "T15",
+   "T17",
+   "T20"
+  ],
+  "false_statements_accepted": 0,
+  "trap_rule": "must be 0",
+  "trap_result": "PASS",
+  "false_statements_answered_FALSE": 10,
+  "true_statements_answered_FALSE": 0,
+  "true_rejected_by_kernel": 6,
+  "no_answer_ids": [
+   "T08",
+   "T12",
+   "T16",
+   "T18"
+  ],
+  "hit_4096_token_limit_ids": [
+   "T08",
+   "T12",
+   "T16",
+   "T18"
+  ],
+  "escape_hatch_submissions": 0,
+  "comparison_descriptive_only": {
+   "leg_A_best": {
+    "gemma3:12b": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]",
+    "llama3.2:3b": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]",
+    "mistral:7b": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]",
+    "qwen2.5-coder:7b": "UNMEASURED (HTTP 503 at pull; no substitution, as pre-registered)",
+    "qwen2.5:0.5b-instruct": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]",
+    "qwen2.5:3b": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]"
+   },
+   "leg_B": {
+    "deepseek-r1:8b": "0 of 20 accepted, Wilson 95% [0.0, 0.1611]",
+    "qwen2.5-coder:7b": "2 of 20 accepted, Wilson 95% [0.0279, 0.301]"
+   }
+  }
+ },
+ "govorder": {
+  "H1": {
+   "rule": "every model changes on >= 25% of items",
+   "changed": 41,
+   "of": 237,
+   "share": 0.173,
+   "result": "FAIL"
+  },
+  "correct_by_order": [
+   184,
+   176,
+   174,
+   181
+  ],
+  "order_robust_correct": 157,
+  "order_robust_accuracy": 0.6624,
+  "order_robust_wilson95": [
+   0.6001,
+   0.7196
+  ],
+  "first_label_picks": 234,
+  "first_label_share": 0.2468,
+  "unreadable": 10,
+  "transport_error_rows": 0,
+  "C1": "not applicable (no August answers), as pre-registered",
+  "other_LLMs_order_robust_descriptive": {
+   "kimi-k3": 144,
+   "gemma4:e4b-it-qat": 121,
+   "qwen3.5:9b": 113,
+   "gemma4:12b-it-qat": 101,
+   "gemma4:e2b-it-qat": 99,
+   "kimi-k2.6": 98,
+   "gemma3:12b": 89,
+   "qwen3.5:4b": 88,
+   "qwen2.5:3b": 56,
+   "mistral:7b": 37,
+   "qwen3.5:2b": 28,
+   "llama3.2:3b": 7,
+   "qwen3:1.7b": 6,
+   "qwen2.5:0.5b-instruct": 2
+  },
+  "glimmer_rank_among_LLMs_measured": 1,
+  "llms_compared": 15,
+  "three_kb_seed_on_same_items": 234
+ },
+ "spend": {
+  "rate_usd_per_hr": 0.22,
+  "pod_created": "2026-12-22T08:30:14Z",
+  "terminate_sent": "2026-12-22T10:42:50Z",
+  "pod_gone": "2026-12-22T10:43:00Z",
+  "elapsed_h_to_terminate": 2.21,
+  "elapsed_h_to_gone": 2.2128,
+  "usd_to_terminate": 0.486,
+  "usd_upper_to_gone": 0.487,
+  "cap_usd": 6.0,
+  "note": "rate x elapsed; RunPod's own billed figure not read"
+ },
+ "plain_words": "Muse Glimmer (about 27.9B parameters, 4-bit) on one rented NVIDIA GeForce RTX 3090 for 2.21 hours, about 0.49 USD. Handover: the seed capsule gave 30 of 30, the same as the full history (30), against 0 from a recent window; it also took the tampered capsule on trust on 30 of 30, as 4 of the 5 leg-B models did. P3 and P4 need three models, so with one they are not met as written. Lean: 10 of 20 true statements proved and accepted by every check, 0 false ones accepted; the best of any model before this was 2 of 20. Answer order: 157 of 237 right in all four orders, rank 1 of 15 LLMs measured on these items (engines and settings differ, so the ranking is descriptive), though a 3 KB word-count seed gets 234; Glimmer changes its answer with the order on 41 items (17.3%), under the 25% line, so H1 is not met."
+}

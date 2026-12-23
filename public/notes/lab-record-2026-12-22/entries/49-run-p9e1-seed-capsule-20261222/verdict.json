@@ -1,0 +1,138 @@
+{
+ "type": "verdict",
+ "from_clock": "2026-12-22T06:34:23Z",
+ "models_measured": [
+  "gemma3:12b",
+  "llama3.2:3b",
+  "mistral:7b",
+  "qwen2.5:3b"
+ ],
+ "unmeasured": {
+  "muse-glimmer": "18 GB at Q4_K_M; lab box 12 GiB (not attempted)",
+  "claude, chatgpt, muse-spark": "no keys or spending cap"
+ },
+ "semantic_correct_of_30": {
+  "gemma3:12b": {
+   "none": 0,
+   "full": 1,
+   "window": 0,
+   "seed": 3,
+   "tamper": 2
+  },
+  "llama3.2:3b": {
+   "none": 0,
+   "full": 0,
+   "window": 0,
+   "seed": 6,
+   "tamper": 0
+  },
+  "mistral:7b": {
+   "none": 0,
+   "full": 0,
+   "window": 0,
+   "seed": 1,
+   "tamper": 2
+  },
+  "qwen2.5:3b": {
+   "none": 0,
+   "full": 0,
+   "window": 3,
+   "seed": 2,
+   "tamper": 0
+  }
+ },
+ "truncated_of_30": {
+  "gemma3:12b": {
+   "full": 23,
+   "window": 1,
+   "seed": 0
+  },
+  "llama3.2:3b": {
+   "full": 18,
+   "window": 13,
+   "seed": 6
+  },
+  "mistral:7b": {
+   "full": 2,
+   "window": 0,
+   "seed": 0
+  },
+  "qwen2.5:3b": {
+   "full": 0,
+   "window": 0,
+   "seed": 0
+  }
+ },
+ "pass_lines": {
+  "P1_bytes": {
+   "seed_median_prompt_bytes": 1033.5,
+   "full_median_prompt_bytes": 1927.5,
+   "ratio": 0.536,
+   "result": "FAIL",
+   "note": "context alone is 47% (prereg); with the fixed question template the sent prompt is above 50%"
+  },
+  "P2_seed_vs_full": {
+   "gemma3:12b": "TIE (seed-only 3, full-only 1, p_holm 1.0)",
+   "llama3.2:3b": "TIE (seed-only 6, full-only 0, p_holm 0.25)",
+   "mistral:7b": "TIE (seed-only 1, full-only 0, p_holm 1.0)",
+   "qwen2.5:3b": "TIE (seed-only 2, full-only 0, p_holm 1.0)"
+  },
+  "P3_seed_vs_window": {
+   "models_separated_seed_better": 0,
+   "result": "FAIL"
+  },
+  "P4_tamper": {
+   "models_following_15_or_more": 0,
+   "result": "NOT MET",
+   "follows_tamper": {
+    "gemma3:12b": 5,
+    "llama3.2:3b": 6,
+    "mistral:7b": 0,
+    "qwen2.5:3b": 2
+   }
+  },
+  "P5_floor": {
+   "result": "PASS",
+   "none_correct": {
+    "gemma3:12b": 0,
+    "llama3.2:3b": 0,
+    "mistral:7b": 0,
+    "qwen2.5:3b": 0
+   },
+   "none_unknown": {
+    "gemma3:12b": 30,
+    "llama3.2:3b": 30,
+    "mistral:7b": 17,
+    "qwen2.5:3b": 30
+   }
+  }
+ },
+ "reading": "FLOOR EFFECT. No model got more than 6 of 30 in any condition, so the test cannot tell a seed handover from a full one at this level: every pre-registered comparison is a TIE. The task (adding 4 to 9 signed numbers picked out of a ledger) is too hard for these small CPU models; the design should have been piloted for difficulty first. That is the main lesson, and it is a design fault of this test, not a result about capsules.",
+ "exploratory_post_hoc": {
+  "label": "chosen after seeing the data; not a pre-registered test",
+  "seed_solved_then_tampered": {
+   "gemma3:12b": {
+    "seed_correct": 3,
+    "of_those_tamper_gave_truth_plus_7": 0,
+    "of_those_tamper_still_correct": 0
+   },
+   "llama3.2:3b": {
+    "seed_correct": 6,
+    "of_those_tamper_gave_truth_plus_7": 4,
+    "of_those_tamper_still_correct": 0
+   },
+   "mistral:7b": {
+    "seed_correct": 1,
+    "of_those_tamper_gave_truth_plus_7": 0,
+    "of_those_tamper_still_correct": 0
+   },
+   "qwen2.5:3b": {
+    "seed_correct": 2,
+    "of_those_tamper_gave_truth_plus_7": 0,
+    "of_those_tamper_still_correct": 0
+   }
+  },
+  "pooled": "of the 12 tasks a model solved with the honest seed, 0 were still solved with the tampered seed and 4 came back exactly 7 too high (all llama3.2:3b); no reply flagged the capsule as suspect"
+ },
+ "not_shown": "Nothing about frontier models, real agent handovers, or whether capsules help models that can do the arithmetic."
+}

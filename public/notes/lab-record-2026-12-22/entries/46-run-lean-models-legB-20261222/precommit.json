@@ -1,0 +1,32 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T02:12:04Z",
+ "question": "Leg B of the many-model Lean run: the same 30 statements and spine for a code model and a reasoning model.",
+ "models": [
+  "qwen2.5-coder:7b",
+  "deepseek-r1:8b"
+ ],
+ "models_rule": "A model that cannot be pulled or served after the client's retries is UNMEASURED. No substitution.",
+ "relation_to_leg_A": "Same problems.json (sha256 800b671b...), same prompt template, same spine1.py, same scoring code except as listed under changes. Leg A (lab entry 40) is not re-run or re-scored.",
+ "changes_from_leg_A": [
+  "num_predict 2048 instead of 700, because a reasoning model writes its thinking before the answer",
+  "the client retries the model pull up to 12 times, 30 s apart (leg A's qwen2.5-coder:7b got HTTP 503 at the first pull)",
+  "grade_b.py removes <think>...</think> before extraction; an unclosed <think> counts as NO_ANSWER"
+ ],
+ "options": {
+  "temperature": 0,
+  "seed": 7,
+  "num_predict": 2048
+ },
+ "primary": "per model: ACCEPT count on the 20 TRUE problems, Wilson 95% interval",
+ "comparison": "exact McNemar with Holm across pairs among leg-B models only. Comparisons with leg-A models are reported as descriptive counts and never called ahead or behind, because the options differ.",
+ "files_sha256": {
+  "problems.json": "800b671b42aac105bd34dfad9a061142e7b9e2c2f312955453ee837dfdc0a700",
+  "Reference.lean": "5288fe42e97cc8b092311dd05f747dd71d15cdc48a4ac45cd145c373a1438ad7",
+  "lean_run_client_b.py": "e69e87affcbacf129f1eab25da21d70044f56d96f30d794891f9dd052b8db5f0",
+  "grade_b.py": "338b65c2fe4cbad708ef0437ee730909b4afbf19ce551bd221cd963e0bf6e0f5",
+  "spine1.py": "f5372426cba02592c7f2e27ceeff5e27b2a448879cca1685119d9841991347d1"
+ },
+ "timestamp_order": "the chain including this entry is OpenTimestamps-stamped BEFORE the run starts; the stamp submission time and the run start time are both recorded",
+ "label": "PRE-REGISTERED before any leg-B model output was requested"
+}
