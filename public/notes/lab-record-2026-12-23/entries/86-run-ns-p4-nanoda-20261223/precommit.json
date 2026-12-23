@@ -1,0 +1,27 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-23T01:30:00Z",
+ "question": "Entry 79 left P4 UNMEASURED: the repository's own Comparator could not run because nanoda_bin was not built (Ubuntu's cargo cannot read nanoda_lib's version-4 lock file). With Rust installed by rustup and nothing else changed, does lake exe comparator ComparatorChallenges/NavierStokes.json exit 0, that is, do the two headline statements match the challenge file and do both the nanoda kernel and Lean's default kernel accept the proof? No claim about the prize.",
+ "same_as_entry_75": "repo openai/NavierStokesAndEuler at commit f9e8bc5b38b6e212696e8a30e3e91517af887bbd, toolchain leanprover/lean4:v4.34.0-rc2, mathlib 85e3a25e006c35636f0e53b0e9296caca2685bc0, comparator 19e111e2141cf333c7daff0f64c5f24acc91dd2e, challenge file sha256 7610ecead7b390d80ff7f4229a3ff8f18d630e046f7ad1de4f92c7e8e76845b8, permitted axioms propext, Quot.sound, Classical.choice; the build, axiom print and sorry count steps are unchanged",
+ "changes": [
+  "Rust from rustup (stable, minimal profile) instead of Ubuntu's cargo; rustc and cargo versions recorded",
+  "landrun pinned to v0.2.0, the version entry 79's run resolved from @latest",
+  "nanoda_lib, lean4export and comparator commits recorded at build time",
+  "no '|| true': a tool that fails to build stops the comparator step, which is then UNMEASURED with the error quoted"
+ ],
+ "pass_lines": {
+  "P4": "lake exe comparator exits 0 with nanoda_bin, lean4export and landrun present",
+  "P4_otherwise": "a non-zero exit is reported with the comparator's own message verbatim (which kernel rejected, or which statement differed); if the tools cannot be built within the 90-minute box, P4 stays UNMEASURED"
+ },
+ "runner": "rp_ns_p4.py on the M4: one RunPod CPU pod, cpu3m-4-32, secure cloud, EU-RO-1, 40 GB disk, pod name csoai-lab-ns-p4 only; pod limit = 0.9 x cap / hourly price; the pod is deleted whatever happens",
+ "spend": "cap 2 USD",
+ "limits": "A Comparator pass shows that the formal headline statements are the ones in the challenge file and that two independent kernels accept the proof. It does not show that the challenge file states Clay's problem; that is P3 in entry 79, whose final reading needs a person (column 2).",
+ "files_sha256": {
+  "ns-p4-pod.sh": "a94e801bb2ad7b5909d8ae1d122d05fa2c99eb014b3a8a69f0e0ab8eb50a3420",
+  "rp_ns_p4.py": "b5fbbe8c679deca9ec8e270d7b88c460e2673db76ea24d72bd0fc9389b4745d9"
+ },
+ "diff_from_entry_75": {
+  "ns-audit-pod.sh": "only the comparator block (lines 25 to 34) differs",
+  "rp_ns.py": "pod name, cap 2.0, the script file name, and disk 40 GB (as entry 79 actually ran it, its logged deviation) differ; entry 75's rp_ns.py sha256 6233fda34f6b9572444d2407619a47e3df5be1fc3d0164c2b6383f26ae2595c7"
+ }
+}
