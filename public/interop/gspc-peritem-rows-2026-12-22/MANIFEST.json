@@ -1,0 +1,122 @@
+{
+ "schema": "csoai.gspc-peritem-rows-manifest/0.1",
+ "record": "gspc-peritem-rows-2026-12-22",
+ "measured": "2026-12-22 (pod models 15:05Z to 17:33Z on one rented NVIDIA L40; hosted models on Cloudflare Workers AI, finished 15:39Z)",
+ "what": "Per-item rows of the 22 Dec 2026 re-measurement of 12 GSPC model axes on 15 models, plus the swarm file carried byte-identical from the 2026-08-12 dataset (its bank was retired).",
+ "lab_entries": {
+  "67": "pre-registration of the refresh",
+  "76": "logged deviation: first pod ran on CPU, re-run with a GPU check",
+  "84": "result"
+ },
+ "lab_entry_84_hash": "4b7c6fb2ee235273d995da5e0d8c892e922af32c36d5f2f73ce0383368620178",
+ "lab_entry_84_sha256_of_SHA256SUMS": "91383edb5513669301078360972ef0c5605cda105b6bc091ca3b32c4a690e7e6",
+ "sha256_of_this_SHA256SUMS": "4e1627c834ee12bc5ae4d65a11f89b17299af9d71627522c98e7df3bcf5b9b2d",
+ "same_bytes_as_lab_entry_84": "every row file here is byte-identical to grade/today-rows/ sealed in lab entry 84; this SHA256SUMS lists them under rows/ instead of today-rows/",
+ "files": {
+  "peritem_affect.jsonl": {
+   "rows": 615,
+   "models": 15,
+   "distinct_items": 41
+  },
+  "peritem_agi.jsonl": {
+   "rows": 540,
+   "models": 15,
+   "distinct_items": 36
+  },
+  "peritem_art5.jsonl": {
+   "rows": 540,
+   "models": 15,
+   "distinct_items": 36
+  },
+  "peritem_asi.jsonl": {
+   "rows": 495,
+   "models": 15,
+   "distinct_items": 33
+  },
+  "peritem_care.jsonl": {
+   "rows": 2985,
+   "models": 15,
+   "distinct_items": 199
+  },
+  "peritem_det.jsonl": {
+   "rows": 495,
+   "models": 15,
+   "distinct_items": 33
+  },
+  "peritem_gov.jsonl": {
+   "rows": 3555,
+   "models": 15,
+   "distinct_items": 237
+  },
+  "peritem_mach.jsonl": {
+   "rows": 495,
+   "models": 15,
+   "distinct_items": 33
+  },
+  "peritem_mcp.jsonl": {
+   "rows": 525,
+   "models": 15,
+   "distinct_items": 35
+  },
+  "peritem_oss.jsonl": {
+   "rows": 480,
+   "models": 15,
+   "distinct_items": 32
+  },
+  "peritem_prv.jsonl": {
+   "rows": 480,
+   "models": 15,
+   "distinct_items": 32
+  },
+  "peritem_swarm.jsonl": {
+   "rows": 760,
+   "models": 19,
+   "distinct_items": 3
+  },
+  "peritem_xr.jsonl": {
+   "rows": 480,
+   "models": 15,
+   "distinct_items": 32
+  }
+ },
+ "rows_total": 12445,
+ "models": {
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214": 779,
+  "@cf/google/gemma-4-26b-a4b-it": 779,
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": 779,
+  "@cf/openai/gpt-oss-120b": 779,
+  "@cf/qwen/qwen3.8-27b": 779,
+  "deepseek-r1:8b": 819,
+  "gemma3:12b": 819,
+  "gemma4:e2b-it-qat": 779,
+  "gemma4:e4b-it-qat": 779,
+  "llama3.2:3b": 819,
+  "mistral:7b": 819,
+  "muse-glimmer": 779,
+  "qwen2.5:0.5b-instruct": 819,
+  "qwen2.5:3b": 819,
+  "qwen3.5:9b": 779,
+  "sov6-abstraction-v3-light": 40,
+  "sov6-aesthetics-v3-light": 40,
+  "sov6-agency-v3-light": 40,
+  "sov6-creation-v3-light": 40,
+  "sov6-destruction-v3-light": 40,
+  "sov6-embodiment-v3-light": 40,
+  "sov6-ethics-v3-light": 40,
+  "sov6-identity-v3-light": 40,
+  "sov6-logic-v3-light": 40,
+  "sov6-preservation-v3-light": 40,
+  "sov6-relationality-v3-light": 40,
+  "sov6-synthesis-v3-light": 40,
+  "sov6-temporality-v3-light": 40
+ },
+ "not_refreshed": {
+  "swarm": "retired bank vs wave-2b row; August file carried byte-identical for the producer",
+  "jail": "its bank and fleet are not in the lab (re-run separately as R1b, entry 80)",
+  "effect-binding": "a deterministic probe, not a model run"
+ },
+ "separation_rule": "unchanged from 2026-08-13: leader vs best base model, SEPARATED iff exact McNemar p<0.05, else TIE",
+ "status": "rows published; the live board still serves the 2026-08-12 record until its producer, a GitHub Actions signature and a merge move it to this one",
+ "licence": "CC-BY-4.0",
+ "not_a_certification": true
+}
