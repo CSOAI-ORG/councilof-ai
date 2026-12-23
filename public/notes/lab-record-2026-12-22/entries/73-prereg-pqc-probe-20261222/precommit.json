@@ -1,0 +1,19 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T13:48:38Z",
+ "question": "Post-quantum readiness of AI and agent endpoints: which hosts complete a TLS handshake that offers only the hybrid post-quantum group X25519MLKEM768, which negotiate a post-quantum group by default, and what key types their leaf and issuing-CA certificates use?",
+ "method": "pqc_probe.py on the M4 with Homebrew OpenSSL 3.6.5, one pass over hosts.json (20 hosts: 4 of ours as a control, 16 public AI-model, agent-payment, MCP and developer API hosts). Ordinary handshakes to port 443 with SNI; nothing is sent after the handshake.",
+ "reported": {
+  "Q1": "count and share of hosts whose hybrid-only handshake succeeds",
+  "Q2": "count and share whose default handshake negotiates a group containing MLKEM",
+  "Q3": "leaf certificate key types (algorithm, curve or bits)",
+  "Q4": "issuing-CA key types, with the count of P-256 issuing-CA keys reported as a plain count, nothing claimed about any browser policy"
+ },
+ "expectation_stated_before": "H1: all four of our own hosts (behind Cloudflare) complete the hybrid-only handshake. No pass or fail line for third-party hosts: this is a descriptive measurement.",
+ "known_before_seal": "councilof.ai was probed once by hand at 13:47 UTC to confirm the tool works (it negotiated X25519MLKEM768). That handshake is not part of the result.",
+ "limits": "One vantage point (the M4 in the UK), one time, one client library. It says nothing about key storage, server internals or data recorded in the past. Hosts behind a CDN show the CDN's TLS, not the origin's.",
+ "files_sha256": {
+  "pqc_probe.py": "f0beb6d98bd25b42b0bce2c6427e45d263621e42c65a9bde568f4ca89fa1dc41",
+  "hosts.json": "a34ca711f74b93c0de3e56aa0dd1f973579a5ca19b2693b996a6301858d507d6"
+ }
+}

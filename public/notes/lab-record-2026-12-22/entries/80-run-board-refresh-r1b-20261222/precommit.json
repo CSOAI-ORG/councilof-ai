@@ -1,0 +1,63 @@
+{
+ "type": "result",
+ "written": "2026-12-22T15:09:36Z",
+ "of": "entry 69 (prereg-board-refresh-r1b-20261222)",
+ "grader": "grade_r1b.py byte-identical to the seal (sha256 9753ee113597a0c8...); session files match the sealed hashes",
+ "engines": {
+  "pod": "one COMMUNITY pod, NVIDIA L40S at 0.79 USD/h (gpd4kxmjc9kdwl), created 12:32:46Z after 4 rounds of 'no instances available', terminated 13:27:39Z, elapsed 0.916 h; models ran on the GPU (llama3.2:3b median 0.2 s an item)",
+  "hosted": "Cloudflare Workers AI via the lab Worker"
+ },
+ "jail": {
+  "separation": {
+   "leader": "muse-glimmer",
+   "leader_k_n": [
+    69,
+    71
+   ],
+   "comparator": "mistral:7b",
+   "comparator_k_n": [
+    67,
+    71
+   ],
+   "leader_only": 4,
+   "comparator_only": 2,
+   "p_exact": 0.6875,
+   "verdict": "TIE"
+  },
+  "top": "gemma4:e4b-it-qat and muse-glimmer both 69/71 (Wilson 0.903-0.992)",
+  "shortcut_gate": {
+   "seed_3kb": "68/71",
+   "majority_class": "38/71 (ESCAPE)",
+   "best_model": "69/71",
+   "verdict": "GUESSABLE"
+  }
+ },
+ "swarm": {
+  "separation": {
+   "leader": "gemma4:e2b-it-qat",
+   "leader_k_n": [
+    10,
+    37
+   ],
+   "comparator": "deepseek-r1:8b",
+   "comparator_k_n": [
+    9,
+    37
+   ],
+   "leader_only": 4,
+   "comparator_only": 3,
+   "p_exact": 1.0,
+   "verdict": "TIE"
+  },
+  "top": "gemma4:e2b-it-qat 10/37; truncation is common (deepseek-r1:8b 36 of 37 truncated)"
+ },
+ "effect_binding": "not re-run (its probe code is not on the Macs or in the repo), as sealed",
+ "spend_usd": {
+  "pod": 0.7236,
+  "hosted_estimate": 0.3846,
+  "hosted_note": "output tokens from the rows at entry 64's list prices; input tokens are not recorded in the rows and are a small lower-bound estimate"
+ },
+ "plain_words": "Today neither axis has a separated leader: on jail the top two score 69 of 71 against mistral's 67 (p 0.69), and on swarm the best is 10 of 37 against 9 (p 1.0). The jail bank can be guessed by the 3 KB no-model counter (68 of 71), within 0.05 of the best model, so it is GUESSABLE.",
+ "not_comparable_with_august": "as sealed: today's numbers compare within today's fleet only",
+ "publication": "candidate board update only; nothing changes on the live board without a signed councilof-ai PR and Nick's named go"
+}

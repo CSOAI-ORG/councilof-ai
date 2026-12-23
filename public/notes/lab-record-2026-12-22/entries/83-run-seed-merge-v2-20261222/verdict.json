@@ -1,0 +1,69 @@
+{
+ "type": "result",
+ "written": "2026-12-22T17:13:47Z",
+ "of": "entry 81 (prereg-seed-merge-v2-20261222), with entry 82",
+ "seed": {
+  "tenfold_full": {
+   "P": 444,
+   "Q": 390,
+   "S": 450,
+   "W": 454,
+   "choice_only": 430,
+   "fusion": 442,
+   "router": 446
+  },
+  "tenfold_3000": {
+   "P": 395,
+   "Q": 361,
+   "S": 443,
+   "W": 452,
+   "choice_only": 429,
+   "fusion": 454,
+   "router": 453
+  },
+  "of": 1534
+ },
+ "H1": {
+  "fusion_full": 442,
+  "choice_only_full": 430,
+  "mcnemar": {
+   "a_only": 61,
+   "b_only": 49,
+   "p": 0.294234
+  },
+  "result": "NOT MET"
+ },
+ "H2": {
+  "seed_fusion_full": 442,
+  "model_strict": 672,
+  "model": "gemma4:e2b-it-qat, digest 07ea59a47401 (same as the M2), Ollama 0.40.25, RTX 3090 pod",
+  "mcnemar": {
+   "seed_only": 251,
+   "model_only": 481,
+   "p": "< 0.000001"
+  },
+  "result": "MODEL AHEAD",
+  "model_unreadable": 9,
+  "model_transport_errors": 5
+ },
+ "H3": {
+  "fusion_3000_minus_full": 12,
+  "result": "MET (within 31)"
+ },
+ "H4_exploratory": {
+  "router_full": 446,
+  "fusion_full": 442,
+  "prequential_fusion_first_767": 212,
+  "prequential_fusion_last_767": 212
+ },
+ "deviations": [
+  "model leg moved from the M2 to a rented GPU because another lane uses the M2's Ollama (entry 82); 70 M2 rows kept, not graded; 65 of those 70 got the same strict answer on the GPU",
+  "attempt 1 pod (RTX 6000 Ada) refused by RunPod's proxy (HTTP 403: Python's default User-Agent); attempt 2 ran the sealed client unchanged inside ua_wrap.py, which only adds a User-Agent header",
+  "pods were unavailable 16:03Z to 16:31Z; retried every 4 min; the run used a COMMUNITY RTX 3090 at 0.22 USD/h"
+ ],
+ "spend_usd": {
+  "rejected_by_proxy": 0.0392,
+  "run": 0.0462
+ },
+ "plain_words": "On MMLU professional law, merging every seed view into one counter does not beat the plain option counter (442 against 430 of 1,534, p 0.29), and the open model the M2 runs gets 672, far ahead of any seed (p below one in a million). A 3 KB seed holds its accuracy. On a bank where the wording does not give the answer away, the seed is near chance and the small model wins."
+}

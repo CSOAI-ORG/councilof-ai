@@ -1,0 +1,24 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T09:48:24Z",
+ "name": "P9-4: a swarm of seed specialists that learns while it works",
+ "question": "Nick asked to test Kimi-style swarm mechanics with seed models as specialists, fading memory, a council that routes and decides, and a fusion of the three, and to try SovSpace's 'grow from a seed' idea. All of it on CPU, deterministic, on the 237 governance items.",
+ "design": "p94.py docstring: three specialists (words, word pairs, shape), a prequential stream in random.Random(59) order, protocols static / online (test-then-train) / fading (x0.97 per update) / council (majority) / router (best of the last 20) / fusion (one seed over all three views) / fusion_fading; stream A = the bank's labels; stream B = the bank's labels for 118 items, then Kimi K2.6's board-order answers (an authority change).",
+ "teacher": "k26-board-order-answers.json: Kimi K2.6's rotation-0 parsed answers from entry 57's run (source file sha256 in k26-source.sha256), taken before entry 57 is sealed; 237 answers",
+ "H1": "test-then-train: the online fused seed is right at least as often as the static seed (learned the first 40, then frozen) on items 41-237 of stream A",
+ "H2": "fading on a stationary stream: on stream A, fusion_fading does not beat fusion by more than 2 points on items 41-237",
+ "H3": "fading after an authority change: on stream B, over the 60 items after the switch, fusion_fading agrees with the new authority more than fusion, exact McNemar p < 0.05",
+ "H4": "council: on stream B, items 41 on, the council is right at least as often as the best single specialist",
+ "H5": "router: on stream B, items 41 on, the router is right at least as often as the council",
+ "H6": "fusion: the fused seed is right at least as often as the best single specialist on stream A and on stream B (judged separately)",
+ "G1": "SovSpace 'grow from a seed': on stream A, the fused seed's size at the end is at least 4 times its size at 40 items, while its accuracy on items 159-237 is within 5 points of items 80-158 (size keeps growing, capability plateaus)",
+ "H7": "replication: p94.py's output file is byte-identical when run on this workspace (Linux), the M4 and the M2",
+ "files_sha256": {
+  "items237.json": "0480f1009d8488e6384d7936928a700d2998fd2bfa44ce90f9963223a7e25ed7",
+  "k26-board-order-answers.json": "ca5161a1575edabb6d60613a91b1a65190df4849be9ad52f54cec0eb33b5f436",
+  "k26-source.sha256": "49534f3427e17826a45d697fe5e2ed10665c5d020c5bbca0f5fb92ac1d69d3a6",
+  "p94.py": "5ff055a7ffb25862ece463265f2b715402964efad7274f0ccb11b1352c705188"
+ },
+ "timestamp_order": "stamped BEFORE p94.py reads the governance items",
+ "label": "PRE-REGISTERED before any P9-4 output"
+}

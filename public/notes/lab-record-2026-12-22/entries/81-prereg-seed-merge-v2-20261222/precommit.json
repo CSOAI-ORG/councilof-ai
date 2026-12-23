@@ -1,0 +1,22 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T15:58:13Z",
+ "question": "Seed merge v2: does one merged no-model seed (option words, word pairs, words shared with the question, option shape; fused, and a router) beat the choice-only counter on MMLU professional law, a bank where options alone give only 27.7%, and how does it compare with the open model the M2 runs today, at no cost?",
+ "bank": "MMLU professional law test, 1,534 items (the file sealed in entry 58, same sha256)",
+ "seed": "seed_merge_v2.py: ten folds by item index mod 10 (as entry 63), full vocabulary and a 3,000-byte budget; prequential stream in random.Random(59) order is exploratory. Tested before this seal only on 60 made-up items.",
+ "model": "gemma4:e2b-it-qat on the M2 (Ollama 0.40.25, digest 07ea59a47401..., already on the machine: nothing downloaded), mmlu_ollama_client.py, temperature 0, 16 output tokens, think false only if the model lists thinking; strict letter parse primary, lenient parse exploratory. Parser tested before this seal only on made-up replies.",
+ "hypotheses": {
+  "H1": "fusion (full) beats choice_only (full) on the 1,534 items: exact McNemar p < 0.05 with fusion ahead",
+  "H2": "fusion (full) against gemma4:e2b-it-qat (strict parse): SEED AHEAD if exact McNemar p < 0.05 with the seed ahead, MODEL AHEAD if p < 0.05 with the model ahead, else TIE. No expectation is stated.",
+  "H3": "the 3,000-byte fusion is within 31 items (2 points) of the full fusion",
+  "H4_exploratory": "router (full) against fusion (full); prequential first 767 against last 767"
+ },
+ "rules": "the seed never sees a test-fold label before answering it; the router chooses by an inner check on training folds only; nothing is tuned after the seal; a result is reported as it comes",
+ "spend": "none: the seed runs in the lab container, the model on the M2",
+ "files_sha256": {
+  "seed_merge_v2.py": "584f66226d77446189a95818b864518771a8f3509f455bc74786113035e4a50c",
+  "mmlu_ollama_client.py": "a4ab3edd2d676306d07ab6d344f19d526e58768c59a7978b6bf0eed6de81149a",
+  "mmlu-professional_law-test.json": "fdf285ad0975783cafbc788e1ebe74fdd152eb1dc1f2b3731c6037901e53e255",
+  "choice_only_seed_fix1.py": "5e8535b06bcfa3704132ed42aee2da0615142120530ba7df5c3ba580746d8d40"
+ }
+}

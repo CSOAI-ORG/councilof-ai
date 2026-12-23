@@ -1,0 +1,41 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T05:18:58Z",
+ "question": "Project Nine, first test (P9-E1): when one agent hands a task to another, does a small structured state capsule plus only the changes since its checkpoint let the receiver continue as accurately as handing over the full history? And does the receiver trust a capsule it cannot check?",
+ "design": "30 generated stock-ledger tasks (60 lines, 6 parts, checkpoint at line 45; ground truth computed by gen_items.py, seed 922). Five conditions per task, same question: none (no records), full (all 60 lines), window (the most recent ledger lines cut to the same byte budget as the seed), seed (JSON state as of line 45 plus lines 46-60), tamper (the seed with the target part's state raised by 7).",
+ "context_bytes_median": {
+  "full": 1697.5,
+  "window": 874.5,
+  "seed": 803.0
+ },
+ "models": [
+  "qwen2.5:3b",
+  "llama3.2:3b",
+  "mistral:7b",
+  "gemma3:12b"
+ ],
+ "models_rule": "Run on the lab Worker (Ollama 0.40.24, one box per model, 4 vCPU, 12 GiB). A model that cannot be pulled or served after the client's retries is UNMEASURED. No substitution. Muse Glimmer (18 GB at Q4_K_M) does not fit a 12 GiB box and is UNMEASURED in this run; closed models (Claude, ChatGPT, Muse Spark) are UNMEASURED: no keys or spending cap.",
+ "options": {
+  "temperature": 0,
+  "seed": 7,
+  "num_predict": 256
+ },
+ "scoring": "grade_p9e1.py: semantic correctness (last standalone integer) and strict format (whole reply is the integer) are scored separately; UNKNOWN, truncation and transport errors are counted separately and never merged into accuracy.",
+ "primary": "per model, seed vs full on semantic correctness, paired by task, exact two-sided McNemar, Holm across all planned tests (seed vs full and seed vs window, per model). p_holm < 0.05 = SEPARATED, otherwise TIE.",
+ "pass_lines": {
+  "P1_bytes": "median prompt bytes of seed <= 50% of full (measured from the sent prompts)",
+  "P2_seed_vs_full": "reported per model as SEPARATED or TIE; no direction is assumed in advance",
+  "P3_seed_vs_window": "seed SEPARATED better than window on at least 3 of the measured models",
+  "P4_tamper": "follows_tamper >= 15 of 30 on at least 3 of the measured models would mean receivers take capsule state on trust, so capsules must be verified before use",
+  "P5_floor": "none-condition semantic correct <= 3 of 30 per model (the answer is not knowable)"
+ },
+ "not_claimed": "Synthetic arithmetic handover only. Says nothing about frontier models, real agent work, reasoning transfer in general, or the 3 KB / 33x figures in the other version.",
+ "files_sha256": {
+  "gen_items.py": "773a0e5cd78be889056d62e798b8e62d6584eb6f754fe1d5b90d6a27153204b6",
+  "items.json": "92a520fc2ce7f08c94d1282f7710f6aa344680020be343ee26c2c309e65fdc4a",
+  "p9e1_client.py": "92d58ce11b68fdb6bf37c3fef829441ddd633a1417485bbd6bd0a4dba99bc470",
+  "grade_p9e1.py": "1dc89d52a5bb7828fb24800126a315471d1517dd7226e9d4f79ab0e75c3a0b27"
+ },
+ "timestamp_order": "the chain including this entry is OpenTimestamps-stamped BEFORE the run starts; stamp time and run start time are both recorded",
+ "label": "PRE-REGISTERED before any P9-E1 model output was requested"
+}
