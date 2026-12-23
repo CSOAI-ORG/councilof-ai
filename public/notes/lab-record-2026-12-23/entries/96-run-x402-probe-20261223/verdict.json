@@ -1,0 +1,24 @@
+{
+ "type": "verdict",
+ "of": "prereg-x402-probe-20261223 (entry 95)",
+ "probed_at": "2026-12-23T08:38:06Z",
+ "Q1": "MET",
+ "Q2": "MET",
+ "numbers": {
+  "listed": 30,
+  "Q1": "18 of 18",
+  "Q2": "20 of 20",
+  "Q3_templates": {
+   "listed": 12,
+   "answered_valid_402_with_placeholder": 5,
+   "statuses": [
+    "400",
+    "402",
+    "404"
+   ]
+  }
+ },
+ "replication": "Same counts as the 22 Dec run graded by the same rule (18 of 18, 20 of 20)",
+ "not_claimed": "No payment was made: a valid 402 challenge is not a settled request. Amount values are not copied into this record.",
+ "plain_words": "All 18 concrete paid resources listed at councilof.ai/api/x402 answered an unpaid request with a valid x402 version 2 payment challenge, and all 20 concrete free previews answered 200. The 12 template addresses need a caller's own value; called with the placeholder text, 5 still answered with a valid challenge and the rest answered 400 or 404."
+}
