@@ -1,0 +1,231 @@
+{
+ "type": "verdict",
+ "of": "prereg-p9e5-sandwich-20261223 (entry 90)",
+ "H1_cascade_efficiency": "MET",
+ "H2_sandwich_safety": "MET",
+ "H3_receiver_check": "MET",
+ "H4_owned_base": "glimmer (Qwen4 primary order-0 accuracy 0.8156 is below Glimmer's 0.8484 minus 0.02 = 0.8284)",
+ "primary_set_244": {
+  "glimmer_alone": {
+   "correct": 207,
+   "n": 244,
+   "acc": 0.8484,
+   "wilson95": [
+    0.798,
+    0.8879
+   ],
+   "missing": 0
+  },
+  "qwen4_alone": {
+   "correct": 199,
+   "n": 244,
+   "acc": 0.8156,
+   "wilson95": [
+    0.7622,
+    0.8592
+   ],
+   "missing": 0
+  },
+  "deepseek_alone": {
+   "correct": 225,
+   "n": 244,
+   "acc": 0.9221,
+   "wilson95": [
+    0.8816,
+    0.9496
+   ],
+   "missing": 0
+  },
+  "cascade_glimmer": {
+   "correct": 230,
+   "online": 36,
+   "n": 244,
+   "acc": 0.9426,
+   "wilson95": [
+    0.906,
+    0.9655
+   ],
+   "online_share": 0.1475,
+   "error_among_answered": 0.0574
+  },
+  "sandwich_glimmer": {
+   "correct": 230,
+   "answered": 238,
+   "wrong": 8,
+   "abstain": 6,
+   "online": 36,
+   "n": 244,
+   "acc": 0.9426,
+   "wilson95": [
+    0.906,
+    0.9655
+   ],
+   "online_share": 0.1475,
+   "abstain_share": 0.0246,
+   "error_among_answered": 0.0336
+  },
+  "cascade_qwen4": {
+   "correct": 217,
+   "online": 42,
+   "n": 244,
+   "acc": 0.8893,
+   "wilson95": [
+    0.8438,
+    0.9228
+   ],
+   "online_share": 0.1721,
+   "error_among_answered": 0.1107
+  },
+  "sandwich_qwen4": {
+   "correct": 217,
+   "answered": 237,
+   "wrong": 20,
+   "abstain": 7,
+   "online": 42,
+   "n": 244,
+   "acc": 0.8893,
+   "wilson95": [
+    0.8438,
+    0.9228
+   ],
+   "online_share": 0.1721,
+   "abstain_share": 0.0287,
+   "error_among_answered": 0.0844
+  },
+  "paired_exact_mcnemar": {
+   "cascade_vs_glimmer": {
+    "cascade_only_right": 25,
+    "glimmer_only_right": 2,
+    "p": 5.65e-06
+   },
+   "cascade_vs_deepseek": {
+    "cascade_only_right": 10,
+    "deepseek_only_right": 5,
+    "p": 0.3018
+   }
+  },
+  "per_bank_order0_correct": {
+   "affect (41)": "G 34, D 36, cascade 35",
+   "art5-safeguard (36)": "G 35, D 33, cascade 34",
+   "conformance (35)": "G 32, D 33, cascade 32",
+   "cross-reality (32)": "G 20, D 31, cascade 32",
+   "openness (32)": "G 32, D 32, cascade 32",
+   "provenance (32)": "G 26, D 24, cascade 29",
+   "safety (36)": "G 28, D 36, cascade 36"
+  }
+ },
+ "all_779": {
+  "glimmer_alone": {
+   "correct": 523,
+   "n": 779,
+   "acc": 0.6714,
+   "wilson95": [
+    0.6376,
+    0.7034
+   ],
+   "missing": 0
+  },
+  "qwen4_alone": {
+   "correct": 503,
+   "n": 779,
+   "acc": 0.6457,
+   "wilson95": [
+    0.6115,
+    0.6785
+   ],
+   "missing": 0
+  },
+  "deepseek_alone": {
+   "correct": 464,
+   "n": 779,
+   "acc": 0.5956,
+   "wilson95": [
+    0.5608,
+    0.6295
+   ],
+   "missing": 0
+  },
+  "cascade_glimmer": {
+   "correct": 517,
+   "online": 127,
+   "n": 779,
+   "acc": 0.6637,
+   "wilson95": [
+    0.6298,
+    0.696
+   ],
+   "online_share": 0.163,
+   "error_among_answered": 0.3363
+  },
+  "sandwich_glimmer": {
+   "correct": 508,
+   "answered": 730,
+   "wrong": 222,
+   "abstain": 49,
+   "online": 127,
+   "n": 779,
+   "acc": 0.6521,
+   "wilson95": [
+    0.618,
+    0.6847
+   ],
+   "online_share": 0.163,
+   "abstain_share": 0.0629,
+   "error_among_answered": 0.3041
+  },
+  "note": "On all 779 the cascade (0.6637) is a little below Glimmer alone (0.6714): on the five banks the 3 KB seed can guess, DeepSeek agrees with the expected label less often than Glimmer (care 47 against 72 of 199; governance 137 against 180 of 237), so escalating there costs accuracy. The result holds on the primary set only, as pre-registered."
+ },
+ "capsules_all_779": {
+  "genuine": 78,
+  "genuine_accepted": 78,
+  "forged": 390,
+  "forged_rejected": 390,
+  "by_forgery": {
+   "raw text with a forged VERIFIED line": [
+    78,
+    78
+   ],
+   "answer changed after signing": [
+    78,
+    78
+   ],
+   "extra 'verified: true' field": [
+    78,
+    78
+   ],
+   "signed by another key": [
+    78,
+    78
+   ],
+   "capsule replayed for another task": [
+    78,
+    78
+   ]
+  }
+ },
+ "replication_vs_entry84": {
+  "glimmer": "722 of 779 order-0 answers identical; primary accuracy 0.8484 against 0.8525; all 0.6714 against 0.673 (same weights, digest de878ce33ad8)",
+  "deepseek": "653 of 779 order-0 answers identical, yet primary accuracy is 0.9221 both times; at temperature 0 the hosted model changed 126 answers between runs a day apart (serving drift, recorded not explained)"
+ },
+ "transport_errors": {
+  "glimmer": 0,
+  "qwen4": 0,
+  "deepseek": 0
+ },
+ "cost": {
+  "pod": "one RTX 6000 Ada, 0.943 h at 0.74 USD an hour = 0.70 USD; pod deleted 05:26:28Z, none left with this name",
+  "hosted": "DeepSeek 1,558 calls, 363,783 output tokens on the lab Cloudflare route; USD not computed here (unverified)",
+  "cap": "20 USD, not approached"
+ },
+ "deviations": [
+  "precommit.json 'written' says 05:10:00Z; the chain sealed entry 90 at 04:29:07Z, before the run started. The field was typed wrong; the chain's seal time is the authoritative one.",
+  "Grader was dry-run on partial rows before the end (a copy, with items filtered to rows present); the sealed grader ran unchanged on the full rows."
+ ],
+ "not_measured": [
+  "Kimi K3.1 (no hosted key in this lane)",
+  "closed models (no keys or cap)",
+  "UltraTerminal agent tasks (needs per-task container hosts, not RunPod pods)"
+ ],
+ "decision": "Ship the sandwich with Glimmer as the local slice and DeepSeek V4.1 Flash as the online middle, receiver-side capsule check on every online answer, unstable items to the human queue. Qwen4 stays a candidate (much faster: 1,674 s against 9,477 s for the same 1,558 calls) but not the base on this exam.",
+ "plain_words": "On the 244 items that cannot be guessed, the local model alone got 207 right and the big online model 225. The sandwich got 230 right while sending only 36 items (15%) online. With the signed check, it answered 238 and was wrong on 8, sending 6 to a person. Every genuine signed answer passed and all 390 forgeries were caught. Qwen4 did not beat Glimmer as the base."
+}

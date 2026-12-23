@@ -1,7 +1,7 @@
 {
  "schema": "csoai.interop-file-index/0.2",
- "as_of": "2026-12-23T03:38:48Z",
- "source_commit": "8bdff02828fb9fc895f017db8db9df2b6e2febe8",
+ "as_of": "2026-12-23T08:48:50Z",
+ "source_commit": "ee392ade59d57320d55c8b59ffcf0cc5558e71e4",
  "what_this_is": "Every file the estate's committed tree publishes under /interop/, with its size, its sha256 and how it is served. Built by reading the tree, so it is a measurement, not a list of intentions. Three served states occur, because there are three \u2014 a path routed to the mirror is not the same path as one the estate serves from its retired-bytes archive, and a fourth state (retired-bytes-absent) is reserved for a retired record the archive does not hold, which is not emitted because the archive is a deploy-time artefact and naming its membership here would make this index stale on every deploy.",
  "how_to_verify": "sha256 is the digest of the file's bytes as published. Fetch the path and hash it; on a row whose served_bytes reads 'as-published', a match means you hold what the estate published. Three things to know when it does not match: the digest is of the bytes at THIS index's source_commit, and the live site serves the bytes of the currently DEPLOYED commit, so the two agree once that commit is deployed; for pages-served HTML the digest is over the BUILT file, which carries the workspace-launcher script the build injects; and the EDGE rewrites some HTML in transit, so on a row whose served_bytes reads 'edge-transformed' or 'edge-transformed-per-request' the bytes the site serves are NOT the bytes published here, and on a 'per-request' row they differ on every fetch, so no digest of them can be reproduced by anyone, including us. A row whose served state is hf-mirror is a different case again: the bytes come from the HuggingFace evidence mirror, which is a SEPARATE HOST whose membership this index does not record, so the row's digest is checkable only while the mirror still holds the file. For retired-bytes paths the digest is of the canonical bytes, which the archive copies verbatim.",
  "retired": "A retired record is HISTORICAL evidence of a past measurement, never current proof. The estate's server marks these with the response header x-evidence-state: retired-or-invalid-historical-bytes. BEING RETIRED IS NOT THE SAME AS BEING UNREACHABLE: a retired path that is served answers 200 and its bytes verify against the sha256 below; a retired path that is not served answers 404. The `served` field says which.",
@@ -17,18 +17,18 @@
   "edge-transformed-per-request": "the edge rewrites this markup and the rewrite is randomised per request, so the bytes the site serves differ on EVERY fetch; no digest of them can be reproduced, by a reader or by the estate"
  },
  "counts": {
-  "files": 16736,
-  "bytes": 311065485,
+  "files": 16737,
+  "bytes": 311067121,
   "by_served": {
-   "pages": 3490,
+   "pages": 3491,
    "retired-bytes": 6,
    "hf-mirror": 13240
   },
   "by_served_bytes": {
-   "as-published": 16735,
+   "as-published": 16736,
    "edge-transformed-per-request": 1
   },
-  "digests_taken_from_the_built_tree": 3490,
+  "digests_taken_from_the_built_tree": 3491,
   "digests_taken_from_the_injectors_transform": 0,
   "digests_taken_from_the_tree_bytes": 0,
   "digests_not_comparable_no_built_tree": 0,
@@ -116566,6 +116566,13 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/x402-trust/20261223T062426Z.json",
+   "bytes": 1634,
+   "sha256": "27e4723fef215f5c5dfef9981856d2f227a757c344ca9f39ab69003b561cd2af",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/x402-trust/index.html",
    "bytes": 1940,
    "sha256": "3a025483c48fcb19b7d57ce87378d0f5234af085789ed8ecbf8b7756d681a1cd",
@@ -116574,8 +116581,8 @@
   },
   {
    "path": "/interop/x402-trust/latest.json",
-   "bytes": 1632,
-   "sha256": "529119f1fd7ef2c1f676eeef3abb73d2fb3d7f893b9f29c529695e0d1dde4a4f",
+   "bytes": 1634,
+   "sha256": "27e4723fef215f5c5dfef9981856d2f227a757c344ca9f39ab69003b561cd2af",
    "served": "pages",
    "served_bytes": "as-published"
   },

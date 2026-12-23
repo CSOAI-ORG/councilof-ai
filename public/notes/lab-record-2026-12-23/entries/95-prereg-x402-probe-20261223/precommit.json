@@ -1,0 +1,20 @@
+{
+ "type": "precommit",
+ "id": "prereg-x402-probe-20261223",
+ "author": "claude-lab-lane",
+ "owner_go": "Nick, 23 Dec 2026 08:33 UTC: named go for 'x402 probe note' (a short public note)",
+ "question": "Does every paid resource that councilof.ai lists at /api/x402 answer an unpaid request the way x402 version 2 says it should, and does every listed free preview answer?",
+ "method": "x402_probe.py, unchanged from 22 Dec: reads https://councilof.ai/api/x402, sends one unpaid GET to each listed resource and its free preview, and records the status and the parsed payment requirement. No payment is made and no wallet is used. Run once from the M4.",
+ "rule": "A listed URL is CONCRETE when it holds no '<' placeholder; otherwise it is a TEMPLATE that needs the caller's own value. Q1: each concrete resource answers HTTP 402 with x402Version 2 and at least one accepts entry naming scheme, network, asset and payTo, with an amount field present. Q2: each concrete free preview answers 200. Q3 (descriptive only): what the templates answer when called with the placeholder text as is. Amount values are never copied into the results or the note: prices stay inside each 402 challenge.",
+ "expectation": "All concrete resources pass Q1 and all concrete previews pass Q2. The 22 Dec run, graded by this same rule afterwards, gave 18 of 18 and 20 of 20 (that grading was done after seeing the run, so it is context, not a test).",
+ "pass_lines": {
+  "Q1": "count of 18 or however many are listed today, reported as k of n; MET only if k == n",
+  "Q2": "k of n concrete previews answer 200; MET only if k == n"
+ },
+ "files_sha256": {
+  "x402_probe.py": "d358e90f6c91c8bda5792cb81d88f9551033fdf203b547e8cef68e4a2f9f75cd",
+  "grade_x402.py": "b531f09a9ef8fd10406882e09a46905b8bcc7d7c97e943eebf977d67d87fc170"
+ },
+ "not_claimed": "Nothing about settlement: a valid 402 challenge is not a paid, settled request. Nothing about anyone else's x402 service.",
+ "publication": "A short note at councilof.ai/notes/, in the same PR as the lab record (Nick's go, 08:33)."
+}
