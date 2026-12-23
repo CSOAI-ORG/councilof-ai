@@ -1,8 +1,8 @@
 {
  "schema": "https://councilof.ai/schema/card-v0.json",
  "surface": "autoeat.hf.newmodels",
- "subject": "auto-eat hf-model: 10 LIVE of 10 probed (read-only, ungraded)",
- "as_of": "2026-12-23T17:16:58Z",
+ "subject": "auto-eat hf-model: 9 LIVE of 10 probed (read-only, ungraded)",
+ "as_of": "2026-12-23T21:58:33Z",
  "source_urls": [
   "https://huggingface.co/api/models"
  ],
@@ -19,24 +19,24 @@
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
    "n_probed": 10,
-   "live": 10,
+   "live": 9,
    "placeholder": 0,
-   "held": 0,
+   "held": 1,
    "dead": 0,
    "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "live_fraction_of_probed": 0.9,
    "live_examples": [
-    "wangzi6224/SE-DiCoW-MLX-fp16 (200)",
-    "RyanYr/asyncrl-m8b_async_s5_mb8_nokl_ev128-gs320-bf16 (200)",
-    "alekringtonnn-ai/zubr-tts-2-multilingual (200)",
-    "minute1028/forestllava-codeweights (200)",
-    "Huwngg15/HunyuanOCR-v1.5-ONNX (200)",
-    "ShivenderMeel1/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MA"
+    "enjalot/inkling-phase2-m2-slot57-s8840-vis-s8841-tvcoda-seg88 (200)",
+    "RyanYr/asyncrl-m8b_async_s5_mb8_sc_klold_rtggm_b0p05_truncneg1_lenpen3072_ev128-gs500-bf16",
+    "Danylo678/Elf (200)",
+    "Cisco1963/llmplasticity-nl_zh_linear_8-rand-d0.5-c0.999-r0.8-s42 (200)",
+    "BuboAI/gemma4-e2b-vision-base-lora-coreml (200)",
+    "balllvin/crystal-vol-1.1 (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T17:16:58Z",
+  "as_of": "2026-12-23T21:58:33Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",

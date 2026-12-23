@@ -12,24 +12,24 @@
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
    "n_probed": 10,
-   "live": 10,
+   "live": 9,
    "placeholder": 0,
-   "held": 0,
+   "held": 1,
    "dead": 0,
    "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "live_fraction_of_probed": 0.9,
    "live_examples": [
-    "wangzi6224/SE-DiCoW-MLX-fp16 (200)",
-    "RyanYr/asyncrl-m8b_async_s5_mb8_nokl_ev128-gs320-bf16 (200)",
-    "alekringtonnn-ai/zubr-tts-2-multilingual (200)",
-    "minute1028/forestllava-codeweights (200)",
-    "Huwngg15/HunyuanOCR-v1.5-ONNX (200)",
-    "ShivenderMeel1/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MA"
+    "enjalot/inkling-phase2-m2-slot57-s8840-vis-s8841-tvcoda-seg88 (200)",
+    "RyanYr/asyncrl-m8b_async_s5_mb8_sc_klold_rtggm_b0p05_truncneg1_lenpen3072_ev128-gs500-bf16",
+    "Danylo678/Elf (200)",
+    "Cisco1963/llmplasticity-nl_zh_linear_8-rand-d0.5-c0.999-r0.8-s42 (200)",
+    "BuboAI/gemma4-e2b-vision-base-lora-coreml (200)",
+    "balllvin/crystal-vol-1.1 (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T17:16:58Z",
+  "as_of": "2026-12-23T21:58:33Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,21 +82,21 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 7,
+   "n_probed": 3,
    "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 5,
-   "live_fraction_of_probed": 0.2857,
+   "uncheckable": 1,
+   "live_fraction_of_probed": 0.6667,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11718 (tokenURI resolvable)",
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11716 (tokenURI resolvable)"
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11726 (tokenURI resolvable)",
+    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11727 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T17:16:58Z",
+  "as_of": "2026-12-23T21:58:33Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -115,25 +115,21 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 10,
-   "live": 9,
+   "n_probed": 2,
+   "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 1,
-   "live_fraction_of_probed": 0.9,
+   "uncheckable": 0,
+   "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rDKBgeFnzw9ZAA4tbMw8KVUh1cUH4u4jam (exists)",
-    "rE5hJGY7DMqg7exurGK1ndAsdUjh5jVZZP (exists)",
-    "rDeTMrtEabk665hSHPPhSZTusstNLrV7Wf (exists)",
-    "r345Wi3H1P6bJovzKdEsbNQgkYj59QtK1m (exists)",
-    "r4uWFWK1D84UBhYQEf5f3p6c3fXnxpVz99 (exists)",
-    "rJhH74pF1JhkXhqN9ycFW5LPfYBhwyg8pN (exists)"
+    "rpnzZLhQxT11EGXotuAPtya8HMD5ei1H8j (exists)",
+    "rUjfTQpvBr6wsGGxMw6sRmRQGG76nvp8Ln (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T09:58:08Z",
+  "as_of": "2026-12-23T21:58:33Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -160,17 +156,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "yaksha04/guardops (200)",
-    "raka15/botaternos (200)",
-    "khuzemahsaeed/pdf-faq-chatbot (200)",
-    "ap4433/Verisense-AI (200)",
-    "Rasta2Bear/arena-fps (200)",
-    "brainbattle83/brain-battle-demo (200)"
+    "ibnghza-stage/asmr-cut-3d (200)",
+    "felipesarinho76/busca-web-gemma (200)",
+    "AuricErgeson/fuel-price-forecast (200)",
+    "Apparro/quiet-lung (200)",
+    "gazegaze/haru-duplex-listening-room (200)",
+    "Joewebkid/qwen4-pascal-extended (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T17:16:58Z",
+  "as_of": "2026-12-23T21:58:33Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
