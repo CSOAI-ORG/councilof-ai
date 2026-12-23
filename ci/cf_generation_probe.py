@@ -25,7 +25,7 @@ REFERENCE = {
     "gold_label": "PROHIBITED",
 }
 STANDARD_FILES = {
-    "frontier-runner.py": "295de6ace6047d34f8c4c30e951ad69be2c52d892fe318f16dfd681c8f6961f9",
+    "frontier-runner.py": "340ccf24ff87aac1b323af2d4d7261003165f9951b054b5a3368cdaa3c8b50f4",
     "cf_response_observation.py": "372f5074363dd483b58c6b263351ec631e836b0c9143dd0d4dacce1989faf560",
 }
 MODELS = (
