@@ -1,0 +1,71 @@
+{
+  "HIM_review_candidate": {
+    "automatic_decision": false,
+    "case_enqueued": false,
+    "conflict_check_complete": false,
+    "customer_agreement_seen": false,
+    "mandate_verified": false,
+    "needed_roles": [
+      "ISSUER_LEGAL_COUNSEL",
+      "COLLATERAL_TRUSTEE_OR_AUTHORISED_AGENT",
+      "INSTITUTION_CUSTOMER_ENTITLEMENT_OPERATOR"
+    ],
+    "qualified_human_assigned": false,
+    "root_ceremony_executed": false,
+    "trigger": "CONSEQUENTIAL_AS_OF_TRUSTEE_OR_DIRECT_REDEMPTION_CLAIM"
+  },
+  "as_of": "2026-12-02",
+  "issuer_financial_report": {
+    "accounting_as_of": "2026-10-30",
+    "attests_actual_trustee_role_asof_oct30": false,
+    "report_date": "2026-11-23",
+    "source_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3"
+  },
+  "issuer_terms": {
+    "direct_redemption_customer_requirement": "PUBLISHER_STATED_CUSTOMER_AGREEMENT_REQUIRED",
+    "direct_reserve_asset_withdrawal_right": "NOT_CONFERRED_BY_CURRENT_PUBLIC_TERMS",
+    "document_last_updated": "2026-11-16",
+    "individual_customer_eligibility_authenticated": false,
+    "raw_source_sha256": "bd9f88198dd11b770938275cb9a7f2284d1c256af5699258e75691995833aa42",
+    "selected_contract_markers_sha256": "b6d89151e31e2bd925e1e59507eb30101d4c45fade70de7b672f01f0e1e1f788",
+    "source_url": "https://ripple.com/legal/stablecoin/",
+    "stated_collateral_trustee": "Ripple National Trust Bank",
+    "stated_issuer": "Ripple Custody & Trust Co."
+  },
+  "occ_cas_current_readback": {
+    "bytes": 6661,
+    "charter_control_found": true,
+    "consummated_date_found": true,
+    "exact_bytes_pinned": true,
+    "sha256": "49be805c4a07f49fa06b7207894a1ccb038df0b74e205a5af6e84502d8dc4c16",
+    "status": "OFFICIAL_CHARTER_DATE_OBSERVED",
+    "url": "https://apps.occ.gov/CAS/home/details?FilingID=RjzoD2gxmYOv&FilingSubtypeID=1093&FilingTypeID=2"
+  },
+  "official_charter": {
+    "OCC_control_number": "2025-Charter-342347",
+    "assertion_scope": "BANK_CHARTER_STATUS_NOT_COLLATERAL_SECURITY_INSTRUMENT",
+    "charter_effective_date_source_state": "SOURCE_OBSERVED_OCT26_2026",
+    "effective_date_as_recorded": "2026-10-26",
+    "name": "Ripple National Trust Bank",
+    "source_sha256": "49be805c4a07f49fa06b7207894a1ccb038df0b74e205a5af6e84502d8dc4c16",
+    "source_url": "https://apps.occ.gov/CAS/home/details?FilingID=RjzoD2gxmYOv&FilingSubtypeID=1093&FilingTypeID=2"
+  },
+  "outcome": "ROLE_TIMELINE_QUALIFIED_SOURCES_BUT_HOLDER_RIGHTS_NOT_ESTABLISHED",
+  "schema": "csoai.rlusd-issuer-collateral-trustee-timeline/0.1",
+  "scope_limits": [
+    "The official bank charter is observed as effective 26 October; that alone does not prove trustee security interest commenced at any specific reserve report date.",
+    "The 30 October accountant report predates published User Terms dated 16 November; no contract can be backdated by a source hash.",
+    "This public source does not establish an individual holder's customer status, private agreement, ability to redeem or payout rights.",
+    "No current lawyer, qualified trustee, authorized principal, secured-claim perfection, bank settlement or SCITT receipt was verified."
+  ],
+  "temporal_relationships": {
+    "charter_precedes_report": true,
+    "current_trustee_interest_legally_adjudicated": false,
+    "individual_redemption_entitlement_verified": false,
+    "legal_change_between_2024_and_2026_qualified": false,
+    "original_2024_user_terms_cryptographically_archived": false,
+    "report_issued_after_terms_update": true,
+    "report_precedes_updated_user_terms": true,
+    "trustee_security_interest_effective_on_report_date": "NOT_PROVED_BY_CHARTER_AND_TERMS_DATES_ALONE"
+  }
+}

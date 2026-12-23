@@ -1,0 +1,108 @@
+{
+  "bank_cash_leg_or_redemption": "NOT_OBSERVED",
+  "beneficial_ownership": "NOT_DETERMINED",
+  "claim_scope": "OFFICIAL_PUBLIC_DOC_MATCH_TO_ACCOUNTROOT_METADATA_ONLY",
+  "is_canonical_measurement_capsule": false,
+  "issuer_legal_entity": "REQUIRES_AUTHORISED_DOCUMENT_REVIEW",
+  "issuer_product": "Ripple USD (RLUSD)",
+  "may_certify": false,
+  "may_settle": false,
+  "may_transfer": false,
+  "measured_by_gspc": false,
+  "meok_human": {
+    "identity_verified": false,
+    "mandate_verified": false,
+    "qualified_review_record": null
+  },
+  "network": "XRPL Mainnet",
+  "observation_at": "2026-12-02T04:20:38.313430+00:00",
+  "observation_state": "OBSERVED_ISSUER_ACCOUNTROOT_WITH_LIMITATIONS",
+  "ots_anchor": null,
+  "public_sources": {
+    "ripple_developer_document": {
+      "bytes": 564777,
+      "read_state": "SOURCE_BYTES_FETCHED",
+      "source_sha256": "a68ace1b182f4428897b7aca5c14fdd0b9dba1cfa3b857212ceb4ad0c90a92da",
+      "url": "https://docs.ripple.com/products/stablecoin/developer-resources/rlusd-on-the-xrpl"
+    },
+    "ripple_reserve_transparency": {
+      "bytes": 138739,
+      "read_state": "SOURCE_BYTES_FETCHED",
+      "source_sha256": "afa623f9ea8ef310d377a0225b0804c0adacd90cf4e4d2b611131af7c700f1f7",
+      "url": "https://ripple.com/products/stablecoin/transparency/"
+    },
+    "ripple_rlusd_legal_terms": {
+      "bytes": 223788,
+      "read_state": "SOURCE_BYTES_FETCHED",
+      "source_sha256": "407cbf10d542b6818f63c2c9d5e80ef898064af04a41dcf1b3760a754e61ee75",
+      "url": "https://ripple.com/legal/stablecoin/"
+    }
+  },
+  "published_declared_identity": {
+    "account_address_present": true,
+    "claim_scope": "OFFICIAL_PUBLISHED_DOCUMENT_TEXT_NOT_AUTHENTICATED_ISSUER_SIGNATURE",
+    "currency_hex_present": true,
+    "declared_currency_hex": "524C555344000000000000000000000000000000",
+    "declared_mainnet_account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+    "state": "ISSUER_DOC_ACCOUNT_AND_CURRENCY_OBSERVED"
+  },
+  "regulatory_as_of_applicability": "UNASSESSED_REVIEW_REQUIRED",
+  "reserve_claim": "SOURCE_PAGE_READ_NOT_ACCOUNTANT_REPORT_VERIFIED",
+  "rpc_operators": {
+    "ripple_s1": {
+      "account_data_selected": {
+        "Account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+        "Domain": "68747470733A2F2F726970706C652E636F6D2F",
+        "Flags": 2174353408,
+        "OwnerCount": 19,
+        "Sequence": 89926724
+      },
+      "account_data_sha256": "4b9fd27b378f15de95dcdb8ca5a1ba590143e0cfec4cde15b57d437fa9429bf0",
+      "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+      "ledger_index": 108708008,
+      "observation_scope": "ACCOUNTROOT_METADATA_NOT_RLUSD_SUPPLY_OR_LEDGER_CONSENSUS_PROOF",
+      "source": "https://s1.ripple.com:51234/",
+      "state": "VALIDATED_ACCOUNTROOT_OPERATOR_REPORT"
+    },
+    "xrplcluster": {
+      "account_data_selected": {
+        "Account": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+        "Domain": "68747470733A2F2F726970706C652E636F6D2F",
+        "Flags": 2174353408,
+        "OwnerCount": 19,
+        "Sequence": 89926724
+      },
+      "account_data_sha256": "4b9fd27b378f15de95dcdb8ca5a1ba590143e0cfec4cde15b57d437fa9429bf0",
+      "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+      "ledger_index": 108708008,
+      "observation_scope": "ACCOUNTROOT_METADATA_NOT_RLUSD_SUPPLY_OR_LEDGER_CONSENSUS_PROOF",
+      "source": "https://xrplcluster.com/",
+      "state": "VALIDATED_ACCOUNTROOT_OPERATOR_REPORT"
+    }
+  },
+  "rwa_asset_rights": "NOT_DETERMINED",
+  "safe_followups": [
+    "Pin official product, current reserve report edition and issuer legal terms separately",
+    "Get independently checked transaction/currency issue-state if relevant, not just AccountRoot",
+    "Join issuer-reported reserve month to exact as-of and policy, never current wallet balance",
+    "Require qualified rights/settlement/legal reviewer and independent effect receipt",
+    "Apply original Venturi/SCITT profile only after source and owner review"
+  ],
+  "schema": "csoai.rwa-rlusd-public-issuer-ledger-observation/0.1",
+  "scitt_receipt": null,
+  "scitt_registration": null,
+  "signed_statement": null,
+  "source_content_change_status": "FIRST_OBSERVATION_NO_SIGNED_SUCCESSOR",
+  "two_endpoint_comparison": {
+    "cash_settlement_verified": false,
+    "independent_consensus_verification": false,
+    "institutional_human_decision": false,
+    "issuer_reserves_verified": false,
+    "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+    "ledger_index": 108708008,
+    "legal_title": false,
+    "source_count": 2,
+    "state": "TWO_ENDPOINT_ACCOUNTROOT_METADATA_AGREEMENT_ONLY",
+    "token_issuance_verified": false
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "actual_finos_source_recheck": [
+    {
+      "id": "asset_model",
+      "provenance": "ORIGINAL_FINOS_SOURCE_AT_IMMUTABLE_COMMIT",
+      "rights": "SOURCE_REFERENCE_ONLY_NOT_COPIED_IN_SIDEcar",
+      "source_sha256": "083dbd053d759318a8fe5861c456304238e2240a8aa210247ae6ae18930860ca",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/rosetta-source/src/main/rosetta/base-staticdata-asset-common-type.rosetta"
+    },
+    {
+      "id": "event_model",
+      "provenance": "ORIGINAL_FINOS_SOURCE_AT_IMMUTABLE_COMMIT",
+      "rights": "SOURCE_REFERENCE_ONLY_NOT_COPIED_IN_SIDEcar",
+      "source_sha256": "f3139f23990e9a34497c3fbb6c2ac418b6c695a619d94eaa7fc17e66082c6d8c",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/rosetta-source/src/main/rosetta/event-common-type.rosetta"
+    },
+    {
+      "id": "token_working_group",
+      "provenance": "ORIGINAL_FINOS_SOURCE_AT_IMMUTABLE_COMMIT",
+      "rights": "SOURCE_REFERENCE_ONLY_NOT_COPIED_IN_SIDEcar",
+      "source_sha256": "1bef66c97fd1d3deee33a4c819d68fa29ba5bbc7110f965e2d8f9995b8c81dd8",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/docs/CDM-Tokenized-Assets-WG.md"
+    },
+    {
+      "id": "cdm_2026_roadmap",
+      "provenance": "ORIGINAL_FINOS_SOURCE_AT_IMMUTABLE_COMMIT",
+      "rights": "SOURCE_REFERENCE_ONLY_NOT_COPIED_IN_SIDEcar",
+      "source_sha256": "f1e4d802687a6efca155ca74257922027d37511e94976245c96a92dd823c133c",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/ROADMAP26.md"
+    }
+  ],
+  "asset_choice_semantics": {
+    "current_rosetta": "choice Asset: Cash | Commodity | DigitalAsset | Instrument",
+    "important_limit": "CDM DigitalAsset excludes digitised representations of other Assets",
+    "no_false_native_digital_asset_assignment": true,
+    "rlusd_classification": "UNDETERMINED_UNTIL_CDM7_MODEL_OWNER_AND_ISSUER_PRODUCT_REVIEW"
+  },
+  "cdm_model_version": "7.0.0",
+  "cdm_source_commit": "217bc3f5bbd8e7f6c889c442e9685c51cb32d83b",
+  "deliverable_gates": {
+    "accepted_finos_working_group_contribution": false,
+    "authenticated_issuer_contract": false,
+    "gspc_measurement_officially_admitted": false,
+    "institution_human_authenticated": false,
+    "money_settlement_observed": false,
+    "qualified_legal_title": false,
+    "scitt_ts_receipt_issued": false,
+    "valid_cdm7_schema_validation": false,
+    "verified_dti": false
+  },
+  "digital_token_identifier": "NOT_OBSERVED_OR_VALIDATED",
+  "evidence_sidecar_links": {
+    "canonical_evidence_thread_sha256": "d9085520eb383f6ef6b1fd0fb923cf91e399f825eb6dea1eadf0c1b800361555",
+    "capsule_ids": [
+      "d8f0057e74e1933176fd50b3804bd402da36f5fa31ace6cd4d3f371470892d2c",
+      "5c6ae32706631a1106215a618accdfe5889a6a5384081ec67e3a4c132d3109be",
+      "e480f8ae6f93800e576fcff8b4894303d23a81a10808527b17fc44c272fba611"
+    ],
+    "cross_network_temporal_held_event_id": "sha256:9349d81f40453f297245f8f761591c23d5cbda510dd76125520379d7444445b6",
+    "issuer_ledger_event_id": "sha256:ea83c3eca9923ad0b3c114acc143a4b7b35bdca2e87d292d062cdaeaf42f1c11",
+    "issuer_reserve_report_event_id": "sha256:61d8fae6c7d919e73e938f18555baa69f5189dd3dacdeacb905bd12289a75b45",
+    "this_is_not_a_cdm_business_event": true,
+    "unsigned_venturi_rfc6962_root": "1b9c775b00ad34d9d76d3bc7d5ec5c0d7e54db18529e5552a4c3c614d1bc3c0e"
+  },
+  "finos_tokenised_assets_wg": "WORKING_GROUP_MAPPING_NOT_ACCEPTED_SCHEMA_EXTENSION",
+  "kind": "CANDIDATE_EXTERNAL_SIDECAR_NOT_VALID_CDM_INSTANCE",
+  "no_external_submission_or_sales_contact": true,
+  "proposed_business_terms": {
+    "asset_transfer_event": null,
+    "business_event": null,
+    "cash_leg": null,
+    "collateral_trustee_as_published": "Ripple National Trust Bank",
+    "control_register_reference": null,
+    "direct_redemption_conditions": "INDIVIDUAL_CUSTOMER_AGREEMENT_AND_ELIGIBILITY_NOT_VERIFIED",
+    "issuer_as_published": "Ripple Custody & Trust Co.",
+    "network_id": "XRPL_MAINNET_FOR_OBSERVED_ACCOUNTROOT_ONLY",
+    "relevant_regulatory_applicability": "QUALIFIED_HUMAN_REVIEW_REQUIRED",
+    "settlement_event": null,
+    "trade_state": null,
+    "underlying_legal_asset_identity": "NOT_VERIFIED_BY_THIS_STUDY"
+  },
+  "schema": "csoai.rwa-finos-cdm7-external-evidence-fieldmap/0.1",
+  "scope_limit": "The source items are pinned as FINOS evidence of development and the *candidate* semantic relationship; the Council has not built, validated or submitted an actual CDM object.",
+  "source_manifests": [
+    {
+      "id": "asset_model",
+      "source_sha256": "083dbd053d759318a8fe5861c456304238e2240a8aa210247ae6ae18930860ca",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/rosetta-source/src/main/rosetta/base-staticdata-asset-common-type.rosetta"
+    },
+    {
+      "id": "event_model",
+      "source_sha256": "f3139f23990e9a34497c3fbb6c2ac418b6c695a619d94eaa7fc17e66082c6d8c",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/rosetta-source/src/main/rosetta/event-common-type.rosetta"
+    },
+    {
+      "id": "token_working_group",
+      "source_sha256": "1bef66c97fd1d3deee33a4c819d68fa29ba5bbc7110f965e2d8f9995b8c81dd8",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/docs/CDM-Tokenized-Assets-WG.md"
+    },
+    {
+      "id": "cdm_2026_roadmap",
+      "source_sha256": "f1e4d802687a6efca155ca74257922027d37511e94976245c96a92dd823c133c",
+      "source_url": "https://raw.githubusercontent.com/finos/common-domain-model/217bc3f5bbd8e7f6c889c442e9685c51cb32d83b/ROADMAP26.md"
+    }
+  ],
+  "tokenised_asset_type": "ROADMAP_ITEM_NO_IMPLEMENTED_TYPE_CLAIM"
+}

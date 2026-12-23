@@ -1,0 +1,100 @@
+{
+  "authority": {
+    "actual_bank_reserves_verified_from_underlying_records": false,
+    "actual_institutional_human_authenticated": false,
+    "actual_redemption_or_settlement": false,
+    "gspc_board_admitted": false,
+    "legal_beneficial_ownership_proved": false,
+    "regulatory_applicability_reviewed": false,
+    "scitt_receipt_issued": false,
+    "signed_report_as_csoai": false
+  },
+  "gspc": {
+    "candidate_axes": [
+      "provenance-controls",
+      "reserve-attestation",
+      "custody-disclosure",
+      "regulatory-framework",
+      "interop-conformance",
+      "continuity",
+      "measurer-integrity",
+      "claim-maintenance",
+      "effect-binding"
+    ],
+    "new_measurement_or_capsule": false
+  },
+  "issuer_source_report": {
+    "assertion_dates": [
+      "2026-10-13",
+      "2026-10-30"
+    ],
+    "bytes": 662780,
+    "issue_date": "2026-11-23",
+    "issuer_page_is_not_crypto_signature": true,
+    "network_scope": "AGGREGATE_APPROVED_NETWORKS",
+    "pdf_bytes_independently_re_read": true,
+    "pdf_sha256": "68f1d59b65a2c3d93e6bcf8c1c5c3731451d3854d25588f09384be7bd6d9fcc3",
+    "pdf_url": "https://cdn.sanity.io/files/ior4a5y3/production/cde668014d46ea16250f8eda81d4785b87f31105.pdf/RLUSD_Attestation_Report_-_October_2026%20Final.pdf",
+    "report_period": "2026-10"
+  },
+  "limits": [
+    "Report values are from an issuer-hosted accountant opinion and visually transcribed table, not independent accountant signature validation.",
+    "The report spans all approved networks and contains frozen units in outstanding; this XRPL AccountRoot observation is not multi-network supply.",
+    "The later dashboard values cannot be added to or aligned with this report unless their exact dates, scopes and sources are separately qualified.",
+    "A reported reserve surplus as of Oct 30 is not current reserve sufficiency, legal entitlement or a redemption promise to an arbitrary address."
+  ],
+  "observed_at": "2026-12-02T04:40:00+00:00",
+  "reported_periods": [
+    {
+      "accountant_report_independently_authenticated_by_this_experiment": false,
+      "as_of": "2026-10-13",
+      "calculated_coverage_percent": "105.3608",
+      "calculated_surplus_usd": "128435329",
+      "frozen_units_already_in_total": "304308",
+      "full_multi_chain_supply_queried_by_this_experiment": false,
+      "reported_outstanding_units_approved_networks": "2395845163",
+      "reported_reserve_usd": "2524280492",
+      "reserve_composition_usd": {
+        "cash_usd_deposits": "335591753",
+        "government_money_market_funds": "536849429",
+        "us_treasury_bills": "1651839310"
+      },
+      "source_observed_issuer_report": true
+    },
+    {
+      "accountant_report_independently_authenticated_by_this_experiment": false,
+      "as_of": "2026-10-30",
+      "calculated_coverage_percent": "105.4503",
+      "calculated_surplus_usd": "132513208",
+      "frozen_units_already_in_total": "40845373",
+      "full_multi_chain_supply_queried_by_this_experiment": false,
+      "reported_outstanding_units_approved_networks": "2431297558",
+      "reported_reserve_usd": "2563810766",
+      "reserve_composition_usd": {
+        "cash_usd_deposits": "393335074",
+        "government_money_market_funds": "379268055",
+        "us_treasury_bills": "1791207637"
+      },
+      "source_observed_issuer_report": true
+    }
+  ],
+  "schema": "csoai.rwa-reserve-asset-temporal-join/0.1",
+  "temporal_join": {
+    "as_of_age_days_at_accountroot_capture": 33,
+    "dates_coincident": false,
+    "liability_vs_xrpl_accountroot_reconciled": false,
+    "reason": "MULTI_NETWORK_ISSUER_REPORT_VS_SINGLE_NETWORK_ACCOUNTROOT_METADATA_AT_DIFFERENT_TIME",
+    "report_issuance_lag_days": 24,
+    "scope_equivalent": false,
+    "state": "HOLD_SCOPE_AND_TIME_NOT_COMPARABLE"
+  },
+  "xrpl_observation": {
+    "independent_consensus_proof": false,
+    "ledger_hash": "8c3c83d39a9b089b288b82fe1fff8dc0a8ce9690e2fa848985835c033246c18c",
+    "ledger_index": 108708008,
+    "network": "XRPL_ONLY",
+    "observed_at": "2026-12-02T04:20:38.313430+00:00",
+    "observed_data": "ACCOUNTROOT_METADATA_NOT_SUPPLY",
+    "two_rpc_operators_agree": true
+  }
+}
