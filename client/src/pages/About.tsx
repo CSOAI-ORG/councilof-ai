@@ -431,7 +431,7 @@ export default function About() {
         <div className="container max-w-4xl">
           <div className="text-center mb-16">
             <Badge className="mb-4 bg-emerald-50 text-emerald-700 border-emerald-200">What Makes Us Different</Badge>
-            <h2 className="text-4xl font-bold mb-6">We're Not Just Talking. We're Building.</h2>
+            <h2 className="text-4xl font-bold mb-6">What we have built, and what it does not yet prove</h2>
           </div>
 
           <div className="space-y-8">

@@ -47,6 +47,11 @@ export default function HomeVerify() {
       />
       <HomeHero />
       <HomeResults />
+      <HomeWatchdog />
+      <HomeMine />
+      <HomeProducts />
+      <HomeLearningJourney />
+      <HomeEvidence />
       <section className="hp-section" aria-labelledby="home-evidence-pilot-h" data-testid="home-evidence-pilot">
         <div className="section-shell">
           <div className="hp-section-heading">
@@ -59,11 +64,6 @@ export default function HomeVerify() {
           </div>
         </div>
       </section>
-      <HomeWatchdog />
-      <HomeMine />
-      <HomeProducts />
-      <HomeLearningJourney />
-      <HomeEvidence />
       <HomeDevelopers />
       <HomeJourneyQuestions />
       <HomeUpdates />
