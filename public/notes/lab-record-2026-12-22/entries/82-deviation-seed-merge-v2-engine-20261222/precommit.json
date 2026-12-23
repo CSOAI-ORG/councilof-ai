@@ -1,0 +1,9 @@
+{
+ "type": "deviation-and-rerun",
+ "written": "2026-12-22T16:02:48Z",
+ "of": "entry 81 (prereg-seed-merge-v2-20261222), model leg only",
+ "what_happened": "The model leg started on the M2 at 15:59Z (gemma4:e2b-it-qat, Ollama 0.40.25). By 16:01Z another lane on the M2 was calling the same Ollama with another model (a curl to /api/generate), so the two kept swapping models: item 66 took 76 s against about 0.3 s before. To keep the lanes apart, Claude stopped its own client at 16:02Z after 70 rows (sha256 6bc0ecb7ce2ddc09bef185fc2df8d7ac12571bd8c3031b1f483d04ad65d71575). Those rows are kept and not graded.",
+ "rerun": "the same client (mmlu_ollama_client.py sha256 a4ab3edd...), the same model tag and data, on one rented GPU pod: runpod_session6.py (sha256 868024187efee2b2...) with its GPU check, image ollama/ollama:0.40.25, data-centre cards first, cap 0.60 USD, pod name csoai-lab-seed-merge-v2. session.json sha256 2ff2df421816fea31185c9eb1bdbec1d2db355b25a0a7e1945ee48b962d14bcf, jobs.json sha256 54144ea183f64900470518ea1fe5bf13e0e844a45783dcc953408c92af59560c. The model digest on the pod is recorded and compared with the M2's 07ea59a47401...; a different digest is reported, not hidden.",
+ "pass_lines": "unchanged: H1 to H4 as sealed in entry 81; H2 now uses the GPU rows",
+ "hardware_note": "entry 56 found 2.1% to 9.1% of answers change with the chip for identical files"
+}

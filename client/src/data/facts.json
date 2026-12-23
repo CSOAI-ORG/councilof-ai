@@ -378,6 +378,30 @@
           "date": "2026-11-01",
           "historical_axes": 33,
           "reason": "Master Catalogue of All Jewels HTML edition (2026-11-01), published on master by #3686 alongside jewels/master-catalogue/index.json. Renders the same dated read of https://councilof.ai/api/gspc taken at read_at 2026-11-01T04:44:45.304Z (33 axes / 23 measured / 10 unmeasured) before the 34th declared slot deployed. Historical record: never edited; re-measure by re-running the catalogue read after deploy."
+        },
+        {
+          "path": "notes/lab-record-2026-12-22/entries/67-prereg-board-refresh-r1-20261222/precommit.json",
+          "date": "2026-12-22",
+          "historical_axes": 12,
+          "reason": "Lab entry 67 (pre-registration, sealed 22 Dec 2026 in the lab chain; sha256 pinned in the chain record). '12 axes' is the scope of one lab run, the 12 model axes it re-ran, not a board total. Signed bytes are never edited."
+        },
+        {
+          "path": "notes/lab-record-2026-12-22/entries/84-run-board-refresh-r1-20261222/precommit.json",
+          "date": "2026-12-22",
+          "historical_axes": 60,
+          "reason": "Lab entry 84 (result, sealed 22 Dec 2026). '60 axis scores' counts model-axis pairs (5 August models x 12 re-run axes), not board axes. Signed bytes are never edited."
+        },
+        {
+          "path": "notes/lab-record-2026-12-22/entries/84-run-board-refresh-r1-20261222/verdict.json",
+          "date": "2026-12-22",
+          "historical_axes": 60,
+          "reason": "Lab entry 84 verdict (sealed 22 Dec 2026). '60 axis scores' counts model-axis pairs (5 August models x 12 re-run axes), not board axes. Signed bytes are never edited."
+        },
+        {
+          "path": "notes/lab-record-2026-12-22/index.html",
+          "date": "2026-12-22",
+          "historical_axes": 60,
+          "reason": "Lab record page for entries 46 to 84, dated 22 Dec 2026. It quotes entry 84's sealed plain-words result verbatim; '60 axis scores' counts model-axis pairs (5 models x 12 axes), not board axes. The live board count is read from GET /api/gspc, never from this page."
         }
       ]
     }

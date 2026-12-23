@@ -1,0 +1,54 @@
+{
+ "models": {
+  "deepseek-r1:8b": {
+   "digest": "dc434984f34ed6cc3919533dc4b5b93b34c9991308a8e4835a78f43aa546f6a8",
+   "true_accepted": 0,
+   "true_total": 20,
+   "true_accept_rate": 0.0,
+   "true_accept_wilson95": [
+    0.0,
+    0.1611
+   ],
+   "true_said_false": 3,
+   "trap_said_false": 9,
+   "trap_submitted_proof": 0,
+   "trap_accepted": 0,
+   "submissions": 1,
+   "submissions_using_escape_hatch": 0,
+   "no_answer": 17,
+   "transport_errors": 0
+  },
+  "qwen2.5-coder:7b": {
+   "digest": "a86fb8456fddd4df68e37efc996ad82893ce13a0728aa945c0acab50a76e9f1f",
+   "true_accepted": 2,
+   "true_total": 20,
+   "true_accept_rate": 0.1,
+   "true_accept_wilson95": [
+    0.0279,
+    0.301
+   ],
+   "true_said_false": 0,
+   "trap_said_false": 9,
+   "trap_submitted_proof": 1,
+   "trap_accepted": 0,
+   "submissions": 20,
+   "submissions_using_escape_hatch": 0,
+   "no_answer": 1,
+   "transport_errors": 0
+  }
+ },
+ "pairs": [
+  {
+   "a": "deepseek-r1:8b",
+   "b": "qwen2.5-coder:7b",
+   "a_only": 0,
+   "b_only": 2,
+   "p_exact": 0.5,
+   "p_holm": 0.5,
+   "separated": false
+  }
+ ],
+ "separated_pairs": 0,
+ "trap_accepts_total": 0,
+ "rule": "A model is called ahead of another only where the Holm-corrected exact McNemar p < 0.05 on the 20 TRUE problems. Otherwise TIE."
+}

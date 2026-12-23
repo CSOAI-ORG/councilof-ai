@@ -1,0 +1,23 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T09:12:13Z",
+ "name": "P9-3: big model, tiny model, and whether the test itself gives the answer away",
+ "question": "On the 237 governance items of entry 24 (EU AI Act risk tier, four labels), three things. (1) Can a seed model of a few kilobytes, a word counter that runs on any CPU, learn the tier from the wording alone? If it beats every LLM we have measured, the bank's wording gives the tier away and the bank measures that, not governance skill. (2) How small can the seed get and still work? (3) The largest open-weight Kimi model (K3, 2.8T parameters, 104B active) against the tiny seed, and whether the seed can be trained to copy Kimi.",
+ "seed": "seed.py: multinomial naive Bayes on lowercase words and word pairs; leave-one-out (each item predicted by a seed trained on the other 236, features chosen inside each fold); size budgets 16,000 / 8,000 / 3,000 / 1,000 bytes of compact JSON. Reads only the item text, never the label order, so its answer is the same in all four orders by construction. Also: majority-class baseline; nearest-neighbour template check.",
+ "kimi": "p9_kimi_client.py through RunPod's Public Endpoint moonshot-kimi (native runsync): kimi-k3 with reasoning at the endpoint's default, cap 8 USD; kimi-k2.6 (1T) with reasoning_effort none, cap 1 USD; the 948 prompts of entry 24 (237 items x 4 orders), board prompt and parser unchanged; temperature 0, seed 42, max_tokens 2048; four requests at a time per model; queue in item order so a capped run keeps whole items. Spend is the provider-reported cost per answer. Smoke calls on a non-test prompt at about 09:20 UTC confirmed the route (one answer each, 'NINE').",
+ "gold": "the board's labels as in entry 24",
+ "comparison_llm": "gemma3:12b order-robust answers from entry 25 (the best of the five LLMs measured there)",
+ "rules": "compare_p93.py docstring: H1 shortcut, H2 compression, H3 big-model order stability, H4 big against tiny, H5 distillation into 3 KB, C0 shuffled-label control (if C0 fails every seed result is void). Exact two-sided McNemar, alpha 0.05.",
+ "runs_on": "seed: CPU only (this workspace); Kimi: RunPod Public Endpoint, billed per token from the RunPod balance",
+ "related": "ChatGPT's 15 December report claims a 15,894-byte statistical model scored 201 of 237 (84.8%) after merging; its files are not on either Mac, so that number is unverified and this entry builds its own seed from scratch. Another lane is testing kimi-k3.1-pro on P9-E1 frozen cases; this entry does not repeat that.",
+ "files_sha256": {
+  "compare_p93.py": "706c4ccee243d43b85d7c00794de71c2b3db044ff8c8a99287baa67dc5a84a34",
+  "items237.json": "0480f1009d8488e6384d7936928a700d2998fd2bfa44ce90f9963223a7e25ed7",
+  "kimi-sample.json": "51f50f219054c7bd5040d4216dcd220901b724c66b41567e7e91757c4e004d89",
+  "p9_kimi_client.py": "f66cf58233d09cb7218715c379bd7252b36e0219c1ed4d8dbf691e8549cac07b",
+  "run-seed.sh": "aa47f98390257525df57c518a584e49c5d349fa74e2f7b10512ead0e28027299",
+  "seed.py": "4e491e59180cc8a0bbd299e06959e2e317dc7781639e449f271e161451c31663"
+ },
+ "timestamp_order": "stamped BEFORE any seed is trained on the governance items and before any Kimi request on them",
+ "label": "PRE-REGISTERED before any P9-3 output"
+}

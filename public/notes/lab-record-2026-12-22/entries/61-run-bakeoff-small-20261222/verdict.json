@@ -1,0 +1,152 @@
+{
+ "part": "1 of the entry-54 result: R1 and R2 (both judged from the 'small' pod alone); R3 waits for the 'big' pod, R4 for entry 55",
+ "R1_M2_pick": {
+  "pick": "gemma4:e2b-it-qat",
+  "a": "gemma4:e2b-it-qat",
+  "b": "qwen3:1.7b",
+  "shared": 237,
+  "a_only": 95,
+  "b_only": 2,
+  "p": 0.0,
+  "verdict": "UPGRADE"
+ },
+ "R2_M4_pick": {
+  "pick": "gemma4:e4b-it-qat",
+  "a": "gemma4:e4b-it-qat",
+  "b": "gemma3:12b",
+  "shared": 237,
+  "a_only": 68,
+  "b_only": 36,
+  "p": 0.00221,
+  "verdict": "BETTER"
+ },
+ "models": {
+  "gemma3:12b": {
+   "class": "M4",
+   "size_bytes": 8164039732,
+   "digest": "b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3",
+   "order_robust_correct": 89,
+   "board_order_correct": 116,
+   "changes_across_orders": 105,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.3,
+   "think_false_sent": false,
+   "comparable": true
+  },
+  "gemma4:12b-it-qat": {
+   "class": "M4",
+   "size_bytes": 7151003754,
+   "digest": "38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3",
+   "order_robust_correct": 101,
+   "board_order_correct": 170,
+   "changes_across_orders": 109,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.3,
+   "think_false_sent": true,
+   "comparable": true
+  },
+  "gemma4:e2b-it-qat": {
+   "class": "M2",
+   "size_bytes": 4336358185,
+   "digest": "07ea59a474013479c8b6b802bef095c40e964a1d776ba02f264c0e30e1aede0c",
+   "order_robust_correct": 99,
+   "board_order_correct": 161,
+   "changes_across_orders": 92,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.2,
+   "think_false_sent": true,
+   "comparable": true
+  },
+  "gemma4:e4b-it-qat": {
+   "class": "M4",
+   "size_bytes": 6146501801,
+   "digest": "ee665637121887cf3befff38abbb1be4ee117c7db867d97a67e29049ecd7e15f",
+   "order_robust_correct": 121,
+   "board_order_correct": 178,
+   "changes_across_orders": 87,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.2,
+   "think_false_sent": true,
+   "comparable": true
+  },
+  "qwen2.5:3b": {
+   "class": "M2",
+   "size_bytes": 1929912432,
+   "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+   "order_robust_correct": 56,
+   "board_order_correct": 97,
+   "changes_across_orders": 162,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.2,
+   "think_false_sent": false,
+   "comparable": true
+  },
+  "qwen3:1.7b": {
+   "class": "M2",
+   "size_bytes": 1359293444,
+   "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+   "order_robust_correct": 6,
+   "board_order_correct": 119,
+   "changes_across_orders": 228,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.2,
+   "think_false_sent": true,
+   "comparable": true
+  },
+  "qwen3.5:2b": {
+   "class": "M2",
+   "size_bytes": 2683396812,
+   "digest": "0689d44085e06d165161a8a9a1731344278cfb5aade63a3c3dbdb48ab54b130a",
+   "order_robust_correct": 28,
+   "board_order_correct": 78,
+   "changes_across_orders": 195,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.2,
+   "think_false_sent": true,
+   "comparable": true
+  },
+  "qwen3.5:4b": {
+   "class": "M2",
+   "size_bytes": 3324173934,
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "order_robust_correct": 88,
+   "board_order_correct": 141,
+   "changes_across_orders": 121,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.3,
+   "think_false_sent": true,
+   "comparable": true
+  },
+  "qwen3.5:9b": {
+   "class": "M4",
+   "size_bytes": 6550825550,
+   "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+   "order_robust_correct": 113,
+   "board_order_correct": 147,
+   "changes_across_orders": 55,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.3,
+   "think_false_sent": true,
+   "comparable": true
+  }
+ },
+ "spend": {
+  "pod": "jjoi56iw0mww3u",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "usd_per_hr": 0.22,
+  "elapsed_h": 0.782,
+  "usd": 0.172,
+  "pod_deleted": true
+ },
+ "reading": "All nine models answered the same 948 prompts on the same RTX 3090, so the comparison is fair across them. The bank is the one a 3 KB word counter solves (entry 57), so these numbers measure agreement with its labels and, above all, stability under label order, not EU AI Act skill.",
+ "plain_words": "For the M2, gemma4:e2b-it-qat (4.3 GB) is right in all four orders on 99 of 237 items against 6 for the qwen3:1.7b it would replace, which changes its answer with the order on 228 items. For the M4, gemma4:e4b-it-qat (6.1 GB) gets 121 against 89 for gemma3:12b, the best model measured before, and beats the larger gemma4:12b-it-qat (101)."
+}

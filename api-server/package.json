@@ -1,10 +1,12 @@
 {
   "name": "csoai-api-server",
   "version": "1.0.0",
-  "description": "CSOAI governance API — GitHub OAuth + evidence collection, HMAC-signed webhooks, fairness harness, Sovereign Town export. Designed to run on the CSOAI GCP VM.",
+  "description": "CSOAI governance API \u2014 GitHub OAuth + evidence collection, HMAC-signed webhooks, fairness harness, Sovereign Town export. Designed to run on the CSOAI GCP VM.",
   "type": "module",
   "main": "server.js",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
@@ -22,6 +24,7 @@
     },
     "body-parser": {
       "qs": "6.16.0"
-    }
+    },
+    "qs": "^6.16.1"
   }
 }

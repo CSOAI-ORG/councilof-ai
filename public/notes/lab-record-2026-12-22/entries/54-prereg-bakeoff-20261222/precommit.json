@@ -1,0 +1,57 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T08:54:51Z",
+ "question": "Which open model should replace the small Qwen models on Nick's two Macs, and does Muse Glimmer 1.5 beat Glimmer 1.0 on our own tests? Measured, not taken from model cards.",
+ "candidates": {
+  "M2 and M4 classes (pod 'small', one model at a time)": [
+   "qwen3:1.7b (M2 incumbent)",
+   "qwen3.5:2b",
+   "qwen3.5:4b",
+   "gemma4:e2b-it-qat",
+   "gemma4:e4b-it-qat",
+   "qwen3.5:9b",
+   "gemma4:12b-it-qat",
+   "qwen2.5:3b (anchor, entry 25)",
+   "gemma3:12b (anchor, best order-robust in entry 25)"
+  ],
+  "squeeze class (pod 'big')": [
+   "gpt-oss:20b",
+   "kiwi_kiwi/Muse-Glimmer-30B-UD-1.5:q3k (community quant, third-party upload, provenance unverified)"
+  ],
+  "Glimmer 1.5 (pod 'g15')": [
+   "muse-glimmer-1.5 (Ollama library, Q4)"
+  ]
+ },
+ "test": "the 948 governance prompts of entry 24 (237 items x 4 label orders), byte-identical items and labels (checked against entry 24's gemma3:12b rows), board prompt, temperature 0, num_predict 600, entry-24 parser. Pods 'small' and 'big': stability6_client_d.py (diff against entry 24's client: models one at a time; think:false sent only to models whose capabilities include thinking; PULL_FAILED row on a failed pull), context 4096, one request at a time, one model loaded. Pod 'g15': the three entry-52 jobs (P9-E1 30 items x 5 conditions, Lean 20+10 problems, governance 948) with entry 52's clients byte-identical, entry 52's server settings (context 8192, four parallel), model argument muse-glimmer-1.5 and the governance sample renamed.",
+ "runner": "runpod_session3.py = entry 53's runpod_session2.py except a model that fails to pull is logged and skipped; each pod deletes itself (unique name) whatever happens; caps 2.5 / 2.5 / 4 USD",
+ "scoring": "compare_bake.py (rules in its docstring, fixed now): R1 M2 pick vs qwen3:1.7b; R2 M4 pick vs gemma3:12b; R3 squeeze models vs the M4 pick; R4 Glimmer 1.5 vs Glimmer 1.0 (entry 52's governance rows); exact two-sided McNemar on order-robust correctness, alpha 0.05; NOT COMPARABLE over 10% truncated or 2% transport errors. P9-E1 and Lean for Glimmer 1.5 graded with grade_p9e1.py and grade_b.py exactly as entry 52 is, and set beside 1.0 (Lean: exact McNemar over the 20 true statements; false statements accepted must be 0).",
+ "size_classes": "decision thresholds fixed in advance, not hardware facts: M2 <= 4.6e9 bytes, M4 <= 10.0e9, M4 squeeze <= 14.5e9, GPU above",
+ "why": "Nick asked to upgrade the Macs from small Qwen models and to set up routing between Macs, Cloudflare and RunPod. The router needs a measured default per machine; the Ollama page for Muse Glimmer 1.5 claims it scores far higher than 1.0, which is the vendor's claim and is checked here on our own items.",
+ "air_gap_note": "nothing is downloaded to either Mac by this entry; the picks are then pulled once by Nick's go, digest-checked against this entry's model-record, and run offline",
+ "files_sha256": {
+  "Reference.lean": "5288fe42e97cc8b092311dd05f747dd71d15cdc48a4ac45cd145c373a1438ad7",
+  "compare_bake.py": "ec2af132114ce98ab09fa40ae1241c95e07789b515fca4861383e10f1d7a76bf",
+  "gov-big.json": "a52060c1fa63809e959b23e69d39f2308abf2e7cab9ae1881775c8b6af2d3274",
+  "gov-small.json": "953c4ea5a8e8bb6ae80ec81bbda60d10d6d735fe8cfe2d171e3cbdb88c2b8e3c",
+  "govfull-glimmer15-sample.json": "1dd2ce410723366cd14280be590386b4626bcd33a72b6fd44cf9d68a1cbff14c",
+  "grade_b.py": "338b65c2fe4cbad708ef0437ee730909b4afbf19ce551bd221cd963e0bf6e0f5",
+  "grade_p9e1.py": "1dc89d52a5bb7828fb24800126a315471d1517dd7226e9d4f79ab0e75c3a0b27",
+  "items.json": "92a520fc2ce7f08c94d1282f7710f6aa344680020be343ee26c2c309e65fdc4a",
+  "jobs-big.json": "5adf03964173fbc7f67c2491fb9a94090fc22c6ec30ea57eed08097c545b1e86",
+  "jobs-g15.json": "19c6df6f278d322503c35081518b6c7e66260f88e0cb2d59772e87bbf2870131",
+  "jobs-small.json": "aa1ee62955568412cc0722d733f7cdf238a48ee700aeca7ffdd9258ac387d088",
+  "lean_run_client_c.py": "21609560bb7dd050f3d5648a02699089b007f848413669e3a11c5b9b6eb14dc3",
+  "p9e1_glimmer_client.py": "12b154f5c317ee00b6b490ea0d21595308c8eb6e492d576164d76f2a06342ac8",
+  "problems.json": "800b671b42aac105bd34dfad9a061142e7b9e2c2f312955453ee837dfdc0a700",
+  "runpod_session3.py": "d3f2f271ea5be5645c45e49407706540e4925af595a99d580fe64b1873bf1be7",
+  "score_govfull.py": "f0c32db59f416c38079e891573a3047dc677db2c6a9fc61cac211e62ab49dd56",
+  "session-big.json": "53395ebc4911ca36718bca6ed783df270a8ffae242339ff505359eefaf1a9893",
+  "session-g15.json": "df8d4813550688963f46aaf7adec590043cf280db6b14ec3565dfa7220d8791d",
+  "session-small.json": "5061a1bd2d7c0e8c1d804d6e3bcf8b8bb70141bd9404e9f9248f38fc76ccfb21",
+  "spine1.py": "f5372426cba02592c7f2e27ceeff5e27b2a448879cca1685119d9841991347d1",
+  "stability6_client_c.py": "fef3de552be5596b63944afb72adc29f820be4372b3cf5ee4e0850b8da8432fe",
+  "stability6_client_d.py": "6ae7cc22db15d2dd9646bcd249097ab645c9048177962c93a1fa635cb188b821"
+ },
+ "timestamp_order": "stamped BEFORE any of the three pods is created",
+ "label": "PRE-REGISTERED before any bake-off output was requested"
+}

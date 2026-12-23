@@ -1,0 +1,44 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T14:13:03Z",
+ "question": "OpenAI's Navier\u2013Stokes claim (8 Sep 2026): does its Lean formalization build at the pinned commit, which axioms do the two headline theorems rest on, does the repository's own Comparator check pass, and does each formal headline statement say what Clay's official alternatives (C) and (D) say? No claim about the prize.",
+ "pins": {
+  "repo": "https://github.com/openai/NavierStokesAndEuler",
+  "commit": "f9e8bc5b38b6e212696e8a30e3e91517af887bbd",
+  "commit_date": "2026-09-10",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "mathlib_rev": "85e3a25e006c35636f0e53b0e9296caca2685bc0",
+  "comparator_rev": "19e111e2141cf333c7daff0f64c5f24acc91dd2e",
+  "repo_size_at_pin": "2659 .lean files, 641,332 lines (Navier\u2013Stokes and Euler together, counted at the pinned commit)",
+  "headline_theorems": [
+   "NavierStokes.Comparator.navier_stokes_breakdown_R3",
+   "NavierStokes.Comparator.navier_stokes_breakdown_periodic"
+  ],
+  "challenge_statement_file": "challenge-NavierStokes.lean (copied from ComparatorChallenges/NavierStokes.lean at the pin; the repo credits Google DeepMind's Formal Conjectures statement)",
+  "official_text": "Clay Mathematics Institute, official problem description by C. Fefferman: https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf, alternatives (C) and (D), with the Clay errata where the challenge cites them; the PDF's sha256 is recorded when fetched"
+ },
+ "checks": {
+  "a_build": "ns-audit-pod.sh: elan, the pinned toolchain, lake exe cache get, then lake build NavierStokes ComparatorChallenges, on one RunPod CPU pod (cpu3m-4-32, 4 vCPU, 32 GB)",
+  "b_axioms": "#print axioms on both headline theorems (from NavierStokes.ComparatorSolution)",
+  "c_comparator": "the repo's own Comparator run (ComparatorChallenges/NavierStokes.json, permitted axioms propext, Quot.sound, Classical.choice), time-boxed to 90 minutes; UNMEASURED if its tools (landrun, lean4export, nanoda_bin) cannot be built in that box",
+  "d_statement_fidelity": "a clause-by-clause table: each Lean headline statement and the definitions it uses, set beside Clay's (C) and (D) text, covering viscosity, domain, initial data (smoothness, divergence-free, decay or periodicity), force (smoothness, decay or periodicity), solution class (smoothness, energy bound, periodicity of velocity and pressure), and the negation. Column 1 = Claude's reading, labelled as Claude's. Column 2 = a person (Nick or another), UNMEASURED until filled. Disagreements are listed, not settled.",
+  "e_provenance": "repo, commit, commit date, archive hash of the pinned tree, OpenAI's own account of how it was made (blog post), the credit dispute as reported, Clay's stated position, all with links"
+ },
+ "pass_lines": {
+  "P1": "lake build exits 0 for NavierStokes and ComparatorChallenges",
+  "P2": "both headline theorems depend only on propext, Classical.choice and Quot.sound",
+  "P3": "every clause in table (d) is judged matched by column 1, or each mismatch is named; the final reading needs column 2",
+  "P4": "if run, the Comparator exits 0"
+ },
+ "spend": "cap 5 USD; pod limit = 0.9 x cap / hourly price, enforced by rp_ns.py, which deletes the pod (name csoai-lab-ns-audit only) whatever happens",
+ "limits": "One build on one machine. A passing build and axiom list show that Lean accepts the proof, not that the formal statement is the prize problem; that is what (d) addresses, and it needs a person. Euler is out of scope.",
+ "files_sha256": {
+  "challenge-NavierStokes.json": "7610ecead7b390d80ff7f4229a3ff8f18d630e046f7ad1de4f92c7e8e76845b8",
+  "challenge-NavierStokes.lean": "0cd193b8d5cbd0266e6e2f72e68dd5abcdcf2430ebd435dd9289737e9aa7da61",
+  "formalization.yaml": "d9866d5c1fdc16832f098e5f2affa96baf0b156a5f34b9be015d793e1abe2fdd",
+  "lake-manifest.json": "5ec1dc8e009008d0efb9601cd38f6ba54e753fd538b0e5f8c3e6c5ec72ee1e09",
+  "lean-toolchain": "8190e75a201741065fe508b28955dd64dd72d090babe5f70ce6848879d68ae88",
+  "ns-audit-pod.sh": "afb5a6befae11ec0a1fe0cc77e5e1a1d8abc0cf6f4b6dddc18e1883fce569c48",
+  "rp_ns.py": "6233fda34f6b9572444d2407619a47e3df5be1fc3d0164c2b6383f26ae2595c7"
+ }
+}

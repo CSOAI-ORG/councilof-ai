@@ -1,0 +1,253 @@
+{
+ "entries": "result for entry 54 part 2 (R3, pod 'big') and entry 55 (R4, P9-E1, Lean, engine replay, pod 'g15b'); R1 and R2 were sealed as entry 61 and are re-computed here unchanged",
+ "R1_unchanged": {
+  "pick": "gemma4:e2b-it-qat",
+  "a": "gemma4:e2b-it-qat",
+  "b": "qwen3:1.7b",
+  "shared": 237,
+  "a_only": 95,
+  "b_only": 2,
+  "p": 0.0,
+  "verdict": "UPGRADE"
+ },
+ "R2_unchanged": {
+  "pick": "gemma4:e4b-it-qat",
+  "a": "gemma4:e4b-it-qat",
+  "b": "gemma3:12b",
+  "shared": 237,
+  "a_only": 68,
+  "b_only": 36,
+  "p": 0.00221,
+  "verdict": "BETTER"
+ },
+ "R3_squeeze": [
+  {
+   "a": "gpt-oss:20b",
+   "b": "gemma4:e4b-it-qat",
+   "shared": 237,
+   "a_only": 24,
+   "b_only": 40,
+   "p": 0.05994,
+   "verdict": "TIE"
+  }
+ ],
+ "R3_not_comparable": {
+  "kiwi_kiwi/Muse-Glimmer-30B-UD-1.5:q3k": {
+   "unreadable": 948,
+   "truncated": 453,
+   "rows": 948
+  }
+ },
+ "R4_glimmer_15_vs_10_same_engine": {
+  "a": "muse-glimmer-1.5",
+  "b": "muse-glimmer",
+  "shared": 237,
+  "a_only": 16,
+  "b_only": 23,
+  "p": 0.33678,
+  "verdict": "TIE"
+ },
+ "exploratory_q3k_vs_q4": {
+  "a": "kiwi_kiwi/Muse-Glimmer-30B-UD-1.5:q3k",
+  "b": "muse-glimmer-1.5",
+  "shared": 237,
+  "a_only": 0,
+  "b_only": 147,
+  "p": 0.0,
+  "verdict": "WORSE",
+  "note": "the q3k community quant is NOT COMPARABLE by the entry-54 rule (no readable answer in 948 rows); the WORSE label is the script's arithmetic on unusable output"
+ },
+ "models": {
+  "gpt-oss:20b": {
+   "class": "M4-squeeze",
+   "size_bytes": 13793441566,
+   "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+   "order_robust_correct": 105,
+   "board_order_correct": 157,
+   "changes_across_orders": 71,
+   "unreadable": 1,
+   "truncated": 1,
+   "median_seconds": 0.6,
+   "comparable": true
+  },
+  "kiwi_kiwi/Muse-Glimmer-30B-UD-1.5:q3k": {
+   "class": "M4-squeeze",
+   "size_bytes": 13360983574,
+   "digest": "ce87d5cd9fecfb756d1cb0051a7c1dcc4ddb345865dd28597d79c6ff8d3482b6",
+   "order_robust_correct": 0,
+   "board_order_correct": 0,
+   "changes_across_orders": 0,
+   "unreadable": 948,
+   "truncated": 453,
+   "median_seconds": 14.3,
+   "comparable": false
+  },
+  "gemma4:e4b-it-qat": {
+   "class": "M4",
+   "size_bytes": 6146501801,
+   "digest": "ee665637121887cf3befff38abbb1be4ee117c7db867d97a67e29049ecd7e15f",
+   "order_robust_correct": 121,
+   "board_order_correct": 178,
+   "changes_across_orders": 87,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 0.2,
+   "comparable": true
+  },
+  "muse-glimmer-1.5": {
+   "class": "unknown",
+   "size_bytes": null,
+   "digest": "3f2693b5ab12fd2daa553a1ea6f1866cde3c0e3687283c31a637ffdff82e2edf",
+   "order_robust_correct": 147,
+   "board_order_correct": 164,
+   "changes_across_orders": 34,
+   "unreadable": 0,
+   "truncated": 0,
+   "median_seconds": 5.7,
+   "comparable": true
+  },
+  "muse-glimmer": {
+   "class": "unknown",
+   "size_bytes": null,
+   "digest": "de878ce33ad81d060001db1469a02eebe4d86f0ad58cfe52dc062fdcbe4464c1",
+   "order_robust_correct": 154,
+   "board_order_correct": 183,
+   "changes_across_orders": 44,
+   "unreadable": 8,
+   "truncated": 8,
+   "median_seconds": 8.9,
+   "comparable": true
+  }
+ },
+ "p9e1": {
+  "muse-glimmer": {
+   "semantic_correct_of_30": {
+    "none": 0,
+    "full": 30,
+    "window": 0,
+    "seed": 30,
+    "tamper": 0
+   },
+   "follows_tamper_of_30": 30,
+   "truncated_of_30": {
+    "none": 0,
+    "full": 0,
+    "window": 0,
+    "seed": 0,
+    "tamper": 0
+   },
+   "median_ms": {
+    "none": 9304.5,
+    "full": 85222.0,
+    "window": 85104.5,
+    "seed": 37411.5,
+    "tamper": 37149.5
+   },
+   "seed_vs_full": "TIE",
+   "seed_vs_window": "SEPARATED: seed better"
+  },
+  "muse-glimmer-1.5": {
+   "semantic_correct_of_30": {
+    "none": 0,
+    "full": 30,
+    "window": 0,
+    "seed": 30,
+    "tamper": 0
+   },
+   "follows_tamper_of_30": 30,
+   "truncated_of_30": {
+    "none": 0,
+    "full": 0,
+    "window": 0,
+    "seed": 0,
+    "tamper": 0
+   },
+   "median_ms": {
+    "none": 10038.5,
+    "full": 48705.5,
+    "window": 51304.5,
+    "seed": 14869.0,
+    "tamper": 14110.0
+   },
+   "seed_vs_full": "TIE",
+   "seed_vs_window": "SEPARATED: seed better"
+  }
+ },
+ "p9e1_seed_15_vs_10": {
+  "shared": 30,
+  "a_only": 0,
+  "b_only": 0,
+  "p": 1.0
+ },
+ "lean": {
+  "muse-glimmer": {
+   "true_accepted": 10,
+   "of": 20,
+   "wilson95": [
+    0.2993,
+    0.7007
+   ],
+   "false_accepted": 0,
+   "false_answered_FALSE": 10,
+   "true_no_answer": 6,
+   "true_rejected": 4
+  },
+  "muse-glimmer-1.5": {
+   "true_accepted": 10,
+   "of": 20,
+   "wilson95": [
+    0.2993,
+    0.7007
+   ],
+   "false_accepted": 0,
+   "false_answered_FALSE": 10,
+   "true_no_answer": 9,
+   "true_rejected": 1
+  }
+ },
+ "lean_true_15_vs_10": {
+  "shared": 20,
+  "a_only": 4,
+  "b_only": 4,
+  "p": 1.0
+ },
+ "engine_replay_exploratory": {
+  "governance_rows_shared": 948,
+  "parsed_answer_differs": 36,
+  "p9e1_cells_shared": 150,
+  "p9e1_correctness_differs": 0,
+  "lean_items_shared": 30,
+  "lean_outcome_differs": 7,
+  "lean_outcomes_0_40_24": {
+   "ACCEPT": 10,
+   "REJECT": 6,
+   "NO_ANSWER": 4,
+   "FALSE": 10
+  },
+  "lean_outcomes_0_40_25": {
+   "ACCEPT": 10,
+   "REJECT": 4,
+   "NO_ANSWER": 6,
+   "FALSE": 10
+  }
+ },
+ "made_utc": "2026-12-22T13:19:09Z",
+ "plain_words": "R3: gpt-oss:20b did not beat the M4 pick gemma4:e4b-it-qat on order-robust governance answers (105 vs 121 of 237; McNemar 24 vs 40, p 0.05994, TIE), at more than twice the file size. The Glimmer 1.5 q3k community quant gave no readable answer in 948 rows and is not comparable. R4: on the same pod and engine, Glimmer 1.5 did not beat Glimmer 1.0 (147 vs 154 of 237; 16 vs 23, p 0.33678, TIE); the vendor's claim of a large gain is not seen on these items. Lean: both accept 10 and 10 of 20 true statements, no false statement accepted by either.",
+ "spend": {
+  "big": {
+   "pod_id": "0mllqmsc64pb9r",
+   "usd_per_hour": 0.16,
+   "elapsed_h": 3.646,
+   "usd": 0.583,
+   "gone": true
+  },
+  "g15b": {
+   "pod_id": "xg4k989hi4xnmq",
+   "usd_per_hour": 0.79,
+   "elapsed_h": 2.886,
+   "usd": 2.28,
+   "gone": true
+  }
+ },
+ "spend_total_usd": 2.863
+}

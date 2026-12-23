@@ -1,0 +1,62 @@
+{
+ "type": "verdict",
+ "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+ "hosts": 20,
+ "Q1_hybrid_only_ok": {
+  "count": 19,
+  "of": 20,
+  "share": 0.95,
+  "failed": [
+   "api.github.com"
+  ]
+ },
+ "Q2_default_negotiates_mlkem": {
+  "count": 19,
+  "of": 20,
+  "share": 0.95,
+  "not": [
+   "api.github.com"
+  ],
+  "note": "api.github.com completed a default TLS 1.3 handshake but OpenSSL printed no negotiated group, so its default group is not recorded"
+ },
+ "Q3_leaf_key_types": {
+  "id-ecPublicKey P-256": 16,
+  "rsaEncryption 2048": 4
+ },
+ "Q4_issuing_ca_key_types": {
+  "id-ecPublicKey P-256": 14,
+  "rsaEncryption 2048": 4,
+  "id-ecPublicKey P-384": 1,
+  "rsaEncryption 4096": 1
+ },
+ "Q4_p256_issuing_ca_hosts": {
+  "count": 14,
+  "hosts": [
+   "councilof.ai",
+   "csoai.org",
+   "os.csoai.org",
+   "app.csoai.org",
+   "api.openai.com",
+   "api.anthropic.com",
+   "api.together.xyz",
+   "api.groq.com",
+   "openrouter.ai",
+   "api.runpod.io",
+   "api.cloudflare.com",
+   "api.github.com",
+   "x402.org",
+   "api.cdp.coinbase.com"
+  ]
+ },
+ "H1_own_hosts_hybrid_only": {
+  "result": "MET",
+  "own": [
+   "councilof.ai",
+   "csoai.org",
+   "os.csoai.org",
+   "app.csoai.org"
+  ]
+ },
+ "made_utc": "2026-12-22T13:49:48Z",
+ "plain_words": "19 of 20 AI and agent endpoints completed a handshake offering only the hybrid post-quantum group X25519MLKEM768, including all four of ours (H1 met). The one that did not was api.github.com. 14 of 20 hosts present an issuing CA with a P-256 key; this measures what each server offers on 22 Dec from one UK vantage point, nothing about key storage or past traffic."
+}

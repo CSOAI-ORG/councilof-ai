@@ -1,0 +1,8 @@
+{
+ "deviation_FIX1": "only binom_p changed, to exact integer arithmetic, because the sealed float version overflowed at n = 1534; counts are untouched",
+ "diff": "12c12\n< def binom_p(k, n, p=0.25): return sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k, n + 1))\n---\n> def binom_p(k, n, p=0.25): return float(__import__(\"fractions\").Fraction(sum(math.comb(n, j) * 3 ** (n - j) for j in range(k, n + 1)), 4 ** n))  # FIX1: exact integer arithmetic (p = 1/4 only); the sealed float version overflowed at n = 1534\n",
+ "choice_only_timing": "wall seconds 87",
+ "kimi_stamp": "2026-12-22T09:16:30Z",
+ "kimi_started": "2026-12-22T09:16:50Z",
+ "stopped": "2026-12-22T09:22:08Z\nstopped by claude-lab-lane: board parser reads the English word 'a' as label A (e.g. 'D. inadmissible, because ... such a breach' parses as two labels), and K2.6 wrote step-by-step answers of up to 3,375 tokens with reasoning off; E3/E4 cannot be judged from this design; rows so far kept"
+}

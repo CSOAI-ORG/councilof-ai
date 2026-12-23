@@ -1,0 +1,25 @@
+{
+ "type": "pre-registration",
+ "written": "2026-12-22T08:47:35Z",
+ "question": "Different hardware, same everything else. The 4,740 governance prompts of entry 24 (5 models x 237 items x 4 label orders) were answered on Cloudflare Containers CPU boxes in entry 25. Re-run them unchanged on two RunPod GPUs of different architectures (one Ampere, one Ada Lovelace), with the same model files (identical Ollama digests), the same engine (Ollama 0.40.24), the same box settings (context 4096, one request at a time per model) and the same client. Do the answers, and the leaderboard, change with the hardware?",
+ "cpu_reference": "entry 25, run-govfull-20261221/results-govfull (digests per model recorded in every row)",
+ "gpu_runs": "session-ampere.json and session-ada.json: one COMMUNITY pod each, GPU taken in the listed order of preference, the GPU actually used recorded; runpod_session2.py pulls the five models, records their digests, runs jobs.json, and deletes its own pod (matched by its unique name) whatever happens; cap 3 USD per pod",
+ "client": "stability6_client.py byte-identical to entry 24 (temperature 0, num_predict 600, board prompt and parser)",
+ "comparison": "compare_hw.py: per model and per pair of hardware: same_weights (digest), parsed answers that differ, raw text that is byte-identical; per hardware: board-order and order-robust correct and the leading model. score_govfull.py byte-identical to entry 25 is also run per hardware for the full report.",
+ "rules": "A model whose GPU digest differs from the CPU run's is NOT SAME WEIGHTS and is not compared. Transport-error rows on either side are left out pairwise.",
+ "H-hw1": "hardware is a material variable if, for at least one model with the same weights, parsed answers differ from the CPU run on 2% or more of prompts",
+ "H-hw2": "the leading model, by board-order correct or by order-robust correct, differs between at least two hardware labels",
+ "why": "If identical files and software give different answers on different chips, every published score needs its hardware stated, the same way the 1 January report shows it needs its weight file and option order stated.",
+ "files_sha256": {
+  "compare_hw.py": "0d14d27535cff2a35226d36b124fa54b19dd22a44ac6c29b1903decb981a1db8",
+  "govfull-sample.json": "8ec0b20d90fba5d19f7dc1b1a57c1c2597c9d9a3de0fdabc4bb477b82068934b",
+  "jobs.json": "36fc80d390f9debefcb6519559b557b182c90395094eb45c9de5657ca1a2592d",
+  "runpod_session2.py": "421dd88d362c8a7f8988cd620f87d35549303856b5b5e6989dbb57b1f51cf4bb",
+  "score_govfull.py": "f0c32db59f416c38079e891573a3047dc677db2c6a9fc61cac211e62ab49dd56",
+  "session-ada.json": "5d6c4f93457155ce551f529c1a718107626cd57d1f7f97cd50216c2da208144e",
+  "session-ampere.json": "b38e50c93e78cad6d363450c94c84279d52e0d879a3e44f8f5adbccace5433a1",
+  "stability6_client.py": "6a51c319fd7c62d3bee87f75ab3992d2ff63c4e37a992fcbbe8efd7d14bdf8a9"
+ },
+ "timestamp_order": "stamped BEFORE either pod is created",
+ "label": "PRE-REGISTERED before any GPU replay output was requested"
+}

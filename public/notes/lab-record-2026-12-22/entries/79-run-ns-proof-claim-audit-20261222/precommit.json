@@ -1,0 +1,29 @@
+{
+ "type": "result",
+ "written": "2026-12-22T15:04:17Z",
+ "of": "entry 75 (prereg-ns-proof-claim-audit-20261222)",
+ "pass_lines": {
+  "P1": [
+   "MET",
+   "lake build exits 0 for NavierStokes and ComparatorChallenges"
+  ],
+  "P2": [
+   "MET",
+   "both theorems depend only on propext, Classical.choice and Quot.sound"
+  ],
+  "P3": [
+   "MET by column 1; final reading needs column 2",
+   "column 1 judges all 22 clauses matched and names 4 notes for column 2; column 2 UNMEASURED"
+  ],
+  "P4": [
+   "UNMEASURED",
+   "the sealed check says UNMEASURED if nanoda_bin cannot be built in the box; it was not built, so the comparator stopped at the nanoda step. The Lean default kernel accepted the solution, which is not the full comparator pass"
+  ]
+ },
+ "deviations": [
+  "container disk 40 GB, not the sealed 60 GB: the cpu3m flavour allows at most 40; the first attempt created no pod (logged in controller.log at 14:14:05Z)"
+ ],
+ "what_this_shows": "Lean accepts OpenAI's proof of both headline statements at the pinned commit with only the three standard axioms, and Claude reads both statements as saying what Clay's (C) and (D) say, with the errata. It does not show the prize is won: that is Clay's decision, and the statement reading needs a second, human reader.",
+ "what_it_does_not": "no claim about the prize, about the analytic paper, or about the credit dispute",
+ "spend_usd_est": 0.169
+}
