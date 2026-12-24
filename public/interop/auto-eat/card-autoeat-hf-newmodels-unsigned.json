@@ -1,8 +1,8 @@
 {
  "schema": "https://councilof.ai/schema/card-v0.json",
  "surface": "autoeat.hf.newmodels",
- "subject": "auto-eat hf-model: 9 LIVE of 10 probed (read-only, ungraded)",
- "as_of": "2026-12-23T21:58:33Z",
+ "subject": "auto-eat hf-model: 10 LIVE of 10 probed (read-only, ungraded)",
+ "as_of": "2026-12-24T02:52:12Z",
  "source_urls": [
   "https://huggingface.co/api/models"
  ],
@@ -19,24 +19,24 @@
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
    "n_probed": 10,
-   "live": 9,
+   "live": 10,
    "placeholder": 0,
-   "held": 1,
+   "held": 0,
    "dead": 0,
    "uncheckable": 0,
-   "live_fraction_of_probed": 0.9,
+   "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "enjalot/inkling-phase2-m2-slot57-s8840-vis-s8841-tvcoda-seg88 (200)",
-    "RyanYr/asyncrl-m8b_async_s5_mb8_sc_klold_rtggm_b0p05_truncneg1_lenpen3072_ev128-gs500-bf16",
-    "Danylo678/Elf (200)",
-    "Cisco1963/llmplasticity-nl_zh_linear_8-rand-d0.5-c0.999-r0.8-s42 (200)",
-    "BuboAI/gemma4-e2b-vision-base-lora-coreml (200)",
-    "balllvin/crystal-vol-1.1 (200)"
+    "WqYuu/Qwen3.5-9B-MedicalVQA-Merged (200)",
+    "lanshi/devlex-v3-nemotron-3-embed-8b-lora (200)",
+    "WqYuu/Qwen3.5-4B-MedicalVQA-Merged (200)",
+    "mradermacher/ferdowsi-2b-v1-i1-GGUF (200)",
+    "asamoahtekyi/trainer_output (200)",
+    "WqYuu/Qwen3.5-0.8B-MedicalVQA-Merged (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T21:58:33Z",
+  "as_of": "2026-12-24T02:52:12Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
