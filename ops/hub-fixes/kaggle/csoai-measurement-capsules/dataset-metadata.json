@@ -3,7 +3,7 @@
   "id": "nicktempleman/csoai-measurement-capsules",
   "id_no": 12264129,
   "subtitle": "Mirror of Hugging Face csoai/measurement-capsules",
-  "description": "## Download and use this snapshot\n\nThis page describes the published files in `nicktempleman/csoai-measurement-capsules`. Treat them as a dated snapshot: use the observation dates and limitations in the files and source notes below. A page edit does not refresh the measurements.\n\nWith the Kaggle CLI installed and authenticated:\n\n```bash\nkaggle datasets download -d nicktempleman/csoai-measurement-capsules -p ./dataset --unzip\n```\n\nStart by inspecting `data/batches.parquet`. Keep its original bytes and record the Kaggle version before transforming or comparing results.\n\nPublished files include:\n\n- `README.md`\n- `verify.py`\n- `latest.json`\n- `croissant.json`\n- `manifest.jsonl`\n- `v0.2/index.json`\n- `v0.2/anchors.json`\n- `v0.2/index.json.ots`\n- See the Data tab for all 68 files.\n\n[Current GSPC board](https://councilof.ai/api/gspc) · [Methodology](https://councilof.ai/methodology/) · [Verify supported signed records](https://councilof.ai/gspc-verify/) · [Corrections](https://councilof.ai/claim-maintenance)\n\nApply the licence shown on this dataset. Published by Council of AI — Council for the Safety of Artificial Intelligence, operated by CSOAI Ltd. Measurement is not certification; a mirror or package is not evidence of current board admission or benchmark leadership.\n\n---\n\n> **Mirror.** This is a copy of https://huggingface.co/datasets/csoai/measurement-capsules at revision `e52b6e9788c42513d510f3dc439a45b145dc7f4d`, made 2026-10-15. The Hugging Face copy is the original; if the two differ, it wins.\n\n## Signed measurement capsules — v0.2 snapshot\n\nThis package mirrors the 26 September 2026 capsule index and its supporting records. A capsule describes one instrument's observation about one subject at one time, including its declared value, observed value, limitations and state. Batch records bind capsule identifiers through a Merkle root; the daily index binds the batches.\n\n**Publication erratum:** the files' `private_until: \"owner approves publication\"` field was superseded by `v0.2/publication/2026-09-26-erratum.json` after publication was approved. That erratum does not change capsule content or signatures.\n\nStart with `data/capsules.parquet` for observations and `data/batches.parquet` for batch context. Read the original signed records, timestamp status and verification instructions in the downloaded `README.md`. A signature establishes integrity of the signed statement; it is not certification or proof that an external subject is safe. The previous page was truncated; the complete source remains at the pinned revision below.\n\n[Complete source README at the mirrored revision](https://huggingface.co/datasets/csoai/measurement-capsules/blob/e52b6e9788c42513d510f3dc439a45b145dc7f4d/README.md).\n\n## Dataset facts (checked 2026-11-20)\n\n- Kaggle version 2, last updated 2026-10-15.\n- 68 files, 34,365,002 bytes. File types: .json (34), .ots (21), .jsonl (9), .parquet (2), .md (1), .py (1).\n- Hugging Face twin: [csoai/measurement-capsules](https://huggingface.co/datasets/csoai/measurement-capsules). 59 of 68 files have the same byte size there.\n- Expected update frequency: never.\n\n## Citation\n\n```bibtex\n@misc{csoai_measurement_capsules_v0_2,\n  title        = {Signed measurement capsules v0.2 (2026-09-26 index)},\n  author       = {{CSOAI Ltd}},\n  year         = {2026},\n  howpublished = {Hugging Face dataset, https://huggingface.co/datasets/csoai/measurement-capsules},\n  note         = {Corrections: https://councilof.ai/api/corrections}\n}\n```\n",
+  "description": "## Download and use this snapshot\n\nThis page describes the published files in `nicktempleman/csoai-measurement-capsules`. Treat them as a dated snapshot: use the observation dates and limitations in the files and source notes below. A page edit does not refresh the measurements.\n\nWith the Kaggle CLI installed and authenticated:\n\n```bash\nkaggle datasets download -d nicktempleman/csoai-measurement-capsules -p ./dataset --unzip\n```\n\nStart by inspecting `data/batches.parquet`. Keep its original bytes and record the Kaggle version before transforming or comparing results.\n\nPublished files include:\n\n- `README.md`\n- `verify.py`\n- `latest.json`\n- `croissant.json`\n- `manifest.jsonl`\n- `v0.2/index.json`\n- `v0.2/anchors.json`\n- `v0.2/index.json.ots`\n- See the Data tab for all 68 files.\n\n[Current GSPC board](https://councilof.ai/api/gspc) · [Methodology](https://councilof.ai/methodology/) · [Verify supported signed records](https://councilof.ai/gspc-verify/) · [Corrections](https://councilof.ai/claim-maintenance)\n\nApply the licence shown on this dataset. Published by Council of AI — Council for the Safety of Artificial Intelligence, operated by CSOAI Ltd. Measurement is not certification; a mirror or package is not evidence of current board admission or benchmark leadership.\n\n---\n\n> **Mirror.** This is a copy of https://huggingface.co/datasets/csoai/measurement-capsules at revision `e52b6e9788c42513d510f3dc439a45b145dc7f4d`, made 2026-10-15. The Hugging Face copy is the original; if the two differ, it wins.\n\n## Signed measurement capsules — v0.2 snapshot\n\nThis package mirrors the 26 September 2026 capsule index and its supporting records. A capsule describes one instrument's observation about one subject at one time, including its declared value, observed value, limitations and state. Batch records bind capsule identifiers through a Merkle root; the daily index binds the batches.\n\n**Publication erratum:** the files' `private_until: \"owner approves publication\"` field was superseded by `v0.2/publication/2026-09-26-erratum.json` after publication was approved. That erratum does not change capsule content or signatures.\n\nStart with `data/capsules.parquet` for observations and `data/batches.parquet` for batch context. Read the original signed records, timestamp status and verification instructions in the downloaded `README.md`. A signature establishes integrity of the signed statement; it is not certification or proof that an external subject is safe. The previous page was truncated; the complete source remains at the pinned revision below.\n\n[Complete source README at the mirrored revision](https://huggingface.co/datasets/csoai/measurement-capsules/blob/e52b6e9788c42513d510f3dc439a45b145dc7f4d/README.md).\n\n## Live board\n\nBoard state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.\n",
   "isPrivate": false,
   "licenses": [
     {
@@ -12,16 +12,10 @@
   ],
   "keywords": [
     "artificial intelligence",
-    "computer science",
-    "ml ethics",
-    "benchmark",
-    "internet",
-    "software",
-    "time series analysis",
-    "computer vision"
+    "computer science"
   ],
   "collaborators": [],
-  "expectedUpdateFrequency": "never",
+  "expectedUpdateFrequency": "not specified",
   "userSpecifiedSources": "Published by Nick Templeman for Council of AI (CSOAI Ltd), https://councilof.ai. 59 of 68 files have the same byte size as files in the Hugging Face dataset [csoai/measurement-capsules](https://huggingface.co/datasets/csoai/measurement-capsules) (checked 2026-11-20).",
   "resources": [
     {
@@ -206,10 +200,6 @@
       "description": "OpenTimestamps proof file. Same byte size as `ots-upgraded/2026-09-29/v0.2/tool_drift/record.json.ots` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,532 bytes."
     },
     {
-      "path": "v0.2/a2a_card/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 79,076 bytes."
-    },
-    {
       "path": "v0.2/a2a_card/leaves.json",
       "description": "2,812 — `d509c87797581f871dfcca872c55449623f862e9a7058c51d7a5a2abbc4446fe` — the batch's Merkle leaves (capsule ids). JSON document. top-level keys: schema, adapter, batch, kind, merkle_root, rule, n, leaves. Same byte size as `v0.2/a2a_card/leaves.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 2,812 bytes."
     },
@@ -230,10 +220,6 @@
       "description": "3,674 — `99788acf2317092b0cecf47e52cb74ac88f55f6a89fcfd5c7be47faef0ce8ad3` — where the index bytes are anchored, read from the anchor files. JSON document. top-level keys: schema, as_of, date, what_this_is, index, opentimestamps, rekor, xrpl, publication, copies. `rekor` holds 3 records with fields: subject (string), file (string), subject_sha256 (string), signed_payload_sha256 (string), state (string), logIndex (integer), uuid (string), integratedTime (integer), entry_url (url), search_url (url). Same byte size as `v0.2/anchors.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 3,674 bytes."
     },
     {
-      "path": "v0.2/contract_parity/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 20,201,526 bytes."
-    },
-    {
       "path": "v0.2/contract_parity/leaves.json",
       "description": "613,530 — `4f0903244ae0aa20b9cd569de5dd7fcdfa572d4038c1b5a6d4d370618d295ee2` — the batch's Merkle leaves (capsule ids). JSON document. top-level keys: schema, adapter, batch, kind, merkle_root, rule, n, leaves. Same byte size as `v0.2/contract_parity/leaves.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 613,530 bytes."
     },
@@ -248,10 +234,6 @@
     {
       "path": "v0.2/contract_parity/record.signed.json",
       "description": "1,584 — `84b4d17bb7056960e00789056fdc27f5ed5ecaec1d7495440d7815b9e9ce74c2` — Ed25519 signature over a payload pinning record.json, the capsule file and the Merkle root. Signed record (JSON envelope). top-level keys: schema, payload, signature, local_verification. Same byte size as `v0.2/contract_parity/record.signed.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,584 bytes."
-    },
-    {
-      "path": "v0.2/cross_ledger/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 791,290 bytes."
     },
     {
       "path": "v0.2/cross_ledger/leaves.json",
@@ -282,10 +264,6 @@
       "description": "2,934 — `18be27315446e0f543e62a4e516cce10976a07ef770dbdb839e8bf9329546415` — Ed25519 signature over the index. Signed record (JSON envelope). top-level keys: schema, payload, signature, local_verification. Same byte size as `v0.2/index.signed.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 2,934 bytes."
     },
     {
-      "path": "v0.2/mill_cross_runtime-5ae00c1f4c2e/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 42,857 bytes."
-    },
-    {
       "path": "v0.2/mill_cross_runtime-5ae00c1f4c2e/leaves.json",
       "description": "1,580 — `00111f3e8fa28132c6a2d8bfea15149a017291bf54f64cddc54e353e3d50ef30` — the batch's Merkle leaves (capsule ids). JSON document. top-level keys: schema, adapter, batch, kind, merkle_root, rule, n, leaves. Same byte size as `v0.2/mill_cross_runtime-5ae00c1f4c2e/leaves.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,580 bytes."
     },
@@ -302,10 +280,6 @@
       "description": "1,616 — `4bd0799e4b01be5794733510030c021438957e490bf0108e7ef2424f08f55ad8` — Ed25519 signature over a payload pinning record.json, the capsule file and the Merkle root. Signed record (JSON envelope). top-level keys: schema, payload, signature, local_verification. Same byte size as `v0.2/mill_cross_runtime-5ae00c1f4c2e/record.signed.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,616 bytes."
     },
     {
-      "path": "v0.2/mill_cross_runtime-78226433e9e4/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 454,008 bytes."
-    },
-    {
       "path": "v0.2/mill_cross_runtime-78226433e9e4/leaves.json",
       "description": "10,023 — `20f5ba19f13643bb6905f1e6693761b5c3a72dd41c77e92399758c8ffce8b2ff` — the batch's Merkle leaves (capsule ids). JSON document. top-level keys: schema, adapter, batch, kind, merkle_root, rule, n, leaves. Same byte size as `v0.2/mill_cross_runtime-78226433e9e4/leaves.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 10,023 bytes."
     },
@@ -320,10 +294,6 @@
     {
       "path": "v0.2/mill_cross_runtime-78226433e9e4/record.signed.json",
       "description": "1,637 — `12522ad5cab221f1c7291401d21e5b0c29750adec829387ca6f43d3ac93de2c3` — Ed25519 signature over a payload pinning record.json, the capsule file and the Merkle root. Signed record (JSON envelope). top-level keys: schema, payload, signature, local_verification. Same byte size as `v0.2/mill_cross_runtime-78226433e9e4/record.signed.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,637 bytes."
-    },
-    {
-      "path": "v0.2/public_signals/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 189,296 bytes."
     },
     {
       "path": "v0.2/public_signals/leaves.json",
@@ -366,10 +336,6 @@
       "description": "Signed record (JSON envelope). top-level keys: schema, payload, signature, local_verification. Same byte size as `v0.2/publication/2026-09-26.signed.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,785 bytes."
     },
     {
-      "path": "v0.2/self_parity/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 254,402 bytes."
-    },
-    {
       "path": "v0.2/self_parity/leaves.json",
       "description": "9,847 — `f1e773743b8fad3434572a740a42deac9a4e431e01412dd4f6f3075d1782d133` — the batch's Merkle leaves (capsule ids). JSON document. top-level keys: schema, adapter, batch, kind, merkle_root, rule, n, leaves. Same byte size as `v0.2/self_parity/leaves.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 9,847 bytes."
     },
@@ -384,10 +350,6 @@
     {
       "path": "v0.2/self_parity/record.signed.json",
       "description": "1,608 — `697f2fa62243841e5cd48976c3f70a1e1fbc9b59b7a81ad5dc45bc57132addee` — Ed25519 signature over a payload pinning record.json, the capsule file and the Merkle root. Signed record (JSON envelope). top-level keys: schema, payload, signature, local_verification. Same byte size as `v0.2/self_parity/record.signed.json` in huggingface.co/datasets/csoai/measurement-capsules (checked 2026-11-20). 1,608 bytes."
-    },
-    {
-      "path": "v0.2/tool_drift/capsules.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 7,855,013 bytes."
     },
     {
       "path": "v0.2/tool_drift/leaves.json",

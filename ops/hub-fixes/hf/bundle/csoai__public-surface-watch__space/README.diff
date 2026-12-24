@@ -1,15 +1,6 @@
---- a/csoai/public-surface-watch/README.md (live)
+--- a/csoai/public-surface-watch/README.md (live 30a025624ce4)
 +++ b/csoai/public-surface-watch/README.md (proposed)
-@@ -7,7 +7,7 @@
- app_file: app.py
- pinned: false
- license: mit
--on:
-+"on":
-   schedule:
-     - cron: "7 */6 * * *"
-       command: "python /app/app.py"
-@@ -46,3 +46,20 @@
+@@ -51,3 +51,24 @@
  `cold_start_survey.py` is the estate's own script, mirrored from
  `CSOAI-ORG/councilof-ai` → `tools/sites/cold_start_survey.py`. One source of truth; this Space
  runs it, it does not re-implement it.
@@ -28,5 +19,9 @@
 +  url          = {https://huggingface.co/spaces/csoai/public-surface-watch}
 +}
 +```
++
++## Live board
++
++Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 +
 +<!-- csoai-card-fixes:end -->

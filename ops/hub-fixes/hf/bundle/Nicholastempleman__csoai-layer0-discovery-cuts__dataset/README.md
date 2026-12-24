@@ -11,24 +11,9 @@ tags:
 - a2a
 - agent-discovery
 - council-of-ai
-license: cc-by-4.0
+viewer: false
 size_categories:
 - n<1K
-configs:
-- config_name: root-json-sample
-  data_files:
-  - split: train
-    path:
-    - c4ebe4561e4f22245bd33c0841643057c87de83fcc77a812ead3357a8ea23dbd-ots-status.json
-    - dc4cdb25e8641cd36a64f7748bd0f5cb1117c524336ad36e48c28f16ff4c27df-ots-status.json
-    - e9c4df4e9383af62c5970cc3680cfcb5e3f095b93e8ad5824c807e74495fe145-ots-status.json
-  default: true
-- config_name: root-json-v2-sample
-  data_files:
-  - split: train
-    path:
-    - dc4cdb25e8641cd36a64f7748bd0f5cb1117c524336ad36e48c28f16ff4c27df.json
-    - e9c4df4e9383af62c5970cc3680cfcb5e3f095b93e8ad5824c807e74495fe145.json
 ---
 
 # CSOAI Layer 0 public discovery cuts
@@ -73,21 +58,6 @@ The cut's [original OpenTimestamps sidecar, base64 encoded](dc4cdb25e8641cd36a64
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `root-json-sample` (default) | `c4ebe4561e4f22245bd33c0841643057c87de83fcc77a812ead3357a8ea23dbd-ots-status.json`, `dc4cdb25e8641cd36a64f7748bd0f5cb1117c524336ad36e48c28f16ff4c27df-ots-status.json`, `e9c4df4e9383af62c5970cc3680cfcb5e3f095b93e8ad5824c807e74495fe145-ots-status.json` | 3 |
-| `root-json-v2-sample` | `dc4cdb25e8641cd36a64f7748bd0f5cb1117c524336ad36e48c28f16ff4c27df.json`, `e9c4df4e9383af62c5970cc3680cfcb5e3f095b93e8ad5824c807e74495fe145.json` | 2 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("Nicholastempleman/csoai-layer0-discovery-cuts", "root-json-sample", split="train")
-```
-
 ## Citation
 
 ```bibtex
@@ -100,5 +70,9 @@ ds = load_dataset("Nicholastempleman/csoai-layer0-discovery-cuts", "root-json-sa
   url          = {https://huggingface.co/datasets/Nicholastempleman/csoai-layer0-discovery-cuts}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

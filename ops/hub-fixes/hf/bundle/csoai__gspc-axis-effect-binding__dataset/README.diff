@@ -1,17 +1,17 @@
---- a/csoai/gspc-axis-effect-binding/README.md (live)
+--- a/csoai/gspc-axis-effect-binding/README.md (live 5ec89775dc25)
 +++ b/csoai/gspc-axis-effect-binding/README.md (proposed)
 @@ -2,6 +2,10 @@
  license: cc-by-4.0
  pretty_name: gspc-axis-effect-binding
  tags: [gspc, measurement, council-of-ai]
-+size_categories:
-+- n<1K
 +language:
 +- en
++size_categories:
++- n<1K
  ---
  
  <p align="center">
-@@ -14,3 +18,20 @@
+@@ -14,3 +18,24 @@
  - Live row: https://councilof.ai/api/gspc?axis=effect-binding (counts are read live, never typed here)
  - Source: https://councilof.ai/interop/effect-binding-server-probe-2026-09-22.signed.json (bytes copied exactly; see SHA256SUMS)
  - Kaggle mirror: https://www.kaggle.com/datasets/nicktempleman/csoai-gspc-axis-effect-binding
@@ -30,5 +30,9 @@
 +  url          = {https://huggingface.co/datasets/csoai/gspc-axis-effect-binding}
 +}
 +```
++
++## Live board
++
++Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 +
 +<!-- csoai-card-fixes:end -->

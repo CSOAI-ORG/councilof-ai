@@ -14,20 +14,13 @@ size_categories:
 - n<1K
 task_categories:
 - text-classification
+viewer: false
 configs:
-- config_name: manifest
+- config_name: default
   data_files:
-  - split: train
-    path: manifest.jsonl
-  default: true
-- config_name: results-csv
-  data_files:
-  - split: train
-    path: results.csv
-- config_name: results
-  data_files:
-  - split: train
-    path: results.jsonl
+  - manifest.jsonl
+  - results.csv
+  - results.jsonl
 ---
 
 <p align="center">
@@ -133,20 +126,8 @@ Measurement is not certification. A repository, signed record or passing softwar
 
 <!-- csoai-card-fixes:start -->
 
-## Subsets (configs)
+## Live board
 
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table. The viewer was previously disabled (`viewer: false`); it is re-enabled now that every subset loads.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `manifest` (default) | `manifest.jsonl` | 5 |
-| `results-csv` | `results.csv` | 2 |
-| `results` | `results.jsonl` | 1 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/gspc-leaderboard-results", "manifest", split="train")
-```
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

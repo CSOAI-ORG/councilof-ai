@@ -11,6 +11,11 @@ tags:
 - model-index
 ---
 
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
 # MEOK experimental process-world predictor v0
 
 A real trained neural component derived from the existing Council synthetic rehearsal engine. This is **not Cosmos fine-tuning**, not a physical-world model and not a replacement for the exact simulator. It predicts the next aggregate supplier-selection state within one declared synthetic procurement process.
@@ -78,5 +83,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/csoai/meok-process-world-v0}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

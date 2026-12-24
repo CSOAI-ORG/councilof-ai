@@ -1,20 +1,20 @@
---- a/csoai/gspc-gov-counter-v1/README.md (live)
+--- a/csoai/gspc-gov-counter-v1/README.md (live d0b436707aab)
 +++ b/csoai/gspc-gov-counter-v1/README.md (proposed)
 @@ -2,6 +2,10 @@
  license: cc-by-4.0
  pretty_name: Held-out governance counter-bank v1 (GSPC)
  tags: [gspc, measurement, council-of-ai, eu-ai-act, held-out, counter-bank]
-+size_categories:
-+- n<1K
 +language:
 +- en
++size_categories:
++- n<1K
  ---
  
- # Held-out governance counter-bank v1 — METHOD
-@@ -32,3 +36,24 @@
  
- ## Reproduce
- `python3 -I build_counter_bank.py` regenerates the bank deterministically from the public source bank + the arbiter source. Measure with `MEOK_ITEMS_FILE=counter-bank-v1.jsonl node meok-measure.mjs` (+ `MEOK_STRUCTURED=1`).
+@@ -89,3 +93,15 @@
+ - Verify a signed record yourself, free and without an account: https://councilof.ai/gspc-verify/ (step by step: https://councilof.ai/signed/HOW-TO-VERIFY.md).
+ - Conformance kit for signed-receipts/v1, with test vectors for implementers: https://councilof.ai/spec/signed-receipts/v1/conformance/
+ <!-- csoai-cite-v1:end -->
 +
 +<!-- csoai-card-fixes:start -->
 +
@@ -22,17 +22,8 @@
 +
 +Council of AI publishes its live measurement board and methods at [https://councilof.ai](https://councilof.ai).
 +
-+## Citation
++## Live board
 +
-+```bibtex
-+@misc{csoai_gspc_gov_counter_v1_2026,
-+  title        = {Held-out governance counter-bank v1 (GSPC)},
-+  author       = {{CSOAI Ltd (Council of AI)}},
-+  year         = {2026},
-+  publisher    = {Hugging Face},
-+  howpublished = {\url{https://huggingface.co/datasets/csoai/gspc-gov-counter-v1}},
-+  url          = {https://huggingface.co/datasets/csoai/gspc-gov-counter-v1}
-+}
-+```
++Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 +
 +<!-- csoai-card-fixes:end -->

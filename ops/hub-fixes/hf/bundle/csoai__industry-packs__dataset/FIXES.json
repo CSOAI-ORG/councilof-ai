@@ -1,0 +1,23 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "pretty_name": "industry packs",
+   "size_categories": [
+    "n<1K"
+   ],
+   "tags": [
+    "council-of-ai"
+   ],
+   "language": [
+    "en"
+   ]
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs",
+  "license"
+ ],
+ "block": "\n# industry packs\n\nTODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.\n\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `root-json` (default) | `company-size-packs-v0.1.json` | 1 |\n| `root-json-v2` | `industry-packs-v0.1.json` | 1 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/industry-packs\", \"root-json\", split=\"train\")\n```\n\n## Front door\n\nCouncil of AI publishes its live measurement board and methods at [https://councilof.ai](https://councilof.ai).\n\n## Limitations\n\n**Measurement is not certification.** Values in this repository are measurements recorded by Council of AI (CSOAI Ltd) under the method, instrument version and observation date stated in each file. They are not a certification, audit opinion, conformity assessment or legal determination (including under the EU AI Act). Results depend on the instrument version, the sampled items and the date, and a re-measurement can change them. Repository updates and download counts are not new measurements.\n\n## Citation\n\n```bibtex\n@misc{csoai_industry_packs_2026,\n  title        = {industry packs},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/csoai/industry-packs}},\n  url          = {https://huggingface.co/datasets/csoai/industry-packs}\n}\n```\n\n"
+}
