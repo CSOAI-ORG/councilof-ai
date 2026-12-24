@@ -11,10 +11,10 @@ configs:
   - split: train
     path: "fleet_status.public.json"
   field: "jobs"
-size_categories:
-- n<1K
 language:
 - en
+size_categories:
+- n<1K
 ---
 
 <p align="center">
@@ -87,3 +87,11 @@ For reproducible reuse, pass the repository commit SHA as `revision` and retain 
 **Agents/machines:** every call in this catalogue is priced over [x402](https://www.x402.org) — USDC, pay-per-call, no keys, no subscription. Machine entry: [councilof.ai/mcp](https://councilof.ai/mcp).
 Measurement, not certification.
 <!-- ACCESS-MODEL:END -->
+
+<!-- csoai-card-fixes:start -->
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
+
+<!-- csoai-card-fixes:end -->

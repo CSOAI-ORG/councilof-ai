@@ -9,6 +9,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rehearsal.server import make_server
+from test_finding import selected_source
 
 
 class HTTPTests(unittest.TestCase):
@@ -95,6 +96,35 @@ class HTTPTests(unittest.TestCase):
         self.assertIn(b'/app.js', body)
         self.assertNotIn(b"<script src=\"http", body)
         self.assertIn("connect-src 'self'", headers["Content-Security-Policy"])
+
+    def test_selected_file_matched_report_http_replay_export_and_source_refusals(self):
+        raw = selected_source().decode("utf-8") + "\n"
+        status, body, _ = self.request("/api/finding-source", raw)
+        self.assertEqual(status, 200)
+        binding = json.loads(body)
+        request = {"source_base64": binding["content_base64"],
+                   "recipe": "evidence-revocation-at-decision", "parameters": {"population": 6}}
+        status, body, _ = self.request("/api/rehearse-finding", json.dumps(request))
+        self.assertEqual(status, 200)
+        report = json.loads(body)
+        self.assertEqual(report["source"]["byte_count"], len(raw.encode()))
+        self.assertEqual(report["comparison"]["new_revoked_A_selection_delta"], -21)
+        self.assertEqual(json.loads(self.request("/api/report-verify", body.decode())[1])["state"], "REPORT_REPLAY_MATCH")
+        export = json.loads(self.request("/api/report-events", body.decode())[1])
+        self.assertEqual(json.loads(export["jsonl"])["state"], "UNMEASURED")
+        report["scope"]["source_reuse_permission"] = "GRANTED"
+        for route in ("/api/report-verify", "/api/report-events"):
+            self.assertEqual(self.request(route, json.dumps(report))[0], 400)
+        self.assertEqual(self.request("/api/finding-source", raw.replace('"schema":', '"schema":"x","schema":', 1))[0], 400)
+        self.assertEqual(self.request("/api/finding-source", " " * (64 * 1024) + raw)[0], 400)
+        for number in (1.0000000000000002e20, 9.999999999999999e20):
+            numeric = selected_source(method={"id": "numeric", "version": "1", "holder": "csoai", "counter": number})
+            status, body, _ = self.request("/api/finding-source", numeric.decode())
+            self.assertEqual(status, 400)
+            self.assertIn(b"browser safe integer range", body)
+        self.assertEqual(self.request("/api/rehearse-finding", json.dumps(request), {"Origin": "https://untrusted.invalid"})[0], 403)
+        request["parameters"]["intervention"] = "baseline"
+        self.assertEqual(self.request("/api/rehearse-finding", json.dumps(request))[0], 400)
 
 
 if __name__ == "__main__":

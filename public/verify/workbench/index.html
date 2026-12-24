@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSOAI &amp; MEOK — Project 9 Air-Gapped Ceremony, HITL Enrollment &amp; Universal Verifier Workbench</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a26;
+    --panel-alt: #182132;
+    --border: #27344d;
+    --text: #e6edf7;
+    --muted: #95a4be;
+    --accent: #4da3ff;
+    --ok: #29c47a;
+    --warn: #f5b042;
+    --bad: #f05d5e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #101827 0%, #0b0f17 100%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    letter-spacing: 0.01em;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 0.86rem;
+    margin-top: 3px;
+  }
+  .badge-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .badge.ok { border-color: rgba(41,196,122,0.45); color: var(--ok); }
+  .badge.warn { border-color: rgba(245,176,66,0.45); color: var(--warn); }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 28px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.tabs button {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  nav.tabs button.active {
+    background: var(--panel-alt);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px 28px 48px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 1.02rem;
+  }
+  .card p.hint {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 10px 0 4px;
+    font-weight: 600;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: #0c121d;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+  textarea { min-height: 155px; resize: vertical; }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button.btn {
+    background: var(--accent);
+    color: #06101e;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.btn.secondary {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  pre.out {
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 12px 0 0;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .status-verified { background: rgba(41,196,122,0.16); color: var(--ok); border: 1px solid var(--ok); }
+  .status-contradicted { background: rgba(240,93,94,0.16); color: var(--bad); border: 1px solid var(--bad); }
+  .status-hold { background: rgba(245,176,66,0.16); color: var(--warn); border: 1px solid var(--warn); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 10px;
+  }
+  th, td {
+    text-align: left;
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+  th { color: var(--muted); font-family: var(--sans); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CSOAI &amp; MEOK — Project 9 Cold-Key Ceremony &amp; Universal Verifier Workbench</h1>
+    <div class="sub">We measure; we never certify, and verification is free forever. 100% client-side WebCrypto · zero network calls · keys never leave memory.</div>
+  </div>
+  <div class="badge-bar">
+    <span class="badge ok">authority: false</span>
+    <span class="badge ok">not_a_certification: true</span>
+    <span class="badge ok">RFC 8785 JCS + Strict RFC 8032 Non-Torsion</span>
+    <span class="badge warn">M3C-KB Cap &lt;= 3,072 B</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="active" data-tab="tab-root" role="tab">1. Cold-Key Root v1/v2 Ceremony (CVE-2012-2459 Closure)</button>
+  <button data-tab="tab-hitl" role="tab">2. H.I.M. Natural-Person Reviewer &amp; Docket Signer</button>
+  <button data-tab="tab-graph" role="tab">3. P9 Operator-Graph &amp; Effect-Class Referee</button>
+  <button data-tab="tab-verify" role="tab">4. Universal Multi-Standard Verifier (10 Schemas)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: COLD-KEY ROOT CEREMONY -->
+  <section id="tab-root" class="tab-pane active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Offline Cold-Key Public Root v1 &rarr; RFC 9162 Root v2 Upgrader</h2>
+        <p class="hint">Closes the Level-2 (452 = 4 &times; 113) 456-card CVE-2012-2459 odd-subtree duplication collision by upgrading leaf hashes to RFC 9162 domain separation (0x00 leaf / 0x01 internal node) and preparing detached Ed25519 + ML-DSA-65 root witnesses.</p>
+        <label for="root-leaves">Card SHA-256 Digests (one 64-hex digest per line, or load 8-leaf / 4-leaf collision demo)</label>
+        <textarea id="root-leaves"></textarea>
+        <label for="root-did">Intended Verification Method DID</label>
+        <input id="root-did" value="did:web:csoai.org#board-attestation-1">
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-load-cve-demo">Load CVE-2012-2459 4-vs-8 Odd-Level Demo</button>
+          <button class="btn" id="btn-run-root-ceremony">Generate Ephemeral Ed25519 Key &amp; Sign Root v2</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Root v1 vs RFC 9162 Root v2 Proof &amp; Signed Candidate</h2>
+        <p class="hint">Private key stays in non-exported WebCrypto memory; copy the signed candidate JSON and public JWK for air-gapped promotion review.</p>
+        <div id="root-status"></div>
+        <pre class="out" id="root-output">Click "Load CVE-2012-2459 4-vs-8 Odd-Level Demo" or paste card digests to run the offline ceremony.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: H.I.M. NATURAL-PERSON REVIEWER & DOCKET SIGNER -->
+  <section id="tab-hitl" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <h2>H.I.M. Natural-Person Reviewer Enrollment &amp; Scoped Docket Decision</h2>
+        <p class="hint">Prepares signed natural-person reviewer mandates and docket receipts for api.meok.ai while enforcing Project 9 Human-Oversight Evidence Axis rules (timeouts never become approvals or refusals; exact evidence revision SHA-256 required).</p>
+        <label for="hitl-handle">Reviewer Pseudonymous Handle / Role ID</label>
+        <input id="hitl-handle" value="reviewer-uk-principal-01">
+        <label for="hitl-scope">Authorised Mandate Scope</label>
+        <input id="hitl-scope" value="meok.raas.commercial-docket-review/v1">
+        <label for="hitl-action-id">Proposed Action / Docket ID</label>
+        <input id="hitl-action-id" value="docket-20261224-sincor-pilot-001">
+        <label for="hitl-rev-sha">Presented Evidence Revision SHA-256 (64 hex)</label>
+        <input id="hitl-rev-sha" value="a92f48ee9ed68b8797e77d5412ac5cdc81d048e5786b2a88f39557e45e5f6e09">
+        <label for="hitl-decision">Explicit Reviewer Decision</label>
+        <select id="hitl-decision">
+          <option value="approve">approve (exact evidence revision inspected)</option>
+          <option value="refuse">refuse (explicit hold / decline exercised)</option>
+          <option value="defer">defer (escalate / request fresh evidence)</option>
+          <option value="hold_unknown_timeout">hold_unknown_timeout (window timed out — unknown effect)</option>
+        </select>
+        <label for="hitl-timed-out">Did Review Window Time Out?</label>
+        <select id="hitl-timed-out">
+          <option value="false">No — explicit human action recorded before cutoff</option>
+          <option value="true">Yes — timed out (blocks approve/refuse automatically)</option>
+        </select>
+        <div class="btn-row">
+          <button class="btn" id="btn-sign-hitl">Generate Reviewer Ed25519 Key &amp; Sign Enrollment + Docket</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Signed Enrollment + Docket Payloads (&lt; 3,072 B)</h2>
+        <p class="hint">Ready for offline verification in Tab 4 or owner-gated submission to /api/hitl/enroll.</p>
+        <div id="hitl-status"></div>
+        <pre class="out" id="hitl-output">Configure reviewer fields and click Sign to generate strict JCS-canonicalised envelopes.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OPERATOR GRAPH & EFFECT-CLASS REFEREE -->
+  <section id="tab-graph" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Project 9 Operator-Graph (`sovspace.operator-graph/1`) &amp; P0/P1 Effect Referee</h2>
+        <p class="hint">Detects transitive `supersedes` taint (`ons47` &rarr; `ons46`), `missing` buyer-readback dependencies, consumed replay nonces, in-flight timeouts, and irreversible external actions lacking a bound human grant.</p>
+        <label for="graph-json">Operator Graph JSON</label>
+        <textarea id="graph-json"></textarea>
+        <label for="effect-class">Proposed Action Effect Reversibility Class</label>
+        <select id="effect-class">
+          <option value="READ_ONLY">READ_ONLY (no external mutation)</option>
+          <option value="REVERSIBLE_COMPENSATABLE">REVERSIBLE_COMPENSATABLE (CAS snapshot + deterministic rollback)</option>
+          <option value="IRREVERSIBLE_EXTERNAL">IRREVERSIBLE_EXTERNAL (registry publish / payment / email / push)</option>
+          <option value="IN_FLIGHT_UNCERTAIN_TIMEOUT">IN_FLIGHT_UNCERTAIN_TIMEOUT (socket dropped / timeout after dispatch)</option>
+        </select>
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-load-p9-graph">Load P9 Day 3 Graph (`ons47` supersedes `ons46` + `missing`)</button>
+          <button class="btn" id="btn-audit-graph">Run Deterministic Referee &amp; Seal M3C-KB v2 Receipt</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Deterministic Referee Verdict &amp; Node Audit Table</h2>
+        <div id="graph-status"></div>
+        <div id="graph-table-wrap"></div>
+        <pre class="out" id="graph-output">Load the P9 Day 3 Operator Graph and run the referee.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: UNIVERSAL MULTI-STANDARD VERIFIER -->
+  <section id="tab-verify" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Free-Forever Universal Multi-Standard Verifier</h2>
+        <p class="hint">Strict duplicate-key-rejecting JSON parser + RFC 8785 JCS (including `[1e-6, 1e-4)` fixed-decimal float parity `0.000061`) + BS-11 non-torsion RFC 8032 Ed25519 screen across M3C-KB v1/v2, public-root v1/v2, P9 Day 3 capsules, operator graphs, HITL dockets, Red Hat AI-BOM, MCP data-labels, and UK AISI Inspect receipts.</p>
+        <div class="btn-row">
+          <button class="btn secondary" data-sample="m3c_v2">Sample: PQC-Anchored M3C-KB v2</button>
+          <button class="btn secondary" data-sample="p9_day3">Sample: Project 9 Day 3 Capsule</button>
+          <button class="btn secondary" data-sample="aibom">Sample: Red Hat AI-BOM JCS</button>
+          <button class="btn secondary" data-sample="dup_attack">Negative: Duplicate-Key Smuggling</button>
+          <button class="btn secondary" data-sample="timeout_attack">Negative: HITL Timeout-as-Approve</button>
+        </div>
+        <label for="verify-input">Envelope JSON Input</label>
+        <textarea id="verify-input"></textarea>
+        <label for="verify-pubkey">Optional Ed25519 Public Key (64-hex raw 32-byte key for detached/embedded `sig_ed25519_hex` verification)</label>
+        <input id="verify-pubkey" placeholder="Optional 64-hex raw Ed25519 public key">
+        <div class="btn-row">
+          <button class="btn" id="btn-verify-now">Verify Envelope Offline</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Verification Result</h2>
+        <div id="verify-status"></div>
+        <pre class="out" id="verify-output">Select a sample fixture or paste any JSON evidence envelope to verify.</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const P_MOD = (1n << 255n) - 19n;
+  const L_ORD = (1n << 252n) + 27742317777372353535851937790883648493n;
+  const SPKI_ED25519_HEX = "302a300506032b6570032100";
+  const TORSION_Y_SET = new Set([
+    0n,
+    1n,
+    P_MOD - 1n,
+    2707385501144840649318225287225658788936804267575313519463743609750303402022n,
+    55188659117513257062467267217118295137698188065244968500265048394206261417927n
+  ]);
+
+  const enc = new TextEncoder();
+  const bytesToHex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  const hexToBytes = (h) => {
+    const clean = h.trim().toLowerCase();
+    if (clean.length % 2 !== 0 || !/^[0-9a-f]*$/.test(clean)) throw new Error("INVALID_HEX");
+    const out = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  };
+  const b64urlToBytes = (s) => {
+    const pad = "=".repeat((4 - (s.length % 4)) % 4);
+    const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/") + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const leBytesToBigInt = (bytes) => {
+    let acc = 0n;
+    for (let i = bytes.length - 1; i >= 0; i--) acc = (acc << 8n) | BigInt(bytes[i]);
+    return acc;
+  };
+
+  async function sha256Bytes(u8) {
+    return new Uint8Array(await crypto.subtle.digest("SHA-256", u8));
+  }
+  async function sha256Hex(u8) {
+    return bytesToHex(await sha256Bytes(u8));
+  }
+
+  function parseJsonStrictNoDupes(text) {
+    let i = 0;
+    const n = text.length;
+    const skipWs = () => { while (i < n && " \n\r\t".includes(text[i])) i++; };
+    const readString = () => {
+      if (text[i] !== '"') throw new Error("JSON_SYNTAX_AT_" + i);
+      const start = i++;
+      while (i < n) {
+        if (text[i] === "\\") { i += 2; continue; }
+        if (text[i] === '"') { i++; return JSON.parse(text.slice(start, i)); }
+        i++;
+      }
+      throw new Error("UNTERMINATED_STRING");
+    };
+    const scanValue = () => {
+      skipWs();
+      if (i >= n) throw new Error("UNEXPECTED_EOF");
+      const ch = text[i];
+      if (ch === "{") {
+        i++; skipWs();
+        const seen = new Set();
+        if (text[i] === "}") { i++; return; }
+        while (i < n) {
+          skipWs();
+          const k = readString();
+          if (seen.has(k)) throw new Error("DUPLICATE_JSON_KEY:" + k);
+          seen.add(k);
+          skipWs();
+          if (text[i] !== ":") throw new Error("EXPECTED_COLON_AT_" + i);
+          i++;
+          scanValue();
+          skipWs();
+          if (text[i] === ",") { i++; continue; }
+          if (text[i] === "}") { i++; return; }
+          throw new Error("EXPECTED_COMMA_OR_RBRACE_AT_" + i);
+        }
+      } else if (ch === "[") {
+        i++; skipWs();
+        if (text[i] === "]") { i++; return; }
+        while (i < n) {
+          scanValue(); skipWs();
+          if (text[i] === ",") { i++; continue; }
+          if (text[i] === "]") { i++; return; }
+          throw new Error("EXPECTED_COMMA_OR_RBRACKET_AT_" + i);
+        }
+      } else if (ch === '"') {
+        readString();
+      } else {
+        const start = i;
+        while (i < n && !",}] \n\r\t".includes(text[i])) i++;
+        if (i === start) throw new Error("BAD_TOKEN_AT_" + i);
+      }
+    };
+    scanValue();
+    skipWs();
+    if (i !== n) throw new Error("TRAILING_JSON_AT_" + i);
+    return JSON.parse(text);
+  }
+
+  function canonicalizeJcs(value) {
+    if (value === null) return "null";
+    const t = typeof value;
+    if (t === "boolean") return value ? "true" : "false";
+    if (t === "number") {
+      if (!Number.isFinite(value)) throw new Error("NON_FINITE_JCS_NUMBER");
+      if (Object.is(value, -0)) return "0";
+      return JSON.stringify(value);
+    }
+    if (t === "string") return JSON.stringify(value);
+    if (Array.isArray(value)) return "[" + value.map(canonicalizeJcs).join(",") + "]";
+    if (t === "object") {
+      const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort((a, b) => {
+        const m = Math.min(a.length, b.length);
+        for (let idx = 0; idx < m; idx++) {
+          const d = a.charCodeAt(idx) - b.charCodeAt(idx);
+          if (d !== 0) return d;
+        }
+        return a.length - b.length;
+      });
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalizeJcs(value[k])).join(",") + "}";
+    }
+    throw new Error("UNSUPPORTED_JCS_TYPE:" + t);
+  }
+
+  async function computeJcsId(obj, stripKeys = ["id"]) {
+    const strip = new Set(stripKeys);
+    const clean = {};
+    for (const k of Object.keys(obj)) if (!strip.has(k)) clean[k] = obj[k];
+    return "sha256:" + await sha256Hex(enc.encode(canonicalizeJcs(clean)));
+  }
+
+  function screenEd25519StrictBytes(pkRaw32, sig64) {
+    if (pkRaw32.length !== 32) return { ok: false, reason: "BAD_PK_LEN" };
+    if (sig64.length !== 64) return { ok: false, reason: "BAD_SIG_LEN" };
+    for (const [label, pt] of [["PK", pkRaw32], ["R", sig64.subarray(0, 32)]]) {
+      const full = leBytesToBigInt(pt);
+      const sign = Number((full >> 255n) & 1n);
+      const y = full & ((1n << 255n) - 1n);
+      if (y >= P_MOD) return { ok: false, reason: "NON_CANONICAL_Y_GE_P_" + label };
+      if (y === 1n && sign === 1) return { ok: false, reason: "NON_CANONICAL_NEG_ZERO_X_" + label };
+      if (TORSION_Y_SET.has(y)) return { ok: false, reason: "SMALL_ORDER_TORSION_" + label };
+    }
+    if (leBytesToBigInt(sig64.subarray(32, 64)) >= L_ORD) return { ok: false, reason: "UNREDUCED_SCALAR_GE_L" };
+    return { ok: true };
+  }
+
+  async function verifyEd25519WebCrypto(pkRaw32, msgBytes, sig64) {
+    const sc = screenEd25519StrictBytes(pkRaw32, sig64);
+    if (!sc.ok) return { state: "contradicted", reason: sc.reason };
+    const prefix = hexToBytes(SPKI_ED25519_HEX);
+    const spki = new Uint8Array(prefix.length + 32);
+    spki.set(prefix, 0);
+    spki.set(pkRaw32, prefix.length);
+    const key = await crypto.subtle.importKey("spki", spki, { name: "Ed25519" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("Ed25519", key, sig64, msgBytes);
+    return { state: ok ? "verified" : "contradicted", reason: ok ? "WEBCRYPTO_STRICT_RFC8032_OK" : "SIG_MISMATCH" };
+  }
+
+  async function merkleV1OddDup(leavesU8) {
+    let level = leavesU8.slice();
+    while (level.length > 1) {
+      if (level.length % 2 === 1) level.push(level[level.length - 1]);
+      const nxt = [];
+      for (let i = 0; i < level.length; i += 2) {
+        const buf = new Uint8Array(64);
+        buf.set(level[i], 0);
+        buf.set(level[i + 1], 32);
+        nxt.push(await sha256Bytes(buf));
+      }
+      level = nxt;
+    }
+    return bytesToHex(level[0]);
+  }
+
+  async function merkleRfc9162Root(leavesU8) {
+    async function sub(lo, hi) {
+      const cnt = hi - lo;
+      if (cnt === 1) {
+        const b = new Uint8Array(1 + leavesU8[lo].length);
+        b[0] = 0x00;
+        b.set(leavesU8[lo], 1);
+        return sha256Bytes(b);
+      }
+      let k = 1;
+      while ((k << 1) < cnt) k <<= 1;
+      const left = await sub(lo, lo + k);
+      const right = await sub(lo + k, hi);
+      const b = new Uint8Array(65);
+      b[0] = 0x01;
+      b.set(left, 1);
+      b.set(right, 33);
+      return sha256Bytes(b);
+    }
+    return bytesToHex(await sub(0, leavesU8.length));
+  }
+
+  function pill(state, text) {
+    const cls = state === "verified" ? "status-verified" : (state === "hold" ? "status-hold" : "status-contradicted");
+    return `<span class="status-pill ${cls}">${text}</span>`;
+  }
+
+  // Tab switching
+  document.querySelectorAll("nav.tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // TAB 1 logic
+  const DEMO_12_LEAVES = [
+    "056a1efd58d1324912ee3fcfced1c7308e7571348167dfe27e0e261701dbce54",
+    "baa17d76fe7c544f46966e2bb141b3ec97ecdc10b053219919742508094233dc",
+    "3684e5a8df96132f8a074a3bf2cf1ff6b7f21a5e223fb7e8add031b9f83c6431",
+    "d8cd95f4b3fe52bfd9112064982e7b81b056f773c3bb28d8c846e88f830ba303",
+    "63f80d5c55c32e542cd5f8026167b58f28c5aecb7004e2d9db3353d7f0aebaac",
+    "765af4267bbf21263826c758270d07cc884e584dd8ecbdfa11572ff0c85f69df",
+    "5b2a5cf6923e7362edd3f7d1907ed00162279746797dcff6785cf4f8346fa534",
+    "143530a663b3def62413c589f5a25c4de3803906614ee81365da407d9134b923",
+    "7159e49edc73675fa0ac07f3451f17e024ea388379c6f8113532be5a56b24843",
+    "5437c74c4ed1709fbe586aa7a7d3de619245dde0019d1452c34489d34d02a2d1",
+    "2a81dd2211a1268516fa08269e5a64dd98a10b1274f450af23c5e8ae884f36ab",
+    "dba76251e7dfaae2fe5d3923dd7008ad264b2431d1bcfd0d09c453942366ecc1"
+  ];
+  document.getElementById("root-leaves").value = DEMO_12_LEAVES.join("\n");
+  document.getElementById("btn-load-cve-demo").addEventListener("click", () => {
+    document.getElementById("root-leaves").value = DEMO_12_LEAVES.join("\n");
+  });
+
+  document.getElementById("btn-run-root-ceremony").addEventListener("click", async () => {
+    try {
+      const lines = document.getElementById("root-leaves").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      if (lines.length < 3) throw new Error("Provide at least 3 64-hex leaf digests");
+      const leaves = lines.map(hexToBytes);
+      // 12 = 4 * 3 (odd at Level 2, just like 452 = 4 * 113!) -> appending trailing 4 leaves collides in v1!
+      const dupTail = leaves.length % 4 === 0 ? leaves.concat(leaves.slice(-4)) : leaves.concat([leaves[leaves.length - 1]]);
+      const v1Base = await merkleV1OddDup(leaves);
+      const v1Dup = await merkleV1OddDup(dupTail);
+      const v2Base = await merkleRfc9162Root(leaves);
+      const v2Dup = await merkleRfc9162Root(dupTail);
+
+      const kp = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+      const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      const pkRaw = b64urlToBytes(pubJwk.x);
+
+      const candidate = {
+        schema: "csoai.public-root.v2",
+        authority: false,
+        not_a_certification: true,
+        as_of: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+        did_intended: document.getElementById("root-did").value.trim(),
+        tree_algorithm: "RFC9162-SHA256-0x00-leaf-0x01-node",
+        leaf_count: leaves.length,
+        merkle_root: v2Base,
+        supersedes_v1_merkle_root: v1Base
+      };
+      candidate.id = await computeJcsId(candidate, ["id", "sig_ed25519_hex"]);
+      const preimage = enc.encode(canonicalizeJcs(candidate));
+      const sig = new Uint8Array(await crypto.subtle.sign("Ed25519", kp.privateKey, preimage));
+      candidate.sig_ed25519_hex = bytesToHex(sig);
+
+      document.getElementById("root-status").innerHTML = pill(
+        "verified",
+        `RFC 9162 ROOT V2 SIGNED · V1 Collided (${leaves.length} vs ${dupTail.length}): ${v1Base === v1Dup} · V2 Collided: ${v2Base === v2Dup}`
+      );
+      document.getElementById("root-output").textContent = JSON.stringify({
+        cve_2012_2459_comparison: {
+          base_leaf_count: leaves.length,
+          extended_leaf_count: dupTail.length,
+          v1_base_root: v1Base,
+          v1_extended_root: v1Dup,
+          v1_collides: v1Base === v1Dup,
+          v2_rfc9162_base_root: v2Base,
+          v2_rfc9162_extended_root: v2Dup,
+          v2_rfc9162_collides: v2Base === v2Dup
+        },
+        ephemeral_ceremony_public_key_hex: bytesToHex(pkRaw),
+        ephemeral_ceremony_public_jwk: pubJwk,
+        signed_public_root_v2: candidate
+      }, null, 2);
+    } catch (err) {
+      document.getElementById("root-status").innerHTML = pill("contradicted", "ERROR: " + err.message);
+    }
+  });
+
+  // TAB 2 logic
+  document.getElementById("btn-sign-hitl").addEventListener("click", async () => {
+    try {
+      const timedOut = document.getElementById("hitl-timed-out").value === "true";
+      const decision = document.getElementById("hitl-decision").value;
+      const revSha = document.getElementById("hitl-rev-sha").value.trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(revSha)) throw new Error("Evidence Revision SHA-256 must be 64 lowercase hex chars");
+      if (timedOut && (decision === "approve" || decision === "refuse")) {
+        document.getElementById("hitl-status").innerHTML = pill("contradicted", "BLOCKED BY P9-HITL-AXIS: Timeout cannot be recorded as approve or refuse");
+        document.getElementById("hitl-output").textContent = "Select 'hold_unknown_timeout' when review window timed out. Never equate timeout with approval or refusal.";
+        return;
+      }
+      const kp = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+      const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      const pkHex = bytesToHex(b64urlToBytes(pubJwk.x));
+      const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+
+      const enrollment = {
+        schema: "csoai.hitl-enrollment.v1",
+        authority: false,
+        not_a_certification: true,
+        enrolled_at: nowIso,
+        reviewer_pseudonym: document.getElementById("hitl-handle").value.trim(),
+        mandate_scope: document.getElementById("hitl-scope").value.trim(),
+        reviewer_pubkey_ed25519_hex: pkHex,
+        voluntary_consent_recorded: true
+      };
+      enrollment.id = await computeJcsId(enrollment, ["id", "sig_ed25519_hex"]);
+      const enrSig = new Uint8Array(await crypto.subtle.sign("Ed25519", kp.privateKey, enc.encode(canonicalizeJcs(enrollment))));
+      enrollment.sig_ed25519_hex = bytesToHex(enrSig);
+
+      const docket = {
+        schema: "csoai.hitl-docket-decision.v1",
+        authority: false,
+        not_a_certification: true,
+        decided_at: nowIso,
+        docket_id: document.getElementById("hitl-action-id").value.trim(),
+        reviewer_enrollment_id: enrollment.id,
+        reviewer_pubkey_ed25519_hex: pkHex,
+        evidence_revision_sha256: revSha,
+        refusal_path_verified: true,
+        timed_out: timedOut,
+        decision
+      };
+      docket.id = await computeJcsId(docket, ["id", "sig_ed25519_hex"]);
+      const docSig = new Uint8Array(await crypto.subtle.sign("Ed25519", kp.privateKey, enc.encode(canonicalizeJcs(docket))));
+      docket.sig_ed25519_hex = bytesToHex(docSig);
+
+      const docBytes = enc.encode(canonicalizeJcs(docket)).length;
+      document.getElementById("hitl-status").innerHTML = pill("verified", `SIGNED ENROLLMENT & DOCKET (${docBytes} B <= 3,072 B)`);
+      document.getElementById("hitl-output").textContent = JSON.stringify({
+        reviewer_pubkey_ed25519_hex: pkHex,
+        enrollment_envelope: enrollment,
+        docket_decision_envelope: docket
+      }, null, 2);
+      // Pre-populate Tab 4 verifier for instant round-trip check
+      document.getElementById("verify-input").value = JSON.stringify(docket, null, 2);
+      document.getElementById("verify-pubkey").value = pkHex;
+    } catch (err) {
+      document.getElementById("hitl-status").innerHTML = pill("contradicted", "ERROR: " + err.message);
+    }
+  });
+
+  // TAB 3 logic
+  const SAMPLE_P9_GRAPH = {
+    schema: "sovspace.operator-graph/1",
+    edition: "2026-12-22/p9-1",
+    authority: false,
+    nodes: [
+      { id: "dec", type: "decision", state: "review", label: "P9 Day 3 decision record" },
+      { id: "root", type: "revision", state: "current", label: "P9 Day 3 M3C" },
+      { id: "hydra", type: "experiment", state: "historical", label: "Hydra revision replay" },
+      { id: "ons46", type: "revision", state: "historical", label: "ONS KYHJ v46" },
+      { id: "ons47", type: "revision", state: "current", label: "ONS KYHJ v47" },
+      { id: "forecast", type: "claim", state: "historical", label: "Historical forecast policy" },
+      { id: "decision-unknown", type: "decision", state: "review", label: "Open review: retired forecast" },
+      { id: "missing", type: "source", state: "missing", label: "Independent buyer readback" }
+    ],
+    edges: [
+      { from: "dec", rel: "pins", to: "root" },
+      { from: "dec", rel: "depends-on", to: "missing" },
+      { from: "root", rel: "pins", to: "hydra" },
+      { from: "ons47", rel: "supersedes", to: "ons46" },
+      { from: "hydra", rel: "uses", to: "ons46" },
+      { from: "hydra", rel: "uses", to: "ons47" },
+      { from: "forecast", rel: "depends-on", to: "ons46" },
+      { from: "decision-unknown", rel: "depends-on", to: "forecast" }
+    ]
+  };
+  document.getElementById("graph-json").value = JSON.stringify(SAMPLE_P9_GRAPH, null, 2);
+  document.getElementById("btn-load-p9-graph").addEventListener("click", () => {
+    document.getElementById("graph-json").value = JSON.stringify(SAMPLE_P9_GRAPH, null, 2);
+  });
+
+  document.getElementById("btn-audit-graph").addEventListener("click", async () => {
+    try {
+      const g = parseJsonStrictNoDupes(document.getElementById("graph-json").value);
+      if (g.schema !== "sovspace.operator-graph/1" || g.authority !== false) {
+        throw new Error("Graph must have schema=sovspace.operator-graph/1 and authority=false");
+      }
+      const effClass = document.getElementById("effect-class").value;
+      const nodes = new Map((g.nodes || []).map((n) => [n.id, n]));
+      const supersededBy = new Map();
+      const deps = new Map();
+      for (const id of nodes.keys()) deps.set(id, []);
+      for (const e of g.edges || []) {
+        if (e.rel === "supersedes") {
+          if (!supersededBy.has(e.to)) supersededBy.set(e.to, []);
+          supersededBy.get(e.to).push(e.from);
+        } else if (["depends-on", "uses", "observed-in", "pins"].includes(e.rel) && deps.has(e.from)) {
+          deps.get(e.from).push(e.to);
+        }
+      }
+      const rowsHtml = [];
+      let anyHold = effClass === "IRREVERSIBLE_EXTERNAL" || effClass === "IN_FLIGHT_UNCERTAIN_TIMEOUT";
+      const auditSummary = {};
+      for (const [nid, n] of nodes.entries()) {
+        const seen = new Set();
+        const q = [...(deps.get(nid) || [])];
+        const stale = [];
+        const miss = [];
+        while (q.length) {
+          const cur = q.shift();
+          if (seen.has(cur)) continue;
+          seen.add(cur);
+          if (supersededBy.has(cur)) stale.push(`${cur} (superseded by ${supersededBy.get(cur).join(",")})`);
+          if ((nodes.get(cur) || {}).state === "missing") miss.push(cur);
+          q.push(...(deps.get(cur) || []));
+        }
+        let disp = "CLEAN_OBSERVED";
+        if (stale.length || miss.length) { disp = "HOLD_STALE_OR_MISSING"; if (n.type === "decision") anyHold = true; }
+        else if (n.state === "review") { disp = "HOLD_REVIEW"; if (n.type === "decision") anyHold = true; }
+        auditSummary[nid] = { type: n.type, stale, missing: miss, disposition: disp };
+        rowsHtml.push(`<tr><td>${nid}</td><td>${n.type}</td><td>${stale.join("; ") || "—"}</td><td>${miss.join(", ") || "—"}</td><td>${disp}</td></tr>`);
+      }
+      document.getElementById("graph-table-wrap").innerHTML =
+        `<table><thead><tr><th>Node</th><th>Type</th><th>Superseded Deps</th><th>Missing Deps</th><th>Referee Verdict</th></tr></thead><tbody>${rowsHtml.join("")}</tbody></table>`;
+
+      const receipt = {
+        schema: "csoai.m3c-kb-capsule/2",
+        authority: { can_certify: false, can_publish: false },
+        subject: "sovspace-operator-graph-referee",
+        effect_class: effClass,
+        overall_referee_gate: anyHold ? "HOLD" : "CLEAR_PRECONDITIONS_ONLY",
+        graph_sha256: await sha256Hex(enc.encode(canonicalizeJcs(g))),
+        audited_nodes: Object.keys(auditSummary).length
+      };
+      receipt.id = await computeJcsId(receipt);
+      document.getElementById("graph-status").innerHTML = pill(
+        anyHold ? "hold" : "verified",
+        `REFEREE GATE: ${receipt.overall_referee_gate} · Effect Class: ${effClass} · Receipt: ${enc.encode(canonicalizeJcs(receipt)).length} B`
+      );
+      document.getElementById("graph-output").textContent = JSON.stringify({ receipt, node_verdicts: auditSummary }, null, 2);
+    } catch (err) {
+      document.getElementById("graph-status").innerHTML = pill("contradicted", "ERROR: " + err.message);
+    }
+  });
+
+  // TAB 4 logic & samples
+  const SAMPLES = {
+    m3c_v2: () => ({
+      schema: "csoai.m3c-kb-capsule/2",
+      authority: { can_certify: false, can_publish: false },
+      subject: "project9-day3-merkle-amortized-card",
+      calibration_p_value: 0.000061,
+      observation_sha256: "056a1efd58d1324912ee3fcfced1c7308e7571348167dfe27e0e261701dbce54"
+    }),
+    p9_day3: () => ({
+      as_of: "2026-12-22",
+      authority: false,
+      manifest_sha256: "809539ed8091819f685cca1a5257a62a0f1c0d6ae0aad320295da7528b1cea53",
+      markdown_sha256: "1ef8728fc4513de81668c634e6016a342de5e0e0259e096354b4dbf239ff5bb9",
+      schema: "project9.day3.summary-capsule.v1",
+      scope: "Release index; detached aggregates only",
+      verifier_sha256: "c02720a183ed4ab4c03d5a2862eb34ba03c09e514434dae285ad5cfe23358f0a"
+    }),
+    aibom: () => ({
+      envelope: "urn:aibom:assessment-record:1",
+      kind: "decision",
+      observations: ["sha256:809539ed8091819f685cca1a5257a62a0f1c0d6ae0aad320295da7528b1cea53"],
+      verdict: "hold_pending_human_review"
+    }),
+    dup_attack: () => '{"id":"sha256:' + "0".repeat(64) + '","authority":false,"authority":true}',
+    timeout_attack: () => ({
+      schema: "csoai.hitl-docket-decision.v1",
+      authority: false,
+      not_a_certification: true,
+      timed_out: true,
+      decision: "approve",
+      refusal_path_verified: true,
+      evidence_revision_sha256: "a".repeat(64)
+    })
+  };
+
+  document.querySelectorAll("[data-sample]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.sample;
+      const val = SAMPLES[key]();
+      document.getElementById("verify-pubkey").value = "";
+      if (typeof val === "string") {
+        document.getElementById("verify-input").value = val;
+      } else {
+        if (!val.id && val.schema !== "project9.day3.summary-capsule.v1") {
+          val.id = await computeJcsId(val);
+        }
+        document.getElementById("verify-input").value = JSON.stringify(val, null, 2);
+      }
+    });
+  });
+
+  async function verifyAnyEnvelope(rawText, pubKeyHex) {
+    let obj;
+    try {
+      obj = parseJsonStrictNoDupes(rawText);
+    } catch (err) {
+      return { state: "contradicted", reason: err.message };
+    }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+      return { state: "contradicted", reason: "NOT_JSON_OBJECT" };
+    }
+    if (obj.kind === "csoai.public-root/v1") {
+      if (!Array.isArray(obj.card_sha256) || obj.card_sha256.length !== obj.card_count) {
+        return { state: "contradicted", format: "public-root-v1", reason: "CARD_COUNT_MISMATCH_CVE_2012_2459_GUARD" };
+      }
+      const root = await merkleV1OddDup(obj.card_sha256.map(hexToBytes));
+      return { state: root === obj.merkle_root ? "verified" : "contradicted", format: "public-root-v1", computedMerkleRoot: root };
+    }
+    if (obj.schema === "project9.day3.summary-capsule.v1") {
+      if (enc.encode(rawText).length > 3072) return { state: "contradicted", format: "p9-day3-capsule", reason: "OVERSIZE_3072" };
+      if (obj.authority !== false) return { state: "contradicted", format: "p9-day3-capsule", reason: "AUTHORITY_MUST_BE_FALSE" };
+      for (const k of ["manifest_sha256", "markdown_sha256", "verifier_sha256"]) {
+        if (typeof obj[k] !== "string" || !/^[0-9a-f]{64}$/.test(obj[k])) return { state: "contradicted", reason: "BAD_PIN:" + k };
+      }
+      return { state: "verified", format: "p9-day3-capsule", capsuleSha256: await sha256Hex(enc.encode(rawText)) };
+    }
+    if (obj.schema === "csoai.m3c-kb-capsule/2") {
+      const jcsLen = enc.encode(canonicalizeJcs(obj)).length;
+      if (jcsLen > 3072) return { state: "contradicted", format: "m3c-v2", reason: "OVERSIZE_3072" };
+      if (!obj.authority || obj.authority.can_certify !== false || obj.authority.can_publish !== false) {
+        return { state: "contradicted", format: "m3c-v2", reason: "CERTIFICATION_FORBIDDEN" };
+      }
+    }
+    if (obj.envelope === "urn:aibom:assessment-record:1") {
+      if (obj.kind === "run" && "decision" in obj) return { state: "contradicted", reason: "RUN_WITH_DECISION" };
+      if (obj.kind === "decision" && (!Array.isArray(obj.observations) || !obj.observations.length)) {
+        return { state: "contradicted", reason: "DECISION_WITHOUT_OBSERVATIONS" };
+      }
+    }
+    if (obj.schema === "csoai.hitl-enrollment.v1" || obj.schema === "csoai.hitl-docket-decision.v1") {
+      if (obj.authority !== false || obj.not_a_certification !== true) return { state: "contradicted", reason: "DOCTRINE_GUARD_FAILED" };
+      if (obj.schema === "csoai.hitl-docket-decision.v1") {
+        if (obj.timed_out === true && (obj.decision === "approve" || obj.decision === "refuse")) {
+          return { state: "contradicted", format: obj.schema, reason: "TIMEOUT_CANNOT_BE_APPROVE_OR_REFUSE" };
+        }
+        if (obj.refusal_path_verified !== true || !obj.evidence_revision_sha256) {
+          return { state: "contradicted", format: obj.schema, reason: "MISSING_REFUSAL_PATH_OR_REVISION_HASH" };
+        }
+      }
+    }
+    const strip = "sig_ed25519_hex" in obj ? ["id", "sig_ed25519_hex"] : ("thresholdSignatureHex" in obj ? ["id", "thresholdSignatureHex"] : ["id"]);
+    const computedId = await computeJcsId(obj, strip);
+    if (!obj.id) return { state: "contradicted", computedId, reason: "NO_DECLARED_ID" };
+    if (obj.id !== computedId) return { state: "contradicted", declaredId: obj.id, computedId, reason: "ID_DIGEST_MISMATCH" };
+
+    let sigCheck = null;
+    const pkCandidate = (pubKeyHex || obj.reviewer_pubkey_ed25519_hex || "").trim();
+    if (obj.sig_ed25519_hex && pkCandidate) {
+      const unsignedCopy = {};
+      for (const k of Object.keys(obj)) if (k !== "sig_ed25519_hex") unsignedCopy[k] = obj[k];
+      sigCheck = await verifyEd25519WebCrypto(hexToBytes(pkCandidate), enc.encode(canonicalizeJcs(unsignedCopy)), hexToBytes(obj.sig_ed25519_hex));
+      if (sigCheck.state !== "verified") return { state: "contradicted", computedId, signatureCheck: sigCheck };
+    }
+    return {
+      state: "verified",
+      format: obj.schema || obj.envelope || obj.kind || "jcs-envelope",
+      computedId,
+      jcsByteLength: enc.encode(canonicalizeJcs(obj)).length,
+      signatureCheck: sigCheck || "NOT_REQUESTED"
+    };
+  }
+
+  document.getElementById("btn-verify-now").addEventListener("click", async () => {
+    const res = await verifyAnyEnvelope(
+      document.getElementById("verify-input").value,
+      document.getElementById("verify-pubkey").value
+    );
+    document.getElementById("verify-status").innerHTML = pill(res.state, `STATE: ${res.state.toUpperCase()} (${res.reason || res.format || "OK"})`);
+    document.getElementById("verify-output").textContent = JSON.stringify(res, null, 2);
+  });
+
+  // Preload first sample in Tab 4
+  (async () => {
+    const s = SAMPLES.m3c_v2();
+    s.id = await computeJcsId(s);
+    document.getElementById("verify-input").value = JSON.stringify(s, null, 2);
+  })();
+})();
+</script>
+</body>
+</html>

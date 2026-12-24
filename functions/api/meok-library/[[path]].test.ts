@@ -308,3 +308,20 @@ describe("one total deadline and no replay", () => {
 });
 // Node fetch mocks establish transport invariants, not production wire acceptance.
 // Incoming production disconnect propagation also needs enable_request_signal.\n// Receiver qualification must exercise the real edge/Tunnel before its origin is installed.
+
+it("holds a case write when the signed session expires during the upload", async () => {
+  const now = Date.now();
+  const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+  const authorization = "Bearer " + await signedClaims({ exp: now + 1000 });
+  const fetcher = transport();
+  const body = new ReadableStream({
+    pull(controller) {
+      clock.mockReturnValue(now + 1000);
+      controller.enqueue(encoder.encode(JSON.stringify(payload)));
+      controller.close();
+    },
+  }, { highWaterMark: 0 });
+  const response = await relayCompanyCase(request({ headers: { authorization }, body }), env);
+  expect(response.status).toBe(401);
+  expect(fetcher).not.toHaveBeenCalled();
+});

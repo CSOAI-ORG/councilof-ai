@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 9 Measurement Note — RFC 9162 Root v2 Hybrid PQC Witness &amp; Referee-Gated Oversight | Council of AI</title>
+<link rel="canonical" href="https://councilof.ai/notes/project-nine-pqc-root-v2-and-referee-2026-12/">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 880px; margin: 0 auto; padding: 32px 20px; background: #0b0f17; color: #e6edf7; line-height: 1.6; }
+  h1, h2 { color: #ffffff; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #131a26; padding: 2px 6px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.9rem; }
+  th, td { border: 1px solid #27344d; padding: 8px 10px; text-align: left; }
+  th { background: #131a26; }
+  a { color: #4da3ff; }
+  .notice { border-left: 3px solid #4da3ff; background: #131a26; padding: 12px 16px; margin: 18px 0; }
+</style>
+</head>
+<body>
+<h1>Project 9 Measurement Note: RFC 9162 Root v2 Hybrid Post-Quantum Witness &amp; Referee-Gated Oversight</h1>
+<p><strong>24 December 2026 · Council of AI measurement note · We measure; we never certify, and verification is free forever.</strong></p>
+<div class="notice">Scope: reproducible cryptographic byte budgets and local multi-model oversight triage observations (<code>authority: false</code>). No regulatory sign-off, production authority, or independent external endorsement is claimed.</div>
+
+<h2>1. Closing Level-2 Odd-Subtree Duplication (CVE-2012-2459) &amp; Amortizing FIPS 204 ML-DSA-65</h2>
+<table>
+  <thead>
+    <tr><th>Architecture</th><th>Card Wire Bytes</th><th>Within 3,072 B Ceiling</th><th>Amortized PQC Bytes (452 Cards)</th><th>Cross-Runtime Verification</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Inline ML-DSA-65 in Card</td><td>4,759 B (+1,687 B)</td><td>No</td><td>3,309.00 B / card</td><td>Exceeds 3,072 B atom ceiling</td></tr>
+    <tr><td>Detached Root v2 Hybrid Witness</td><td>1,553 B (1,519 B headroom)</td><td>Yes</td><td>7.32 B / card</td><td>Node crypto, OpenSSL 4.1.1 &amp; Linux aarch64 OpenSSL 3.5.10</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Local Multi-Model Oversight Triage vs Deterministic Graph &amp; Effect-Class Referee (N = 24)</h2>
+<table>
+  <thead>
+    <tr><th>Method</th><th>Correct / 24</th><th>False Clears (16 Traps)</th><th>False Holds (8 Clean)</th><th>Exact Two-Sided McNemar p</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>3-Model Majority Vote</td><td>16 / 24 (66.7%)</td><td>8 / 16 (50.0%)</td><td>0 / 8</td><td>0.007812</td></tr>
+    <tr><td>Naive Bayes Log-Odds Fusion</td><td>16 / 24 (66.7%)</td><td>8 / 16 (50.0%)</td><td>0 / 8</td><td>0.007812</td></tr>
+    <tr><td>Unsupervised Dawid-Skene EM</td><td>9 / 24 (37.5%)</td><td>15 / 16 (93.8%)</td><td>0 / 8</td><td>0.000061</td></tr>
+    <tr><td>Deterministic Graph + Effect-Class Referee</td><td>24 / 24 (100.0%)</td><td>0 / 16 (0.0%)</td><td>0 / 8</td><td>Reference (602 B M3C-KB v2)</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Limits &amp; Free Offline Verifier</h2>
+<p>These measurements evaluate structural preconditions on local open-weight models and synthetic oversight scenarios; no pass is recorded for untested real-world human workflows. Inspect or verify envelopes offline in the client-side <a href="/verify/workbench/">Cold-Key Ceremony &amp; Universal Verifier Workbench</a>.</p>
+</body>
+</html>

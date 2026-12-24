@@ -1,0 +1,32 @@
+{
+  "name": "csoai-article50-source-bound",
+  "model": {
+    "name": "qwen2.5-0.5b-instruct-q4_k_m",
+    "url": "http://127.0.0.1:49267/v1"
+  },
+  "benchmarks": [
+    {
+      "id": "article50_reading",
+      "provider_id": "csoai_source_replay",
+      "parameters": {
+        "source_sha256": "9198d83876dcdffadce77078a468a426cb2fb9859aefcb6080aee6f9fe089bf3",
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "benchmark_sha256": "ab9c56611b84e126f17301b11c65c6c03971e68a15a4ef5ac42c43d5d17f6247",
+        "capture_sha256": "7c4ee78c643fac7c4cfa09184bff5dc571afee1f968edce46a1eb4d6ccdb5715",
+        "answer_key_sha256": "5c78dc1f09b3d508d5cd3ef0a9acacef2d479f828e5daaf0d766ee6e90a42da7",
+        "score_script_sha256": "a7badfb17035d5c4bd1549759ef899eae23701b92a762ee28c764d2315a39091"
+      }
+    }
+  ],
+  "exports": {
+    "oci": {
+      "coordinates": {
+        "oci_host": "http://127.0.0.1:18484",
+        "oci_repository": "local/csoai-source-replay",
+        "annotations": {
+          "csoai.evidence.scope": "review-only"
+        }
+      }
+    }
+  }
+}

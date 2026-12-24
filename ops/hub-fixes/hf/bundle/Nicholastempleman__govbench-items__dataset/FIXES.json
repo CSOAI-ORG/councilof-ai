@@ -1,0 +1,21 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {
+   "tags": [
+    "ai-governance",
+    "eu-ai-act",
+    "gdpr",
+    "benchmark",
+    "evaluation",
+    "council-of-ai"
+   ],
+   "pretty_name": "GovBench — items, tooling, and every experiment that refuted us"
+  },
+  "remove": []
+ },
+ "held_keys": [
+  "configs"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `govbench-items` (default) | `govbench_items.jsonl` | 193 |\n| `results-defoneos-depth-items` | `results/defoneos_depth_items.json` | 23 |\n| `results-robustness-depth-items` | `results/robustness_depth_items.json` | 8 |\n| `results-citation-accuracy` | `results/citation_accuracy.json` | 1 |\n| `item-fingerprints` | `item_fingerprints.json` | 1 |\n| `results-arena-analysis` | `results/arena_analysis.json` | 1 |\n| `results-arena-champion` | `results/arena_champion.json` | 1 |\n| `results-arena-final` | `results/arena_final.json` | 1 |\n| `results-arena-full-results` | `results/arena_full_results.json` | 1 |\n| `results-arena-results` | `results/arena_results.json` | 1 |\n| `results-board-fingerprints` | `results/board_fingerprints.json` | 1 |\n| `results-cad-analysis` | `results/cad_analysis.json` | 1 |\n| `results-capability-registry` | `results/capability_registry.json` | 1 |\n| `results-care-gate-eval` | `results/care_gate_eval.json` | 1 |\n| `results-care-gate-experiment` | `results/care_gate_experiment.json` | 1 |\n| `results-clan-ledger` | `results/clan_ledger.json` | 1 |\n| `results-eat-final-report` | `results/eat_final_report.json` | 1 |\n| `results-evaluation-scores` | `results/evaluation_scores.json` | 1 |\n| `results-expanded-items` | `results/expanded_items.json` | 1 |\n| `results-full-arena-results` | `results/full_arena_results.json` | 1 |\n| `results-govbench-results` | `results/govbench_results.json` | 1 |\n| `results-kb-split` | `results/kb_split.json` | 1 |\n| `results-length-controlled-eval` | `results/length_controlled_eval.json` | 1 |\n| `results-mitosis` | `results/mitosis.json` | 1 |\n| `results-sample` | `results/e2e_api_groq.json`, `results/e2e_groq_v2.json` | 2 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"Nicholastempleman/govbench-items\", \"govbench-items\", split=\"train\")\n```\n\n## Front door\n\nCouncil of AI publishes its live measurement board and methods at [https://councilof.ai](https://councilof.ai).\n\n## Citation\n\n```bibtex\n@misc{nicholastempleman_govbench_items_2026,\n  title        = {GovBench — items, tooling, and every experiment that refuted us},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/Nicholastempleman/govbench-items}},\n  url          = {https://huggingface.co/datasets/Nicholastempleman/govbench-items}\n}\n```\n\n"
+}

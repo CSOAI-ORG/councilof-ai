@@ -1,44 +1,28 @@
 ---
-license: cc-by-4.0
-pretty_name: instrument liveness
-size_categories:
-- n<1K
-configs:
-- config_name: root-json-sample
-  data_files:
-  - split: train
-    path:
-    - 2026-11-07/instrument-liveness-2026-11-07.json
-    - 2026-11-08/instrument-liveness-2026-11-08.json
-    - 2026-11-09/instrument-liveness-2026-11-09.json
-    - 2026-11-10/instrument-liveness-2026-11-10.json
-    - 2026-11-11/instrument-liveness-2026-11-11.json
-    - 2026-11-12/instrument-liveness-2026-11-12.json
-  default: true
+viewer: false
+pretty_name: Instrument liveness reports
 tags:
 - council-of-ai
 language:
 - en
+size_categories:
+- n<1K
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
+# Instrument liveness reports
+
+Daily liveness reports for the Council of AI measurement instruments, one folder per day, each with a JSON report and a Markdown summary. They record whether each instrument answered; they are not measurement results.
+
+For published results, use the live board at https://councilof.ai/api/gspc and the methodology at https://councilof.ai/methodology/.
+
+Measurement, not certification. Operated by CSOAI Ltd.
+
 <!-- csoai-card-fixes:start -->
-
-# instrument liveness
-
-TODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.
-
-## Subsets (configs)
-
-The Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.
-
-| subset | files | rows (as verified) |
-|---|---|---|
-| `root-json-sample` (default) | `2026-11-07/instrument-liveness-2026-11-07.json`, `2026-11-08/instrument-liveness-2026-11-08.json`, `2026-11-09/instrument-liveness-2026-11-09.json` … (+3) | 6 |
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("csoai/instrument-liveness", "root-json-sample", split="train")
-```
 
 ## Front door
 
@@ -60,5 +44,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/instrument-liveness}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

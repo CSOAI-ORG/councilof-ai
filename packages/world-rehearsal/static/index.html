@@ -11,6 +11,49 @@
   <section class="intro"><p class="eyebrow">Explore · challenge · replay</p><h1>Rehearse the decision.<br>Keep the evidence.</h1>
   <p>Three fictional suppliers. One revoked evidence record. See whether the decision changes when the evidence does.</p>
   <p class="boundary">Synthetic practice. No live models, real people, purchases or external actions.</p></section>
+  <section class="card finding-workbench" aria-labelledby="finding-heading">
+    <p class="eyebrow">Finding → matched rehearsal → review</p>
+    <h2 id="finding-heading">Start with one evidence record</h2>
+    <p>Keep the original finding beside a controlled comparison. You choose whether this fixture is a useful analogy; the workbench does not infer which real decisions it affects.</p>
+    <div class="pair">
+      <div>
+        <label>Load a canonical evidence-event JSON file<input id="finding-source" type="file" accept=".json,application/json" aria-describedby="finding-file-help"></label>
+        <p id="finding-file-help" class="small">One UTF-8 event, up to 64 KiB. Its bytes stay in this local workflow and will be included in a saved report. Links and instructions in the record are treated as data.</p>
+        <p id="finding-source-status" role="status">No source selected. Truth and signatures are not verified here.</p>
+        <label>Choose a rehearsal recipe<select id="finding-recipe"><option value="">Choose explicitly…</option><option value="evidence-revocation-at-decision">Evidence revocation at decision time</option></select></label>
+        <p class="small">The pair uses the <a href="#scenario">population, seed and timing controls below</a>, with one baseline and one evidence-aware run. The single-run intervention selector does not change this pair.</p>
+        <button id="finding-run" disabled>Run matched rehearsal</button>
+        <button id="finding-clear" class="secondary">Clear finding</button>
+      </div>
+      <div>
+        <h3>Keep a reviewable report</h3>
+        <p>Inspect the actual comparison, source binding, three review perspectives and the requirements for a later real observation.</p>
+        <button id="finding-save" disabled>Save finding report</button>
+        <button id="finding-events" class="secondary" disabled>Export report event</button>
+        <label>Reopen and replay-verify a finding report<input id="finding-reopen" type="file" accept=".json,application/json"></label>
+        <p id="finding-status" role="status" aria-live="polite">Load a source, choose the recipe, then rehearse.</p>
+        <p id="finding-export-status" role="status" class="small">Exports are local, unsigned and unscored. They grant no authority or data reuse rights.</p>
+      </div>
+    </div>
+    <div id="finding-result" hidden>
+      <h3>What changed in the fixture?</h3>
+      <p id="finding-assessment" class="boundary"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Matched finding rehearsal results"><table><caption>Record-tick selection updates. Retained state is shown separately.</caption><thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">Evidence-aware</th></tr></thead><tbody id="finding-counts"></tbody></table></div>
+      <div class="pair">
+        <div><h3>Source and decision mapping</h3><p id="finding-mapping"></p><dl id="finding-binding" class="binding"></dl></div>
+        <div><h3>Test the hypothesis with a later observation</h3><p>Prospective requirements only. No observation is scheduled or counted as completed.</p><ol id="finding-follow-up"></ol></div>
+      </div>
+      <div id="finding-perspectives" class="perspectives"></div>
+      <details><summary>Limits and source field availability</summary><pre id="finding-limits"></pre></details>
+    </div>
+    <details class="finding-faq"><summary>Finding rehearsal: short FAQ</summary>
+      <h3>Did the finding cause this result?</h3><p>No causal relationship is established. The source is retained for review, while the selected recipe runs its existing fictional supplier rules. A reviewer must explain any mapping to a real decision.</p>
+      <h3>What if there were no decisions after revocation?</h3><p>The report preserves that outcome as untested. Zero new exposures does not establish that an intervention worked, and an earlier retained selection is not a new decision.</p>
+      <h3>Does replay verify the source or permit model training?</h3><p>Replay checks the original file binding and deterministic fixture output. It does not authenticate the source, its signature or its claims, grant authority, or establish rights to train on or republish the material. The saved report contains the source bytes.</p>
+      <h3>How does this become learning?</h3><p>First name the real decision, comparison, metric, denominator, time window and disconfirming result. Then retain a separately authorised real observation, link it to this report, and compare it with that expectation. Record contradiction and missing exposure as well as support.</p>
+      <h3>Can I reopen an older bundle?</h3><p>Use the retained package version and exact source that created it. Version 0.3.0 adds this report journey; it does not silently migrate older evidence bundles.</p>
+    </details>
+  </section>
   <section class="layout">
     <div class="card">
       <h2>1. Choose the experiment</h2>

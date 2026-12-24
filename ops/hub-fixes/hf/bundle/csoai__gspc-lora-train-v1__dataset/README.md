@@ -1,21 +1,26 @@
 ---
-license: apache-2.0
-pretty_name: gspc lora train v1
 viewer: false
+pretty_name: GSPC LoRA training scripts (v1)
 tags:
 - council-of-ai
 language:
 - en
 ---
+
+
+<p align="center">
+  <img src="https://huggingface.co/datasets/csoai/brand-assets/resolve/main/csoai-banner-1280x256.png" alt="Council of AI (CSOAI)" width="100%">
+</p>
+
+# GSPC LoRA training scripts (v1)
+
+Two Python scripts (`train_lora_gspc.py`, `data_gspc.py`) from a LoRA fine-tuning experiment on GSPC test items. Code only: this repo holds no data and no model weights, and it is not a published measurement.
+
+For published results, use the live board at https://councilof.ai/api/gspc and the methodology at https://councilof.ai/methodology/.
+
+Measurement, not certification. Operated by CSOAI Ltd.
+
 <!-- csoai-card-fixes:start -->
-
-# gspc lora train v1
-
-TODO(owner): one-paragraph description of what this repository holds, who produced it and the observation date.
-
-## Dataset Viewer
-
-This repository does not contain tabular data files the Hugging Face Dataset Viewer can read, so the viewer is switched off (`viewer: false`). It contains only training scripts (`*.py`); consider moving them to a model or code repository.
 
 ## Front door
 
@@ -37,5 +42,9 @@ Council of AI publishes its live measurement board and methods at [https://counc
   url          = {https://huggingface.co/datasets/csoai/gspc-lora-train-v1}
 }
 ```
+
+## Live board
+
+Board state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.
 
 <!-- csoai-card-fixes:end -->

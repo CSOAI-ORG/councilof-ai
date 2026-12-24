@@ -1,0 +1,11 @@
+{
+ "source": "ops/hub-fixes bundle of 21 Nov 2026 (PR #4672 head 2f4d7a71): reviewed card-fix block and YAML additions",
+ "yaml": {
+  "set": {},
+  "remove": []
+ },
+ "held_keys": [
+  "configs"
+ ],
+ "block": "\n## Subsets (configs)\n\nThe Dataset Viewer and `datasets` read this repository through the named subsets below. Each subset contains one homogeneous file group, so files with different schemas are not cast into a single table.\n\n| subset | files | rows (as verified) |\n|---|---|---|\n| `pointers` (default) | `pointers.jsonl` | 34 |\n| `manifest` | `manifest.jsonl` | 2 |\n| `root-json` | `axis-regulation-map-v0.1.json` | 1 |\n| `root-json-v2` | `global-regulation-map-v0.1.json` | 1 |\n| `root-json-v3` | `independence-labels-v0.1.json` | 1 |\n| `root-json-v4` | `measurement-inception-schema-v0.1.json` | 1 |\n| `root-json-v5` | `variation-matrix-v0.1.json` | 1 |\n| `root-json-v6` | `x402-pricing-manifest-v0.1.json` | 1 |\n\n```python\nfrom datasets import load_dataset\n\nds = load_dataset(\"csoai/council-os\", \"pointers\", split=\"train\")\n```\n\n## Citation\n\n```bibtex\n@misc{csoai_council_os_2026,\n  title        = {Council OS — the pointer registry for the CSOAI measurement estate},\n  author       = {{CSOAI Ltd (Council of AI)}},\n  year         = {2026},\n  publisher    = {Hugging Face},\n  howpublished = {\\url{https://huggingface.co/datasets/csoai/council-os}},\n  url          = {https://huggingface.co/datasets/csoai/council-os}\n}\n```\n\n"
+}

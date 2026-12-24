@@ -68,6 +68,8 @@ type Index = {
   index_root?: string;
   n_capsules_total?: number;
   batches?: Batch[];
+  pending_source?: unknown[];
+  freshness?: { adapters?: Record<string, { state?: string; last_good_date?: string }>; not_updated?: string[] };
 };
 type Loaded = { index: Index; indexUrl: string; sha256: string | null };
 
@@ -220,6 +222,14 @@ export default function MeasurementCapsules() {
   }
   const kindRows = [...kinds.entries()].sort((a, b) => b[1].n - a[1].n);
   const i = idx?.index;
+  // The index is re-signed daily; its date is not the date of the newest capsule. Read both from the index.
+  const lastGood = Object.values(i?.freshness?.adapters ?? {})
+    .map((a) => a?.last_good_date)
+    .filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+  const newestBatchDay = lastGood.length ? lastGood[lastGood.length - 1] : null;
+  const pendingCount = Array.isArray(i?.pending_source) ? i.pending_source.length : undefined;
+  const notUpdated = Array.isArray(i?.freshness?.not_updated) ? i.freshness.not_updated.filter((s) => typeof s === "string") : [];
   const headSha = anc?.head?.head_index_sha256;
   const heights = (anc?.head?.bitcoin_attested_days ?? []).flatMap((d) => d.heights.map((h) => ({ date: d.date, h })));
 
@@ -282,6 +292,16 @@ export default function MeasurementCapsules() {
                 of <strong>{kindRows.length}</strong> kinds, in {(i.batches ?? []).length} signed batches. Read from{" "}
                 <a className="underline underline-offset-4" href={idx!.indexUrl}>{idx!.indexUrl}</a>.
               </p>
+              {newestBatchDay || pendingCount !== undefined || notUpdated.length > 0 ? (
+                <div data-testid="capsule-freshness" className="mt-2 text-slate-700">
+                  <p>Index date {when(i.as_of)}. Latest batch {newestBatchDay ?? "date unavailable"}.</p>
+                  {pendingCount !== undefined ? <p>Pending sources: {pendingCount}.</p> : null}
+                  {notUpdated.length > 0 ? (
+                    <p>Daily sources without updates ({notUpdated.length}), with last good dates: {notUpdated.join(", ")}.</p>
+                  ) : null}
+                  <p>Individual sources can be older than the latest batch. Pending and out-of-date sources can overlap.</p>
+                </div>
+              ) : null}
               <ul data-testid="capsule-kinds" className="mt-4 space-y-3">
                 {kindRows.map(([kind, k]) => {
                   const label = KIND_LABEL[kind];

@@ -1,0 +1,957 @@
+{
+ "schema": "research.capsule-reverification/0.1",
+ "what_this_is": "A recomputation of the published capsule index from its public files by a second code path of the same organisation. It checks bytes, digests, roots, counts and signatures. It says nothing about whether any measurement is correct.",
+ "run_at": "2026-12-05T02:01:17Z",
+ "runtime": {
+  "impl": "python-stdlib",
+  "python": "3.11.18",
+  "platform": "macOS-26.5.1-arm64-arm-64bit"
+ },
+ "source": "https://councilof.ai/measurement-capsules/v0.2/",
+ "index": {
+  "as_of": "2026-11-30T21:12:21Z",
+  "age_days": 4.2,
+  "chain_seq": 37,
+  "gap_days": 0
+ },
+ "outcome": "MATCH",
+ "checks_total": 94,
+ "checks_matching": 94,
+ "checks_not_matching": [],
+ "capsules": {
+  "lines": 10629,
+  "capsule_ids_recomputed": 10629
+ },
+ "size_rule_sample": {
+  "paths": 154,
+  "verify_at_signed_size": 154,
+  "also_verify_at_other_size": 146,
+  "other_size_rejected_by_rule": 146,
+  "other_index_at_signed_size_accepted": 0
+ },
+ "comparable": {
+  "index_sha256": "01791b4dacae92aac3ecb7cea74317156810b7a6bcd68dedfdb5a872d5e8af53",
+  "n_capsules_total": 10629,
+  "capsule_ids_recomputed": 10629,
+  "batches": [
+   [
+    "a2a_card",
+    33,
+    "bf12f4ad340a11a14ecbd359ba90b3aaebb36bb75bcf9e11f433148441bae436"
+   ],
+   [
+    "busabase",
+    8,
+    "b3d273e6cb723d22274a4632482db21206955040c27737dfdd803b3ad8d64ad5"
+   ],
+   [
+    "claim_watch",
+    1,
+    "5309370a2877655b5a8372c6e48cee47004d10ed11dfa9bd932dec8edcad6ef7"
+   ],
+   [
+    "contract_parity",
+    9148,
+    "70403984d857b7b167d0010608f79c5407bc8642435eb72e7644c83918b1a788"
+   ],
+   [
+    "cross_ledger",
+    388,
+    "1185a9245626e0240f2ed689ea736f662e7be31b1849ae91bdd4622a07f7750f"
+   ],
+   [
+    "meok",
+    3,
+    "79f0afd38cae2c6bdb18ea95a77e95bfc46e336f9f439c407bb9548ac7f30124"
+   ],
+   [
+    "mill_cross_runtime-5ae00c1f4c2e",
+    14,
+    "5ae00c1f4c2ed290fb91206f29372d0df3e61478c568d4797855502e751ebff6"
+   ],
+   [
+    "mill_cross_runtime-78226433e9e4",
+    140,
+    "78226433e9e433b311e067ee56fcbaf415f6dc57301254f3bb4922a0b8053cf6"
+   ],
+   [
+    "operations",
+    106,
+    "1ab9ce6ad69896966f0d52560ae340086aab1f3de6b4050606d8f4108bdbb58e"
+   ],
+   [
+    "public_signals",
+    122,
+    "6786dd40b7bc0a4dda78d90cb04f08b61446c0b31f33fcc1ffdbf5a264106dbb"
+   ],
+   [
+    "self_parity",
+    170,
+    "9d49eccd500733a464f5ca003b3332bf8ba659e6d6c6ddfa9054d32a290ea69d"
+   ],
+   [
+    "tool_drift",
+    496,
+    "3d9b8698ead5611d1b8246f76d4b53655ae8919b7a8993acb01bdba3b98a8f7e"
+   ]
+  ],
+  "checks": [
+   [
+    "batch.a2a_card.capsule-ids",
+    true
+   ],
+   [
+    "batch.a2a_card.count",
+    true
+   ],
+   [
+    "batch.a2a_card.file-sha",
+    true
+   ],
+   [
+    "batch.a2a_card.record-sha",
+    true
+   ],
+   [
+    "batch.a2a_card.record-signature",
+    true
+   ],
+   [
+    "batch.a2a_card.root-match",
+    true
+   ],
+   [
+    "batch.a2a_card.sorted-distinct",
+    true
+   ],
+   [
+    "batch.busabase.capsule-ids",
+    true
+   ],
+   [
+    "batch.busabase.count",
+    true
+   ],
+   [
+    "batch.busabase.file-sha",
+    true
+   ],
+   [
+    "batch.busabase.record-sha",
+    true
+   ],
+   [
+    "batch.busabase.record-signature",
+    true
+   ],
+   [
+    "batch.busabase.root-match",
+    true
+   ],
+   [
+    "batch.busabase.sorted-distinct",
+    true
+   ],
+   [
+    "batch.claim_watch.capsule-ids",
+    true
+   ],
+   [
+    "batch.claim_watch.count",
+    true
+   ],
+   [
+    "batch.claim_watch.file-sha",
+    true
+   ],
+   [
+    "batch.claim_watch.record-sha",
+    true
+   ],
+   [
+    "batch.claim_watch.record-signature",
+    true
+   ],
+   [
+    "batch.claim_watch.root-match",
+    true
+   ],
+   [
+    "batch.claim_watch.sorted-distinct",
+    true
+   ],
+   [
+    "batch.contract_parity.capsule-ids",
+    true
+   ],
+   [
+    "batch.contract_parity.count",
+    true
+   ],
+   [
+    "batch.contract_parity.file-sha",
+    true
+   ],
+   [
+    "batch.contract_parity.record-sha",
+    true
+   ],
+   [
+    "batch.contract_parity.record-signature",
+    true
+   ],
+   [
+    "batch.contract_parity.root-match",
+    true
+   ],
+   [
+    "batch.contract_parity.sorted-distinct",
+    true
+   ],
+   [
+    "batch.cross_ledger.capsule-ids",
+    true
+   ],
+   [
+    "batch.cross_ledger.count",
+    true
+   ],
+   [
+    "batch.cross_ledger.file-sha",
+    true
+   ],
+   [
+    "batch.cross_ledger.record-sha",
+    true
+   ],
+   [
+    "batch.cross_ledger.record-signature",
+    true
+   ],
+   [
+    "batch.cross_ledger.root-match",
+    true
+   ],
+   [
+    "batch.cross_ledger.sorted-distinct",
+    true
+   ],
+   [
+    "batch.meok.capsule-ids",
+    true
+   ],
+   [
+    "batch.meok.count",
+    true
+   ],
+   [
+    "batch.meok.file-sha",
+    true
+   ],
+   [
+    "batch.meok.record-sha",
+    true
+   ],
+   [
+    "batch.meok.record-signature",
+    true
+   ],
+   [
+    "batch.meok.root-match",
+    true
+   ],
+   [
+    "batch.meok.sorted-distinct",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.capsule-ids",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.count",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.file-sha",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.record-sha",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.record-signature",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.root-match",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-5ae00c1f4c2e.sorted-distinct",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.capsule-ids",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.count",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.file-sha",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.record-sha",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.record-signature",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.root-match",
+    true
+   ],
+   [
+    "batch.mill_cross_runtime-78226433e9e4.sorted-distinct",
+    true
+   ],
+   [
+    "batch.operations.capsule-ids",
+    true
+   ],
+   [
+    "batch.operations.count",
+    true
+   ],
+   [
+    "batch.operations.file-sha",
+    true
+   ],
+   [
+    "batch.operations.record-sha",
+    true
+   ],
+   [
+    "batch.operations.record-signature",
+    true
+   ],
+   [
+    "batch.operations.root-match",
+    true
+   ],
+   [
+    "batch.operations.sorted-distinct",
+    true
+   ],
+   [
+    "batch.public_signals.capsule-ids",
+    true
+   ],
+   [
+    "batch.public_signals.count",
+    true
+   ],
+   [
+    "batch.public_signals.file-sha",
+    true
+   ],
+   [
+    "batch.public_signals.record-sha",
+    true
+   ],
+   [
+    "batch.public_signals.record-signature",
+    true
+   ],
+   [
+    "batch.public_signals.root-match",
+    true
+   ],
+   [
+    "batch.public_signals.sorted-distinct",
+    true
+   ],
+   [
+    "batch.self_parity.capsule-ids",
+    true
+   ],
+   [
+    "batch.self_parity.count",
+    true
+   ],
+   [
+    "batch.self_parity.file-sha",
+    true
+   ],
+   [
+    "batch.self_parity.record-sha",
+    true
+   ],
+   [
+    "batch.self_parity.record-signature",
+    true
+   ],
+   [
+    "batch.self_parity.root-match",
+    true
+   ],
+   [
+    "batch.self_parity.sorted-distinct",
+    true
+   ],
+   [
+    "batch.tool_drift.capsule-ids",
+    true
+   ],
+   [
+    "batch.tool_drift.count",
+    true
+   ],
+   [
+    "batch.tool_drift.file-sha",
+    true
+   ],
+   [
+    "batch.tool_drift.record-sha",
+    true
+   ],
+   [
+    "batch.tool_drift.record-signature",
+    true
+   ],
+   [
+    "batch.tool_drift.root-match",
+    true
+   ],
+   [
+    "batch.tool_drift.sorted-distinct",
+    true
+   ],
+   [
+    "index.index-root",
+    true
+   ],
+   [
+    "index.root-over-batch-roots",
+    true
+   ],
+   [
+    "index.sha256-equals-signed",
+    true
+   ],
+   [
+    "index.signature",
+    true
+   ],
+   [
+    "index.signed-counts",
+    true
+   ],
+   [
+    "index.union-distinct",
+    true
+   ],
+   [
+    "key.live-equals-pinned",
+    true
+   ],
+   [
+    "size-rule.no-other-index-at-signed-size",
+    true
+   ],
+   [
+    "size-rule.other-size-rejected",
+    true
+   ],
+   [
+    "size-rule.paths-verify-at-signed-size",
+    true
+   ]
+  ],
+  "size_rule_sample": {
+   "paths": 154,
+   "verify_at_signed_size": 154,
+   "also_verify_at_other_size": 146,
+   "other_size_rejected_by_rule": 146,
+   "other_index_at_signed_size_accepted": 0
+  }
+ },
+ "comparable_sha256": "2d1a9a49dd0f79da17c3779ec18c061c7d6c28cbfb62a458b15ce80e79469060",
+ "checks": [
+  {
+   "id": "key.live-equals-pinned",
+   "ok": true,
+   "detail": "2445d48dbe7c12dc"
+  },
+  {
+   "id": "index.sha256-equals-signed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "index.signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "index.signed-counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.a2a_card.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.busabase.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.claim_watch.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.contract_parity.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.cross_ledger.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.meok.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-5ae00c1f4c2e.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.mill_cross_runtime-78226433e9e4.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.operations.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.public_signals.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.self_parity.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.record-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.record-signature",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.file-sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.count",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.sorted-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.capsule-ids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "batch.tool_drift.root-match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "index.union-distinct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "index.index-root",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "index.root-over-batch-roots",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "size-rule.paths-verify-at-signed-size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "size-rule.other-size-rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "size-rule.no-other-index-at-signed-size",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

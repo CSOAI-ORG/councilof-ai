@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from .dependencies import ROOT
 from .engine import simulate
 from .evidence import bundle_for, strict_json, verify, compare, events_jsonl
+from .finding import bind_source, from_request, verify_report, report_events
 from .messaging import RehearsalMessages
 
 MAX_BODY = 2 * 1024 * 1024
@@ -111,6 +112,15 @@ def make_server(port=0):
                         if not isinstance(params, list) or len(params) != 2:
                             raise ValueError("Select exactly two bundles")
                         result = compare(*params)
+                    elif path == "/api/finding-source":
+                        result = bind_source(raw)
+                    elif path == "/api/rehearse-finding":
+                        result = from_request(params)
+                    elif path == "/api/report-verify":
+                        result = verify_report(params)
+                    elif path == "/api/report-events":
+                        result = {"schema": "csoai.evidence-event/0.1", "unsigned": True,
+                                  "event_count": 1, "jsonl": report_events(params)}
                     else:
                         self.reply(404, {"error": "Not found"})
                         return

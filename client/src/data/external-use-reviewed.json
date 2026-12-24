@@ -1,6 +1,6 @@
 {
   "schema": "csoai.external-use-review/0.1",
-  "reviewed_at": "2026-12-05",
+  "reviewed_at": "2026-12-07",
   "scope": "Curated dated external-source evidence, not an adoption census or a certification register.",
   "records": [
     {
@@ -174,6 +174,37 @@
       "source_event_date": "2026-11-08",
       "what_it_enables": "A separate contributor built reusable fixtures around the proposed evidence-state method.",
       "next_gate": "Demonstrate use beyond the bounded community-group repository; no W3C Recommendation or customer acceptance is established.",
+      "buyer_acceptance": "NOT_ESTABLISHED",
+      "repeat_use": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "zeus-post-settlement-test-design",
+      "category": "Outside implementation",
+      "title": "Zeus implemented post-settlement test cases",
+      "event": "Zeus unit-test job passed the named suite: 5 December 2026",
+      "summary": "In SAFE issue #48, a Zeus contributor explicitly credited Council's three proposed synthetic cases and described a late-effect variation. The Zeus repository contains corresponding post-settlement tests.",
+      "detail": "The pinned suite defines seven scenarios for the Zeus post-settlement engine using synthetic fixtures. These include a lost response after settlement, nonmatching delivery evidence, and late evidence tied to the original attempt. The Zeus CI log records the named suite passing at 15:42:32 UTC.",
+      "boundary": "This is attributed uptake of test design in an outside synthetic suite. It does not establish SAFE approval, reuse of Council software, production settlement or customer adoption.",
+      "revision": "cd25708632f156019d4ce0dbd4dd1710be309c28",
+      "sources": [
+        {
+          "label": "Contributor attribution in SAFE issue #48",
+          "href": "https://github.com/OpenSecureAIAlliance/wg-safe/issues/48#issuecomment-7141272405"
+        },
+        {
+          "label": "Pinned Zeus test suite",
+          "href": "https://github.com/igor-vii/Zeus-Insurance-BOT/blob/cd25708632f156019d4ce0dbd4dd1710be309c28/zeus-secretariat/tests/psd-post-settlement-delivery.test.ts"
+        },
+        {
+          "label": "Zeus unit-test job log",
+          "href": "https://github.com/igor-vii/Zeus-Insurance-BOT/actions/runs/47537691478/job/145728696788"
+        }
+      ],
+      "stage": "EXTERNAL_IMPLEMENTATION",
+      "stage_label": "Outside test-design implementation",
+      "source_event_date": "2026-12-05",
+      "what_it_enables": "Receiver operators can compare how two implementations handle missing, mismatched and late delivery evidence.",
+      "next_gate": "An external receiver operator can return dated observations for a bounded case, including whether late evidence remained tied to the original attempt.",
       "buyer_acceptance": "NOT_ESTABLISHED",
       "repeat_use": "NOT_ESTABLISHED"
     },

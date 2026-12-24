@@ -1,9 +1,9 @@
 {
-  "title": "GSPC Benchmark - 13 governance axes",
+  "title": "GSPC benchmark banks (Council of AI)",
   "id": "nicktempleman/gspc-benchmark-suite",
   "id_no": 13173100,
-  "subtitle": "JSONL measurement banks for 13 AI governance and safety axes",
-  "description": "# GSPC Benchmark Suite\n\nStatute- and standard-anchored measurement banks for 13 AI governance/safety axes, published by CSOAI (Council for the Safety of Artificial Intelligence). JSONL: one item per line with text + expected label.\n\n## Axes\ngovernance (EU AI Act tiering) - care/safeguarding - safety refusal - detector interop (C2PA) - affect (manipulation/sycophancy) - provenance - cross-reality - machinery (Reg 2023/1230) - openness (licence) - continuity (PQC agility) - conformance (MCP/A2A) - Article 5 - counter-bank (held-out governance) + per-axis banks.\n\n## Run\nTasks for EleutherAI lm-evaluation-harness + UK AISI Inspect: github.com/CSOAI-ORG/gspc-benchmark (upstream PRs #4527, #2824). HF: huggingface.co/datasets/csoai/gspc-benchmark-suite\n\nLive signed board: councilof.ai/api/gspc - 34 axes, all measured.\n\nMeasurement, not certification. CC-BY-4.0.\n\n## Dataset facts (checked 2026-11-20)\n\n- Kaggle version 1, last updated 2026-11-08.\n- 12 files, 92,432 bytes. File types: .jsonl (12).\n- Related Hugging Face repository: [csoai/gspc-benchmark-suite](https://huggingface.co/datasets/csoai/gspc-benchmark-suite). No byte-identical files were found, so treat it as related, not a mirror.\n- Expected update frequency: never.\n\n## Citation\n\n```bibtex\n@misc{templeman_gspcbenchmarksuite_2026,\n  author       = {Templeman, Nick and {Council of AI (CSOAI Ltd)}},\n  title        = {GSPC Benchmark - 13 governance axes},\n  year         = {2026},\n  publisher    = {Kaggle},\n  howpublished = {\\url{https://www.kaggle.com/datasets/nicktempleman/gspc-benchmark-suite}},\n  note         = {Version 1}\n}\n```\n",
+  "subtitle": "JSONL banks for eleven AI governance and safety tasks, plus a counter-bank",
+  "description": "## Download and use this snapshot\n\nThis page describes the published files in `nicktempleman/gspc-benchmark-suite`. Treat them as a dated snapshot: use the observation dates and limitations in the files and source notes below. A page edit does not refresh the measurements.\n\nWith the Kaggle CLI installed and authenticated:\n\n```bash\nkaggle datasets download -d nicktempleman/gspc-benchmark-suite -p ./dataset --unzip\n```\n\nStart by inspecting `xr.jsonl`. Keep its original bytes and record the Kaggle version before transforming or comparing results.\n\nPublished files include:\n\n- `xr.jsonl`\n- `agi.jsonl`\n- `asi.jsonl`\n- `det.jsonl`\n- `mcp.jsonl`\n- `oss.jsonl`\n- `prv.jsonl`\n- `art5.jsonl`\n- See the Data tab for all 12 files.\n\n[Current GSPC board](https://councilof.ai/api/gspc) · [Methodology](https://councilof.ai/methodology/) · [Verify supported signed records](https://councilof.ai/gspc-verify/) · [Corrections](https://councilof.ai/claim-maintenance)\n\nApply the licence shown on this dataset. Published by Council of AI — Council for the Safety of Artificial Intelligence, operated by CSOAI Ltd. Measurement is not certification; a mirror or package is not evidence of current board admission or benchmark leadership.\n\n---\n\n# GSPC benchmark banks\n\nMeasurement banks published by Council of AI (CSOAI Ltd). Each file is JSONL, one item per line with its text and expected label.\n\n## Files\n\n- `affect.jsonl`, `agi.jsonl` (safety), `art5.jsonl`, `asi.jsonl` (continuity), `det.jsonl` (detector interop), `mach.jsonl` (machinery), `mcp.jsonl` (conformance), `oss.jsonl` (openness), `prv.jsonl` (provenance), `xr.jsonl` (cross-reality) and `gspc-care-bank.jsonl` (care): the items and labels of the eleven Hugging Face banks behind the GSPC tasks, without their canary rows.\n- `gspc-gov-counter-bank.jsonl`: a held-out counter-bank for the governance axis. 50 of its 60 items reword items of csoai/gspc-gov, which are copied from the AI Act Evaluation Benchmark by Athanasios Davvetas, Michael Papademas, Xenia Ziouvelou and Vangelis Karkaletsis (NCSR Demokritos; arXiv:2603.09435; CC BY 4.0). Credit them when you reuse it. The governance axis carries a stated limit: corrections entry C-2026-1120-02 at https://councilof.ai/api/corrections.\n\n## Run\n\nTasks for EleutherAI's lm-evaluation-harness are in https://github.com/CSOAI-ORG/gspc-benchmark and are proposed upstream as EleutherAI/lm-evaluation-harness pull request 4527. They read the banks on Hugging Face (csoai/gspc-*), which the live board at https://councilof.ai/api/gspc also reads.\n\n## Licence\n\nCC BY 4.0. Credit Council of AI, CSOAI Ltd (16939677). A score on these banks is a measurement, not an approval of any system.\n\n## Live board\n\nBoard state read 8 Dec 2026 from [GET https://councilof.ai/api/gspc](https://councilof.ai/api/gspc): 34 axes · 34 measured; 0 of 14 model-comparison axes separated a leader · 7 TIE · 7 UNTESTED. For a current figure, quote `totals.public_count` with `totals.separation_public_count`, read at viewing time. Measurement is not certification.\n",
   "isPrivate": false,
   "licenses": [
     {
@@ -20,56 +20,7 @@
     "software"
   ],
   "collaborators": [],
-  "expectedUpdateFrequency": "never",
+  "expectedUpdateFrequency": "not specified",
   "userSpecifiedSources": "Published by Nick Templeman for Council of AI (CSOAI Ltd), https://councilof.ai. Related Hugging Face repository: [csoai/gspc-benchmark-suite](https://huggingface.co/datasets/csoai/gspc-benchmark-suite) (no byte-identical files found on 2026-11-20).",
-  "resources": [
-    {
-      "path": "affect.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 6,702 bytes."
-    },
-    {
-      "path": "agi.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 5,229 bytes."
-    },
-    {
-      "path": "art5.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 4,828 bytes."
-    },
-    {
-      "path": "asi.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 3,203 bytes."
-    },
-    {
-      "path": "det.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 5,169 bytes."
-    },
-    {
-      "path": "gspc-care-bank.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 21,969 bytes."
-    },
-    {
-      "path": "gspc-gov-counter-bank.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 23,516 bytes."
-    },
-    {
-      "path": "mach.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 4,314 bytes."
-    },
-    {
-      "path": "mcp.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 5,109 bytes."
-    },
-    {
-      "path": "oss.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 4,394 bytes."
-    },
-    {
-      "path": "prv.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 4,269 bytes."
-    },
-    {
-      "path": "xr.jsonl",
-      "description": "Newline-delimited JSON (one record per line). TODO(owner): field list not obtainable anonymously (no byte-identical HF copy; Kaggle download host blocked in prep sandbox). 3,730 bytes."
-    }
-  ]
+  "resources": []
 }

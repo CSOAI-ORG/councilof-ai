@@ -1,0 +1,24 @@
+{
+  "observed_at": "2026-12-15T03:46:51Z",
+  "source_observed_at": "2026-12-06T01:56:35Z",
+  "backend": "local",
+  "evaluation_mode": "retained_replay",
+  "operational_readiness": "UNKNOWN",
+  "sources": [
+    {
+      "benchmark_index": 0,
+      "kind": "retained_capture",
+      "parameters": {
+        "source_sha256": "9198d83876dcdffadce77078a468a426cb2fb9859aefcb6080aee6f9fe089bf3",
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "benchmark_sha256": "ab9c56611b84e126f17301b11c65c6c03971e68a15a4ef5ac42c43d5d17f6247",
+        "capture_sha256": "7c4ee78c643fac7c4cfa09184bff5dc571afee1f968edce46a1eb4d6ccdb5715",
+        "answer_key_sha256": "5c78dc1f09b3d508d5cd3ef0a9acacef2d479f828e5daaf0d766ee6e90a42da7",
+        "score_script_sha256": "a7badfb17035d5c4bd1549759ef899eae23701b92a762ee28c764d2315a39091"
+      },
+      "adapter_path": "adapter-source.txt",
+      "adapter_sha256": "ce8615cffb8fc80ab7da03f02e62a9a211744dbb3f1b0583adf8303f368796f7"
+    }
+  ],
+  "fixture_note": "Exact retained request and adapter bytes. Provider configuration is a sanitized projection from the retained run_evalhub.sh template; no live discovery is claimed. observed_at is the frozen 15 December review observation; source_observed_at is the historical job time. The historical job regraded retained outputs and does not establish current service readiness."
+}

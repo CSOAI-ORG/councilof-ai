@@ -8,7 +8,7 @@ case "${TASK}" in
     python3 hf/push_hf_prs.py --bundle hf/bundle --manifest hf/hf_fix_manifest.csv --wave "${WAVE}" $L $A ;;
   kaggle-metadata)
     A=""; [ "${APPLY}" = "true" ] && [ "${CONFIRM}" = "true" ] && A="--confirm-publish"
-    python3 kaggle/push_kaggle.py --bundle kaggle --manifest kaggle/kaggle_fix_manifest.csv $A ;;
+    python3 kaggle/push_kaggle.py --bundle kaggle --manifest kaggle/kaggle_fix_manifest.csv --wave "${WAVE}" $A ;;
   collections)
     A=""; [ "${APPLY}" = "true" ] && [ "${CONFIRM}" = "true" ] && A="--confirm"
     python3 collections/apply_collections.py --plan collections/collections_plan.csv $A ;;
