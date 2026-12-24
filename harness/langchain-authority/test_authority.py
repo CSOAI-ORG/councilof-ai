@@ -386,3 +386,33 @@ def test_invalid_tool_identity_and_arguments_fail_before_authority(rig, fault):
     with pytest.raises(AuthorityDenied):
         rig[4].wrap_tool_call(request, lambda req: pytest.fail("dispatched"))
     assert rig[3].seen == []
+
+
+@pytest.mark.parametrize("revoke", [True, False])
+@pytest.mark.parametrize("asynchronous", [True, False])
+def test_effect_inside_handler(rig, tmp_path, revoke, asynchronous):
+    from harness.authority_adapters.fixture_effect import provision, observed, write_note, scope_digest
+
+    path = tmp_path / "sink.db"
+    gate = rig[4]
+    scope = rig[3].issued_scope = scope_for(rig)
+    provision(path, scope)
+
+    def handler(request):
+        return write_note(path, gate, request.tool_call["args"]["text"], revoke)
+
+    async def async_handler(request):
+        await asyncio.sleep(0)
+        return handler(request)
+
+    def run():
+        if asynchronous:
+            return asyncio.run(gate.awrap_tool_call(direct_request(rig), async_handler))
+        return gate.wrap_tool_call(direct_request(rig), handler)
+
+    if revoke:
+        with pytest.raises(AuthorityDenied, match="authority absent"):
+            run()
+    else:
+        assert run() == scope_digest(scope)
+    assert observed(path) == ([] if revoke else [(scope_digest(scope),)])

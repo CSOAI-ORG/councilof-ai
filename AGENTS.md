@@ -68,6 +68,23 @@ separate acceptance requirements; do not manufacture an operator or treat an
 automated test as a human decision. Check the current deployment before making
 a current readiness claim. The readback sent no POST or decision.
 
+## Authority when an agent action takes effect
+
+When adding or changing a consequential agent action, identify the receiver
+that owns the final write. Bind the authenticated principal, operation ID,
+resource revision, exact arguments, current policy and authority epoch. Have
+the owner check scope, expiry, revocation and one-use status atomically with
+the effect. Hold the action if the owner cannot establish current authority.
+Queues and retries need the same check at the destination. Reconcile an
+unknown outcome before retrying. A signed historic approval can remain valid
+after authority changes.
+
+Include a positive control, a policy change between approval and effect,
+an expiry boundary, a duplicate attempt and receiver readback. For the local
+reference see harness/authority_adapters/README.md. State which boundaries
+are only observed or simulated. Keep process reporting on the existing
+evidence event and authority-effect profile.
+
 ## Publishing a page or a machine surface: what the two gates actually scan
 
 Both gates run in CI after the build, so they fail the **PR**, not the page. They are not the same

@@ -13,6 +13,7 @@ import rfc8785
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.tools import BaseTool
 from langgraph.prebuilt.tool_node import ToolCallRequest
+from harness.authority_adapters.effect import invocation
 from harness.authority_adapters.core import (
     AuthorityDenied, AsyncVerifier, DispatchGate, DispatchScope, HostBinding, Verifier,
 )
@@ -74,10 +75,12 @@ class HostAuthorityMiddleware(DispatchGate, AgentMiddleware):
         snapshot, scope, fingerprint = self._prepare(request)
         self.authorize(scope)
         self._before_dispatch(request, snapshot, fingerprint)
-        return handler(snapshot)
+        with invocation(self, scope):
+            return handler(snapshot)
 
     async def awrap_tool_call(self, request, handler):
         snapshot, scope, fingerprint = self._prepare(request)
         await self.aauthorize(scope)
         self._before_dispatch(request, snapshot, fingerprint)
-        return await handler(snapshot)
+        with invocation(self, scope):
+            return await handler(snapshot)
