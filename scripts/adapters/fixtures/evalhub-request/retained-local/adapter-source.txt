@@ -1,0 +1,75 @@
+"""EvalHub provider for the read-only replay of the retained M4 model capture."""
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+from evalhub.adapter import (
+    EvaluationResult, FrameworkAdapter, JobPhase, JobResults, JobStatus,
+    JobStatusUpdate, OCIArtifactSpec,
+)
+from evalhub.adapter.callbacks import DefaultCallbacks
+
+from score_capture import assess
+
+
+class SourceBoundReplay(FrameworkAdapter):
+    def run_benchmark_job(self, config, callbacks):
+        started = monotonic()
+        root = Path(os.environ["CSOAI_SOURCE_EVAL_DIR"])
+        evidence = assess(root)
+        expected_pins = ("source_sha256", "model_sha256", "benchmark_sha256",
+                         "capture_sha256", "answer_key_sha256", "score_script_sha256")
+        if any(config.parameters.get(pin) != evidence[pin] for pin in expected_pins):
+            raise ValueError("Job parameters differ from the selected evidence manifest")
+        supplied = evidence["supplied_correct"] / evidence["supplied_total"]
+        abstained = evidence["withheld_abstained"] / evidence["withheld_total"]
+        count = len(evidence["source_observations"])
+        metrics = {
+            "supplied_accuracy": supplied,
+            "withheld_abstention_rate": abstained,
+            "exact_format_rate": evidence["exact_format_valid"] / count,
+        }
+        results = JobResults(
+            id=config.id, benchmark_id=config.benchmark_id, benchmark_index=config.benchmark_index,
+            model_name=config.model.name, overall_score=(supplied + abstained) / 2,
+            num_examples_evaluated=count, duration_seconds=monotonic() - started,
+            completed_at=datetime.now(UTC),
+            results=[EvaluationResult(metric_name=k, metric_value=v) for k, v in metrics.items()],
+            evaluation_metadata={
+                "framework": "csoai-source-bound-replay", "framework_version": "0.1",
+                "parameters": {pin: evidence[pin] for pin in expected_pins},
+            },
+        )
+        if config.exports and config.exports.oci:
+            coordinates = config.exports.oci.coordinates.model_copy(deep=True)
+            coordinates.oci_host = coordinates.oci_host.removeprefix("http://")
+            with TemporaryDirectory(prefix="csoai-evalhub-evidence-") as temp:
+                report = Path(temp) / "source-run.json"
+                report.write_text(json.dumps(evidence, indent=2) + "\n")
+                results.oci_artifact = callbacks.create_oci_artifact(
+                    OCIArtifactSpec(files_path=Path(temp), coordinates=coordinates),
+                )
+        return results
+
+
+def main():
+    adapter = SourceBoundReplay(job_spec_path=os.environ["EVALHUB_JOB_SPEC_PATH"])
+    spec = adapter.job_spec
+    if spec.exports and spec.exports.oci and spec.exports.oci.coordinates.oci_host.startswith("http://127.0.0.1:"):
+        adapter.settings.oci_insecure = True
+    callbacks = DefaultCallbacks.from_adapter(adapter)
+    with callbacks.tracer.evaluation_run():
+        callbacks.report_status(JobStatusUpdate(status=JobStatus.RUNNING, phase=JobPhase.INITIALIZING))
+        try:
+            result = adapter.run_benchmark_job(spec, callbacks)
+        except Exception:
+            callbacks.report_status(JobStatusUpdate(status=JobStatus.FAILED))
+            raise
+        callbacks.report_results(result)
+
+
+if __name__ == "__main__":
+    main()
