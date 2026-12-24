@@ -148,6 +148,7 @@ export const NODE_TEST_FILES = [
   'measurement/experiments/reaction-bridge/reaction-engine-negative-controls.test.mjs',
   'measurement/experiments/reaction-bridge/reaction-engine-object-integrity.test.mjs',
   'scripts/research/state-of-measurement-2026.test.mjs',
+  'scripts/research/project-nine-pqc-root-v2-and-referee.node-test.mjs',
   // RWA evidence-sufficiency research suite (PR #5201: 8 node:test files)
   'research/rwa-evidence-sufficiency-2026-12-02/rlusd_receiver.test.mjs',
   'research/rwa-evidence-sufficiency-2026-12-02/rlusd_spine_receiver.test.mjs',
