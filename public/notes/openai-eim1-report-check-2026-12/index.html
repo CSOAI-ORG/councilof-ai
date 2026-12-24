@@ -42,9 +42,12 @@
       <h2>Method</h2>
       <p>The question, the 10:47 baseline and the pass lines were sealed in lab entry 97 at 12:06:04 UTC, before the third capture at 12:06:23 UTC. The result was sealed in entry 98. The capture script’s sha256 is <code>7a9e14764e324bc2…</code>.</p>
       <p><strong>Correction.</strong> The pre-registration file gives its time as 12:10 UTC. That time was typed by hand, not read from a clock, and it is wrong. The chain’s seal time (12:06:04 UTC) is the authoritative one.</p>
+      <h2>Update, 24 December: the report changed</h2>
+      <p>Our re-check at 01:18 UTC on 24 December still matched the text above. At 10:23 UTC the text had changed: it grew from 978 to 1614 words, mostly one added block of about 630 words near the top, and the page now shows its last update as 23 December 2026. A capture at 10:24 UTC, after this check was sealed in lab entry 107, gave the same new text (sha256 <code>6f81a409f6d7e233888a8b303091e1681658d14e00b3753cf61bf5af6ad59d42</code>; lab entry 108).</p>
+      <p>The page still uses the word preliminary, and OpenAI’s index still lists one report on EIM1. We do not judge whether this update is the promised full report, or whether it is accurate, and we republish none of it. Record: <a href="eim1-check-2026-12-24.json">eim1-check-2026-12-24.json</a> (sha256 <code>bfbf2a3441f62746…</code>).</p>
       <h2>Check it yourself</h2>
       <p>Fetch the <a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/">report page</a>, take the text of its <code>&lt;article&gt;</code> element, drop scripts and styles, strip tags, unescape entities, collapse whitespace and trim. Hash the UTF-8 result with sha256. If it differs from the value above, the report has changed. Machine-readable record: <a href="eim1-check.json">eim1-check.json</a> (sha256 <code>84ca52b16970d0ea…</code>).</p>
-      <p>We will re-check the page and add any change to the lab record.</p>
+      <p>We re-check the page and record each change in the lab record.</p>
 
     </article>
   </main>
