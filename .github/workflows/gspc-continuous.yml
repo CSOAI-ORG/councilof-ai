@@ -62,6 +62,7 @@ jobs:
       - name: Test pulse coverage checks
         run: |
           python -m unittest discover -s ci -p test_pulse_guard.py
+          python -m unittest discover -s ci -p test_cf_series_window.py
           python -m unittest discover -s ci -p test_cf_response_observation.py
           python -m unittest discover -s ci -p test_cf_generation_probe.py
 
@@ -120,6 +121,10 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      - name: Record independent panel coverage diagnostics
+        if: ${{ inputs.generation_profile != 'cf-generation-probe-v1' }}
+        run: python ci/pulse_guard.py --coverage-only
+
       - name: Upload pulse artifacts
         if: ${{ inputs.generation_profile != 'cf-generation-probe-v1' }}
         uses: actions/upload-artifact@v4
@@ -127,6 +132,7 @@ jobs:
           name: gspc-pulse-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             pulse-lanes.txt
+            pulse-panel-coverage.json
             out/rows.jsonl
             out/summary.json
             out/cf-response-observation-v1.jsonl

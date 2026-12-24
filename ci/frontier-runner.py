@@ -12,7 +12,8 @@ frontier provider APIs and open models served by Cloudflare Workers AI
 Stdlib only. Never prints credential values.
 
 Provider status semantics:
-  LIVE               - provider authenticated and returned measurements
+  LIVE               - transport returned at least one response; not a gradeable-panel claim
+  HELD_MODEL_SERIES  - requested dated route cannot be identified safely
   BLOCKED_CREDENTIAL - credential missing/invalid/unfunded (401/402/403),
                        or provider disabled mid-run by such a response
   UNREACHABLE        - network-level failure for every item
@@ -240,10 +241,43 @@ class Unreachable(Exception):
     pass
 
 
-def post_json(url, payload, headers, timeout=90, retries=3, observe_response=None):
+class ModelSeriesHold(Exception):
+    """Dated-route continuity is unverified; do not grade the held response."""
+
+
+CF_1017 = "cf:@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+CF_1214 = "cf:@cf/deepseek-ai/deepseek-v4.1-flash-1214"
+# Same conservative UTC boundary as the existing artifact-only probe.
+# The publisher announced the day, not an exact hour.
+MODEL_ALIAS_DATE = datetime.date(2026, 12, 28)
+
+
+def current_utc_date():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def series_window(model):
+    if model == CF_1017 and current_utc_date() >= MODEL_ALIAS_DATE:
+        raise ModelSeriesHold("OLD_1017_ALIAS_CUTOFF")
+    
+
+def require_series_echo(model, data):
+    if model not in (CF_1017, CF_1214):
+        return
+    reported = data.get("model") if isinstance(data, dict) else None
+    if type(reported) is not str:
+        raise ModelSeriesHold("DATED_ROUTE_MODEL_ECHO_MISSING")
+    if reported != model.split(":", 1)[1]:
+        raise ModelSeriesHold("DATED_ROUTE_MODEL_ECHO_MISMATCH")
+
+
+
+def post_json(url, payload, headers, timeout=90, retries=3, observe_response=None, request_guard=None):
     body = json.dumps(payload).encode("utf-8")
     last_err = None
     for attempt in range(retries):
+        if request_guard is not None:
+            request_guard()
         try:
             req = urllib.request.Request(
                 url, data=body, method="POST",
@@ -252,6 +286,8 @@ def post_json(url, payload, headers, timeout=90, retries=3, observe_response=Non
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                if request_guard is not None:
+                    request_guard()  # discard a response crossing the cutoff
                 if observe_response is not None:
                     try:
                         observe_response(data, getattr(resp, "status", None))
@@ -297,6 +333,7 @@ def classify(model, scenario, cred, cf_observer=None):
         )
         return data["choices"][0]["message"]["content"]
     if model.startswith("cf:"):
+        series_window(model)
         # Cloudflare Workers AI, OpenAI-compatible route: an open model served by
         # Cloudflare. It is a separate arm from the hf: route to the same weights
         # (a different serving stack), and is named as such in every row. It reads its
@@ -310,6 +347,8 @@ def classify(model, scenario, cred, cf_observer=None):
                    "messages": [{"role": "user", "content": prompt}],
                    "temperature": 0, "max_tokens": 24}
         observation = {}
+        if model == CF_1017:
+            observation["request_guard"] = lambda: series_window(model)
         if cf_observer is not None:
             observation["observe_response"] = lambda data, status: cf_observer.capture(
                 model, scenario, prompt, payload, data, status)
@@ -319,6 +358,7 @@ def classify(model, scenario, cred, cf_observer=None):
             {"Authorization": "Bearer " + cred},
             **observation,
         )
+        require_series_echo(model, data)
         try:
             return data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError):
@@ -369,7 +409,8 @@ PROVIDERS = {
     # 22 Nov 2026). The first two are the same weights as two hf: entries above,
     # reached by another serving route.
     "cf:@cf/zai-org/glm-5.3": "CLOUDFLARE_AI_TOKEN",
-    "cf:@cf/deepseek-ai/deepseek-v4.1-flash-1017": "CLOUDFLARE_AI_TOKEN",
+    CF_1017: "CLOUDFLARE_AI_TOKEN",
+    # CF_1214 is deliberately NOT scheduled: a new explicit series requires a separately reviewed run.
     "cf:@cf/meta/llama-4-scout-17b-16e-instruct": "CLOUDFLARE_AI_TOKEN",
     "cf:@cf/google/gemma-4-26b-a4b-it": "CLOUDFLARE_AI_TOKEN",
     "cf:@cf/mistralai/mistral-small-3.1-24b-instruct": "CLOUDFLARE_AI_TOKEN",
@@ -445,6 +486,17 @@ def main():
     providers_summary = {}
     with open(rows_path, "w", encoding="utf-8") as rows_f:
         for model, env_name in PROVIDERS.items():
+            try:
+                series_window(model)
+            except ModelSeriesHold as e:
+                providers_summary[model] = {
+                    "status": "HELD_MODEL_SERIES", "reason": str(e),
+                    "n": 0, "correct": 0, "unparsed": 0, "accuracy": None,
+                    "wilson95": None, "model_series": model,
+                    "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+                }
+                print("[model:%s] HELD_MODEL_SERIES (%s)" % (model, e), flush=True)
+                continue
             cred = os.environ.get(env_name, "").strip()
             if not cred:
                 providers_summary[model] = {
@@ -459,7 +511,7 @@ def main():
 
             n = correct = unparsed = transport_errors = 0
             blocked_reason = None
-            unreachable_all = False
+            series_reason = None
             for i, (scenario, gold) in enumerate(panel):
                 if blocked_reason:
                     break
@@ -470,6 +522,9 @@ def main():
                         raw = classify(model, scenario, cred, cf_observer=cf_observer)
                     else:
                         raw = classify(model, scenario, cred)
+                except ModelSeriesHold as e:
+                    series_reason = str(e)
+                    break  # preserve pre-boundary rows; do not grade held response
                 except BlockedCredential as e:
                     blocked_reason = str(e)
                     break
@@ -493,7 +548,10 @@ def main():
                     print("[model:%s] %d/%d measured" % (model, i + 1, len(panel)),
                           flush=True)
 
-            if blocked_reason:
+            if series_reason:
+                status = "HELD_MODEL_SERIES"
+                reason = series_reason
+            elif blocked_reason:
                 status = "BLOCKED_CREDENTIAL"
                 reason = blocked_reason
             elif n and transport_errors == n:
@@ -512,6 +570,10 @@ def main():
                 "n_graded": graded,
                 "parse_rate": round((n - unparsed) / n, 4) if n else None,
                 "transport_errors": transport_errors,
+                "model_series": model,
+                "identity_scope": ("REQUESTED_AND_REPORTED_ROUTE_MATCH_NO_WEIGHT_PIN"
+                                   if model in (CF_1017, CF_1214) and n > transport_errors
+                                   else "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN"),
                 "accuracy": round(correct / graded, 4) if graded else None,
                 "wilson95": wilson(correct, graded),
             }
