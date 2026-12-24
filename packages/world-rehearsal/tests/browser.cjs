@@ -1,6 +1,6 @@
 // Local browser acceptance; no public endpoints or model calls.
 const { chromium } = require("playwright");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const { once } = require("node:events");
 const { readFile, mkdtemp, writeFile, rm } = require("node:fs/promises");
 const { tmpdir } = require("node:os");
@@ -97,6 +97,86 @@ const assert = require("node:assert/strict");
     assert.match(await page.locator("#lesson").textContent(),/was not tested/);
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.setViewportSize({width:1280,height:900});
+    await page.locator('[name="population"]').fill("6");await page.locator('[name="seed"]').fill("42");
+    await page.getByLabel("Evidence revocation tick").fill("3");
+    await page.locator("#finding-source").setInputFiles(eventFile);
+    await page.locator("#finding-source-status").filter({hasText:"Source bytes checked"}).waitFor();
+    assert.equal(await page.locator("#finding-run").isDisabled(),true,"Recipe choice is explicit");
+    await page.locator("#finding-recipe").selectOption("evidence-revocation-at-decision");
+    await page.getByRole("button",{name:"Run matched rehearsal",exact:true}).click();
+    await page.getByText(/Matched report ready/).waitFor();
+    assert.match(await page.locator("#finding-assessment").textContent(),/Change in new revoked-A selections: -21/);
+    assert.equal(await page.locator("#finding-perspectives section").count(),3);
+    const findingFile=await save("finding-report.json","Save finding report");
+    const finding=JSON.parse(await readFile(findingFile,"utf8"));
+    assert.equal(Buffer.from(finding.source.content_base64,"base64").toString(),await readFile(eventFile,"utf8"));
+    const findingEventFile=await save("finding-event.jsonl","Export report event");
+    const findingEvent=JSON.parse(await readFile(findingEventFile,"utf8"));
+    assert.equal(findingEvent.state,"UNMEASURED");assert.equal(findingEvent.signature,null);
+    assert.equal(findingEvent.declared.source_bytes_sha256,finding.source.sha256);
+    await page.getByRole("button",{name:"Clear finding",exact:true}).click();
+    await page.locator("#finding-reopen").setInputFiles(findingFile);
+    await page.getByText(/Report replay match/).waitFor();
+    assert.equal(await page.locator('[name="population"]').inputValue(),"6");
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"Populated source-bound report fits 390px");
+    assert.equal(await page.locator("#finding-follow-up li").count(),6);
+    await page.locator('[name="seed"]').fill("43");
+    assert.equal(await page.locator("#finding-result").isVisible(),false);
+    assert.equal(await page.locator("#finding-save").isDisabled(),true);
+    const forgedFinding=structuredClone(finding);forgedFinding.scope.human_authority=true;
+    const forgedFindingFile=join(temp,"forged-finding.json");await writeFile(forgedFindingFile,JSON.stringify(forgedFinding));
+    await page.locator("#finding-reopen").setInputFiles(forgedFindingFile);
+    await page.getByText(/Finding report does not match deterministic replay/).waitFor();
+    assert.equal(await page.locator("#finding-result").isVisible(),false);
+    await page.locator("#finding-reopen").setInputFiles(findingFile);
+    await page.getByText(/Report replay match/).waitFor();
+    await page.getByLabel("Permit expiry tick").fill("3");
+    await page.getByRole("button",{name:"Run matched rehearsal",exact:true}).click();
+    await page.getByText(/Matched report ready/).waitFor();
+    assert.match(await page.locator("#finding-assessment").textContent(),/Zero new exposures does not show/);
+    await page.getByLabel("Permit expiry tick").fill("50");
+    let releaseFinding, sawFinding;
+    const heldFinding=new Promise(done=>{releaseFinding=done;}), findingRequest=new Promise(done=>{sawFinding=done;});
+    await page.route("**/api/rehearse-finding",async route=>{sawFinding();await heldFinding;await route.continue();});
+    await page.getByRole("button",{name:"Run matched rehearsal",exact:true}).click();await findingRequest;
+    await page.locator('[name="seed"]').fill("44");releaseFinding();
+    await page.waitForFunction(()=>!document.getElementById("finding-run").disabled);
+    assert.equal(await page.locator("#finding-result").isVisible(),false,"Stale response cannot replace edited context");
+    await page.unroute("**/api/rehearse-finding");
+    await page.locator("#finding-reopen").setInputFiles(findingFile);
+    await page.getByText(/Report replay match/).waitFor();
+    const numericSource=spawnSync("python3",["-B","-c",
+      'import sys; sys.path.insert(0, sys.argv[1]); from test_finding import selected_source; sys.stdout.buffer.write(selected_source(method={"id":"numeric-source","version":"1","holder":"csoai","metadata":{"whole_float":1.0,"negative_zero":-0.0,"largest_safe_integer":9007199254740991}}, claim={"text":"Controlled café source"}))',
+      join(root,"tests")],{encoding:"utf8"});
+    assert.equal(numericSource.status,0,numericSource.stderr);
+    const numericPath=join(temp,"numeric-source.json");await writeFile(numericPath,numericSource.stdout);
+    assert.match(numericSource.stdout,/1\.0/);assert.match(numericSource.stdout,/-0\.0/);
+    await page.locator("#finding-source").setInputFiles(numericPath);
+    await page.locator("#finding-source-status").filter({hasText:"Source bytes checked"}).waitFor();
+    await page.getByRole("button",{name:"Run matched rehearsal",exact:true}).click();
+    await page.getByText(/Matched report ready/).waitFor();
+    const numericReport=await save("numeric-report.json","Save finding report");
+    const numericSaved=JSON.parse(await readFile(numericReport,"utf8"));
+    assert.equal(numericSaved.source.method.metadata.largest_safe_integer,9007199254740991);
+    assert.equal(Buffer.from(numericSaved.source.content_base64,"base64").toString(),numericSource.stdout);
+    await page.locator("#finding-reopen").setInputFiles(numericReport);
+    await page.getByText(/Report replay match/).waitFor();
+    const numericEvent=await save("numeric-report-event.jsonl","Export report event");
+    assert.equal(JSON.parse(await readFile(numericEvent,"utf8")).declared.source_event_id,numericSaved.source.event_id);
+    const unsafeNumericSource=spawnSync("python3",["-B","-c",
+      'import sys; sys.path.insert(0, sys.argv[1]); from test_finding import selected_source; sys.stdout.buffer.write(selected_source(method={"id":"numeric-source","version":"1","holder":"csoai","counter":1.0000000000000002e20}))',
+      join(root,"tests")],{encoding:"utf8"});
+    assert.equal(unsafeNumericSource.status,0,unsafeNumericSource.stderr);
+    const unsafeNumericPath=join(temp,"unsafe-numeric-source.json");await writeFile(unsafeNumericPath,unsafeNumericSource.stdout);
+    await page.locator("#finding-source").setInputFiles(unsafeNumericPath);
+    await page.locator("#finding-source-status").filter({hasText:"Source numbers must fit the browser safe integer range"}).waitFor();
+    assert.equal(await page.locator("#finding-run").isDisabled(),true);
+    assert.equal(await page.locator("#finding-save").isDisabled(),true);
+    assert.equal(await page.locator("#finding-result").isVisible(),false);
+    await page.locator("#finding-reopen").setInputFiles(numericReport);
+    await page.getByText(/Report replay match/).waitFor();
     await page.screenshot({path:join(temp,"mobile.png"),fullPage:true});
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({result:"PASS",scenarios:[
@@ -106,7 +186,13 @@ const assert = require("node:assert/strict");
       "scenario input clears old output","390px no horizontal page overflow","no page errors",
       "canonical JSONL download","keyboard timeline","populated mobile result fits page",
       "complete comparison timeline clears on edit","expired permit has no success claim",
-      "unobserved revocation has no success claim","reopen restores original scenario controls"
+      "unobserved revocation has no success claim","reopen restores original scenario controls",
+      "explicit selected-event recipe","native full finding report download and source bytes",
+      "native canonical report event download","reopened finding restores matched controls",
+      "three qualified review perspectives and prospective follow-up","populated finding report fits 390px",
+      "edited context clears finding report","forged authority refused","no-decision finding is not success",
+      "in-flight finding response cannot replace changed context","source floats negative zero safe integers and Unicode survive native save/reopen/export",
+      "large integral source float is refused before lossy browser roundtrip"
     ],origin:"loopback",models:0,external_requests:0},null,2));
   } finally {
     if(browser)await browser.close();

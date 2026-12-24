@@ -25,10 +25,11 @@ const assert = require("node:assert/strict");
     const ctx=new Proxy({},{get:()=>()=>{},set:()=>true});
     w.HTMLCanvasElement.prototype.getContext=()=>ctx; // Stub only the drawing API, never the app logic.
     w.AbortSignal=global.AbortSignal;w.Blob=global.Blob;
-    let heldRun=null;
+    let heldRun=null, heldFinding=null;
     w.fetch=async(path,options)=>{
       assert.ok(path.startsWith("/api/"),"Only local application endpoints");
       if(path==="/api/run"&&heldRun)await heldRun.promise;
+      if(path==="/api/rehearse-finding"&&heldFinding)await heldFinding.promise;
       const promise=fetch(origin+path,{...options,headers:{...options.headers,Origin:origin}});
       pending.add(promise);try{return await promise;}finally{pending.delete(promise);}
     };
@@ -59,7 +60,8 @@ const assert = require("node:assert/strict");
     assert.equal(event.schema,"csoai.evidence-event/0.1");assert.equal(event.state,"UNMEASURED");
     assert.equal(event.value,null);assert.equal(event.signature,null);
     const select=async(id,path)=>{
-      const raw=await readFile(path,"utf8"),file={size:Buffer.byteLength(raw),text:async()=>raw};
+      const raw=await readFile(path,"utf8"),bytes=Buffer.from(raw),file={size:bytes.length,text:async()=>raw,
+        arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
       Object.defineProperty($(id),"files",{value:[file],configurable:true});
       $(id).dispatchEvent(new w.Event("change"));
     };
@@ -95,6 +97,58 @@ const assert = require("node:assert/strict");
     await select("first",expiredFirst);await select("second",expiredSecond);$("compare").click();
     await wait(()=>$("compare-result").textContent.includes("No new decisions were permitted after revocation"));
     assert.match($("compare-result").textContent,/Zero new exposures does not show/);
+    input("population","6");input("seed","42");input("permit_expires_tick","50");
+    const sourceFile=join(temp,"selected-event.json");
+    const sourceRaw=JSON.stringify(event,null,2)+"\n\n";await writeFile(sourceFile,sourceRaw);
+    await select("finding-source",sourceFile);
+    await wait(()=>$("finding-source-status").textContent.startsWith("Source bytes checked"));
+    assert.equal($("finding-run").disabled,true,"Recipe must be explicitly selected");
+    $("finding-recipe").value="evidence-revocation-at-decision";
+    $("finding-recipe").dispatchEvent(new w.Event("change"));
+    $("finding-run").click();await wait(()=>$("finding-status").textContent.startsWith("Matched report ready"));
+    assert.equal($("finding-perspectives").children.length,3);
+    assert.equal($("finding-counts").children.length,5);
+    assert.match($("finding-assessment").textContent,/Change in new revoked-A selections: -21/);
+    assert.match($("finding-mapping").textContent,/Real affected decisions: NOT ESTABLISHED/);
+    $("finding-save").click();const reportPath=join(temp,"finding-report.json");
+    const savedReportRaw=await exported.text();await writeFile(reportPath,savedReportRaw);
+    const savedReport=JSON.parse(savedReportRaw);
+    assert.equal(Buffer.from(savedReport.source.content_base64,"base64").toString(),sourceRaw);
+    assert.equal(savedReport.source.event_id,event.event_id);
+    $("finding-events").click();await wait(()=>$("finding-export-status").textContent.startsWith("1 canonical report event exported"));
+    const reportEvent=JSON.parse(await exported.text());
+    assert.equal(reportEvent.state,"UNMEASURED");assert.equal(reportEvent.signature,null);
+    assert.equal(reportEvent.declared.source_bytes_sha256,savedReport.source.sha256);
+    $("finding-clear").click();await select("finding-reopen",reportPath);
+    await wait(()=>$("finding-status").textContent.startsWith("Report replay match"));
+    assert.equal($("finding-result").hidden,false);
+    assert.equal(d.querySelector('[name="population"]').value,"6");
+    input("seed","43");assert.equal($("finding-result").hidden,true);
+    assert.equal($("finding-save").disabled,true);
+    await select("finding-reopen",reportPath);await wait(()=>$("finding-status").textContent.startsWith("Report replay match"));
+    const changedReport=JSON.parse(savedReportRaw);changedReport.scope.model_training_permission="GRANTED";
+    const forgedReportPath=join(temp,"forged-report.json");await writeFile(forgedReportPath,JSON.stringify(changedReport));
+    await select("finding-reopen",forgedReportPath);
+    await wait(()=>$("finding-status").textContent.includes("does not match deterministic replay"));
+    assert.equal($("finding-result").hidden,true);assert.equal($("finding-save").disabled,true);
+    const duplicateSource=join(temp,"duplicate-event.json");
+    await writeFile(duplicateSource,sourceRaw.replace('"schema":','"schema":"duplicate","schema":'));
+    await select("finding-source",duplicateSource);
+    await wait(()=>$("finding-source-status").textContent.includes("Duplicate JSON field"));
+    assert.equal($("finding-run").disabled,true);
+    await select("finding-reopen",reportPath);await wait(()=>$("finding-status").textContent.startsWith("Report replay match"));
+    input("rounds","3");$("finding-run").click();
+    await wait(()=>$("finding-status").textContent.startsWith("Matched report ready"));
+    assert.match($("finding-assessment").textContent,/No revoked-evidence window was tested/);
+    input("rounds","10");input("permit_expires_tick","3");$("finding-run").click();
+    await wait(()=>$("finding-status").textContent.startsWith("Matched report ready"));
+    assert.match($("finding-assessment").textContent,/Zero new exposures does not show/);
+    input("permit_expires_tick","50");let releaseFinding;
+    heldFinding={promise:new Promise(done=>{releaseFinding=done;})};$("finding-run").click();
+    input("seed","45");releaseFinding();heldFinding=null;
+    await wait(()=>!$("finding-run").disabled);
+    assert.equal($("finding-result").hidden,true,"Changed context discards an in-flight report");
+    assert.equal($("finding-save").disabled,true);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({result:"PASS",journeys:["run two interventions","SwarmChat records",
       "sample inspector and timeline","export bytes to disk","reopen original bytes","controlled comparison",
@@ -102,7 +156,10 @@ const assert = require("node:assert/strict");
       "input edit clears result","in-flight edit discards stale response",
       "canonical event export","full comparison timeline clears on edit",
       "reopened scenario fields match evidence","expired permit is not success","unobserved revocation is not success",
-      "unexposed comparison cannot claim success"],
+      "unexposed comparison cannot claim success","selected event retains exact original bytes",
+      "explicit recipe and matched pair","three qualified report perspectives","report save and replay reopen",
+      "canonical report event export","changed controls clear source-bound result","false training permission refused",
+      "duplicate source keys refused","no-revocation and no-decision report outcomes","in-flight report cannot replace changed context"],
       excluded:["native browser downloads","canvas rendering","responsive layout","real runtime"],
       model_calls:0,external_requests:0},null,2));
   } finally {

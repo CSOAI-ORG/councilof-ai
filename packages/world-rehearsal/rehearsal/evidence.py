@@ -1,5 +1,6 @@
 """Use the monorepo's canonical evidence event; replay is not authentication."""
 import json
+import math
 from . import VERSION
 from .dependencies import fabric
 from .engine import simulate, digest, fingerprint
@@ -17,7 +18,12 @@ def strict_json(raw):
         return result
     def invalid(_):
         raise ValueError("Non-finite JSON number")
-    return json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid)
+    def finite_number(raw_number):
+        number = float(raw_number)
+        if not math.isfinite(number):
+            invalid(raw_number)
+        return number
+    return json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid, parse_float=finite_number)
 
 
 def bundle_for(core):

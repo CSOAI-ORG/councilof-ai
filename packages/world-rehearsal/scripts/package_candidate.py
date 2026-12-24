@@ -33,14 +33,14 @@ def package(output):
     entries = {file.relative_to(REPO).as_posix(): file.read_bytes() for file in sorted(set(source))}
     entries["SOURCE-MANIFEST.json"] = (json.dumps({
         "schema": "csoai.candidate-source/0.1", "package_version": VERSION,
-        "base_commit": "ff0fbe8f3ad8aca4d02aa66d41e709b573ca091a",
+        "base_commit": "aed56a0c64300f689d41d894813a201fc3b0d167",
         "state": "LOCAL_CANDIDATE", "deployed": False,
         "files": {p: hashlib.sha256(data).hexdigest() for p, data in entries.items()}
     }, indent=2) + "\n").encode()
     # Refuse overwriting an existing archive. Fixed timestamps yield reproducible bytes.
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, data in sorted(entries.items()):
-            info = zipfile.ZipInfo(name, date_time=(2026, 11, 8, 0, 0, 0))
+            info = zipfile.ZipInfo(name, date_time=(2026, 12, 15, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data)
