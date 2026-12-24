@@ -32,6 +32,9 @@ export interface MomentumFigure {
   source_label: string;
   detail?: string;
   detail_url?: string;
+  /** Date of the newest item counted. */
+  newest_item_date?: string;
+  pending_source_count?: number;
   trend?: { delta: number; window: string; text: string };
   lower_bound?: boolean;
   /** Parts of what the figure counts that are not measured; never printed as a number. */
