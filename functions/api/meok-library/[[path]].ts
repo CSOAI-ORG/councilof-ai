@@ -161,6 +161,11 @@ export async function relayCompanyCase(request: Request, env: Env): Promise<Resp
           typeof parsed.request_id !== "string" || !REQUEST_ID.test(parsed.request_id)) {
         throw new RelayError(400, "invalid_request");
       }
+      // The upload may have outlived a signed session. Recheck after the last
+      // awaited body read. The private receiver still owns final write authority.
+      if (!await wait(verifyToken(env, authorization.slice(7)))) {
+        throw new RelayError(401, "unauthorized");
+      }
     } else if (request.body !== null) throw new RelayError(400, "invalid_request");
     active();
     const headers = new Headers({ authorization, accept: "application/json", "accept-encoding": "identity" });
