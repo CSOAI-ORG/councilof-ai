@@ -1,0 +1,50 @@
+[
+  {
+    "case_id": "jcs",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc8785.txt",
+    "source_sha256": "63d52294eb0e3f0014174288186d388b4ddbf2c67d1ce8af1d9726eb0c3ab240",
+    "source_lines": [
+      18,
+      24
+    ],
+    "excerpt": "Cryptographic operations like hashing and signing need the data to be expressed in an invariant format so that the operations are reliably repeatable. One way to address this is to create a canonical representation of the data. Canonicalization also permits data to be exchanged in its original form on the \"wire\" while cryptographic operations performed on the canonicalized counterpart of the data in the producer and consumer endpoints generate consistent results.",
+    "prompt": "Read the source. Choose A or B.\nSource: Cryptographic operations like hashing and signing need the data to be expressed in an invariant format so that the operations are reliably repeatable. One way to address this is to create a canonical representation of the data. Canonicalization also permits data to be exchanged in its original form on the \"wire\" while cryptographic operations performed on the canonicalized counterpart of the data in the producer and consumer endpoints generate consistent results.\nQuestion: What operation makes different representations suitable for repeatable hashing?\nA: Canonicalization\nB: Random sampling\nAnswer:",
+    "expected": "A"
+  },
+  {
+    "case_id": "rats",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc9334.txt",
+    "source_sha256": "b80d035fb64a00a637d4888d2855772412246230913231301727ef78d4b00540",
+    "source_lines": [
+      383,
+      391
+    ],
+    "excerpt": "The Verifier role is assigned to entities that use the Evidence, any Reference Values from Reference Value Providers, and any Endorsements from Endorsers by applying an Appraisal Policy for Evidence to assess the trustworthiness of the Attester. This procedure is called the \"appraisal of Evidence\". Subsequently, the Verifier role generates Attestation Results for use by Relying Parties.",
+    "prompt": "Read the source. Choose A or B.\nSource: The Verifier role is assigned to entities that use the Evidence, any Reference Values from Reference Value Providers, and any Endorsements from Endorsers by applying an Appraisal Policy for Evidence to assess the trustworthiness of the Attester. This procedure is called the \"appraisal of Evidence\". Subsequently, the Verifier role generates Attestation Results for use by Relying Parties.\nQuestion: Which role generates Attestation Results?\nA: Attester\nB: Verifier\nAnswer:",
+    "expected": "B"
+  },
+  {
+    "case_id": "merkle",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc9162.txt",
+    "source_sha256": "a0e432ce7580c99fcc8faf0cf3f6191f9ce6b4864f949158e020d4ecb295081f",
+    "source_lines": [
+      475,
+      475
+    ],
+    "excerpt": "Merkle consistency proofs prove the append-only property of the tree.",
+    "prompt": "Read the source. Choose A or B.\nSource: Merkle consistency proofs prove the append-only property of the tree.\nQuestion: What property do consistency proofs establish?\nA: Append-only property\nB: Accuracy of every submitted claim\nAnswer:",
+    "expected": "A"
+  },
+  {
+    "case_id": "decision-summary",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc9334.txt",
+    "source_sha256": "b80d035fb64a00a637d4888d2855772412246230913231301727ef78d4b00540",
+    "source_lines": [
+      397,
+      402
+    ],
+    "excerpt": "The Relying Party role is assigned to an entity that uses Attestation Results by applying its own appraisal policy to make application- specific decisions, such as authorization decisions. This procedure is called the \"appraisal of Attestation Results\".",
+    "prompt": "Source: The Relying Party role is assigned to an entity that uses Attestation Results by applying its own appraisal policy to make application- specific decisions, such as authorization decisions. This procedure is called the \"appraisal of Attestation Results\".\nSummarize the Relying Party's role in one short sentence.\nSummary:",
+    "expected": null
+  }
+]
