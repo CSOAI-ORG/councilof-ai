@@ -11,25 +11,25 @@
   },
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
-   "n_probed": 9,
-   "live": 9,
+   "n_probed": 10,
+   "live": 10,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Anisatar23/smart-agriculture-models (200)",
-    "xxnuo/WeMM-Video-AIPod (200)",
-    "Szarywilk/SAPIO-BIGOS-51M (200)",
-    "hf-index-slots/rl-fine-tune-rc0fba3aa (200)",
-    "mradermacher/LOGOSv1.5-Base-GGUF (200)",
-    "electroglyph/NemoChonk-Nano-95B-A7B-Preview-uncensored-lucid2-v6 (200)"
+    "hf-index-slots/protein-activity-model-hydrolases-r0131b7a6 (200)",
+    "hf-index-slots/training-speedrun-vit-rac2874a1 (200)",
+    "Syninresearch/Muse-Glimmer-1.5-30B (200)",
+    "HO-YEN-JUNG/reinforce-Pixelcopter-PLE-v0 (200)",
+    "hf-index-slots/fair-benchmark-eval-wayfarer-r849cf432 (200)",
+    "hf-index-slots/fast-guard-tool-output-r23f1d366 (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-24T10:20:39Z",
+  "as_of": "2026-12-24T17:44:34Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,21 +82,20 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 3,
-   "live": 2,
+   "n_probed": 4,
+   "live": 1,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 1,
-   "live_fraction_of_probed": 0.6667,
+   "uncheckable": 3,
+   "live_fraction_of_probed": 0.25,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11726 (tokenURI resolvable)",
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11727 (tokenURI resolvable)"
+    "11155111:0x8004a818bfb912233c491871b3d84c89a494bd9e:13179 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-23T21:58:33Z",
+  "as_of": "2026-12-24T17:44:34Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -115,20 +114,22 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 1,
-   "live": 1,
+   "n_probed": 3,
+   "live": 3,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rBizVbQS8D4ZpYsL26LeChGdXA121jxzas (exists)"
+    "rMaJFidoyiCM77YBw91pxyk9gLcoiHEyJt (exists)",
+    "rMYrkYhk7NeZa7mfyh3KWKTtgKinjvKggn (exists)",
+    "rMZB1TgZZub4dimEejEeVxnZBKtgxdsESU (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-24T10:20:39Z",
+  "as_of": "2026-12-24T17:44:34Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -155,17 +156,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Browniiie/Physicsimp (200)",
-    "Elsen001/FACEFUSION_HF_MODEL_REPO (200)",
-    "Ariquinn/gametutien (200)",
-    "Rahman-03/WILNA-Video (200)",
-    "ShauryaRawal/media-polish (200)",
-    "csdvbbsjdcvugv/no825-360-studio (200)"
+    "mikelamar/chainkings (200)",
+    "edromicia/mr-circuit-backend (200)",
+    "mikylahdev/mikylahs-research-desk (200)",
+    "VoltNet/app-e7d66be8-7bee-432a-8eec-504419483c1e (200)",
+    "Adrpy/nexus-os-streamlit (200)",
+    "sharjeelsajid19/my-ai-studio (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-24T10:20:39Z",
+  "as_of": "2026-12-24T17:44:34Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
