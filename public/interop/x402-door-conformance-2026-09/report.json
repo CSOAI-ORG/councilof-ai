@@ -307,27 +307,14 @@
   },
   {
    "catalog_amount": null,
-   "challenge": {
-    "amount": "20000",
-    "checks": {
-     "amount_present": true,
-     "asset_usdc": true,
-     "network_base": true,
-     "payto_matches": true,
-     "resource_named": true,
-     "scheme_exact": true
-    },
-    "conformant": true,
-    "facilitator_seen": true,
-    "n_accepts": 1,
-    "notes": [],
-    "x402Version": 2
-   },
    "fulfillment": "UNMEASURED \u2014 payment not exercised by this probe",
-   "http": 402,
+   "http": 200,
    "i": 12,
+   "notes": [
+    "expected 402 challenge, got HTTP 200"
+   ],
    "paid_for": "issuance",
-   "state": "PROBED",
+   "state": "DISCOVERED",
    "url": "https://councilof.ai/api/wrapper/asset/usdc"
   },
   {
@@ -357,27 +344,14 @@
   },
   {
    "catalog_amount": null,
-   "challenge": {
-    "amount": "20000",
-    "checks": {
-     "amount_present": true,
-     "asset_usdc": true,
-     "network_base": true,
-     "payto_matches": true,
-     "resource_named": true,
-     "scheme_exact": true
-    },
-    "conformant": true,
-    "facilitator_seen": true,
-    "n_accepts": 1,
-    "notes": [],
-    "x402Version": 2
-   },
    "fulfillment": "UNMEASURED \u2014 payment not exercised by this probe",
-   "http": 402,
+   "http": 200,
    "i": 14,
+   "notes": [
+    "expected 402 challenge, got HTTP 200"
+   ],
    "paid_for": "issuance",
-   "state": "PROBED",
+   "state": "DISCOVERED",
    "url": "https://councilof.ai/api/wrapper/asset/dai"
   },
   {
@@ -806,7 +780,7 @@
    "url": "https://councilof.ai/api/ras/supply?asset=USDC&ledger=ethereum"
   }
  ],
- "generated_at": "2026-12-23T14:18:34Z",
+ "generated_at": "2026-12-24T14:19:40Z",
  "limitations": [
   "402 challenge shape only \u2014 fulfillment bytes and settlement are not exercised without an authorized payment",
   "challenge conformance is not a delivery guarantee",
@@ -814,9 +788,9 @@
  ],
  "schema": "csoai.x402-door-conformance/0.1",
  "summary": {
-  "discovered_mismatch": 1,
+  "discovered_mismatch": 3,
   "n_doors": 32,
-  "probed_conformant": 31,
+  "probed_conformant": 29,
   "uncheckable": 0
  }
 }
