@@ -1,6 +1,6 @@
 {
  "schema": "csoai.measurement-capsule-index/0.3",
- "as_of": "2026-12-21T18:00:29Z",
+ "as_of": "2026-12-23T15:53:28Z",
  "what_this_is": "One index over every signed measurement-capsule batch: each batch's own Merkle root, record sha256, signature and OTS state, and one root over all of them.",
  "what_this_is_not": "Not a grade, ranking, admission or approval of anything. The capsules measure declared vs observed; this index only binds them together.",
  "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
@@ -175,7 +175,7 @@
    "source": {
     "records": [
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-benji-2026-09-25.json",
+      "file": "public/interop/cross-ledger-benji-2026-09-25.json",
       "asset": "BENJI",
       "schema": "csoai.cross-ledger-supply/0.2",
       "sha256": "51ec46fbe5ab0d30d0a68ed35bb63ee48517a08a9f7cc4b751b415c9544fed77",
@@ -184,7 +184,7 @@
       "issuer_list_state": "READ"
      },
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-bny-digital-cash-2026-09-25.json",
+      "file": "public/interop/cross-ledger-bny-digital-cash-2026-09-25.json",
       "asset": "BNY digital cash / tokenized deposits",
       "schema": "csoai.cross-ledger-supply/0.2",
       "sha256": "ec9bf90130e449a01c4814a697dac351a02abc832cd2c426db3255ef1bbf03c9",
@@ -193,7 +193,7 @@
       "issuer_list_state": "PERMISSIONED_NOT_READABLE"
      },
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-buidl-2026-09-25.json",
+      "file": "public/interop/cross-ledger-buidl-2026-09-25.json",
       "asset": "BUIDL",
       "schema": "csoai.cross-ledger-supply/0.2",
       "sha256": "cf280c0b6c99359e86767c0f646a287835b33ee6c34bc2a46164c2c23034db56",
@@ -202,7 +202,7 @@
       "issuer_list_state": "ISSUER_LIST_UNAVAILABLE"
      },
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-citi-token-services-2026-09-25.json",
+      "file": "public/interop/cross-ledger-citi-token-services-2026-09-25.json",
       "asset": "Citi Token Services (tokenized deposits)",
       "schema": "csoai.cross-ledger-supply/0.2",
       "sha256": "796c03215483b769e07354b488109e9b1c58a25e3b1653c43745f825d265bcab",
@@ -211,7 +211,7 @@
       "issuer_list_state": "PERMISSIONED_NOT_READABLE"
      },
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-hsbc-tokenised-deposit-service-2026-09-25.json",
+      "file": "public/interop/cross-ledger-hsbc-tokenised-deposit-service-2026-09-25.json",
       "asset": "HSBC Tokenised Deposit Service",
       "schema": "csoai.cross-ledger-supply/0.2",
       "sha256": "48dd4f9722bd1d27836fa65cfc4081b45c41eee51fea7d686b3483fd7ac364e3",
@@ -220,7 +220,7 @@
       "issuer_list_state": "PERMISSIONED_NOT_READABLE"
      },
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-jpmd-2026-09-25.json",
+      "file": "public/interop/cross-ledger-jpmd-2026-09-25.json",
       "asset": "JPMD",
       "schema": "csoai.cross-ledger-supply/0.2",
       "sha256": "ce0e151f6dd0806c9daa691f220684547e0290200679ae5e778d81866eda106b",
@@ -229,7 +229,7 @@
       "issuer_list_state": "READ"
      },
      {
-      "file": "/home/ubuntu/lanes/cross-ledger-funds/public/interop/cross-ledger-usdc-2026-09-25.json",
+      "file": "public/interop/cross-ledger-usdc-2026-09-25.json",
       "asset": "USDC",
       "schema": "csoai.cross-ledger-supply/0.1",
       "sha256": "1a1009dc98a6a459d00e9f34a1581c295a0f803d832111b04531513ad642b63a",
@@ -565,7 +565,7 @@
    }
   },
   {
-   "dir": "/evac-bulk/measurement-capsules-v0.2-2026-12-21-self_parity",
+   "dir": "/evac-bulk/measurement-capsules-v0.2-2026-12-23-self_parity",
    "adapter": "self_parity",
    "kind": "measurement.self_parity",
    "n_capsules": 176,
@@ -573,24 +573,24 @@
     "CONSISTENT": 33,
     "INCONSISTENT": 21,
     "NOT_DECLARED": 1,
-    "NOT_LISTED": 30,
-    "UNCHECKABLE": 91
+    "NOT_LISTED": 35,
+    "UNCHECKABLE": 86
    },
-   "merkle_root": "ca31aaba0341a63d2f429a3392eba52985336c2899b4afc44242dc68497056c1",
-   "record_sha256": "c3c0ff3c7f73b281db5d2176a79391457ae22e442cfe774ac37bac78867012df",
-   "capsules_sha256": "664f402c290b189f13d0e87429237f717c24ec0543d443ebd16b637d12d3e5b6",
+   "merkle_root": "9a19d8352755615b7f7b1f5d087258a77314fe6e739c838f21856b451742472e",
+   "record_sha256": "70fb77c2c71bc5f2ed2d5ee9317c3afe2f61c026407b1642cf3ca475f8f8d7e2",
+   "capsules_sha256": "c73bcb8d35dff8a15f6c7a548e85aeb7292f2fcc4a2a96b8c358e14fdcce5fe9",
    "signature_state": "VERIFIES",
-   "signed_at": "2026-12-21T18:00:24.126Z",
+   "signed_at": "2026-12-23T15:53:24.175Z",
    "ots_state": "PENDING_CALENDAR_COMMITMENT",
    "ots_attestations": {
     "PendingAttestation": 3
    },
    "source": {
-    "record": "/home/runner/work/_temp/self-parity/2026-12-21/record.json",
-    "record_sha256": "6b93c29371525c4e493fdeb412c22d4a8cf32f8c2af01cd312d211b52dd8efbb",
+    "record": "record.json",
+    "record_sha256": "3d058804444c0c40dd62eb1982755fd4bd6a410da5483d746122dd11911a7037",
     "record_signature": "VERIFIES",
-    "record_signature_payload_sha256": "4cefbe3003d8731dc39733e62e3160cb6217cb46fb60f2607b676c5ba0a98e45",
-    "date": "2026-12-21",
+    "record_signature_payload_sha256": "c9760c2e221aa929f4de0ea63c8246bd03df03680dca66dc82a9ebcb53bd6eb8",
+    "date": "2026-12-23",
     "schema": "csoai.self-parity/0.1"
    }
   },
@@ -647,12 +647,12 @@
   }
  ],
  "n_capsules_total": 10635,
- "index_root": "a04c6f17ad3dac0c24667c9c948f90b8e5fcec3c6dd7e1085d88d185ab548861",
+ "index_root": "ad7694a2a60357c4c949f3827cec41841f195e8e4153f499465c00294b548d32",
  "index_root_rule": "the batch rule (merkle) over the sorted capsule_id leaves of ALL batches together",
  "merkle": "RFC 6962 Merkle Tree Hash over the capsule_id leaves (32 bytes each) sorted ascending: leaf = SHA-256(0x00 || capsule_id), node = SHA-256(0x01 || left || right); for n > 1 leaves the split is at k = the largest power of two smaller than n (RFC 6962 section 2.1), so no leaf is promoted or duplicated; one leaf = its leaf hash; empty = SHA-256 of the empty string",
  "capsule_schema": "csoai.measurement-capsule/0.2",
  "batch_schema": "csoai.measurement-capsule-batch/0.2",
- "root_over_batch_merkle_roots": "0ba2afbd66fe3d7428941cc179a866cd56ddc18566144c04dcf8d66956b8285e",
+ "root_over_batch_merkle_roots": "84e0c303fca2ded15a80640477e7322d94ae444a449fd45e097a20167927d4a4",
  "pending_source": [
   {
    "adapter": "tool_drift_daily_source",
@@ -692,12 +692,13 @@
   }
  ],
  "verify": "for each batch: recompute every capsule_id and the batch Merkle root, check record sha256 and its board signature; then recompute index_root over the union of capsule ids; the index itself is signed (.signed.json) and OTS-stamped (.json.ots)",
- "date": "2026-12-21",
+ "source_path_rule": "batches[].source is the batch record's own source block, with one change: a path under a home directory (/home/<name>/, /Users/<name>/) is given from its public/ segment (repository-relative) or as its file name. The record itself keeps the original path; record_sha256 pins its bytes and each source entry's sha256 pins the file.",
+ "date": "2026-12-23",
  "chain_rule": "each day's index names the FINAL version of the previous day's index on disk (measurement-index-v0.2-<prev_date>.json): prev_index_sha256 = sha256 of its bytes, prev_index_root = its index_root; gap_days = calendar days strictly between prev_date and date that have no index (0 = consecutive); a re-issue of a day names the version it replaces in supersedes; the first day (genesis) has prev = null",
- "chain_seq": 56,
- "prev_date": "2026-12-20",
- "prev_index_sha256": "767c8450faa0af22b8b274d03610e45fc9907699c2ea9c0f6fb8cb0561d07021",
- "prev_index_root": "b3fae7881477d38af335445e7f6c401084ec8f3feaf67383d249f9d661f3aa34",
+ "chain_seq": 58,
+ "prev_date": "2026-12-22",
+ "prev_index_sha256": "a16f20748b48986c9c572051b132c18264880da0d6198bfbca28de351d0c75cc",
+ "prev_index_root": "b427bb2c9ab55354b6d47410a96a65920d10ae83c425bd51eb220b9434fa7312",
  "gap_days": 0,
  "missing_dates": [],
  "genesis": null,
@@ -752,7 +753,7 @@
    },
    "self_parity": {
     "state": "FRESH",
-    "last_good_date": "2026-12-21"
+    "last_good_date": "2026-12-23"
    },
    "tool_drift": {
     "state": "NOT_UPDATED",
