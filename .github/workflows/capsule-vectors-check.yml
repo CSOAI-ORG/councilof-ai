@@ -1,0 +1,54 @@
+name: capsule-vectors-check
+# Runs the capsule draft's test vectors, their isolation sweep and the re-verifier's mutation controls.
+on:
+  pull_request:
+    paths:
+      - "docs/ietf/measurement-capsule-01/**"
+      - "tools/capsule-reverifier/**"
+      - ".github/workflows/capsule-vectors-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs/ietf/measurement-capsule-01
+            tools/capsule-reverifier
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cbor2 pycose rfc8785 cryptography
+      - name: vectors.json regenerates byte for byte
+        working-directory: docs/ietf/measurement-capsule-01/test-vectors
+        run: python3 gen_vectors.py --check
+      - name: every vector verifies and every control is rejected by its rule
+        working-directory: docs/ietf/measurement-capsule-01/test-vectors
+        run: python3 check_vectors.py vectors.json
+      - name: relaxing one rule flips only the controls that name it
+        working-directory: docs/ietf/measurement-capsule-01/test-vectors
+        run: python3 check_vectors.py vectors.json --isolation
+  reverifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/capsule-reverifier
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python verifier against the live index, then 8 mutation controls
+        working-directory: tools/capsule-reverifier
+        run: python3 selftest_mutations.py
+      - name: JavaScript verifier against the live index
+        working-directory: tools/capsule-reverifier
+        run: node worker/cli.mjs
