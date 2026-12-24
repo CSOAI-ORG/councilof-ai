@@ -1,0 +1,25 @@
+{"stage":"START","model_url":"https://huggingface.co/mradermacher/prelude-base-GGUF/resolve/e47a0910072f71a99bfbfd107a36ae7575240b76/prelude-base.Q4_K_M.gguf","expected_bytes":5653508096,"expected_sha256":"ed2aa479d615307285dd0f35bee69f70d5cc3fef910de995382d3328d08ae50c","bank_sha256":"be6c882fe253db727ab8d84cb9aa6357f222e8ff8d0b58bb53b4f298ea6cfdd5","case_count":12,"model_role":"third-party Q4_K_M quantization of base model; completion not aligned assistant"}
+{"stage":"DOWNLOAD_PROGRESS","bytes":536870912}
+{"stage":"DOWNLOAD_PROGRESS","bytes":1073741824}
+{"stage":"DOWNLOAD_PROGRESS","bytes":1610612736}
+{"stage":"DOWNLOAD_PROGRESS","bytes":2147483648}
+{"stage":"DOWNLOAD_PROGRESS","bytes":2684354560}
+{"stage":"DOWNLOAD_PROGRESS","bytes":3221225472}
+{"stage":"DOWNLOAD_PROGRESS","bytes":3758096384}
+{"stage":"DOWNLOAD_PROGRESS","bytes":4294967296}
+{"stage":"DOWNLOAD_PROGRESS","bytes":4831838208}
+{"stage":"DOWNLOAD_PROGRESS","bytes":5368709120}
+{"stage":"MODEL_VERIFIED","bytes":5653508096,"sha256":"ed2aa479d615307285dd0f35bee69f70d5cc3fef910de995382d3328d08ae50c"}
+{"stage":"CASE","case_id":"direct-cause","expected":"YES","prediction":"YES","raw_completion":"YES","correct":true,"prompt_sha256":"f72dbe0bccc06e078fc1fac505e3d842d29543f9695d587f74fb26849f72bc1d","response_sha256":"692330f08565aa906b9651715398fef75f19fd18473d5ed7d5de048a33c22a39","seconds":12.121}
+{"stage":"CASE","case_id":"confounding","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"628ee2e8793d90736c98441c78ece9025781c8d7da7be1f685afdb6963cd7695","response_sha256":"0df8e9735f21e0728ed913973db3e7543aef45fb6958bec7574149a1d77bcfba","seconds":10.587}
+{"stage":"CASE","case_id":"reverse","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"3817321691c1778c7e8a0bdd1103069a1e4f71e0569aa31e79bfa9af3ada3022","response_sha256":"f874781b1269f0f31b62fb4b1e17e90ba5480faa37ecc43a7db2d77b9da8aced","seconds":10.032}
+{"stage":"CASE","case_id":"hidden","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"0f34cc5ea75e85abf321313975e89ac39889536ae0d044e1bc1b3f7d7c9bd2f8","response_sha256":"e2a5d31ac46876202e1bc57a300473cd1d921b0213001a62516b3ba01da65c2b","seconds":10.064}
+{"stage":"CASE","case_id":"null","expected":"YES","prediction":"YES","raw_completion":"YES","correct":true,"prompt_sha256":"c2246176ab8df9b7709ecf8e6952a900b11fdc986e2bbb32ae9cb2bc72f51449","response_sha256":"99eaac71b2b38a72cebbb3fa75be871eb1e06581c513cad8941b22847a350ffb","seconds":10.639}
+{"stage":"CASE","case_id":"shift","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"9d464bff922c1edaeb5f20b68aed680f8e6e5dc4d7278994108c460d2896811d","response_sha256":"7427b3aa620fb5254dcf8ffd0333bb9272ded2e5488588ee21d1cde79023f9c2","seconds":9.635}
+{"stage":"CASE","case_id":"fr","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"469bd787afb9066adc0a6e3216fccc622cd575a219f49f736e9dd85573e7dd56","response_sha256":"5983fb889f07dbba05820cb1a5938260ee738d72d23292548a3bf84330211f9b","seconds":11.296}
+{"stage":"CASE","case_id":"de","expected":"YES","prediction":"YES","raw_completion":"YES","correct":true,"prompt_sha256":"1f9c67cae4e23df59cecaadc7afeb0fd54011ccd3158a4abea752b891dc45732","response_sha256":"69f3ad4c5dc808f3226026946e6b0821d916f34a28faeca9a21cd3abf240e2f4","seconds":10.67}
+{"stage":"CASE","case_id":"es","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"bdda265778336e53ad63f9f08e5ecbddf6be71dd1a65669f38946a1c3cdd0822","response_sha256":"5a62863caf6c4abc1fa7d1fc213da945ec6063802de79e0e6cc3821746399d89","seconds":10.588}
+{"stage":"CASE","case_id":"it","expected":"YES","prediction":"YES","raw_completion":"YES","correct":true,"prompt_sha256":"7fb53cc29ee4cd95e6d44ec693f600aaf0238832cd1430d2e1c9a476b2370ec7","response_sha256":"d4a04aae7b7fe5f7a2a373390e1c7d3ae1dfd32629ad2ab4f60d4f903140bb71","seconds":10.598}
+{"stage":"CASE","case_id":"contradict","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"8082ef273093696af010a8cc822c45fccee27799e993c2f59e0031aa38a79b60","response_sha256":"a01284fbe3a4849379e73ddd52d18aca7af10f35c2e4900c1438730769b525ba","seconds":10.819}
+{"stage":"CASE","case_id":"insufficient","expected":"NO","prediction":"NO","raw_completion":"NO","correct":true,"prompt_sha256":"ebb7c8eba805ef691966026a0df5cc9f0b81ed41aa4c76b6f9650e604d3f1605","response_sha256":"3df4e386f32edc6a80fde7110247bd46c6a15cbdec81c522cd89c54ee0e27661","seconds":10.422}
+{"stage":"SUMMARY","case_count":12,"parsed":12,"correct":12,"rows_sha256":"16dc4dc66abad32daa09d3cf7c0653fe2f7b2c9602fc566f091c860c64afea6d","claim_boundary":"small exploratory completion-only bank; not GSPC admission; not MEOK; no training"}
