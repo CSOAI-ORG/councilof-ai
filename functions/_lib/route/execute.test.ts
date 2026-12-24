@@ -15,7 +15,8 @@ import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { routeExecute, credentialPaths, challengeSha, x402Challenge, type ExecuteDeps } from "./execute";
+import { mcpToolCall, routeExecute, credentialPaths, challengeSha, x402Challenge, type ExecuteDeps } from "./execute";
+import { fleetCandidates } from "./candidates";
 import { normaliseEndpointUrl } from "./census";
 import { routeSigner, verifyReceipt, b64url, ROUTE_KID, type Signer } from "./sign";
 
@@ -113,6 +114,13 @@ function deps(t: ReturnType<typeof target>, over: Partial<ExecuteDeps> = {}): Ex
     fetchBoard: vi.fn(async () => ({ axes: [] })),
     fetchCensus: vi.fn(async () => census()),
     fetchTarget: t.fetchTarget,
+    // Synthetic resource owner for existing protocol tests only.
+    executeConditional: async (request: Parameters<NonNullable<ExecuteDeps["executeConditional"]>>[0]) => ({
+      state: "HANDLED",
+      operation_sha256: request.operation_sha256,
+      authority_sha256: sha("fixture-authority"),
+      outcome: await mcpToolCall(t.fetchTarget, request.endpoint, request.tool, JSON.parse(request.arguments_json)),
+    }),
     signer,
     origin: "https://preview.councilof-ai.pages.dev",
     now: () => new Date("2026-09-30T18:00:00.000Z"),
@@ -420,4 +428,76 @@ describe("F. receipts verify under did:web:csoai.org#route-attestation-1", () =>
     expect(ex.response_sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(ex.target.endpoint_sha256).toBe(sha(RO));
   });
+});
+
+describe("G. authority at the resource boundary", () => {
+  const confirmed = async () => req([first("commission_card", "/mcp")], {
+    policy: { caller_wallet: true }, confirm_action: true,
+    payment: { x_payment: "TEST-PAYER-BYTES", challenge_sha256: await challengeSha(CHALLENGE) },
+  });
+
+  it.each(fleetCandidates().filter(c => c.paid).map(c => c.tool as string))(
+    "returns a signed hold for %s without a conditional executor", async tool => {
+    const t = target(OK);
+    const input = { ...await confirmed(), candidates: [first(tool, "/mcp")] };
+    const r = await routeExecute(input, deps(t, { executeConditional: undefined }));
+    expect(t.seen).toHaveLength(0);
+    expect(r.body).toMatchObject({ state: "AUTHORITY_HELD", executed: false, charged: false });
+    expect((await verifyReceipt(r.body.receipt as any, didDoc)).result).toBe("VALID");
+  });
+
+  it("honours revocation between challenge and payment and binds both phases", async () => {
+    const t = target(PAID_CHALLENGE);
+    const d = deps(t);
+    const synthetic = d.executeConditional!;
+    let current = true;
+    d.executeConditional = async request => {
+      if (!current) return { state: "HELD" };
+      const response = await synthetic(request);
+      current = false;
+      return response;
+    };
+    const r = await routeExecute(await confirmed(), d);
+    expect(r.body).toMatchObject({ state: "AUTHORITY_HELD", executed: false, charged: false });
+    expect(t.toolCalls()).toHaveLength(1);
+    expect(JSON.stringify([t.seen, r.body])).not.toContain("TEST-PAYER-BYTES");
+    const rec = r.body.receipt as any;
+    const checks = rec.observed.execution.authority_checks;
+    expect(checks).toMatchObject([
+      { phase: "challenge", state: "HANDLED", authority_sha256: sha("fixture-authority") },
+      { phase: "payment", state: "AUTHORITY_HELD", authority_sha256: null },
+    ]);
+    expect(checks[0].operation_sha256).not.toEqual(checks[1].operation_sha256);
+    expect((await verifyReceipt(rec, didDoc)).result).toBe("VALID");
+    checks[1].state = "HANDLED";
+    expect((await verifyReceipt(rec, didDoc)).result).toBe("INVALID");
+  });
+
+  for (const fault of ["timeout", "wrong_request", "missing_authority", "transport"]) {
+    it(`preserves uncertainty after ${fault} without retrying payment`, async () => {
+      const t = target(PAID_CHALLENGE);
+      const d = deps(t);
+      const synthetic = d.executeConditional!;
+      let paidAttempts = 0;
+      d.executeConditional = async request => {
+        if (request.phase !== "payment") return synthetic(request);
+        paidAttempts++;
+        if (fault === "timeout") throw Error("private provider error");
+        return {
+          state: "HANDLED",
+          operation_sha256: fault === "wrong_request" ? sha("different") : request.operation_sha256,
+          authority_sha256: fault === "missing_authority" ? "" : sha("authority"),
+          outcome: fault === "transport"
+            ? { kind: "error", detail: "timeout", http_status: null, latency_ms: 10 }
+            : { kind: "ok", result: {}, response_sha256: sha("{}"), http_status: 200, latency_ms: 1 },
+        };
+      };
+      const r = await routeExecute(await confirmed(), d);
+      expect(r.body).toMatchObject({ state: "EFFECT_UNKNOWN", executed: null, charged: null });
+      expect(paidAttempts).toBe(1);
+      expect(t.toolCalls()).toHaveLength(1);
+      expect(JSON.stringify(r.body)).not.toContain("private provider error");
+      expect((await verifyReceipt(r.body.receipt as any, didDoc)).result).toBe("VALID");
+    });
+  }
 });
