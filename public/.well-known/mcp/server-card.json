@@ -3462,7 +3462,7 @@
         "properties": {
           "subject": {
             "type": "string",
-            "description": "Subject to commission: a model id, instrument id or card sha (1-120 chars of [A-Za-z0-9._:/@+-])."
+            "description": "Subject to commission: a model id, instrument id or card sha (1-120 chars of [A-Za-z0-9._:/@+-]). Required for a new measurement request; omit for an account-owned purchase_action."
           },
           "axis": {
             "type": "string",
@@ -3510,19 +3510,7 @@
             "maxLength": 2000
           }
         },
-        "additionalProperties": false,
-        "anyOf": [
-          {
-            "required": [
-              "subject"
-            ]
-          },
-          {
-            "required": [
-              "purchase_action"
-            ]
-          }
-        ]
+        "additionalProperties": false
       },
       "csoai": {
         "paid": true,
@@ -3726,7 +3714,7 @@
         "properties": {
           "asset": {
             "type": "string",
-            "description": "Symbol (as listed by https://councilof.ai/api/xrpl) or issuer r-address."
+            "description": "Symbol (as listed by https://councilof.ai/api/xrpl) or issuer r-address. Required for a new measurement request; omit for an account-owned purchase_action."
           },
           "preview": {
             "type": "boolean",
@@ -3774,19 +3762,7 @@
             "maxLength": 2000
           }
         },
-        "additionalProperties": false,
-        "anyOf": [
-          {
-            "required": [
-              "asset"
-            ]
-          },
-          {
-            "required": [
-              "purchase_action"
-            ]
-          }
-        ]
+        "additionalProperties": false
       },
       "csoai": {
         "paid": true,
@@ -3859,7 +3835,7 @@
         "properties": {
           "from": {
             "type": "string",
-            "description": "Window start, ISO-8601. Required."
+            "description": "Window start, ISO-8601. Required. Required for a new measurement request; omit for an account-owned purchase_action."
           },
           "to": {
             "type": "string",
@@ -3911,19 +3887,7 @@
             "maxLength": 2000
           }
         },
-        "additionalProperties": false,
-        "anyOf": [
-          {
-            "required": [
-              "from"
-            ]
-          },
-          {
-            "required": [
-              "purchase_action"
-            ]
-          }
-        ]
+        "additionalProperties": false
       },
       "csoai": {
         "paid": true,
@@ -4001,7 +3965,7 @@
               "dora",
               "cra"
             ],
-            "description": "article-50, article-53, dora or cra."
+            "description": "article-50, article-53, dora or cra. Required for a new measurement request; omit for an account-owned purchase_action."
           },
           "subject": {
             "type": "string",
@@ -4054,19 +4018,7 @@
             "maxLength": 2000
           }
         },
-        "additionalProperties": false,
-        "anyOf": [
-          {
-            "required": [
-              "obligation"
-            ]
-          },
-          {
-            "required": [
-              "purchase_action"
-            ]
-          }
-        ]
+        "additionalProperties": false
       },
       "csoai": {
         "paid": true,

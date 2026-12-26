@@ -356,6 +356,21 @@ describe("/mcp tools/list — the free list then the paid list, catalogue free, 
 });
 
 describe("/mcp tools/call — paid tools", () => {
+  it.each(["commission_card", "rwa_evidence", "receipts_batch", "evidence_bundle"])(
+    "%s accepts a plain client input schema but rejects absent request fields before fetch",
+    async (name) => {
+      const tool = PAID.tools.find((t) => t.name === name)!;
+      expect(tool.inputSchema.type).toBe("object");
+      for (const key of ["anyOf", "oneOf", "allOf", "not"]) {
+        expect(Object.hasOwn(tool.inputSchema, key)).toBe(false);
+      }
+      const result = await call(rpc("tools/call", { name, arguments: {} }));
+      expect(result.result.isError).toBe(true);
+      expect(result.result.structuredContent.status).toBe("BAD_ARGUMENTS");
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
   it("unpaid: returns the route's 402 challenge per the x402 MCP transport (isError:true, PaymentRequired at the top level), forwarding exactly the route path", async () => {
     const seen = stubOrigin({
       deployed: ["/api/request-attestation", "/api/receipts/batch"],
