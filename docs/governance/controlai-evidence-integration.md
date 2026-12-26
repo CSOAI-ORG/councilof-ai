@@ -34,6 +34,8 @@ The checker validates structure, references, local artifact bytes, dates and run
 
 The 14 December 2026 machine review changes CL01 to the second-reading date now listed by Parliament's own Bills API, 5 February 2027, while retaining each earlier reading. It re-reads the Companies House and Apart source pages and replays the two retained CL03 artifacts. The parliamentary stage web page remains inaccessible to this reading; the API supplies the status and date. CL03's latest execution remains 21 November, with its original runtime and negative-control outcomes. The next source review is due from 21 December. Human review and external acceptance remain unassigned.
 
+The 26 December 2026 machine review rechecks the eight public-source records against retrieved extracts (crawl ages zero to four days). Parliament's API and stage page agree on the provisional 5 February 2027 sitting; Companies House and Apart retain the bounded prior claims. On M4 arm64, Node v26.0.0, both retained CL03 artifact hashes and the canonical checker hash match; both replays give PASS, FAIL, FAIL, INCONCLUSIVE with exit 1. No new execution is claimed. The next review is due from 2 January 2027; no human acceptance or authority is granted.
+
 Replay the retained runtime trace:
 
 ```sh

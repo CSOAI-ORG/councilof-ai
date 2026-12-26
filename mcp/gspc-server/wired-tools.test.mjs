@@ -189,6 +189,26 @@ const names = (list.result?.tools || []).map((t) => t.name);
 check(`tools/list length ${ALL.length}`, names.length === ALL.length);
 check("tools/list names", names.join(",") === ALL.join(","));
 
+// Consumer compatibility: these four paid tools previously advertised root-level
+// anyOf. The conditional requirement remains enforced by the actual route builder.
+const conditionalPaid = {
+  commission_card: "subject",
+  rwa_evidence: "asset",
+  receipts_batch: "from",
+  evidence_bundle: "obligation",
+};
+for (const [name, field] of Object.entries(conditionalPaid)) {
+  const schema = list.result.tools.find((tool) => tool.name === name)?.inputSchema;
+  check(name + " advertises a plain object schema", schema?.type === "object" &&
+    !["anyOf", "oneOf", "allOf", "not"].some((key) => key in schema) &&
+    schema.additionalProperties === false && schema.properties[field] && schema.properties.purchase_action);
+  const before = seen.length;
+  const missing = await rpc("tools/call", { name, arguments: {} });
+  check(name + " rejects missing required route field before any upstream call",
+    missing.result?.structuredContent?.status === "BAD_ARGUMENTS" &&
+    missing.result?.isError === true && seen.length === before);
+}
+
 // Every advertised free tool must have a handler. Use deliberately small
 // arguments; schema failures are valid tool results, JSON-RPC unknown-tool
 // errors are not. This closes the gap where x402_trust was listed but absent
