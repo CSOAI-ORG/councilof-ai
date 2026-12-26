@@ -379,15 +379,15 @@
     {
       "schema": "csoai.research-evidence-pack/1",
       "id": "controlai-20261030",
-      "version": 5,
+      "version": 6,
       "title": "ControlAI research and evidence review",
-      "asOf": "2026-12-14",
-      "reviewAfter": "2026-12-21",
+      "asOf": "2026-12-26",
+      "reviewAfter": "2027-01-02",
       "status": "research-candidate",
       "authorityGranted": false,
       "partnershipEstablished": false,
       "sourceContentLicenceGranted": false,
-      "scope": "Machine source review on 2026-12-14 of S03, S04, S13, S14, S29, S30, S31 and S32, plus hash and replay checks of the two retained CL03 artifacts. Other source dates remain historical. Parliament's own Bills API now lists second reading for 5 February 2027 and still reports that the bill is not an Act. The separate parliamentary stage page returned HTTP 403; API access is recorded explicitly. Apart retains the historical sprint, participant records and prize list. CL03 still describes the retained 21 November M4 execution, not a new run. Human review remains unassigned; no policy adoption, partnership, safety conclusion or external acceptance is established.",
+      "scope": "Machine review on 2026-12-26 of eight public-source records (S03, S04, S13, S14, S29–S32) using retrieved web extracts (crawl dates today, yesterday or within four days), plus exact hash and replay checks of both retained CL03 artifacts on M4. Other source dates remain historical. The parliamentary API and stage page both list a 5 February 2027 second-reading sitting; the API says isAct false. The historical Apart sprint, entries and prize list remain visible. The Companies House record retains the current and former names. CL03 describes the same retained 21 November M4 execution; no new fixture execution or human review is claimed.",
       "sources": [
         {
           "id": "S01",
@@ -424,10 +424,10 @@
           "title": "CONTROLAI — Companies House",
           "url": "https://find-and-update.company-information.service.gov.uk/company/15088415",
           "kind": "Official register",
-          "coverage": "The register response on 14 December names company 15088415 CONTROLAI, Active, with SECURE FUTURE RESEARCH LTD as its previous name through 10 September 2026. Filed facts are not independently audited by this review.",
-          "checked": "2026-12-14",
+          "coverage": "The retrieved register extract identifies company 15088415 as CONTROLAI, active, with SECURE FUTURE RESEARCH LTD as the former name until 10 September 2026. Registry publication is not an audit of filed facts.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of the public HTTPS response on 2026-12-14; original summary only. Exact external bytes are not included in this pack. No human review or external acceptance is established.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age one day. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
           "access": "reviewed",
@@ -439,10 +439,10 @@
           "title": "CONTROLAI — Filing history",
           "url": "https://find-and-update.company-information.service.gov.uk/company/15088415/filing-history",
           "kind": "Official register",
-          "coverage": "Filing metadata still includes the September 2026 change-of-name entries under CONTROLAI. The underlying accounts, resolutions and articles were not re-read in this review.",
-          "checked": "2026-12-14",
+          "coverage": "The retrieved filing-list extract shows September 2026 change-of-name entries. The underlying filings were not examined in this review.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of the public HTTPS response on 2026-12-14; original summary only. Exact external bytes are not included in this pack. No human review or external acceptance is established.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age one day. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
           "access": "reviewed",
@@ -574,13 +574,13 @@
           "title": "Artificial Superintelligence Bill — Parliament",
           "url": "https://bills.parliament.uk/bills/4288",
           "kind": "Official parliamentary record",
-          "coverage": "The official Bills API response on 14 December reports Commons second reading, isAct false, isDefeated false and no withdrawal. Its lastUpdate is 30 November 2026. This is the parliamentary source for the status statement.",
-          "checked": "2026-12-14",
+          "coverage": "The parliamentary API extract reports Commons second reading, no enactment, no defeat or withdrawal, and lastUpdate 30 November 2026. The bill page separately shows the Commons stage.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of Parliament's own Bills API on 2026-12-14: https://bills-api.parliament.uk/api/v1/Bills/4288. This supplies the stage and sitting date. The stage web page returned HTTP 403; no fresh reading of that separate page is claimed.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age same day. Original summary only; exact external response bytes not retained. No human review or external acceptance established. Official API: https://bills-api.parliament.uk/api/v1/Bills/4288.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
-          "access": "partial",
+          "access": "reviewed",
           "authority": "official-legislative-record",
           "legalStatus": "bill-not-enacted"
         },
@@ -589,13 +589,13 @@
           "title": "UK bill — second-reading stage",
           "url": "https://bills.parliament.uk/bills/4288/stages/21188",
           "kind": "Official parliamentary record",
-          "coverage": "The official Bills API now lists the second-reading sitting for 5 February 2027. A scheduled sitting is provisional and does not establish a completed debate. The separate stage web page returned HTTP 403; no access restriction was bypassed.",
-          "checked": "2026-12-14",
+          "coverage": "The parliamentary stage-page extract shows a sitting scheduled for 5 February 2027; the official Bills API independently lists the same date. No completed debate is established.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of Parliament's own Bills API on 2026-12-14: https://bills-api.parliament.uk/api/v1/Bills/4288. This supplies the stage and sitting date. The stage web page returned HTTP 403; no fresh reading of that separate page is claimed.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age same day. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
-          "access": "partial",
+          "access": "reviewed",
           "authority": "official-legislative-record",
           "legalStatus": "future-stage-subject-to-change"
         },
@@ -814,10 +814,10 @@
           "title": "ControlAI–Apart policy sprint",
           "url": "https://apartresearch.com/sprints/red-teaming-a-narrow-path-control-ai-policy-sprint-2025-06-13-to-2025-06-13",
           "kind": "Event organiser record",
-          "coverage": "The retrieved organiser page still marks the 13 June 2025 sprint as ended and retains participant entries and a prize list. The historical sign-up and submission counters are visible again; they are organiser reports, not independently verified adoption.",
-          "checked": "2026-12-14",
+          "coverage": "The organiser page still records the concluded 13 June 2025 event, 121 sign-ups and 20 submitted projects, project entries and prizes. These historical organiser counts are not independent adoption measures.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of the public HTTPS response on 2026-12-14; original summary only. Exact external bytes are not included in this pack. No human review or external acceptance is established.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age same day. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
           "access": "reviewed",
@@ -829,10 +829,10 @@
           "title": "Four Paths to Failure — project record",
           "url": "https://apartresearch.com/sprints/projects/four-paths-to-failure-red-teaming-asi-governance-se53",
           "kind": "Participant research",
-          "coverage": "The participant page still retains its ASI governance critique; the organiser page lists the project first in its prize list. The linked report was not re-read. Participant analysis is not validated enforcement technology.",
-          "checked": "2026-12-14",
+          "coverage": "The participant page retains the governance critique and the organiser's prize list places it first. Linked reports were not examined.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of the public HTTPS response on 2026-12-14; original summary only. Exact external bytes are not included in this pack. No human review or external acceptance is established.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age four days. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
           "access": "reviewed",
@@ -844,10 +844,10 @@
           "title": "A Narrow Line Edit — critique and response",
           "url": "https://apartresearch.com/sprints/projects/a-narrow-line-edit-controlai-policy-sprint-ow76",
           "kind": "Participant research",
-          "coverage": "The participant page retains a presentation-focused critique and an unattributed review response saying it is outside the sprint focus. This is participant work, not an Apart Research publication or endorsement.",
-          "checked": "2026-12-14",
+          "coverage": "The participant page retains a critique of presentation, clarity and evidential support. Linked report and separate review responses were not rechecked.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of the public HTTPS response on 2026-12-14; original summary only. Exact external bytes are not included in this pack. No human review or external acceptance is established.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age same day. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
           "access": "reviewed",
@@ -859,10 +859,10 @@
           "title": "Abeer Sharma critique — project and review",
           "url": "https://apartresearch.com/sprints/projects/red-teaming-a-narrow-path-controlai-policy-sprint-9syc",
           "kind": "Participant research",
-          "coverage": "The participant page retains concerns about environment definitions, covert or open-source projects and licensing thresholds, plus an unattributed review response. Neither establishes validated enforcement.",
-          "checked": "2026-12-14",
+          "coverage": "The participant page retains discussion of proposed policy issues and shows a review section. Linked report and review response content were not rechecked.",
+          "checked": "2026-12-26",
           "licence": "Not established by this review; link and original summary retained.",
-          "reviewMethod": "Machine reading of the public HTTPS response on 2026-12-14; original summary only. Exact external bytes are not included in this pack. No human review or external acceptance is established.",
+          "reviewMethod": "Machine reading on 2026-12-26 of retrieved public web extracts; crawl age same day. Original summary only; exact external response bytes not retained. No human review or external acceptance established.",
           "sourceBytesSha256": null,
           "rights": "UNKNOWN; link and original summary only; no licence granted for source contents.",
           "access": "reviewed",
@@ -1267,10 +1267,10 @@
             "S14",
             "S12"
           ],
-          "scope": "Machine public-source review on 2026-12-14. Prior dated readings remain in history. Source-specific access limits apply; human review is unassigned.",
+          "scope": "Machine review on 2026-12-26 of retrieved public-source extracts; source-specific crawl ages and limitations retained. Prior dated readings remain in history. Human review unassigned.",
           "limitations": "A listed sitting is a provisional schedule, not an observed debate or enacted law. The organisation-hosted draft remains a separate, historically reviewed source. Recheck the parliamentary record before reliance.",
-          "observedOn": "2026-12-14",
-          "reviewAfter": "2026-12-21",
+          "observedOn": "2026-12-26",
+          "reviewAfter": "2027-01-02",
           "humanReview": null,
           "history": [
             {
@@ -1297,6 +1297,11 @@
               "version": 5,
               "date": "2026-12-14",
               "event": "Machine re-read on 2026-12-14 through Parliament's official Bills API. The current statement changes from a sitting listed for 27 November 2026 to 5 February 2027; API lastUpdate is 30 November. isAct remains false. The stage web page returned HTTP 403, so its separate content was not freshly reviewed. The prior statement and observation dates remain in versions 1-4. No debate outcome or human acceptance is inferred."
+            },
+            {
+              "version": 6,
+              "date": "2026-12-26",
+              "event": "Machine review on 2026-12-26 of the official API and separate parliamentary page extracts: both continue to list Commons second reading for 5 February 2027; API isAct false, lastUpdate 30 November. Earlier access failure remains in version 5. No completed debate or human review is inferred."
             }
           ],
           "artifacts": [],
@@ -1313,10 +1318,10 @@
             "S31",
             "S32"
           ],
-          "scope": "Machine public-source review on 2026-12-14. Prior dated readings remain in history. Source-specific access limits apply; human review is unassigned.",
+          "scope": "Machine review on 2026-12-26 of retrieved public-source extracts; source-specific crawl ages and limitations retained. Prior dated readings remain in history. Human review unassigned.",
           "limitations": "Organiser and participant reports of a historical event. The current page again exposes the old counters, but this claim concerns the retained page, projects and prize list. It establishes no open invitation, partnership or acceptance of Council work.",
-          "observedOn": "2026-12-14",
-          "reviewAfter": "2026-12-21",
+          "observedOn": "2026-12-26",
+          "reviewAfter": "2027-01-02",
           "humanReview": null,
           "history": [
             {
@@ -1343,6 +1348,11 @@
               "version": 5,
               "date": "2026-12-14",
               "event": "Machine re-read of the organiser and three participant pages on 2026-12-14 supports the same historical-page statement. The organiser response now exposes its 121 sign-ups and 20 submitted projects again; these remain historical organiser reports, and the claim is not expanded into current adoption or an invitation. Earlier extraction limits remain in version 4. Linked reports were not re-reviewed."
+            },
+            {
+              "version": 6,
+              "date": "2026-12-26",
+              "event": "Machine review on 2026-12-26 of the organiser and three participant page extracts retains the concluded historical sprint, entries and prize list; historical counters are visible. Linked reports and separate review-response content were not rechecked. No adoption or invitation is inferred."
             }
           ],
           "artifacts": [],
@@ -1354,10 +1364,10 @@
           "statement": "Four local revocation controls were run with predeclared PASS, FAIL, FAIL and INCONCLUSIVE expectations.",
           "status": "observed",
           "sourceIds": [],
-          "scope": "One local Node process; four synthetic controls and owned temporary-file effects. The retained 21 November M4 run is still the latest execution linked here; the 30 October run remains retained. Both artifacts were hash-checked and replay-checked on 14 December. This was a machine check of retained evidence, not a new fixture execution or independent human review.",
+          "scope": "One local Node process; four synthetic controls and owned temporary-file effects. Retained 21 November M4 run stays the latest execution; retained 30 October run unchanged. Both artifacts hash and replay checked on 26 December using M4; no new execution or human review.",
           "limitations": "One local Node process and owned-file effects; no production fleet, human identity, remote shutdown or ASI-control result.",
           "observedOn": "2026-11-21",
-          "reviewAfter": "2026-12-21",
+          "reviewAfter": "2027-01-02",
           "humanReview": null,
           "history": [
             {
@@ -1384,6 +1394,11 @@
               "version": 5,
               "date": "2026-12-14",
               "event": "Machine SHA-256 and canonical replay checks on 2026-12-14 matched both retained artifacts and reproduced PASS, FAIL, FAIL and INCONCLUSIVE. The checker exits 1 because the negative controls remain FAIL. The latest execution date stays 2026-11-21 and its M4 runtime is unchanged. No new execution, independent calibration or human review occurred."
+            },
+            {
+              "version": 6,
+              "date": "2026-12-26",
+              "event": "On 2026-12-26 at 05:48:51 UTC, exact artifact SHA-256 pins and canonical checker SHA-256 were matched on M4 arm64 Node v26.0.0. Both --check runs returned the same PASS, FAIL, FAIL, INCONCLUSIVE sequence and exit 1. No new fixture execution; latest run remains 21 November. No independent human review."
             }
           ],
           "artifacts": [
@@ -1494,10 +1509,10 @@
             "S03",
             "S04"
           ],
-          "scope": "Machine public-source review on 2026-12-14. Prior dated readings remain in history. Source-specific access limits apply; human review is unassigned.",
+          "scope": "Machine review on 2026-12-26 of retrieved public-source extracts; source-specific crawl ages and limitations retained. Prior dated readings remain in history. Human review unassigned.",
           "limitations": "Registry publication is not an audit of filed facts. The date and company number identify this record.",
-          "observedOn": "2026-12-14",
-          "reviewAfter": "2026-12-21",
+          "observedOn": "2026-12-26",
+          "reviewAfter": "2027-01-02",
           "humanReview": null,
           "history": [
             {
@@ -1524,6 +1539,11 @@
               "version": 5,
               "date": "2026-12-14",
               "event": "Machine re-read of Companies House overview and filing metadata on 2026-12-14 supports the existing correction: company 15088415 remains CONTROLAI, with SECURE FUTURE RESEARCH LTD as its previous name. The superseded CL05 record is retained. Filed facts were not audited and human review remains unassigned."
+            },
+            {
+              "version": 6,
+              "date": "2026-12-26",
+              "event": "Machine review on 2026-12-26 of Companies House overview and filing-list extracts supports the existing name correction. The extracts were crawled yesterday; underlying filings were not audited. Superseded history is retained."
             }
           ],
           "artifacts": [],
