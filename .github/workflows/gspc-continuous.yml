@@ -73,7 +73,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '30' }}
           REQ: ${{ inputs.lanes || '' }}
           LANE_LIMIT: ${{ inputs.lane_limit || '10' }}
-          OBSERVE_CF_RESPONSE: ${{ inputs.observe_cf_response && 'true' || 'false' }}
+          OBSERVE_CF_RESPONSE: ${{ (github.event_name == 'schedule' || inputs.observe_cf_response) && 'true' || 'false' }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GEMINI_TOKEN: ${{ secrets.GEMINI_TOKEN }}
           GROK_TOKEN: ${{ secrets.GROK_TOKEN }}
