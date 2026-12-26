@@ -20,6 +20,18 @@ Council's dated 22 December internal receipt record states that Council independ
 
 On 26 December Council rechecked the receipt correspondence and reran its existing offline receiver's 20 synthetic controls on a Mac (Python 3.14.7; receiver source SHA-256 `7d2d9045cb3c9d92d0c19e346c1a60905d3c1488de1e8810f7579c979aeef97e`). All 20 returned their expected outcomes. The local demonstration did not satisfy the partner's pinned digest. A new hash calculation over the partner-supplied attachment was not completed in this follow-up; the table preserves the 22 December observation, rather than claiming a new run.
 
+## Archived independent-recipient readback, recovered 26 December
+
+The private 22 December verification archive was recovered and its six listed members were SHA-256 checked on 26 December. The archived Python normal and optimized results are byte-identical; the separate archived Node result agrees on size, exact attachment hash, embedded digest, version R2, inventory I2, and supersession of R1. This is verification of the retained **receipt records**, not a fresh read of the raw original.
+
+| Archived record | SHA-256 commitment |
+|---|---|
+| Python result (normal and optimized) | `ef572e3bb7b1754ba072df2a67174c6fcbbb14c5976984fb10f0983df775c759` |
+| Separate Node result | `8b10c05bc80d7aa2bf8e687438111ef74ba8c1b8e5c8eb8e45761c535091ac5d` |
+| Recomputed embedded digest, as recorded by both | `2c7fdb04b34ef34bb5f7f80f740d6749157f7b03dd6ac1e7f4907c09b6b10bc0` |
+
+The archived Python result records one actual received-copy readback and seven locally mutated negative controls; the archive contains no raw partner attachment, so the historical controls were not freshly rerun against the attachment today. The case and dispatch identifiers are supplied by the partner's correspondence, not cryptographically bound in the binary. Council acted as a separate organizational recipient, not as a neutral third-party institutional evaluator. No raw partner file, private correspondence or private archive is included in this release candidate.
+
 ## How to interpret and verify it
 
 A reader with an authorized copy of the original R2 binary may independently check its exact byte length and SHA-256 against the table (for example, use `wc -c` and `shasum -a 256` on that copy). Changing even one byte must cause the digest comparison to fail. The original file and private delivery records are not included here; a reader without the file cannot independently reproduce the byte match. This public summary is a dated receipt record, not a public copy of the underlying binary.
