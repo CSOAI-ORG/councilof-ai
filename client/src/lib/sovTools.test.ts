@@ -11,7 +11,10 @@ afterEach(() => {
 });
 
 describe("Council UI tool execution", () => {
-  it("does not present an SDK tool error as a successful result", async () => {
+  it.each([
+    [{}, /BAD_ARGUMENTS — subject is required/],
+    [{ subject: 123 }, /input validation error/i],
+  ] as const)("does not present a rejected tool call as successful: %j", async (args, expected) => {
     const network = vi.fn(
       async (
         input: RequestInfo | URL,
@@ -31,15 +34,13 @@ describe("Council UI tool execution", () => {
     );
     vi.stubGlobal("fetch", network);
 
-    const result = await callTool("commission_card", {});
+    const result = await callTool("commission_card", args);
 
     expect(result).toMatchObject({
       ok: false,
       state: "runtime_observed",
     });
-    expect(result.text).toMatch(
-      /input validation error.*required property "subject"/i,
-    );
+    expect(result.text).toMatch(expected);
     expect(network).toHaveBeenCalledTimes(1);
   });
 
