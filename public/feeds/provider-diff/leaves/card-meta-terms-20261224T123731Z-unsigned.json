@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Meta — terms: bytes changed 2026-12-24",
+ "as_of": "2026-12-24T12:37:48Z",
+ "source_urls": [
+  "https://www.llama.com/llama4/license/"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "meta",
+  "surface": "terms",
+  "url": "https://www.llama.com/llama4/license/",
+  "prev_sha256": "2441c8e6c4fc8807bbb967797c875bc834c6c9f6053c721488f7d28685a4898c",
+  "new_sha256": "111a70d53c131da21bfa20715e208dec44e05736b2f43168da9f94e579e57b32",
+  "prev_bytes_sha256": "c5cb0d628ec755c9a0d686d2c951dc7c2aa183ddcfe7c5cd44f0f3e4957153f5",
+  "new_bytes_sha256": "fec65f182fd4e75b0590201f27bda21bc38a448fb28c36bca5c77493ad1a94f6",
+  "prev_fetched_at": "2026-12-22T12:50:29Z",
+  "fetched_at": "2026-12-24T12:37:48Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 431563,
+   "new": 433435
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "ffa04cc7756519802373218dc04ce9badede93292b6cce95a926eb32de0ca559",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:meta",
+  "surface:terms",
+  "hash-only"
+ ]
+}
