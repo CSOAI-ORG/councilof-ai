@@ -224,10 +224,15 @@ describe("metered tool execution on POST /api/a2a", () => {
 
   it("a refused input reaches no route and forwards no payment", async () => {
     const seen = stubPaidRoute();
-    const missing = await a2a({ skill: "commission_card", input: {} });
-    expect(missing.error.code).toBe(-32602);
-    expect(missing.error.data[0].reason).toBe("INVALID_SKILL_INPUT");
-    expect(missing.error.message).toContain('required property "subject"');
+    for (const [skill, field] of [
+      ["commission_card", "subject"], ["rwa_evidence", "asset"],
+      ["receipts_batch", "from"], ["evidence_bundle", "obligation"],
+    ]) {
+      const missing = await a2a({ skill, input: {} });
+      expect(missing.error.code).toBe(-32602);
+      expect(missing.error.data[0].reason).toBe("INVALID_SKILL_INPUT");
+      expect(missing.error.message).toContain(`required property "${field}"`);
+    }
     const extra = await a2a({ skill: "evidence_bundle", input: { obligation: "article-50", x_payment: "SIGNED", smuggled: 1 } });
     expect(extra.error.data[0].reason).toBe("INVALID_SKILL_INPUT");
     expect(seen).toHaveLength(0);

@@ -61,12 +61,25 @@ export function dispatchTool(
             : sharedToolResult(name, args, origin);
 }
 
-// The validator /mcp hands the SDK (no eval, so it runs on Workers), compiled from the same
-// definitions, so a door that is not the SDK refuses exactly the arguments the SDK refuses.
+// Keep the advertised MCP schemas compatible with clients that reject a root anyOf.
+// The internal A2A preflight must still enforce the original conditional required fields;
+// the MCP and stdio paid runtimes independently enforce the same request requirements.
+const METERED_REQUEST_REQUIRED: Readonly<Record<string, string>> = Object.freeze({
+  commission_card: "subject",
+  rwa_evidence: "asset",
+  receipts_batch: "from",
+  evidence_bundle: "obligation",
+});
 const validator = new CfWorkerJsonSchemaValidator();
 type JsonSchema = Parameters<typeof fromJsonSchema>[0];
 const INPUT_SCHEMAS = new Map(
-  TOOL_DEFINITIONS.map((d) => [d.name, fromJsonSchema<Record<string, unknown>>(d.inputSchema as JsonSchema, validator)]),
+  TOOL_DEFINITIONS.map((d) => {
+    const required = METERED_REQUEST_REQUIRED[d.name];
+    const schema = required
+      ? { ...d.inputSchema, anyOf: [{ required: [required] }, { required: ["purchase_action"] }] }
+      : d.inputSchema;
+    return [d.name, fromJsonSchema<Record<string, unknown>>(schema as JsonSchema, validator)] as const;
+  }),
 );
 
 /** null when `args` satisfies the tool's inputSchema; otherwise the validator's own words. */

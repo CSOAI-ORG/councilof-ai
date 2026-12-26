@@ -356,6 +356,21 @@ describe("/mcp tools/list — the free list then the paid list, catalogue free, 
 });
 
 describe("/mcp tools/call — paid tools", () => {
+  it.each(["commission_card", "rwa_evidence", "receipts_batch", "evidence_bundle"])(
+    "%s accepts a plain client input schema but rejects absent request fields before fetch",
+    async (name) => {
+      const tool = PAID.tools.find((t) => t.name === name)!;
+      expect(tool.inputSchema.type).toBe("object");
+      for (const key of ["anyOf", "oneOf", "allOf", "not"]) {
+        expect(Object.hasOwn(tool.inputSchema, key)).toBe(false);
+      }
+      const result = await call(rpc("tools/call", { name, arguments: {} }));
+      expect(result.result.isError).toBe(true);
+      expect(result.result.structuredContent.status).toBe("BAD_ARGUMENTS");
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
   it("unpaid: returns the route's 402 challenge per the x402 MCP transport (isError:true, PaymentRequired at the top level), forwarding exactly the route path", async () => {
     const seen = stubOrigin({
       deployed: ["/api/request-attestation", "/api/receipts/batch"],
@@ -986,14 +1001,21 @@ describe("/mcp tools/call — paid tools", () => {
     const missing = await call(
       rpc("tools/call", { name: "commission_card", arguments: {} }),
     );
-    // Required inputs are now rejected by the SDK's canonical JSON Schema
-    // validator before the paid callback can build or fetch a request. MCP
-    // reports tool-input validation as an isError tool result, not an RPC error.
+    // The flat client schema defers the conditional requirement to the
+    // unchanged paid route builder. It still refuses before any fetch.
     expect(missing.result.isError).toBe(true);
-    expect(missing.result.content[0].text).toMatch(
-      /input validation error.*required property "subject"/i,
+    expect(missing.result.content[0].text).toMatch(/BAD_ARGUMENTS — subject is required/);
+    expect(missing.result.structuredContent).toMatchObject({
+      status: "BAD_ARGUMENTS", reason: "subject is required", payment_presented: false,
+    });
+    expect(seen).toHaveLength(0);
+    // Non-string subjects still fail the SDK's property-type validation.
+    const wrongType = await call(
+      rpc("tools/call", { name: "commission_card", arguments: { subject: 123 } }),
     );
-    expect(missing.result.structuredContent).toBeUndefined();
+    expect(wrongType.result.isError).toBe(true);
+    expect(wrongType.result.content[0].text).toMatch(/input validation error/i);
+    expect(wrongType.result.structuredContent).toBeUndefined();
     expect(seen).toHaveLength(0);
     // The free tools are untouched by the paid layer: get_root goes to /root.json, not to a paid route.
     await call(rpc("tools/call", { name: "get_root", arguments: {} }));
