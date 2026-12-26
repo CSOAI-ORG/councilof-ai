@@ -1,8 +1,8 @@
 {
  "schema": "csoai.watchdog-signal-index/0.1",
- "as_of": "2026-12-25T16:51:17Z",
- "run_id": "20261225T165117Z",
- "run_artifact": "/interop/watchdog-intake/20261225T165117Z.json",
+ "as_of": "2026-12-26T15:54:19Z",
+ "run_id": "20261226T155419Z",
+ "run_artifact": "/interop/watchdog-intake/20261226T155419Z.json",
  "measure": "PUBLIC SOURCE REACHABILITY AND PARSEABILITY — a count of sources probed",
  "count_grammar": "n counts SOURCES PROBED, the same grammar as effect-binding's 'tool-call servers probed'. It is never pooled with bank-item n and never appears in a mean. REACHABLE means the source answered 200 with a documented shape; UNCHECKABLE means it answered but the body was not the documented shape; UNREACHABLE means it did not answer. These are DIFFERENT facts and are never summed into a single figure that would read like a score.",
  "not_a": [
@@ -16,8 +16,8 @@
  "totals": {
   "sources_pinned": 18,
   "sources_probed": 18,
-  "reachable": 18,
-  "unreachable": 0,
+  "reachable": 17,
+  "unreachable": 1,
   "uncheckable": 0,
   "grid_hits": 12
  },
@@ -106,28 +106,28 @@
    "name": "NIST National Vulnerability Database CVE API 2.0",
    "kind": "advisory-feed",
    "state": "REACHABLE",
-   "count": 453992,
+   "count": 454174,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "ad53196b16f221ae4cfee942c372dfc2a5a023fda1ddb3a9cd345e76217f7070"
+   "body_sha256": "fca5d98f3c0a843a7043f598da0654e424f60f4bda815f22855c061025d4d831"
   },
   {
    "source_id": "ghsa-api",
    "name": "GitHub Security Advisory Database API",
    "kind": "advisory-feed",
-   "state": "REACHABLE",
-   "count": 30,
-   "count_kind": "count",
-   "http_status": 200,
+   "state": "UNREACHABLE",
+   "count": null,
+   "count_kind": "absent",
+   "http_status": 403,
    "grid": [
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "0b1d3a90929cba5cd10db59437790e0ec434d8ef4ce4c3f0e07080d8551e0286"
+   "body_sha256": null
   },
   {
    "source_id": "osv-query",
@@ -141,7 +141,7 @@
     "effect-binding",
     "supply-chain"
    ],
-   "body_sha256": "7eabf953ae1778c8266a12d38688883dd003d9d84b28f0d8fe3796639b092327"
+   "body_sha256": "f12b6c5ed081fd3bb38197ffc73efa18d06c0d31b98920bf90b68e765870ca7d"
   },
   {
    "source_id": "mitre-cve",
@@ -195,20 +195,20 @@
     "serving-fidelity",
     "provenance"
    ],
-   "body_sha256": "81c3ab0ca1fcc5c8ceeb19d0e71b6bc7666ff041ea92baa05a73ac1d74c22080"
+   "body_sha256": "28bf06c48eb444ac02be689c3319e55b4c356964787657fabb8fae44e4dba655"
   },
   {
    "source_id": "openrouter",
    "name": "OpenRouter model catalog API",
    "kind": "model-registry",
    "state": "REACHABLE",
-   "count": 490,
+   "count": 493,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "serving-fidelity"
    ],
-   "body_sha256": "78b8b818190f42f3f4b36b85f34a761465666d2c75f5f26a19e5eb53cc86c2ac"
+   "body_sha256": "c74406c416c56d8eea5d634d790a95fcf4815208a48249ec3916c25515c5ad3c"
   },
   {
    "source_id": "atlas-current",
@@ -275,14 +275,14 @@
    "name": "Sigstore Rekor transparency log",
    "kind": "transparency-log",
    "state": "REACHABLE",
-   "count": 237510403,
+   "count": 247198525,
    "count_kind": "count",
    "http_status": 200,
    "grid": [
     "provenance",
     "provenance-controls"
    ],
-   "body_sha256": "ea6749e4bb783015c8913aad885b4e720badc359ef0e324b03ff93fc406d867d"
+   "body_sha256": "3b36de370f96931b1bb432cd6a46e4efff6753a3754588a6d882ccaf0b8d59b8"
   },
   {
    "source_id": "openssf-scorecard",
@@ -296,7 +296,7 @@
     "supply-chain",
     "provenance-controls"
    ],
-   "body_sha256": "6beac7d104b081333c93e58599c44094345cdf3388978393d763866236e2d995"
+   "body_sha256": "9befc1654d22a00966c72e77495fd9878da33294e543088a435d0624e4ba9885"
   },
   {
    "source_id": "safe-repo",
