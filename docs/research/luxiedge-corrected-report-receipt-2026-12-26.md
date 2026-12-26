@@ -18,7 +18,9 @@ Council's dated 22 December internal receipt record states that Council independ
 | Observed SHA-256 | `ab47abcd9a9c06456ee318eb35152417f09e07897dbb8b653540c30e0d94c87c` |
 | Result | Exact-byte match of the received copy to the expected digest |
 
-On 26 December Council rechecked the receipt correspondence and reran its existing offline receiver's 20 synthetic controls on a Mac (Python 3.14.7; receiver source SHA-256 `7d2d9045cb3c9d92d0c19e346c1a60905d3c1488de1e8810f7579c979aeef97e`). All 20 returned their expected outcomes. The local demonstration did not satisfy the partner's pinned digest. A new hash calculation over the partner-supplied attachment was not completed in this follow-up; the table preserves the 22 December observation, rather than claiming a new run.
+On 26 December Council rechecked the receipt correspondence and reran its existing offline receiver's 20 synthetic controls on a Mac (Python 3.14.7; receiver source SHA-256 `7d2d9045cb3c9d92d0c19e346c1a60905d3c1488de1e8810f7579c979aeef97e`). All 20 returned their expected outcomes. The local demonstration did not satisfy the partner's pinned digest. That earlier follow-up did not include a new hash calculation over the partner-supplied attachment; the table preserves the 22 December observation.
+
+Later on 26 December 2026, Council performed a fresh byte-length and SHA-256 readback of two existing local downloaded copies of the supplied R2 binary on its M2 Mac. Both were regular files of exactly 251 bytes and each matched `ab47abcd9a9c06456ee318eb35152417f09e07897dbb8b653540c30e0d94c87c`. These duplicate copies are the same supplied artifact, not two independent runs. No binary bytes, private delivery records, new partner acceptance or payment evidence are published or established by this readback.
 
 ## Archived independent-recipient readback, recovered 26 December
 
