@@ -1,7 +1,7 @@
 {
  "schema": "csoai.interop-file-index/0.2",
- "as_of": "2026-12-27T13:55:07Z",
- "source_commit": "7742625fdf1f0c144f2c87f36df5283a5b61041d",
+ "as_of": "2026-12-27T22:37:58Z",
+ "source_commit": "2a546b63aa9b9ce104be0f07b36591ed4573a462",
  "what_this_is": "Every file the estate's committed tree publishes under /interop/, with its size, its sha256 and how it is served. Built by reading the tree, so it is a measurement, not a list of intentions. Three served states occur, because there are three \u2014 a path routed to the mirror is not the same path as one the estate serves from its retired-bytes archive, and a fourth state (retired-bytes-absent) is reserved for a retired record the archive does not hold, which is not emitted because the archive is a deploy-time artefact and naming its membership here would make this index stale on every deploy.",
  "how_to_verify": "sha256 is the digest of the file's bytes as published. Fetch the path and hash it; on a row whose served_bytes reads 'as-published', a match means you hold what the estate published. Three things to know when it does not match: the digest is of the bytes at THIS index's source_commit, and the live site serves the bytes of the currently DEPLOYED commit, so the two agree once that commit is deployed; for pages-served HTML the digest is over the BUILT file, which carries the workspace-launcher script the build injects; and the EDGE rewrites some HTML in transit, so on a row whose served_bytes reads 'edge-transformed' or 'edge-transformed-per-request' the bytes the site serves are NOT the bytes published here, and on a 'per-request' row they differ on every fetch, so no digest of them can be reproduced by anyone, including us. A row whose served state is hf-mirror is a different case again: the bytes come from the HuggingFace evidence mirror, which is a SEPARATE HOST whose membership this index does not record, so the row's digest is checkable only while the mirror still holds the file. For retired-bytes paths the digest is of the canonical bytes, which the archive copies verbatim.",
  "retired": "A retired record is HISTORICAL evidence of a past measurement, never current proof. The estate's server marks these with the response header x-evidence-state: retired-or-invalid-historical-bytes. BEING RETIRED IS NOT THE SAME AS BEING UNREACHABLE: a retired path that is served answers 200 and its bytes verify against the sha256 below; a retired path that is not served answers 404. The `served` field says which.",
@@ -17,20 +17,20 @@
   "edge-transformed-per-request": "the edge rewrites this markup and the rewrite is randomised per request, so the bytes the site serves differ on EVERY fetch; no digest of them can be reproduced, by a reader or by the estate"
  },
  "counts": {
-  "files": 16760,
-  "bytes": 312169547,
+  "files": 16763,
+  "bytes": 312484449,
   "by_served": {
-   "pages": 3514,
+   "pages": 3517,
    "retired-bytes": 6,
    "hf-mirror": 13240
   },
   "by_served_bytes": {
-   "as-published": 16759,
+   "as-published": 16762,
    "edge-transformed-per-request": 1
   },
   "digests_taken_from_the_built_tree": 0,
   "digests_taken_from_the_injectors_transform": 54,
-  "digests_taken_from_the_tree_bytes": 3460,
+  "digests_taken_from_the_tree_bytes": 3463,
   "digests_not_comparable_no_built_tree": 0,
   "excluded_the_index_itself": 1,
   "excluded_not_present_in_the_tree": 0
@@ -5298,9 +5298,16 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/distribution-2026-12-27.json",
+   "bytes": 294516,
+   "sha256": "e930d97e99e81af02344daa217552bfa2fe5c7e74cb45d02e66985d4f8aff0db",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/distribution-latest.json",
-   "bytes": 294493,
-   "sha256": "d8372468e4d41536422c2361baf0643bd1bfa6f4196705d06d4dd1905322907d",
+   "bytes": 294516,
+   "sha256": "e930d97e99e81af02344daa217552bfa2fe5c7e74cb45d02e66985d4f8aff0db",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -113953,23 +113960,30 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/watchdog-intake/20261227T163815Z.json",
+   "bytes": 18780,
+   "sha256": "4f93483a6555f9084b302d3758a50ba73271974f420daeada003404b13f5203a",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/watchdog-intake/_index.json",
-   "bytes": 10612,
-   "sha256": "78f3b92c71ddc4d0f3dcb17225b0ebac2dba64eacb5581b0f0af2147fd445128",
+   "bytes": 10669,
+   "sha256": "d8bb2558a3ab50d424b0d0e16ca7eaab64b8b5d93a8d5ff65398c6599e9ff995",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/watchdog-intake/charter-feed.json",
-   "bytes": 73664,
-   "sha256": "68b3768348412fa5fc75420e27de35985b716e6b8bd307621fd6401ea9d5fe27",
+   "bytes": 73558,
+   "sha256": "acb59e58bd870a73ff5dae0a83aa3276574776bf27cd5eb951fb1e56bdc839b4",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/watchdog-intake/latest.json",
    "bytes": 318,
-   "sha256": "4d0699fa0b1c0252b2bfe7c2d45969cf1f1e16a1b52ebfda9b1652098f47ea33",
+   "sha256": "d3fdc0039c9d490b6a5b4de579e56f96ff80226085097962ebe10f1207dcd943",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -116734,6 +116748,13 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/x402-trust/20261227T134924Z.json",
+   "bytes": 1632,
+   "sha256": "c4140081cc51034b68248d355a7dc086af35401cb495f19198529527c1c7d790",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/x402-trust/index.html",
    "bytes": 1940,
    "sha256": "3a025483c48fcb19b7d57ce87378d0f5234af085789ed8ecbf8b7756d681a1cd",
@@ -116743,7 +116764,7 @@
   {
    "path": "/interop/x402-trust/latest.json",
    "bytes": 1632,
-   "sha256": "6da3f47000869c42acf185f0481aff27643a49a79bb56d5eeb79d8a7de7788ff",
+   "sha256": "c4140081cc51034b68248d355a7dc086af35401cb495f19198529527c1c7d790",
    "served": "pages",
    "served_bytes": "as-published"
   },
