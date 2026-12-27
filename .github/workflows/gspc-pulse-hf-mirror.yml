@@ -17,6 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - name: Checkout exact workflow guard source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: guard-source
+          persist-credentials: false
       - name: Checkout public GSPC pulse source
         uses: actions/checkout@v4
         with:
@@ -34,7 +40,7 @@ jobs:
         working-directory: gspc-pulse
         run: python ci/hf_dataset_mirror.py --check
       - name: Fail closed (exit 2) on zero-provider / empty pulse tail before Hugging Face publish
-        run: python3 scripts/operations/pulse_mirror_guard.py --pulse-dir gspc-pulse
+        run: python3 guard-source/scripts/operations/pulse_mirror_guard.py --pulse-dir gspc-pulse
       - name: Publish only when the public source revision changes
         working-directory: gspc-pulse
         env:
