@@ -280,3 +280,34 @@ def test_wait_for_gives_up_quietly_when_every_attempt_refuses():
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_prewrite_guard_reads_configured_space_not_dataset_name(monkeypatch):
+    """A separate Space must be checked before either remote is overwritten."""
+    monkeypatch.setattr(spray, "HF_DATASET", "example/dataset")
+    monkeypatch.setattr(spray, "HF_SPACE", "example/space")
+    seen = []
+    def read(url, **kw):
+        seen.append(url)
+        if "/spaces/example/space/" in url:
+            return b'{"as_of":"2026-12-28T00:00:00Z"}'
+        return b'{"as_of":"2026-12-27T00:00:00Z"}'
+    monkeypatch.setattr(spray, "fetch_ok", read)
+    with pytest.raises(spray.Refused, match="hf-space carries newer"):
+        spray.refuse_newer_remote(["hf"], {"as_of":"2026-12-27T00:00:00Z"})
+    assert len(seen) == 2
+    assert "/datasets/example/dataset/" in seen[0]
+    assert "/spaces/example/space/" in seen[1]
+
+
+def test_prewrite_guard_allows_equal_separate_surfaces(monkeypatch):
+    monkeypatch.setattr(spray, "HF_DATASET", "example/dataset")
+    monkeypatch.setattr(spray, "HF_SPACE", "example/space")
+    seen = []
+    def read(url, **kw):
+        seen.append(url)
+        return b'{"as_of":"2026-12-27T00:00:00Z"}'
+    monkeypatch.setattr(spray, "fetch_ok", read)
+    spray.refuse_newer_remote(["hf"], {"as_of":"2026-12-27T00:00:00Z"})
+    assert "/datasets/example/dataset/" in seen[0]
+    assert "/spaces/example/space/" in seen[1]

@@ -1003,8 +1003,8 @@ def refuse_newer_remote(chosen: list[str], tr: dict) -> None:
     """Fail before the first write when a selected remote may be ahead of our captured root."""
     remotes: list[tuple[str, dict | None]] = []
     if "hf" in chosen:
-        for repo_type, prefix in (("dataset", "datasets/"), ("space", "spaces/")):
-            url = f"https://huggingface.co/{prefix}{HF_DATASET}/resolve/main/{HF_PATH_IN_REPO}/SNAPSHOT.json"
+        for repo_type, prefix, repo_id in (("dataset", "datasets/", HF_DATASET), ("space", "spaces/", HF_SPACE)):
+            url = f"https://huggingface.co/{prefix}{repo_id}/resolve/main/{HF_PATH_IN_REPO}/SNAPSHOT.json"
             try:
                 remotes.append((f"hf-{repo_type}", json.loads(fetch_ok(url, timeout=60))))
             except Exception as e:  # noqa: BLE001
