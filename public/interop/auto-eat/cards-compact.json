@@ -11,25 +11,25 @@
   },
   "method": "keyless HTTPS GET huggingface.co/api/models/{id}; three-state LIVE/HELD/DEAD",
   "sample": {
-   "n_probed": 9,
-   "live": 9,
+   "n_probed": 10,
+   "live": 10,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "ethanCSL/robotwin_stack_bowls_two_recorded_1_sfagen_48_3cam_wristcopy_smolvla_b32 (200)",
-    "Raul1222/Anuel.AA (200)",
-    "quickOne/cyber-coder-32b-abliterated-gguf (200)",
-    "Suarify/kuih-tts-yvonneta-singlish-9mb-v0.2 (200)",
-    "jrubiosainz/microduck-tug-r771-5e8b0edd (200)",
-    "hyu-nlp-eva-team-41/20261211_static-grpo_lr3e-6_healthbench4500-nonneg_qwen3-4b_s42_0to420"
+    "wrlengo/NMRTrans-Audit (200)",
+    "sheptai/whisper-cpp-small-belarusian-v1-GGML (200)",
+    "gradients-io-tournaments/tournament-tourn_5fe798591754804a_20261228-129b1ca0-1e80-4b83-afa",
+    "biko22/AM-V1-BIKA (200)",
+    "SueJireh/MyAwesomeModel-TestRepo (200)",
+    "multimolecule/esmc-600m-step500k (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-28T06:29:12Z",
+  "as_of": "2026-12-28T17:48:33Z",
   "unmeasured": [
    "gspc_score",
    "weights_integrity",
@@ -82,21 +82,21 @@
   },
   "method": "keyless eth_call tokenURI(uint256) per-chain publicnode RPC; three-state LIVE/PLACEHOLDER/DEAD",
   "sample": {
-   "n_probed": 2,
+   "n_probed": 7,
    "live": 2,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
-   "uncheckable": 0,
-   "live_fraction_of_probed": 1.0,
+   "uncheckable": 5,
+   "live_fraction_of_probed": 0.2857,
    "live_examples": [
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11787 (tokenURI resolvable)",
-    "84532:0x8004a818bfb912233c491871b3d84c89a494bd9e:11786 (tokenURI resolvable)"
+    "8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:1243214 (tokenURI resolvable)",
+    "8453:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432:1242869 (tokenURI resolvable)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-27T19:46:37Z",
+  "as_of": "2026-12-28T17:48:33Z",
   "unmeasured": [
    "reputation_validity",
    "validation_registry_mainnet",
@@ -115,20 +115,25 @@
   },
   "method": "keyless XRPL account_info (validated); three-state LIVE/DEAD",
   "sample": {
-   "n_probed": 1,
-   "live": 1,
+   "n_probed": 10,
+   "live": 10,
    "placeholder": 0,
    "held": 0,
    "dead": 0,
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "rBxM67GTeJBVrtM7xCnBLnTFzvw2SJXGRW (exists)"
+    "rs8AJUQcw9ChG5DVakfPypeiKL51yjNfcx (exists)",
+    "r9bB7v8KeFR7bjtPsrdG8fdEbj5TQmCsEz (exists)",
+    "rD7iSQQ43b2DR2R6RVU84VongcX6GLv3Fq (exists)",
+    "rNbR4Gw9d9DRopMkD4uP5KvWk3ZDKvTGGx (exists)",
+    "rU3HKxqXyb7xf6x7qgUsxfavAWuAYEqcWb (exists)",
+    "rE3m9CxiW87vmQKR2znDDNMYxyT55Lr5b3 (exists)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-28T06:29:12Z",
+  "as_of": "2026-12-28T17:48:33Z",
   "unmeasured": [
    "issuer_identity",
    "reserve_attestation",
@@ -155,17 +160,17 @@
    "uncheckable": 0,
    "live_fraction_of_probed": 1.0,
    "live_examples": [
-    "Kanxey/kanxey-nepali-tts (200)",
-    "hanimireddy/gaia-agent (200)",
-    "emmaward385/the-outlast-trials-cheat-engine (200)",
-    "fabioleitao/gaia-agent (200)",
-    "GrannyEll/magic-slices-3d (200)",
-    "deaislop/ai-burstiness-slop-scorer (200)"
+    "eshanika123/visionguard (200)",
+    "lukeward264/starcraft-2-script (200)",
+    "chaitanyasrk/then-and-now-memory-jar (200)",
+    "calcolapro/inflazione-italia-1947-2026 (200)",
+    "tngyema/tngyema (200)",
+    "lukewalker830/phantom-forces-hack (200)"
    ]
   },
   "story": "auto-eat probed newly-DISCOVERED ids read-only; LIVE = reachable/resolvable only, NOT graded",
   "verified_via": "keyless three-state probe; DISCOVERED->LIVE means reachable, never MEASURED",
-  "as_of": "2026-12-28T06:29:12Z",
+  "as_of": "2026-12-28T17:48:33Z",
   "unmeasured": [
    "runtime_behavior",
    "hardware_claim",
