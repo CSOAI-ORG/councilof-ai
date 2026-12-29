@@ -2,6 +2,7 @@
 
 import contextlib
 import copy
+import datetime
 import hashlib
 import importlib.util
 import io
@@ -211,14 +212,16 @@ class MeasurementEquivalence(unittest.TestCase):
         self.assertEqual(on[3], "[diagnostic] response observation unavailable\n")
         self.assertNotIn(CANARY, on[3])
 
-    def run_pulse(self, enabled, init_error=False, source=None):
+    def run_pulse(self, enabled, init_error=False, source=None, fixture_date=None):
         mod = runner()
         if source is not None:
             exec(compile(source, str(CI / "frontier-runner.py"), "exec"), mod.__dict__)
+        fixture_date = fixture_date or datetime.date.fromisoformat(STAMP[:10])
+        fixture_stamp = fixture_date.isoformat() + STAMP[10:]
         calls = []
         stdout, stderr = io.StringIO(), io.StringIO()
         with tempfile.TemporaryDirectory() as folder:
-            argv = ["frontier-runner.py", "--limit", "3", "--run-id", STAMP, "--out-dir", folder]
+            argv = ["frontier-runner.py", "--limit", "3", "--run-id", fixture_stamp, "--out-dir", folder]
             if enabled:
                 argv.append("--observe-cf-response")
 
@@ -233,7 +236,8 @@ class MeasurementEquivalence(unittest.TestCase):
             with contextlib.ExitStack() as stack:
                 stack.enter_context(patch.dict(os.environ, env, clear=True))
                 stack.enter_context(patch.object(sys, "argv", argv))
-                stack.enter_context(patch.object(mod, "utc_now_stamp", return_value=STAMP))
+                stack.enter_context(patch.object(mod, "utc_now_stamp", return_value=fixture_stamp))
+                stack.enter_context(patch.object(mod, "current_utc_date", return_value=fixture_date))
                 stack.enter_context(patch.object(mod, "fetch_bank", return_value=(
                     [("private fixture " + label, label) for label in mod.LABELS], "synthetic")))
                 stack.enter_context(patch.object(mod.urllib.request, "urlopen", side_effect=urlopen))
@@ -259,6 +263,35 @@ class MeasurementEquivalence(unittest.TestCase):
         self.assertTrue(all(r["binding"]["panel_index"] == 0 for r in records))
         for forbidden in (b"fixture credential", b"fixture-account", b"private fixture"):
             self.assertNotIn(forbidden, on[observation.FILENAME])
+
+    def test_observation_preserves_retirement_at_and_after_cutoff(self):
+        retired = "cf:@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+        replacement = "cf:@cf/deepseek-ai/deepseek-v4.1-flash-1214"
+        for fixture_date in (datetime.date(2026, 12, 28), datetime.date(2026, 12, 29)):
+            with self.subTest(fixture_date=fixture_date):
+                off, off_calls, _ = self.run_pulse(False, fixture_date=fixture_date)
+                on, on_calls, _ = self.run_pulse(True, fixture_date=fixture_date)
+                self.assertEqual(off["rows.jsonl"], on["rows.jsonl"])
+                self.assertEqual(off["summary.json"], on["summary.json"])
+                self.assertEqual(off_calls, on_calls)
+                self.assertEqual(len(on_calls), 12)
+                called = {json.loads(request[1])["model"] for request in on_calls}
+                self.assertEqual(len(called), 4)
+                self.assertNotIn(retired.split(":", 1)[1], called)
+                self.assertNotIn(replacement.split(":", 1)[1], called)
+                summary = json.loads(on["summary.json"])
+                held = summary["providers"][retired]
+                self.assertEqual(held["status"], "HELD_MODEL_SERIES")
+                self.assertEqual(held["reason"], "OLD_1017_ALIAS_CUTOFF")
+                self.assertEqual(held["n"], 0)
+                self.assertIsNone(held["accuracy"])
+                self.assertNotIn(replacement, summary["providers"])
+                records = [json.loads(line) for line in on[observation.FILENAME].splitlines()]
+                self.assertEqual(len(records), 4)
+                self.assertEqual(len({r["binding"]["requested_model"] for r in records}), 4)
+                self.assertTrue(all(r["binding"]["panel_index"] == 0 for r in records))
+                for forbidden in (b"fixture credential", b"fixture-account", b"private fixture"):
+                    self.assertNotIn(forbidden, on[observation.FILENAME])
 
     def test_observer_initialization_failure_keeps_measurements(self):
         off, calls, _ = self.run_pulse(False)
