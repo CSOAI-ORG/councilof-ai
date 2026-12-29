@@ -1,0 +1,115 @@
+{
+ "what": "Council of AI re-measurement of the Kazakhstan Market-Entry Readiness Gate MCP server, 29 December 2026, at the maintainer's request",
+ "requested_by": "the server's maintainer, by email on 26 December 2026",
+ "previous_public_record": {
+  "observed": "September 2026",
+  "server_version": "1.12.1",
+  "tool_count": 1,
+  "endpoint": "/mcp",
+  "protocol": "2025-11-25",
+  "status": "kept as it was"
+ },
+ "run": {
+  "started": "2026-12-29T03:15:31Z",
+  "finished": "2026-12-29T03:15:39Z",
+  "machine": "one operator machine (M4)",
+  "runs": 1,
+  "script_sha256": "ba622db50a83ba2affd31c065b283c483663c9719bb18b2344e2885b2386078e"
+ },
+ "robots_txt": {
+  "status": 200,
+  "allows": {
+   "/mcp/agent": true,
+   "/mcp": true
+  }
+ },
+ "endpoints": [
+  {
+   "endpoint": "https://kazakhstan-market-entry-readiness-a2a.vassiliy-lakhonin.workers.dev/mcp/agent",
+   "at": "2026-12-29T03:15:31Z",
+   "modern_discover_status": 200,
+   "server_version": "1.27.3",
+   "protocol": "2026-07-28",
+   "tools_list_status": 200,
+   "tool_count": 5,
+   "tools_sha256": "148bde57c0af60cf608d6a6a48b6d50a1d3684028eee1727cef6e0a745724f91",
+   "outcome": "RESPONDED"
+  },
+  {
+   "endpoint": "https://kazakhstan-market-entry-readiness-a2a.vassiliy-lakhonin.workers.dev/mcp",
+   "at": "2026-12-29T03:15:33Z",
+   "modern_discover_status": 200,
+   "server_version": "1.27.3",
+   "protocol": "2026-07-28",
+   "tools_list_status": 200,
+   "tool_count": 5,
+   "tools_sha256": "148bde57c0af60cf608d6a6a48b6d50a1d3684028eee1727cef6e0a745724f91",
+   "outcome": "RESPONDED"
+  }
+ ],
+ "tools_hash_method": "sha256 of the sorted tool names joined by a newline (this script's own method, not the census probe's); names are not published here",
+ "public_surfaces": {
+  "agent-card": {
+   "status": 200,
+   "bytes": 125407,
+   "sha256": "07f6d16639ef0a7e87ff46b82b97dc701be4ca89adc2b5a05b73aa77dd4208c9",
+   "version_field": "1.27.3 (an A2A agent version: recorded, not adjudicated)"
+  },
+  "mcp.json": {
+   "status": 200,
+   "bytes": 87161,
+   "sha256": "035f6a5a422558fce859be1a0943dc14dcfa59c4ba73dfcfd84880dc18e70024"
+  },
+  "server-card": {
+   "status": 200,
+   "bytes": 87161,
+   "sha256": "035f6a5a422558fce859be1a0943dc14dcfa59c4ba73dfcfd84880dc18e70024"
+  },
+  "x402": {
+   "status": 200,
+   "bytes": 17849,
+   "sha256": "d75dec0d0ec1c72e2886a1260410bef74767ff4cb863de0eb3e9e825883aa754"
+  }
+ },
+ "parity_at_mcp_agent": {
+  "VERSION": "CONSISTENT",
+  "TOOLS": "CONSISTENT (count and names)",
+  "AUTH": "CONSISTENT",
+  "PAYMENT": "CONSISTENT"
+ },
+ "parity_basis": {
+  "VERSION": "mcp.json / server-card serverInfo.version 1.27.3 = live 1.27.3",
+  "TOOLS": "mcp.json / server-card transport for /mcp/agent declares the same five names the live tools/list returns",
+  "AUTH": "mcp.json / server-card onboarding.authentication 'none'; discovery and tools/list answered without credentials",
+  "PAYMENT": "x402.json names all five live tool names; whether it also names a tool the server does not list was not checked"
+ },
+ "discrepancies_kept": [
+  "mcp.json and server-card.json are byte-identical, so their agreement is one document served at two URLs, not two independent statements. Each CONSISTENT above still rests on that document agreeing with the live server.",
+  "PAYMENT was checked one way only: that the x402 document names the live tools. Tool names it might carry that the server does not list were not checked.",
+  "The compare step (kz_compare.py) was written after the capture ran and some of its fields had been printed. Its rules follow the pre-registration's reference to the contract-parity definitions; it adds no pass line."
+ ],
+ "verdict": {
+  "Q1_version": "MET (live serverInfo.version 1.27.3 at /mcp/agent)",
+  "Q2_tools": "MET (5 tools listed at /mcp/agent)",
+  "Q4_old_endpoint": "/mcp also answers: modern discovery, version 1.27.3, the same five tools"
+ },
+ "not_measured": [
+  "what any tool does",
+  "security, quality or safety",
+  "anything behind a tool call or payment"
+ ],
+ "lab_chain": {
+  "prereg": {
+   "seq": 109,
+   "hash": "5fd65ee965b10e422afc5b6e8b1090bf0f0d36c004edb71cfb2f1e4d2023c621",
+   "sealed_at": "2026-12-29T03:14:59Z"
+  },
+  "result": {
+   "seq": 110,
+   "hash": "a86d0948fdba68ec76740f896f2ae6d186f68bbf8d2a157e65072211e9360225",
+   "sealed_at": "2026-12-29T03:17:19Z"
+  }
+ },
+ "clock_note": "seal times are from the workspace clock and run times from the M4 clock; they differ by an unmeasured few seconds",
+ "doctrine": "measurement, not certification or endorsement"
+}
