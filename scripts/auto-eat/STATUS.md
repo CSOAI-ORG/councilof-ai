@@ -1,15 +1,15 @@
 # EAT — retained input status
 
-Report generated 2026-12-29T18:00:31Z; saved-source liveness is not established.
+Report generated 2026-12-29T23:37:44Z; saved-source liveness is not established.
 
 | Field | Value |
 |---|---|
-| Discovered queue rows | 16051 |
-| Probed identities | 16051 |
+| Discovered queue rows | 16076 |
+| Probed identities | 16076 |
 | Validated unsigned staged atoms | 8 |
 | Retained LIVE/probed sample | 26/32 (0.8125) |
 | Earliest retained staged observation | 2026-09-01 |
-| Latest retained staged observation | 2026-12-29T18:00:31Z |
+| Latest retained staged observation | 2026-12-29T23:37:44Z |
 | Signature verification | NOT PERFORMED |
 | Files with signature text | 8 (not verified signatures) |
 
@@ -17,12 +17,12 @@ Report generated 2026-12-29T18:00:31Z; saved-source liveness is not established.
 
 | Kind | Count |
 |---|---|
-| erc8004 | 2096 |
-| hf-model | 5119 |
-| hf-space | 5114 |
+| erc8004 | 2098 |
+| hf-model | 5129 |
+| hf-space | 5124 |
 | mcp-server | 671 |
 | npm-registry | 2409 |
-| xrpl-account | 642 |
+| xrpl-account | 645 |
 
 ## Scope
 
