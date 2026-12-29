@@ -1,6 +1,6 @@
 {
   "schema": "csoai.memberships-updates/0.1",
-  "as_of": "2026-11-13",
+  "as_of": "2026-12-29",
   "signed": false,
   "purpose": "The dated record of what changed in public/interop/memberships.json and why. One entry per change, newest first. Every entry names the manifest row it touches (or null when it touches the manifest as a whole) and carries the same kind of evidence the rows do: a public URL a stranger can open, or a dated mailbox record when the only evidence is private. This file exists so a reader can see that a row moved, when, and on what basis — a table that only ever shows its current state cannot be audited. scripts/memberships-check.mjs validates it and fails when an entry names a row that does not exist.",
   "honesty_line": "An update is a record of a change, not an announcement of an achievement. Nothing here upgrades a row; the rows say what they prove.",
@@ -24,21 +24,219 @@
   ],
   "entries": [
     {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "dif",
+      "headline": "DIF: mailbox record re-read",
+      "detail": "INBOX 8945 and Sent 487 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "INBOX 8945 (DIF Membership, 2026-09-21) and Sent 487 (2026-09-21)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "osaia",
+      "headline": "OSAIA: mailbox record re-read",
+      "detail": "INBOX 8987, 8988 and 8859 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "INBOX 8987 (DocuSign 'All parties have completed', 2026-09-21, attaching the Open Secure AI Alliance Participation Agreement and Funding Charter), INBOX 8988 (the Alliance, 2026-09-21: 'Thank you for becoming a member') and INBOX 8859 (application received, 2026-09-18)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "corrected",
+      "row": "eu-ai-pact",
+      "headline": "EU AI Pact: mailbox ids corrected",
+      "detail": "The cited INBOX ids no longer pointed at the cited mail when the mailbox was read on 2026-12-29; INBOX 7036 is now INBOX 7299, INBOX 7035 is now INBOX 7298. Sender, date and subject match the row.",
+      "evidence": "INBOX 7299 (EU-AI-PACT@ec.europa.eu, 2026-08-20) and INBOX 7298 (2026-08-20)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "eu-ai-pact",
+      "headline": "EU AI Pact: mailbox record re-read",
+      "detail": "INBOX 7299 and 7298 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "INBOX 7299 (EU-AI-PACT@ec.europa.eu, 2026-08-20) and INBOX 7298 (2026-08-20)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "corrected",
+      "row": "bsi-art1-comments",
+      "headline": "BSI ART/1 comments: mailbox ids corrected",
+      "detail": "The cited INBOX ids no longer pointed at the cited mail when the mailbox was read on 2026-12-29; INBOX 8363 is now INBOX 8637, INBOX 7116 is now INBOX 7379. Sender, date and subject match the row.",
+      "evidence": "INBOX 8637 (AdminStart@bsigroup.com, 2026-09-15) and INBOX 7379 (2026-08-22)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "bsi-art1-comments",
+      "headline": "BSI ART/1 comments: mailbox record re-read",
+      "detail": "INBOX 8637 and 7379 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "INBOX 8637 (AdminStart@bsigroup.com, 2026-09-15) and INBOX 7379 (2026-08-22)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "corrected",
+      "row": "mcpservers-org",
+      "headline": "mcpservers.org: mailbox ids corrected",
+      "detail": "The cited INBOX ids no longer pointed at the cited mail when the mailbox was read on 2026-12-29; INBOX 7848 is now INBOX 8119. Sender, date and subject match the row.",
+      "evidence": "INBOX 8119 (contact@mcpservers.org, 2026-09-05)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "mcpservers-org",
+      "headline": "mcpservers.org: mailbox record re-read",
+      "detail": "INBOX 8119 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "INBOX 8119 (contact@mcpservers.org, 2026-09-05)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "nist-ai-200-2",
+      "headline": "NIST AI 200-2 comment: mailbox record re-read",
+      "detail": "Sent 417 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "Sent 417 (2026-09-17, to TEVV-Athlon@nist.gov)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "nist-ai-300-1",
+      "headline": "NIST AI 300-1 comment: mailbox record re-read",
+      "detail": "Sent 345 and 465 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "Sent 345 (2026-09-16) and Sent 465 (2026-09-19)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "nist-sp-800-239",
+      "headline": "NIST SP 800-239 comment: mailbox record re-read",
+      "detail": "Sent 485 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "Sent 485 (2026-09-21, to sp800-239-comments@nist.gov)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "verified",
+      "row": "bank-of-england-code-of-practice",
+      "headline": "Bank of England response: mailbox record re-read",
+      "detail": "Sent 499 re-read on 2026-12-29 in the Private Email web app; sender, date and subject match the row.",
+      "evidence": "Sent 499 (2026-09-22, Message-ID <1509486989.87654.1790069007934@privateemail.com>)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "eu-ai-act-art27-fria-consultation",
+      "headline": "EU AI Act Art. 27 FRIA consultation row added",
+      "detail": "EUSurvey sent a PDF copy of our contribution to this consultation on 2026-11-20 (INBOX 12783). A consultation contribution is not recognition, adoption or endorsement by the Commission, and it has not been published at a URL we can cite.",
+      "evidence": "INBOX 12783 (EU-EUSURVEY@nomail.ec.europa.eu, 2026-11-20)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "w3c-aikr-trust-co-chair",
+      "headline": "W3C AI KR Trust co-chair row added",
+      "detail": "Nomination accepted by email on 2026-12-09; the group chair acknowledged it the same day (INBOX 14154). The group's public co-chairs file added the entry on 2026-12-10 (commit 'Document co-chair roles and responsibilities'). This is a role inside a W3C Community Group, not a W3C Working Group and not W3C Membership. It carries no W3C vote and no W3C review or endorsement of anything we publish, and the group has adopted nothing of ours because of it.",
+      "evidence": "https://raw.githubusercontent.com/w3c-cg/aikr/main/co-chairs",
+      "evidence_kind": "public_url"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "npl-ai-assurance-innovation-network",
+      "headline": "NPL AI Assurance Innovation Network row added",
+      "detail": "NPL's Centre for AI Measurement wrote on 2026-12-21: 'Thank you for joining the AI Assurance Innovation Network' (INBOX 14913). The network is open to researchers, industry, government and the wider assurance community. Joining is not an NPL accreditation, endorsement or review of our measurements, and we have found no public member list to cite.",
+      "evidence": "INBOX 14913 (donotreply@npl.co.uk, 2026-12-21)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "owasp-agentic-evidence-crosswalk",
+      "headline": "OWASP Agentic-Evidence crosswalk row added",
+      "detail": "Rows posted by CSOAI-ORG in issue #34 from 2026-11-30 were folded into the crosswalk, merged as PR #80 on 2026-12-25T05:16:59Z. The crosswalk maps terms between projects and states each project's own meaning. OWASP has not adopted our vocabulary, schema or method, and inclusion is not an endorsement.",
+      "evidence": "https://raw.githubusercontent.com/OWASP/Agentic-Evidence/main/docs/research/trust-vocabulary-crosswalk.md",
+      "evidence_kind": "public_url"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "evaleval-eee-datastore",
+      "headline": "EvalEval EEE datastore row added",
+      "detail": "A maintainer merged submission #241 on 2026-11-29 after re-checking all 132 files (66 pairs, 4,509 binary rows) locally and with the EvalEval validator. Acceptance checks the schema, checksums and scores against the stored outputs. It does not validate our method or results, and it is not an endorsement or a ranking.",
+      "evidence": "https://huggingface.co/datasets/evaleval/EEE_datastore/discussions/241",
+      "evidence_kind": "public_url"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "mcp-so",
+      "headline": "mcp.so row added",
+      "detail": "The directory shows no listing date; the date given is when this check verified it. The directory's own labels on the page are its own; a listing is not adoption, review or endorsement.",
+      "evidence": "https://mcp.so/servers/csoai-gspc-measurement",
+      "evidence_kind": "public_url"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "occ-tprm-2026-comment",
+      "headline": "OCC third-party risk comment row added",
+      "detail": "Regulations.gov confirmed on 2026-12-09 that our comment was submitted and sent for agency review (INBOX 14141). Not yet posted by the OCC at a URL we can cite. A comment is not recognition, adoption or any supervisory relationship.",
+      "evidence": "INBOX 14141 (no-reply@regulations.gov, 2026-12-09)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "fdic-tprm-2026-comment",
+      "headline": "FDIC third-party risk comment row added",
+      "detail": "Comment sent to Comments@FDIC.gov on 2026-12-09 (Sent 714). No acknowledgement has been received and the FDIC has not posted it at a URL we can cite. Not recognition or adoption.",
+      "evidence": "Sent 714 (2026-12-09, to Comments@FDIC.gov)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "nist-sp-2400-102-comment",
+      "headline": "NIST SP 2400-102 comment row added",
+      "detail": "An 11-row comment matrix sent to SP-2400-102@nist.gov on 2026-12-09 (Sent 715). Not published by NIST at a URL we can cite; not recognition or adoption.",
+      "evidence": "Sent 715 (2026-12-09, to SP-2400-102@nist.gov)",
+      "evidence_kind": "private_email"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "added",
+      "row": "frb-op-1881-comment",
+      "headline": "Federal Reserve OP-1881 comment row added",
+      "detail": "The Board's public comments for OP-1881 carry our comment as FR-2026-0031-01-C92, a PDF titled 'CSOAI Ltd (Council of AI), Nicholas Templeman' and dated 2026-12-09 in its metadata. Publication of a comment is not recognition, endorsement, adoption or any supervisory or assurance relationship with the Federal Reserve.",
+      "evidence": "https://www.federalreserve.gov/apps/proposals/comments/FR-2026-0031-01-C92",
+      "evidence_kind": "public_url"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "recorded",
+      "row": null,
+      "headline": "Manifest re-checked and re-dated 2026-12-29",
+      "detail": "Public evidence URLs re-fetched by scripts/memberships-check.mjs; MLCommons exclusion text updated to the current mailbox record (profile account and calendar invitations, no membership).",
+      "evidence": "node scripts/memberships-check.mjs",
+      "evidence_kind": "command"
+    },
+    {
       "date": "2026-11-13",
       "kind": "corrected",
       "row": "smithery",
       "headline": "Smithery listing marked UNVERIFIED after the cited server-detail route returned HTTP 404",
       "detail": "A live check on 13 November 2026 followed the apex URL redirect to the canonical www detail route, which returned HTTP 404. The public search page was inconclusive and unauthenticated registry API probes did not produce usable results. The row is now UNVERIFIED. A missing route is not proof that the server was deleted or that no alternate listing exists; owner-side registry verification is still required.",
       "evidence": "https://www.smithery.ai/servers/csoai/gspc",
-      "evidence_kind": "public_url"
-    },
-    {
-      "date": "2026-11-13",
-      "kind": "corrected",
-      "row": "openaire",
-      "headline": "OpenAIRE research-product listing marked UNVERIFIED after Graph API returned zero records for the DOI",
-      "detail": "On 13 November 2026 the OpenAIRE Graph v4 API returned HTTP 200 with header.numFound=0 and results=[]. The previously cited OpenAIRE record could not be reproduced. The row is now UNVERIFIED. This does not establish that the underlying Zenodo deposit was deleted or permanently removed from OpenAIRE; the scholarly-record owner must investigate reindexing, withdrawal or temporary absence before any stronger conclusion.",
-      "evidence": "https://api.openaire.eu/graph/v4/research-products?filter=ids.doi%3A10.5281%2Fzenodo.21991105&page_size=10",
       "evidence_kind": "public_url"
     },
     {
@@ -129,15 +327,6 @@
       "headline": "Evidence moved from regulations.gov to the Federal Register document, same docket",
       "detail": "regulations.gov answers HTTP 403 to every non-browser client, so the row was failing its own check for a reason that had nothing to do with the filing. The evidence is now Federal Register document 2026-16796, published 2026-08-18, which names docket TREAS-DO-2026-0496 and carries the closing date. The comment is still submitted at regulations.gov and the row still says PENDING: nothing has been filed.",
       "evidence": "https://www.federalregister.gov/documents/2026/08/18/2026-16796/genius-act-regulations-on-payment-stablecoin-issuance-offer-and-sale",
-      "evidence_kind": "public_url"
-    },
-    {
-      "date": "2026-09-22",
-      "kind": "added",
-      "row": "openaire",
-      "headline": "OpenAIRE harvested the Zenodo deposit; the record names Council of AI",
-      "detail": "A query to OpenAIRE for DOI 10.5281/zenodo.21991105 returns one research product naming Council of AI, CSOAI and Templeman. Harvesting is automatic and the record's own status field read UNDER_CURATION, so the row is indexing, not review.",
-      "evidence": "https://explore.openaire.eu/search/publication?pid=10.5281%2Fzenodo.21991105",
       "evidence_kind": "public_url"
     },
     {
