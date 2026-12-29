@@ -79,7 +79,9 @@ describe("memberships-check: it can fail", () => {
           group: manifest.groups[0].id,
           kind: "member",
           since: "2026-01-01",
-          verified_on: "2026-10-08",
+          // Dated from the manifest so the fixture never goes stale on its own: the only thing that
+          // should turn this run red is the roster that does not name us.
+          verified_on: manifest.as_of,
           evidence: "https://example.test/roster",
           evidence_kind: "public_url",
           public_evidence: true,
