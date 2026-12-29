@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kazakhstan Market-Entry Readiness Gate, re-measured on 29 December: version 1.27.3 and five tools on both endpoints | Council of AI</title>
+  <meta name="description" content="At its maintainer&#x27;s request we re-ran discovery and contract parity on an MCP server our census last saw in September. Both endpoints now answer version 1.27.3 with five tools; four limits are kept in the record.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://councilof.ai/notes/kazakhstan-mcp-census-refresh-2026-12/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Kazakhstan Market-Entry Readiness Gate, re-measured on 29 December: version 1.27.3 and five tools on both endpoints">
+  <meta property="og:description" content="At its maintainer&#x27;s request we re-ran discovery and contract parity on an MCP server our census last saw in September. Both endpoints now answer version 1.27.3 with five tools; four limits are kept in the record.">
+  <meta property="og:url" content="https://councilof.ai/notes/kazakhstan-mcp-census-refresh-2026-12/">
+  <style>
+    :root{color-scheme:dark;--bg:#080e17;--ink:#e6edf5;--muted:#a8b8c8;--line:#344251;--gold:#deb774;--panel:#111c29;--green:#a4d6c0}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--gold);text-underline-offset:.18em}a:focus-visible{outline:3px solid var(--green);outline-offset:3px}header,main,footer{max-width:850px;margin:auto;padding-inline:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;border-bottom:1px solid var(--line)}header a{font-weight:700;text-decoration:none}header nav{display:flex;gap:18px;font-size:.92rem}
+    main{padding-block:48px 72px}h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.12;letter-spacing:-.035em;margin:.55rem 0 1.3rem}h2{font-size:1.38rem;line-height:1.25;margin:2.5rem 0 .65rem}p,li{max-width:72ch}
+    .eyebrow{color:var(--green);font-size:.82rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.meta,.caption{color:var(--muted);font-size:.9rem}.lead{font-size:1.17rem;color:#dce8f2}
+    .boundary{padding:18px 22px;border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--panel);border-radius:7px;margin:24px 0}.boundary p{margin:.45rem 0}
+    ol{padding-left:1.4rem}li{padding-left:.25rem;margin:.85rem 0}li::marker{color:var(--gold);font-weight:700}.sources{border-top:1px solid var(--line);padding-top:12px}.sources li{overflow-wrap:anywhere}
+    .cta{background:#14241f;border:1px solid #3d6655;border-radius:8px;padding:22px;margin-top:34px}.cta h2{margin:0 0 .5rem}footer{padding-block:18px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+    @media(max-width:600px){header{align-items:flex-start;flex-direction:column}header nav{flex-wrap:wrap}main{padding-top:32px}}
+  </style>
+  <style>table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1rem 0}th,td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}code{font-size:.88em}.entry{margin:1.1rem 0}.entry p{margin:.3rem 0}</style>
+</head>
+<body>
+  <header><a href="/">Council of AI</a><nav aria-label="Site"><a href="/interop/">Evidence</a><a href="/methodology/">Method</a><a href="/contact/">Contact</a></nav></header>
+  <main>
+    <article>
+      <p class="eyebrow">Census note · MCP servers</p>
+      <h1>Kazakhstan Market-Entry Readiness Gate, re-measured on 29 December: version 1.27.3 and five tools on both endpoints</h1>
+      <p class="meta">Measured <time datetime="2026-12-29">2026-12-29</time>, 03:15 UTC · Council of AI · lab entries 109 and 110</p>
+      <p class="lead">On 26 December the maintainer of the Kazakhstan Market-Entry Readiness Gate, a remote MCP server, asked us to re-run discovery and contract parity. Our <a href="/mcp-servers/kazakhstan-market-entry-readiness-a2a.vassiliy-lakhonin.workers.dev/">census page for the server</a> holds a September 2026 observation: version 1.12.1 and one tool, at <code>/mcp</code>. His public cards now declare version 1.27.3, five tools and <code>/mcp/agent</code> as the canonical endpoint. He asked us to keep any discrepancy our own check found. We measured both endpoints on 29 December.</p>
+      <h2>Result</h2>
+      <table><thead><tr><th>Endpoint</th><th>Discovery</th><th>Version</th><th>Protocol</th><th>Tools</th></tr></thead><tbody>
+      <tr><td><code>/mcp/agent</code></td><td>answered (HTTP 200)</td><td>1.27.3</td><td>2026-07-28</td><td>5</td></tr>
+      <tr><td><code>/mcp</code></td><td>answered (HTTP 200)</td><td>1.27.3</td><td>2026-07-28</td><td>5</td></tr>
+      </tbody></table>
+      <p>Both endpoints list the same five tool names. We publish their fingerprint, not the names: sha256 of the sorted names joined by newlines is <code>148bde57c0af60cf608d6a6a48b6d50a1d3684028eee1727cef6e0a745724f91</code>.</p>
+      <h2>Do the public documents agree with the server?</h2>
+      <table><thead><tr><th>Check</th><th>Reading</th><th>Basis</th></tr></thead><tbody>
+      <tr><td>Version</td><td>consistent</td><td>the MCP card and server card declare 1.27.3; the server answers 1.27.3</td></tr>
+      <tr><td>Tool names</td><td>consistent</td><td>the card's <code>/mcp/agent</code> transport declares the same five names the live <code>tools/list</code> returns</td></tr>
+      <tr><td>Authentication</td><td>consistent</td><td>the cards declare none; discovery and <code>tools/list</code> answered without credentials</td></tr>
+      <tr><td>Payment</td><td>consistent, checked one way only</td><td>the x402 document names all five live tools; whether it also names a tool the server does not list was not checked</td></tr>
+      </tbody></table>
+      <p>Since September the version moved from 1.12.1 to 1.27.3, the tool count from 1 to 5, and the protocol from 2025-11-25 at <code>/mcp</code> to 2026-07-28 at both endpoints. The September observation stays as it was: it records what the server answered then.</p>
+      <div class="boundary"><strong>What this measures, and what it does not:</strong><p>It measures what the two endpoints answer at the discovery boundary, and whether the operator's own public documents agree with that. It calls no tool, uses no credential and makes no payment. It does not test what any tool does, or judge the server's security, quality or safety. It is a measurement, not a certification or an endorsement.</p></div>
+      <h2>Discrepancies and limits we kept</h2>
+      <ol>
+        <li>The MCP card (<code>/.well-known/mcp.json</code>) and the server card (<code>/.well-known/mcp/server-card.json</code>) are byte-identical (sha256 <code>035f6a5a422558fc…</code>). Their agreement is one document served at two addresses, not two independent statements.</li>
+        <li>Payment was checked one way only, as above.</li>
+        <li>The comparison script was written after the capture ran, when some of its fields had already been printed. Its rules follow the pre-registration's reference to our contract-parity definitions, and it adds no pass line.</li>
+        <li>The A2A agent card also gives 1.27.3 in its version field. That is an agent version: recorded, not adjudicated.</li>
+      </ol>
+      <h2>Method</h2>
+      <p>The question, both endpoints and the pass lines were sealed in lab entry 109 at 03:14:59 UTC, before the run (03:15:31 to 03:15:39 UTC). The results were sealed in entry 110 at 03:17:19 UTC. Seal times come from our workspace clock and run times from the measuring machine's clock; they differ by an unmeasured few seconds. <code>robots.txt</code> answered HTTP 200 and allows both paths. The run used one machine and one operator, once. The measuring script's sha256 is <code>ba622db50a83ba2a…</code>.</p>
+      <p>Our census page for this server is built by the census pipeline. It will show this change once the next census run measures the server; until then, this note is the dated record of the 29 December measurement.</p>
+      <h2>Check it yourself</h2>
+      <p>Send <code>server/discover</code> (MCP 2026-07-28) and <code>tools/list</code> to each endpoint. Sort the tool names, join them with newlines, and hash the UTF-8 result with sha256; compare it with the value above. Fetch the agent card, the MCP card, the server card and <code>/.well-known/x402.json</code>, and compare their sha256 values with the record. They will differ once the operator changes them, which is the point. Machine-readable record: <a href="kz-census-2026-12-29.json">kz-census-2026-12-29.json</a> (sha256 <code>529952d7aa08d5c7…</code>).</p>
+    </article>
+  </main>
+  <footer>Measurement, not certification. <a href="/honesty/">How to read our claims</a> · <a href="/interop/">Evidence index</a></footer>
+</body>
+</html>
