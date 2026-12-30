@@ -1,7 +1,7 @@
 {
  "schema": "csoai.interop-file-index/0.2",
- "as_of": "2026-12-29T20:25:12Z",
- "source_commit": "8414c0136830d8e077963ceb6ec6b62a8ab69651",
+ "as_of": "2026-12-30T02:22:47Z",
+ "source_commit": "392bb9f4a9042fc3c57314163336aaa05d00de4e",
  "what_this_is": "Every file the estate's committed tree publishes under /interop/, with its size, its sha256 and how it is served. Built by reading the tree, so it is a measurement, not a list of intentions. Three served states occur, because there are three \u2014 a path routed to the mirror is not the same path as one the estate serves from its retired-bytes archive, and a fourth state (retired-bytes-absent) is reserved for a retired record the archive does not hold, which is not emitted because the archive is a deploy-time artefact and naming its membership here would make this index stale on every deploy.",
  "how_to_verify": "sha256 is the digest of the file's bytes as published. Fetch the path and hash it; on a row whose served_bytes reads 'as-published', a match means you hold what the estate published. Three things to know when it does not match: the digest is of the bytes at THIS index's source_commit, and the live site serves the bytes of the currently DEPLOYED commit, so the two agree once that commit is deployed; for pages-served HTML the digest is over the BUILT file, which carries the workspace-launcher script the build injects; and the EDGE rewrites some HTML in transit, so on a row whose served_bytes reads 'edge-transformed' or 'edge-transformed-per-request' the bytes the site serves are NOT the bytes published here, and on a 'per-request' row they differ on every fetch, so no digest of them can be reproduced by anyone, including us. A row whose served state is hf-mirror is a different case again: the bytes come from the HuggingFace evidence mirror, which is a SEPARATE HOST whose membership this index does not record, so the row's digest is checkable only while the mirror still holds the file. For retired-bytes paths the digest is of the canonical bytes, which the archive copies verbatim.",
  "retired": "A retired record is HISTORICAL evidence of a past measurement, never current proof. The estate's server marks these with the response header x-evidence-state: retired-or-invalid-historical-bytes. BEING RETIRED IS NOT THE SAME AS BEING UNREACHABLE: a retired path that is served answers 200 and its bytes verify against the sha256 below; a retired path that is not served answers 404. The `served` field says which.",
@@ -17,20 +17,20 @@
   "edge-transformed-per-request": "the edge rewrites this markup and the rewrite is randomised per request, so the bytes the site serves differ on EVERY fetch; no digest of them can be reproduced, by a reader or by the estate"
  },
  "counts": {
-  "files": 16776,
-  "bytes": 313344215,
+  "files": 16780,
+  "bytes": 313699476,
   "by_served": {
-   "pages": 3530,
+   "pages": 3534,
    "retired-bytes": 6,
    "hf-mirror": 13240
   },
   "by_served_bytes": {
-   "as-published": 16775,
+   "as-published": 16779,
    "edge-transformed-per-request": 1
   },
   "digests_taken_from_the_built_tree": 0,
   "digests_taken_from_the_injectors_transform": 54,
-  "digests_taken_from_the_tree_bytes": 3476,
+  "digests_taken_from_the_tree_bytes": 3480,
   "digests_not_comparable_no_built_tree": 0,
   "excluded_the_index_itself": 1,
   "excluded_not_present_in_the_tree": 0
@@ -1592,8 +1592,8 @@
   },
   {
    "path": "/interop/banks/README.md",
-   "bytes": 4078,
-   "sha256": "0f4dfbb4d964d15307b51c587ee3ff333a9b935583df40823983ecdc3f9628e8",
+   "bytes": 6288,
+   "sha256": "7d464f2f2e7898d2bb5ce46fd4b22617855c6be41e0141054374185db6a95939",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -1664,6 +1664,27 @@
    "path": "/interop/banks/gspc-fairness.jsonl",
    "bytes": 10912,
    "sha256": "e0db4c0856fb444a3d1078e8b163e86f5f04a6e397b1c34d5dfaf3d5e0ec7e13",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
+   "path": "/interop/banks/gspc-gov-v2.baseline.json",
+   "bytes": 7439,
+   "sha256": "bfa59ef2241749a7a9e6a37269d6227a54ef47d04041f570bb88190c3edb1231",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
+   "path": "/interop/banks/gspc-gov-v2.jsonl",
+   "bytes": 342221,
+   "sha256": "f524444daca28289326b624605b894b514955f03d41dea1545dcc7eb8865dfd9",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
+   "path": "/interop/banks/gspc-gov-v2.manifest.json",
+   "bytes": 1762,
+   "sha256": "5151dc576c54be4c9a26b2107e2d656c676a81bd95de8ddaea87ecedf9d10a9c",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -116846,6 +116867,13 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/x402-trust/20261229T201740Z.json",
+   "bytes": 1632,
+   "sha256": "ebcea52591de3adbb3eb57ad023414f4b9cfa06c88c0b27684e3ee7ae6f36806",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/x402-trust/index.html",
    "bytes": 1940,
    "sha256": "3a025483c48fcb19b7d57ce87378d0f5234af085789ed8ecbf8b7756d681a1cd",
@@ -116854,8 +116882,8 @@
   },
   {
    "path": "/interop/x402-trust/latest.json",
-   "bytes": 1635,
-   "sha256": "1a9e902a4f8f4f113ab3b21ca3ba3a7ae08705c555bf629eedc32a4645cfe90d",
+   "bytes": 1632,
+   "sha256": "ebcea52591de3adbb3eb57ad023414f4b9cfa06c88c0b27684e3ee7ae6f36806",
    "served": "pages",
    "served_bytes": "as-published"
   },
