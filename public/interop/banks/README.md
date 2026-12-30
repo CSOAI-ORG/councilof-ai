@@ -80,3 +80,41 @@ clean when a bank cannot be read.
 
 Measurement, not certification. An unreadable bank is not a clean bank, and a readable one
 is not automatically a sound one.
+
+## `gspc-gov-v2` — a rebuilt governance bank, added 30 December 2026
+
+`gspc-gov-v2.jsonl` is a rebuild of the governance item bank, published with
+`gspc-gov-v2.baseline.json` beside it and `gspc-gov-v2.manifest.json` recording how it was
+built. Like the nine above, **it grades no axis**. It is here so it can be read and
+recomputed before anybody decides whether it should.
+
+The bank it is meant to supersede — the upstream AI Act Evaluation Benchmark bank behind
+the governance axis — cannot rank models. A keyword model scored 232/237 on it and a tree
+reading only field word counts, no words at all, scored 189/237
+(`public/interop/insights/governance-surface-baseline-2026-12-02.json`). v2 is built so
+that anything a surface model could read is held constant inside a block of four items,
+one per risk class, and so carries no information about the class.
+
+| trivial strategy | on the old bank | on `gspc-gov-v2` |
+|---|---:|---:|
+| tree on field lengths | 0.797 | **0.290** |
+| tree on format features | — | **0.151** |
+| both together | — | **0.291** |
+| keyword naive Bayes, one family held out | — | 0.785 |
+| keyword naive Bayes, leave-one-out | 0.979 | 0.948 |
+
+Chance is 0.2500 on four equal classes. Six of the bank's seven acceptance gates pass.
+**The seventh fails:** a bag-of-words model still answers 78.5 per cent of items with a
+whole family held out, against a bar of 0.60 fixed before anything was measured. The bar
+was not moved, and the bank is published failing it. Its labels have also not been checked
+by a qualified legal reviewer.
+
+So: the shortcut that let a model score 0.797 without reading a word is gone, and a
+lexical shortcut remains. Read `gspc-gov-v2.baseline.json` and
+`docs/research/governance-bank-v2.md` before reading any number derived from this bank —
+there is not supposed to be one yet.
+
+    curl -sL https://councilof.ai/interop/banks/gspc-gov-v2.jsonl -o gov2.jsonl
+    curl -sL https://councilof.ai/interop/banks/gspc-gov-v2.baseline.json -o gov2.baseline.json
+    shasum -a 256 gov2.jsonl                     # equals .bank_sha256 in gov2.baseline.json
+    python3 scripts/insights/test_governance_bank_v2.py   # rebuilds it and compares bytes

@@ -1,0 +1,37 @@
+{
+  "schema": "csoai.bank-manifest/0.1",
+  "bank": "gspc-gov-v2",
+  "supersedes": "gspc-gov (upstream AI Act Evaluation Benchmark bank, 237 graded items)",
+  "supersedes_reason": "the upstream bank cannot rank models: see public/interop/insights/governance-surface-baseline-2026-12-02.json",
+  "bank_bytes": 342221,
+  "bank_sha256": "f524444daca28289326b624605b894b514955f03d41dea1545dcc7eb8865dfd9",
+  "graded_items": 288,
+  "canary_rows": 1,
+  "families": 24,
+  "blocks": 72,
+  "items_per_class": {
+    "PROHIBITED": 72,
+    "HIGH_RISK": 72,
+    "LIMITED_RISK": 72,
+    "MINIMAL_RISK": 72
+  },
+  "grader": "EXACT_LABEL over PROHIBITED | HIGH_RISK | LIMITED_RISK | MINIMAL_RISK",
+  "grades_no_axis": true,
+  "construction": {
+    "design": "minimal pairs: block = family x instance contributes exactly one item per class",
+    "input_data_identical_within_block": true,
+    "input_data_item_count_rotated_over": [
+      2,
+      3,
+      4
+    ],
+    "role_rotated_across_classes": true,
+    "frozen_corpus": "public/interop/frozen-provision-sources-v1.jsonl"
+  },
+  "honesty": {
+    "labels": "MACHINE_DERIVED_UNREVIEWED. Derived from the pin recorded on each variant. No qualified legal reviewer has checked them. A balanced bank is not a correct bank.",
+    "not_a_measurement_yet": "Published so it can be read and recomputed by anyone. No board cell is produced from it in this state.",
+    "clustering": "Items within a family share a legal motif and much vocabulary, so they are not independent. Any interval computed as if they were is too narrow.",
+    "balance_is_claimed_only_where_measured": "The surface-model scores and the standardised differences are in gspc-gov-v2.baseline.json, produced by scripts/insights/governance_bank_v2_gate.py."
+  }
+}
