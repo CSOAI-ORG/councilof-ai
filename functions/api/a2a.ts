@@ -1233,6 +1233,26 @@ async function sendToolMessage(
       ...(paymentChannel ? { payment_channel: paymentChannel } : {}),
       door: "POST /api/a2a",
       same_as: `POST /mcp tools/call ${tool}`,
+      // THE QUOTED CHALLENGE NAMES THE OTHER DOOR'S FIELDS (2026-12-30). `result` is what POST /mcp
+      // answered, quoted unchanged, so its structuredContent.how_to_pay reads
+      // params._meta["x402/payment"] and arguments.x_payment. Neither exists in a SendMessage
+      // request. An agent reading only this data part would sign the right payload and then put it
+      // where this door never looks, and the call would come back unpaid a second time. The text
+      // part has named this door's fields since 16 Nov; the machine half had no equivalent, so the
+      // unpaid challenge now carries them beside the quoted answer, never inside it.
+      ...(metered && paymentChannel === "none" && structured?.status === "PAYMENT_REQUIRED"
+        ? {
+            pay_here: {
+              note: "result.structuredContent.how_to_pay names the MCP door's fields; this door reads neither. Send the same selector again with the payment in ONE of the fields below, never both.",
+              fields: ["input.x_payment", A2A_PAYMENT_FIELD],
+              one_channel_per_call: true,
+              from_the_mcp_door: {
+                "arguments.x_payment": "input.x_payment",
+                [`params._meta["${X402_META_PAYMENT}"]`]: A2A_PAYMENT_FIELD,
+              },
+            },
+          }
+        : {}),
       card: new URL(`/.well-known/agents/${tool}.json`, origin).toString(),
       register: REGISTER,
       result,

@@ -38,7 +38,7 @@
         "x402"
       ],
       "examples": [
-        "SendMessage with Part.data {\"skill\":\"rwa_evidence\",\"input\":{\"asset\":\"RLUSD\",\"preview\":true}} (free preview; without preview it answers with the x402 challenge, and charges nothing until input.x_payment carries a payment)",
+        "SendMessage with Part.data {\"skill\":\"rwa_evidence\",\"input\":{\"asset\":\"RLUSD\",\"preview\":true}} (free preview; without preview it answers with the x402 challenge, and charges nothing until input.x_payment or message.metadata[\"x402.payment.payload\"] carries a payment, one channel per call)",
         "POST https://councilof.ai/mcp"
       ]
     }

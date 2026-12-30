@@ -339,7 +339,7 @@ export const onRequestGet: PagesFunction<X402Env> = async ({ request, env }) => 
       // quarantined and dropped from the catalogue, and nothing failed. The catalogue is the truth.
       paid_tools: PAID_TOOLS.tools.map((t) => t.name),
       free_tools: FREE_TOOLS.tools.map((t) => t.name),
-      how: "tools/call without x_payment returns the route's 402 challenge per the x402 MCP transport: isError:true, the PaymentRequired object in structuredContent and as JSON in content[0].text; pay, then call again with x_payment",
+      how: "tools/call without a payment returns the route's 402 challenge per the x402 MCP transport: isError:true, the PaymentRequired object in structuredContent and as JSON in content[0].text; pay from your wallet, then call again with the payment in ONE of two places, never both: the x_payment argument, or the PaymentPayload object at params._meta[\"x402/payment\"], inside params beside name and arguments. The door sets the X-PAYMENT header itself.",
     },
     // Named, not hidden: an agent that cached an older manifest learns why the route now 503s
     // instead of retrying a resource that cannot be sold.
