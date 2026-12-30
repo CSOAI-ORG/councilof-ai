@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Mistral AI — pricing: bytes changed 2026-12-30",
+ "as_of": "2026-12-30T12:58:20Z",
+ "source_urls": [
+  "https://mistral.ai/pricing"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "mistral",
+  "surface": "pricing",
+  "url": "https://mistral.ai/pricing",
+  "prev_sha256": "9533205bf8a1124edc4560a683fb8a3ae74f7952c1dd07947f1ea5a368066fe0",
+  "new_sha256": "db70497c66481010a5b30e5971eafe114db973882ad7b35185160c16a50e5390",
+  "prev_bytes_sha256": "465cd933318dbc5ffd0f00c085ee9a271ff00b8589e8071018726820f6a60b21",
+  "new_bytes_sha256": "ff3b73e637d3a7a750a00f657225bf67d4d9dedb4504a70803a1eeaaf1a9e920",
+  "prev_fetched_at": "2026-12-28T14:32:30Z",
+  "fetched_at": "2026-12-30T12:58:20Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 637920,
+   "new": 610570
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "c938ea3453a4ad9002d57296f50ad6569622dbda2948212f9fc43ae9cf46e7eb",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:mistral",
+  "surface:pricing",
+  "hash-only"
+ ]
+}
