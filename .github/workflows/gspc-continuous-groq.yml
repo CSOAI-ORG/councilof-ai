@@ -1,0 +1,100 @@
+name: GSPC Continuous Measurement (Groq free tier)
+
+# Same pulse as gspc-continuous.yml, on open-weight models served by Groq's free tier
+# (no spend). ci/groq-pulse.py runs the unchanged, hash-pinned ci/frontier-runner.py with
+# a Groq-only provider roster, so banks, prompts, grader and row formats are identical.
+# A missing or refused GROQ_API_KEY records BLOCKED_CREDENTIAL and the run continues.
+# Results go to run artifacts and the HF living mirror under groq- run ids; this
+# workflow never writes the signed board.
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Items in the governance panel (0 = full bank)"
+        required: false
+        default: "30"
+      lanes:
+        description: "Frozen August lanes to pulse, space-separated (blank = this slot's five)"
+        required: false
+        default: ""
+      lane_limit:
+        description: "Items per lane pulse"
+        required: false
+        default: "10"
+  schedule:
+    - cron: "47 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gspc-continuous-groq
+  cancel-in-progress: false
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test Groq pulse
+        run: python -m unittest discover -s ci -p test_groq_pulse.py
+
+      - name: Run Groq pulse
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          LIMIT: ${{ inputs.limit || '30' }}
+          REQ: ${{ inputs.lanes || '' }}
+          LANE_LIMIT: ${{ inputs.lane_limit || '10' }}
+        run: |
+          [[ "$LIMIT" =~ ^[0-9]+$ && "$LANE_LIMIT" =~ ^[0-9]+$ ]] || exit 2
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          python ci/groq-pulse.py --limit "$LIMIT" --run-id "groq-$STAMP" --out-dir out
+          ALL=(safety continuity provenance cross-reality detector-interop art5-safeguard conformance openness machinery-conformity affect)
+          if [ -n "$REQ" ]; then
+            read -r -a LANES <<< "$REQ"
+          else
+            SLOT=$(( GITHUB_RUN_NUMBER % 2 ))
+            LANES=("${ALL[@]:$((SLOT * 5)):5}")
+          fi
+          printf '%s\n' "${LANES[@]}" > pulse-lanes.txt
+          for L in "${LANES[@]}"; do
+            [[ " ${ALL[*]} " == *" $L "* && "$L" =~ ^[a-z0-9-]+$ ]] || exit 2
+            python ci/groq-pulse.py --lane "$L" --limit "$LANE_LIMIT" --run-id "groq-$STAMP-$L" \
+              --out-dir "out-lanes/$L" || echo "::warning::lane $L did not run"
+          done
+
+      - name: Upload pulse artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gspc-groq-pulse-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            pulse-lanes.txt
+            out/rows.jsonl
+            out/summary.json
+            out-lanes/**
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Mirror pulse to HF living dataset
+        if: ${{ env.HF_TOKEN != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python -m pip install --quiet huggingface_hub
+          if [ -f out/summary.json ]; then python ci/hf-mirror.py out/summary.json out/rows.jsonl; fi
+          for D in out-lanes/*/; do
+            if [ -f "${D}summary.json" ]; then
+              python ci/hf-mirror.py "${D}summary.json" "${D}rows.jsonl"
+            fi
+          done
