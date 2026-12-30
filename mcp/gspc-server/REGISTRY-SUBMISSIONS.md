@@ -21,7 +21,9 @@ agent should run before trusting a model.**
 The MCP Registry descriptor identifies the remote HTTP implementation, so its `server.version`
 must match JSON-RPC `initialize.serverInfo.version`. Registry publication can lag the live endpoint;
 the published npm package is a separate implementation and release train. Payment travels as the
-`x_payment` ARGUMENT, so carrying a metered tool is a packaging choice, not a transport limit.
+`x_payment` ARGUMENT or as the PaymentPayload object in `params._meta["x402/payment"]`, one channel per
+call and never a header the client sets, so carrying a metered tool is a packaging choice, not a
+transport limit.
 Re-fetch all three surfaces before stating their versions or tool counts.
 
 **Never write a tool count or a version in a listing you cannot re-check.** The MCP
