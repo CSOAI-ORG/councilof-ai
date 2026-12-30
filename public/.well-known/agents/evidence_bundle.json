@@ -38,9 +38,9 @@
         "x402"
       ],
       "examples": [
-        "POST https://councilof.ai/mcp tools/call {\"name\":\"evidence_bundle\",\"arguments\":{\"obligation\":\"article-50\"}} (answers with the x402 challenge; call again with x_payment)",
+        "POST https://councilof.ai/mcp tools/call {\"name\":\"evidence_bundle\",\"arguments\":{\"obligation\":\"article-50\"}} (answers with the x402 challenge; call again with the x_payment argument or params._meta[\"x402/payment\"], one channel per call)",
         "POST https://councilof.ai/mcp tools/call {\"name\":\"evidence_bundle\",\"arguments\":{\"obligation\":\"article-50\",\"preview\":true}} (free)",
-        "SendMessage to https://councilof.ai/api/a2a with Part.data {\"skill\":\"evidence_bundle\",\"input\":{\"obligation\":\"article-50\"}} (answers with the x402 challenge; send again with input.x_payment). The free preview is \"preview\":true, or the main card's skill evidence-bundle"
+        "SendMessage to https://councilof.ai/api/a2a with Part.data {\"skill\":\"evidence_bundle\",\"input\":{\"obligation\":\"article-50\"}} (answers with the x402 challenge; send again with input.x_payment or message.metadata[\"x402.payment.payload\"], one channel per call). The free preview is \"preview\":true, or the main card's skill evidence-bundle"
       ]
     }
   ],
