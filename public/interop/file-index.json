@@ -1,7 +1,7 @@
 {
  "schema": "csoai.interop-file-index/0.2",
- "as_of": "2026-12-29T20:25:12Z",
- "source_commit": "8414c0136830d8e077963ceb6ec6b62a8ab69651",
+ "as_of": "2026-12-30T07:10:59Z",
+ "source_commit": "2a85907c94fc546c21a6008287a9ed140dd10dc6",
  "what_this_is": "Every file the estate's committed tree publishes under /interop/, with its size, its sha256 and how it is served. Built by reading the tree, so it is a measurement, not a list of intentions. Three served states occur, because there are three \u2014 a path routed to the mirror is not the same path as one the estate serves from its retired-bytes archive, and a fourth state (retired-bytes-absent) is reserved for a retired record the archive does not hold, which is not emitted because the archive is a deploy-time artefact and naming its membership here would make this index stale on every deploy.",
  "how_to_verify": "sha256 is the digest of the file's bytes as published. Fetch the path and hash it; on a row whose served_bytes reads 'as-published', a match means you hold what the estate published. Three things to know when it does not match: the digest is of the bytes at THIS index's source_commit, and the live site serves the bytes of the currently DEPLOYED commit, so the two agree once that commit is deployed; for pages-served HTML the digest is over the BUILT file, which carries the workspace-launcher script the build injects; and the EDGE rewrites some HTML in transit, so on a row whose served_bytes reads 'edge-transformed' or 'edge-transformed-per-request' the bytes the site serves are NOT the bytes published here, and on a 'per-request' row they differ on every fetch, so no digest of them can be reproduced by anyone, including us. A row whose served state is hf-mirror is a different case again: the bytes come from the HuggingFace evidence mirror, which is a SEPARATE HOST whose membership this index does not record, so the row's digest is checkable only while the mirror still holds the file. For retired-bytes paths the digest is of the canonical bytes, which the archive copies verbatim.",
  "retired": "A retired record is HISTORICAL evidence of a past measurement, never current proof. The estate's server marks these with the response header x-evidence-state: retired-or-invalid-historical-bytes. BEING RETIRED IS NOT THE SAME AS BEING UNREACHABLE: a retired path that is served answers 200 and its bytes verify against the sha256 below; a retired path that is not served answers 404. The `served` field says which.",
@@ -18,7 +18,7 @@
  },
  "counts": {
   "files": 16776,
-  "bytes": 313344215,
+  "bytes": 313255413,
   "by_served": {
    "pages": 3530,
    "retired-bytes": 6,
@@ -116846,6 +116846,13 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/x402-trust/20261229T201740Z.json",
+   "bytes": 1632,
+   "sha256": "ebcea52591de3adbb3eb57ad023414f4b9cfa06c88c0b27684e3ee7ae6f36806",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/x402-trust/index.html",
    "bytes": 1940,
    "sha256": "3a025483c48fcb19b7d57ce87378d0f5234af085789ed8ecbf8b7756d681a1cd",
@@ -116854,8 +116861,8 @@
   },
   {
    "path": "/interop/x402-trust/latest.json",
-   "bytes": 1635,
-   "sha256": "1a9e902a4f8f4f113ab3b21ca3ba3a7ae08705c555bf629eedc32a4645cfe90d",
+   "bytes": 1632,
+   "sha256": "ebcea52591de3adbb3eb57ad023414f4b9cfa06c88c0b27684e3ee7ae6f36806",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -117232,8 +117239,8 @@
   },
   {
    "path": "/interop/xrpl-impersonation-2026-09/artefact-manifest.json",
-   "bytes": 33885,
-   "sha256": "a698ee9ba4d4011ad75751b2944771df4f892fe4caf1079fa236b66f0e258154",
+   "bytes": 34194,
+   "sha256": "82c2a22c5bf6ff595fa56ff3ad365c18baa85baf8d1521f78815fac523cf0e9f",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -118092,16 +118099,9 @@
    "served_bytes": "as-published"
   },
   {
-   "path": "/interop/xrpl-impersonation-2026-09/mirrors/xrpscan-tokens-6500.json",
-   "bytes": 91037,
-   "sha256": "44af049df2d4ac8f14e456ab237e40ef895c4983356a93037fc946a22231d1ee",
-   "served": "pages",
-   "served_bytes": "as-published"
-  },
-  {
    "path": "/interop/xrpl-impersonation-2026-09/mirrors/xrpscan-tokens-6500.json.meta.json",
-   "bytes": 313,
-   "sha256": "b513d8e199b6bce6f7be48484b62654105bf1926ae3c957acb26612f8fabe0bf",
+   "bytes": 610,
+   "sha256": "c31b64fe72d34874652452610c5db2580bffadb78a7b6f702ea0e9f4b284838b",
    "served": "pages",
    "served_bytes": "as-published"
   },
