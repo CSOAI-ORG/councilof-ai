@@ -24,6 +24,17 @@
  * write was confirmed. With no binding, or on any storage error, it says the request was not
  * recorded and makes the buyer's next step one action — exactly as before. Neither branch quotes
  * an amount: the owner invoices, a Function never prices and an agent never moves funds.
+ *
+ * NOT WIRED YET, AND WHY. No door calls `recordInvoiceRequest`. Calling it is not the hard part:
+ * the response must then say a record exists, and the three invoice doors are paid doors whose
+ * emitted bytes are FROZEN — `scripts/fixtures/paid_delivery_seams.json` stores each one's
+ * response expression and `scripts/test_paid_delivery_records.mjs` asserts that evaluating the
+ * stored expression and the current source produce identical bytes. Changing what these doors
+ * emit therefore means rewriting that fixture, which is the guardrail over the money path and an
+ * owner's call, not an agent's. Recording the request while the body still reads "NOT recorded"
+ * would replace a stale claim with a knowingly false one, which is worse, so neither half is
+ * landed until the fixture is regenerated deliberately. The helper and its tests are here so that
+ * change is one reviewed step rather than a fresh design.
  */
 
 import type { KVNamespace } from "@cloudflare/workers-types";

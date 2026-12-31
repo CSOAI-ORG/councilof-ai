@@ -73,16 +73,28 @@ still not writing to it, and every prospective buyer was still being told nothin
 recorded. `feeds/provider-diff` did not even call the handoff: it answered with a reference and
 the instruction to email.
 
-The fix in this change: `recordInvoiceRequest` writes the request to `LEADS`, keyed by the
-reference so a reload or a crawler updates one record rather than filling the namespace, with
-`first_seen` preserved across repeats. It stores only what the buyer typed — no IP, no user
-agent, no headers: a quotation is not a reason to start logging people. It never throws, so a
-storage fault cannot turn a buyer's quotation into an error page. `invoiceHandoff` now takes
-the **confirmed** result of that write, so the response claims a record only when there is one
-and keeps the old wording whenever the binding is absent or the write fails.
+The fix is written and tested, and **it is not wired**, which needs explaining.
 
-No amount is published on either branch, no funds move, and no price is set: the owner
-invoices. What changes is that an organisation asking to be invoiced now leaves a trace.
+`recordInvoiceRequest` writes the request to `LEADS`, keyed by the reference so a reload or a
+crawler updates one record rather than filling the namespace, with `first_seen` preserved
+across repeats. It stores only what the buyer typed — no IP, no user agent, no headers: a
+quotation is not a reason to start logging people. It never throws, so a storage fault cannot
+turn a buyer's quotation into an error page. `invoiceHandoff` takes the **confirmed** result of
+that write, so a record is claimed only when there is one.
+
+Wiring it was attempted and reverted. The three invoice doors are paid doors whose emitted
+bytes are frozen: `scripts/fixtures/paid_delivery_seams.json` stores each door's response
+expression, and `scripts/test_paid_delivery_records.mjs` asserts that evaluating the stored
+expression and the current source produce identical bytes. Recording the request forces the
+body to change — otherwise it would still read "this request was NOT recorded" while a record
+exists, replacing a stale claim with a knowingly false one — and changing the body means
+rewriting that fixture. That fixture is the guardrail over the money path. Regenerating it to
+let a change of mine through is the one thing it exists to prevent, whatever the change is for,
+so it is left for a deliberate owner decision and named here instead.
+
+What is needed is one approval, not more design: regenerate the three frozen seams, and the
+helper and its callers land together. No amount is published on either branch, no funds move,
+and no price is set either way.
 
 ### Two annual tiers still have no route at all
 

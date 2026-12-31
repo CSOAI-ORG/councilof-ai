@@ -50,14 +50,14 @@ import { signPayload, cardV0, canonicalBytes, PAYLOAD_CAP_BYTES } from "../../_l
 import { inspectC2pa, sha256, xmpDigitalSourceType, type C2paInspection } from "../../_lib/c2pa";
 import { base64ToBytes } from "../../_lib/base64";
 import { ART50_SOURCES, ART50_DATES, art50LawBlock, art50TextSha256 } from "../../_lib/art50Law";
-import { invoiceHandoff, recordInvoiceRequest, INVOICE_CONTACT } from "../_invoice_handoff";
+import { invoiceHandoff, INVOICE_CONTACT } from "../_invoice_handoff";
 import { ART50_MARKING_EVIDENCE_DESCRIPTION } from "../_x402_descriptions";
 import { ART50_SCOPE, ART50_SCOPE_SIGNED } from "../../_lib/art50Scope";
 import { mapBindingsFor, BINDING_NOTE } from "../../_lib/provisionBinding";
 
 import { frozenComparisonReceipt, type AssetBinding } from "../../_lib/frozenComparisonReceipt";
 
-type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace; LEADS?: KVNamespace };
+type Env = X402Env & { ASSETS?: AssetBinding; BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
 
 export const KIND = "csoai.art50.marking-evidence/0.1";
 /** The route mapping is pinned by the corpus. Issued leaves commit to the complete comparison
@@ -472,17 +472,9 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
 
   let payment: Record<string, unknown> | null = null;
   let paymentResponseHeader: string | undefined;
-  let invoiceRecorded = false;
   if (invoice) {
     const reference = await invoiceReference(org, m.subject.sha256, fetched_at);
     payment = { mode: "invoice-gbp", reference, commissioned_by: org, currency: "GBP" };
-    // Record it, so the quotation can say whether CSOAI actually has the request.
-    invoiceRecorded = await recordInvoiceRequest(env.LEADS, {
-      reference,
-      sku: "art50_marking_evidence",
-      what: "Article 50 marking evidence",
-      commissioned_by: org,
-    });
   } else {
     const accepts = x402Accepts(env, challengeUrl, { skuId: SKU, tier: "pack", description });
     // Computed once, used twice: the 402 advertises this block and the paid path echoes the SAME
@@ -659,7 +651,7 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
               // Nothing here records the request — see _invoice_handoff.ts. Naming the issuer
               // without saying that reads as "an invoice is coming", and none is, because no one
               // at CSOAI has been told this happened.
-              ...invoiceHandoff(String(payment.reference), "Article 50 marking evidence", invoiceRecorded),
+              ...invoiceHandoff(String(payment.reference), "Article 50 marking evidence"),
             },
           }
         : {}),
