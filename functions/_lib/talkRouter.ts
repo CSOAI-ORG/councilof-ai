@@ -383,7 +383,7 @@ function renderOutcome(o: ToolOutcome): string {
     const res = rec(p.resource);
     lines.push(
       `- This is a paid (x402) tool. The call returned its **402 challenge**; nothing was charged and nothing was paid. ` +
-        `Payment would come from **your own wallet**: sign the challenge's accepts[] and call again with x_payment. This assistant never pays.`,
+        `Payment would come from **your own wallet**: sign the challenge's accepts[] and call the door again with the payment in ONE place — the \`x_payment\` argument, or the payload object at \`params._meta["x402/payment"]\` — never both. This assistant never pays and strips both.`,
     );
     if (res?.url) lines.push(`- resource: ${res.url}`);
     if (res?.description) lines.push(`- terms: ${String(res.description)}`);
