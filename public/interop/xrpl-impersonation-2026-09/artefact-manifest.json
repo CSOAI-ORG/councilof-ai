@@ -543,13 +543,16 @@
       "source_url": "https://api.xrpscan.com/api/v1/tokens?limit=100&offset=6400"
     },
     {
+      "body_withheld": true,
       "bytes": 91037,
       "fetched_at": "2026-11-19T03:12:48Z",
       "http": 200,
       "id": "xrpscan-tokens-6500.json",
       "role": "token-ranking-page-with-hits",
       "sha256": "44af049df2d4ac8f14e456ab237e40ef895c4983356a93037fc946a22231d1ee",
-      "source_url": "https://api.xrpscan.com/api/v1/tokens?limit=100&offset=6500"
+      "source_url": "https://api.xrpscan.com/api/v1/tokens?limit=100&offset=6500",
+      "withheld_on": "2026-12-30",
+      "withheld_reason": "one token description in this snapshot carries an outside person's email address, so the body is not served; the sha256 and bytes above still identify the response that was fetched, and the raw copy is held privately"
     },
     {
       "bytes": 93866,

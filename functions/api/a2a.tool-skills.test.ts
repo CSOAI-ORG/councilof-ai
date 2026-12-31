@@ -207,6 +207,27 @@ describe("metered tool execution on POST /api/a2a", () => {
     expect(text.text).toContain("input.x_payment");
   });
 
+  it("the unpaid challenge names THIS door's payment fields beside the quoted MCP answer, and drops them once paid", async () => {
+    stubPaidRoute();
+    const unpaid = await a2a({ skill: "evidence_bundle", input: { obligation: "article-50" } });
+    const data = unpaid.result.message.parts[1].data;
+    // The quoted answer is the MCP door's, so it names the MCP door's fields. Unchanged on purpose.
+    expect(data.result.structuredContent.how_to_pay).toContain('params._meta["x402/payment"]');
+    expect(data.result.structuredContent.how_to_pay).toContain("arguments.x_payment");
+    // Neither exists in a SendMessage request, so this door states its own two, outside `result`.
+    expect(data.pay_here.fields).toEqual(["input.x_payment", 'message.metadata["x402.payment.payload"]']);
+    expect(data.pay_here.one_channel_per_call).toBe(true);
+    expect(data.pay_here.from_the_mcp_door).toEqual({
+      "arguments.x_payment": "input.x_payment",
+      'params._meta["x402/payment"]': 'message.metadata["x402.payment.payload"]',
+    });
+    expect(JSON.stringify(data.result)).not.toContain("pay_here");
+
+    // Nothing to direct once a payment has been read: the field is for the unpaid answer only.
+    const paid = await a2a({ skill: "evidence_bundle", input: { obligation: "article-50", x_payment: "SIGNED-PAYLOAD-B64" } });
+    expect(paid.result.message.parts[1].data.pay_here).toBeUndefined();
+  });
+
   it("with input.x_payment: the value is forwarded verbatim as X-PAYMENT and the route's settlement echo is reported, not invented", async () => {
     const seen = stubPaidRoute();
     const body = await a2a({ skill: "evidence_bundle", input: { obligation: "article-50", x_payment: "SIGNED-PAYLOAD-B64" } });
