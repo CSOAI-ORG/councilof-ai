@@ -88,6 +88,15 @@ export const SELF_TOOLS: readonly SelfTool[] = [
   // Added 20 Nov 2026. A lane's hand-run curl probes of the doors had no name to send, so they were
   // counted as external use (USAGE_DAY_NOTES, 19 and 20 Nov 2026). A lane sends this token.
   { name: "lane-probe", kind: "audit", runs_on: "a lane's hand-run probes of /mcp, /api/a2a and /api/chat (curl -A csoai-lane-probe/1)", ua_token: "csoai-lane-probe" },
+  // Added 30 Dec 2026, read from each script's source the same day. Each of these probes our own
+  // doors and has always sent its token; none was listed, so every run was counted as outside use.
+  // Three of them run in CI on a schedule, so the mislabelling was continuous, not occasional.
+  { name: "catalog-trust", kind: "audit", runs_on: "scripts/catalog-trust-round.py (.github/workflows/catalog-trust-round.yml, every 6 hours)", ua_token: "csoai-catalog-trust" },
+  { name: "mcp-trust", kind: "audit", runs_on: "scripts/mcp-trust-round.py (.github/workflows/mcp-trust-board-round.yml, Mondays 04:41 UTC)", ua_token: "csoai-mcp-trust" },
+  { name: "door-conformance", kind: "audit", runs_on: "scripts/probes/x402_door_conformance.py (.github/workflows/x402-door-conformance.yml, daily 06:41 UTC); scripts/census/dedupe-agent-interop.py sends the same token", ua_token: "councilof-ai-conformance" },
+  { name: "tui4-door-test", kind: "audit", runs_on: "scripts/tui4/door_test.py (run by hand; walks every canonical door)", ua_token: "csoai-tui4-door-test" },
+  { name: "x402-buyer-canary", kind: "canary", runs_on: "scripts/x402-buyer-canary.py (run by hand; own-door probe, pays nothing)", ua_token: "csoai-x402-buyer-canary" },
+  { name: "buyers-eye-probe", kind: "audit", runs_on: "scripts/x402_buyers_eye_probe.py (run by hand)", ua_token: "csoai-buyers-eye-probe" },
 ];
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -255,6 +264,11 @@ export const USAGE_DAY_NOTES: readonly { day: string; dims: readonly UsageDim[];
     day: "2026-11-20",
     dims: ["mcp_client", "mcp_tool", "a2a_outcome", "chat_state", "reject_shape"],
     note: "Not a baseline. The same lane's probes between about 02:25Z and 03:00Z sent no self token and were counted as external: about 4 mcp_client rows (name probe), 6 mcp_tool rows (evidence_bundle 4, not-a-tool 2), 22 a2a_outcome rows, 1 chat_state row and 2 reject_shape rows (one a2a, one chat, both json.nokeys). The figures are the lane's own count of what it sent, not a read of the stored rows. The lane-probe token was added the same day so a lane's probes can be excluded by name.",
+  },
+  {
+    day: "2026-12-30",
+    dims: ["mcp_client", "mcp_tool", "paid_call"],
+    note: "Not a baseline. Neither is any earlier day. Six first-party probes of our own doors were missing from the self-excluded list until the deploy that shipped this change, so their calls were counted as outside use for as long as each has run: catalog-trust (CI, every 6 hours), mcp-trust (CI, weekly), door-conformance (CI, daily, 32 doors a round), tui4-door-test, x402-buyer-canary and buyers-eye-probe (all three run by hand). The day of that deploy carries both labellings. How many rows each produced is NOT known: a row records no identity, so nothing can attribute the stored counts, and this note is read from the scripts' source and their workflow schedules, not from the rows. In particular, the daily paid_call pattern of equal arg and purchase counts on art50_marking_evidence, commission_card and rwa_evidence through December is unattributed: it may be one of these probes, another job of ours that is still unlisted, or outside use. It should not be read as demand.",
   },
 ];
 

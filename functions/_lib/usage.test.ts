@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAID_CALL_PAYMENTS, SELF_TOOLS, USAGE_DAY_NOTES, USAGE_DIMS, USAGE_NAME_MAX, cleanName, countDay, paidCallName, parseUsageKey, recordUsage, selfToolOf, usageKey, utcDay } from "./usage";
@@ -58,6 +61,28 @@ describe("self-exclusion is by name, never by guess", () => {
       expect(t.runs_on.length).toBeGreaterThan(5);
     }
     expect(new Set(SELF_TOOLS.map((t) => t.name)).size).toBe(SELF_TOOLS.length);
+  });
+
+  // WHY (30 Dec 2026): this list is only as good as the claim that each tool sends its token, and
+  // nothing checked it. Six probes of our own doors were missing for months, so their calls were
+  // published as outside use. Where runs_on names a file in this repository, read that file and
+  // hold the claim to it. Entries that run elsewhere (another machine, a cron on a box) cannot be
+  // checked from here and are skipped by path, never by name.
+  it("a listed tool whose runs_on names a file in this repo really sends its token", () => {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+    let checked = 0;
+    for (const t of SELF_TOOLS) {
+      if (!t.ua_token) continue;
+      const named = (t.runs_on.match(/[\w./-]+\.(?:mjs|js|ts|py|sh)/g) ?? [])
+        .map((rel) => resolve(root, rel))
+        .filter((abs) => abs.startsWith(root) && existsSync(abs));
+      for (const abs of named) {
+        expect(readFileSync(abs, "utf8"), `${t.name}: ${abs} does not send ${t.ua_token}`).toContain(t.ua_token);
+        checked += 1;
+      }
+    }
+    // A guard on the guard: if the paths stop resolving this test must fail, not pass vacuously.
+    expect(checked).toBeGreaterThanOrEqual(12);
   });
 });
 
