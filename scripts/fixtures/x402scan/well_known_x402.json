@@ -619,18 +619,16 @@
     {
       "accepts": [
         {
-          "amount": "20000",
+          "amount": "250000000",
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
           "csoai_pricing": {
-            "campaign_id": "csoai-launch-30d-20260911",
-            "ends_at": "2027-01-11T00:00:00Z",
+            "campaign_id": null,
             "fresh_compute_excluded": true,
             "normal_amount_atomic": "250000000",
-            "offered_amount_atomic": "20000",
-            "pricing_basis": "PROMO_EXISTING_DATA",
+            "offered_amount_atomic": "250000000",
+            "pricing_basis": "STANDARD",
             "product_id": "csoai.product.evidence_bundle",
-            "sku_id": "evidence_bundle",
-            "starts_at": "2026-09-11T00:00:00Z"
+            "sku_id": "evidence_bundle"
           },
           "description": "OSCAL evidence bundle for one obligation: EU AI Act Article 50/53, DORA or EU-CRA. Returns selected card objects with signature fields, any retained inclusion proofs, an OSCAL wrapper and assembly manifest. Does not verify input-card signatures. Reports manifest signing status and any unsigned reason. States: ASSEMBLED or ASSEMBLED-EMPTY; zero selected cards stays zero. Supported-card verification is free at /gspc-verify. No new measurement or conformity determination.",
           "extra": {
@@ -639,7 +637,7 @@
             "symbol": "USDC",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "250000000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "eip155:8453",
@@ -656,7 +654,7 @@
             "name": "USD Coin",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "250000000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "base",
@@ -1182,18 +1180,16 @@
     {
       "accepts": [
         {
-          "amount": "20000",
+          "amount": "25000000",
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
           "csoai_pricing": {
-            "campaign_id": "csoai-launch-30d-20260911",
-            "ends_at": "2027-01-11T00:00:00Z",
+            "campaign_id": null,
             "fresh_compute_excluded": true,
             "normal_amount_atomic": "25000000",
-            "offered_amount_atomic": "20000",
-            "pricing_basis": "PROMO_EXISTING_DATA",
+            "offered_amount_atomic": "25000000",
+            "pricing_basis": "STANDARD",
             "product_id": "csoai.product.art50_marking_evidence",
-            "sku_id": "art50_marking_evidence",
-            "starts_at": "2026-09-11T00:00:00Z"
+            "sku_id": "art50_marking_evidence"
           },
           "description": "Art. 50 marking evidence: one evidence pack for one generative output at a named URL, measured from its bytes. The response explicitly reports its signature state. Detects C2PA and IPTC metadata only (C2PA manifest, assertion hashes, hard binding, claim signature; IPTC digitalSourceType); no watermark is read. States: DETECTED, NOT_DETECTED (not proof the output is unmarked) or UNCHECKABLE; never a legal determination. CSOAI is a C2PA member. Free unsigned preview; verification is free.",
           "extra": {
@@ -1202,7 +1198,7 @@
             "symbol": "USDC",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "25000000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "eip155:8453",
@@ -1219,7 +1215,7 @@
             "name": "USD Coin",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "25000000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "base",
@@ -1240,18 +1236,16 @@
     {
       "accepts": [
         {
-          "amount": "20000",
+          "amount": "25000000",
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
           "csoai_pricing": {
-            "campaign_id": "csoai-launch-30d-20260911",
-            "ends_at": "2027-01-11T00:00:00Z",
+            "campaign_id": null,
             "fresh_compute_excluded": true,
             "normal_amount_atomic": "25000000",
-            "offered_amount_atomic": "20000",
-            "pricing_basis": "PROMO_EXISTING_DATA",
+            "offered_amount_atomic": "25000000",
+            "pricing_basis": "STANDARD",
             "product_id": "csoai.product.provider_diff_feed",
-            "sku_id": "provider_diff_feed",
-            "starts_at": "2026-09-11T00:00:00Z"
+            "sku_id": "provider_diff_feed"
           },
           "description": "Provider change record: the signed history of document changes the daily watcher recorded for tracked model providers. Each diff leaf comes with its Merkle inclusion proof, assembled per request. States: each diff exactly as the watcher recorded it; the latest state per provider is free at the same path without history=1. Verification is free.",
           "extra": {
@@ -1260,7 +1254,7 @@
             "symbol": "USDC",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "25000000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "eip155:8453",
@@ -1277,7 +1271,7 @@
             "name": "USD Coin",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "25000000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "base",
@@ -1297,18 +1291,16 @@
     {
       "accepts": [
         {
-          "amount": "20000",
+          "amount": "100000",
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
           "csoai_pricing": {
-            "campaign_id": "csoai-launch-30d-20260911",
-            "ends_at": "2027-01-11T00:00:00Z",
+            "campaign_id": null,
             "fresh_compute_excluded": true,
             "normal_amount_atomic": "100000",
-            "offered_amount_atomic": "20000",
-            "pricing_basis": "PROMO_EXISTING_DATA",
+            "offered_amount_atomic": "100000",
+            "pricing_basis": "STANDARD",
             "product_id": "csoai.product.receipts_batch",
-            "sku_id": "receipts_batch",
-            "starts_at": "2026-09-11T00:00:00Z"
+            "sku_id": "receipts_batch"
           },
           "description": "Historical measurement-card batch from published roots for a requested time window, capped at 200 leaves. Each signed card-v0 leaf comes with its inclusion path and the root that carried it. States: the leaves found in the window, or an empty batch stated as empty. Not payment or settlement receipts. Free preview (count, span, batch sha256); verification is free.",
           "extra": {
@@ -1317,7 +1309,7 @@
             "symbol": "USDC",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "100000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "eip155:8453",
@@ -1334,7 +1326,7 @@
             "name": "USD Coin",
             "version": "2"
           },
-          "maxAmountRequired": "20000",
+          "maxAmountRequired": "100000",
           "maxTimeoutSeconds": 300,
           "mimeType": "application/json",
           "network": "base",
