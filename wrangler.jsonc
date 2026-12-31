@@ -18,11 +18,7 @@
   // Plain variables for this project are managed HERE, not in the dashboard (dashboard = secrets only).
   // 0x4dB7…02B7 = the throwaway payer funded 2026-09-06 for Move A/B (scripts/badger/make-payer-wallet.sh).
   "vars": {
-    "X402_SELF_WALLETS": "0x4dB7AAFbe797a39Cd6Cc4E7aa64d970F7F6E02B7",
-    // Owner price ruling 31 Dec 2026 (Nick): per-request doors raised from the 0.02 USD default to the
-    // top of their band. Read only by functions/api/_skus.ts resolvePriceUsd; surfaces only in a 402.
-    "X402_PRICE_REQUEST_ATTESTATION_USD": "0.50",
-    "X402_PRICE_COVERAGE_EVIDENCE_USD": "0.50"
+    "X402_SELF_WALLETS": "0x4dB7AAFbe797a39Cd6Cc4E7aa64d970F7F6E02B7"
   },
 
   // SOV_ARENA_STATE feeds /api/sov-arena/rounds.jsonl — live arena evidence from
