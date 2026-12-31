@@ -47,6 +47,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import sys
 import time
 import urllib.error
@@ -174,9 +175,20 @@ def window_bounds(now: dt.datetime) -> tuple[dt.date, dt.date]:
     return end - dt.timedelta(days=WINDOW_DAYS - 1), end
 
 
+def normalized_project(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
 def pypi_package(http: Http, name: str, start: dt.date, end: dt.date) -> dict:
     url = PEPY.format(name=urllib.parse.quote(name))
     body, reason = http.get(url)
+    # Pepy can index a registered spelling only under its normalized PyPI key.
+    key = normalized_project(name)
+    if body is None and reason == "http 404" and key != name:
+        url = PEPY.format(name=urllib.parse.quote(key))
+        body, reason = http.get(url)
+        if body is not None and normalized_project(str(body.get("id", ""))) != key:
+            body, reason = None, "normalized project identity mismatch"
     out = {"registry": "pypi", "name": name, "source_url": url,
            "downloads_30d": None, "downloads_all_time": None}
     if body is None:
@@ -206,6 +218,8 @@ def pypi_package(http: Http, name: str, start: dt.date, end: dt.date) -> dict:
 
 
 def measure_pypi(http: Http, names: list[dict], now: dt.datetime, cross_check_n: int) -> dict:
+    if len({normalized_project(row["name"]) for row in names}) != len(names):
+        raise ValueError("duplicate normalized PyPI project in census")
     start, end = window_bounds(now)
     window = f"{start.isoformat()}..{end.isoformat()} (30 complete UTC days)"
     packages = []
