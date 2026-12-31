@@ -249,7 +249,7 @@ export type X402Accept = {
 export const X402_LAUNCH_CAMPAIGN = {
   id: "csoai-launch-30d-20260911",
   starts_at: "2026-09-11T00:00:00Z",
-  ends_at: "2027-01-11T00:00:00Z",
+  ends_at: "2026-12-31T00:00:00Z", // owner ruling 31 Dec 2026 (Nick): launch amount ends today; standard prices apply
   amount_atomic: "20000", // 0.02 USDC
 } as const;
 
