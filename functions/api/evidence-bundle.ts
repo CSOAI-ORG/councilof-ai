@@ -43,12 +43,12 @@ import {
 import { railMode } from "./_x402_config";
 import { OBLIGATIONS, resolveObligation, isRelevant, type CardLite, type Obligation } from "./_obligations";
 import { resolveProvision, provisionView, PROVISION_USAGE } from "./_provisions";
-import { invoiceHandoff, INVOICE_CONTACT } from "./_invoice_handoff";
+import { invoiceHandoff, recordInvoiceRequest, INVOICE_CONTACT } from "./_invoice_handoff";
 import { signPayload, cardV0, sha256Hex } from "../_lib/cardSign";
 import { EVIDENCE_BUNDLE_DESCRIPTION } from "./_x402_descriptions";
 import { readCardsBundle } from "./_cards_bundle";
 
-type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace };
+type Env = X402Env & { BOARD_SIGN_KEY_PKCS8_B64?: string; REVENUE_KV?: KVNamespace; LEADS?: KVNamespace };
 
 type Wrapper = { card: Record<string, unknown> & { sha256?: string; sig_ed25519?: string | null; subject?: string; surface?: string; tags?: string[]; did?: string; as_of?: string }; proof?: string[] };
 
@@ -413,6 +413,13 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       }, 400);
     }
     const reference = `CSOAI-EB-${(await sha256Hex(new TextEncoder().encode(`${ob.id}|${subject}|${commissionedBy.toLowerCase()}`))).slice(0, 12).toUpperCase()}`;
+    // Record the request before answering, so the response can state what the store actually did.
+    const recorded = await recordInvoiceRequest(env.LEADS, {
+      reference,
+      sku: "evidence_bundle",
+      what: `evidence bundle for ${ob.id}${subject ? ` on ${subject}` : ""}`,
+      commissioned_by: commissionedBy,
+    });
     return json({
       schema: "csoai.evidence-bundle/0.1",
       kind: "quotation",
@@ -428,15 +435,17 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       },
       next: [
         // "CSOAI LTD issues the invoice against this reference" used to stand alone here, and a
-        // buyer reads that as "they know I asked". Nobody knows: this endpoint stores nothing,
-        // and /api/lead reports {"bound":false}, so there is no datastore on this deployment to
-        // store it in. The first line now says who has to act, because it is the buyer.
-        "NOTHING HERE HAS TOLD CSOAI THAT YOU ASKED — email the reference to contact@csoai.org, or no invoice can be raised.",
+        // buyer reads that as "they know I asked". For most of 2026 nobody knew: this endpoint
+        // stored nothing and /api/lead reported {"bound":false}. LEADS is bound now, so the first
+        // line reports the confirmed write — and still names the buyer's action when there is none.
+        recorded
+          ? "CSOAI HAS THIS REQUEST — it is recorded against the reference below; no notification is configured, so the owner reads these."
+          : "NOTHING HERE HAS TOLD CSOAI THAT YOU ASKED — email the reference to contact@csoai.org, or no invoice can be raised.",
         "CSOAI LTD issues the invoice against this reference once it receives it — no amount is quoted on this endpoint.",
         "The bundle is assembled and delivered once that invoice settles.",
         "Nothing is assembled or released by this request, and no agent can commit the owner to a deal.",
       ],
-      handoff: invoiceHandoff(reference, `evidence bundle for ${ob.id}${subject ? ` on ${subject}` : ""}`),
+      handoff: invoiceHandoff(reference, `evidence bundle for ${ob.id}${subject ? ` on ${subject}` : ""}`, recorded),
       contact: INVOICE_CONTACT,
       entity: "CSOAI LTD (England & Wales, Companies House 16939677), 3rd Floor, 86–90 Paul Street, London EC2A 4NE",
       free_preview: `${origin}/api/evidence-bundle?obligation=${ob.id}${subject ? `&subject=${encodeURIComponent(subject)}` : ""}`,

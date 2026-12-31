@@ -31,8 +31,9 @@ import {
 import { railMode } from "../_x402_config";
 import { SKUS } from "../_skus";
 import { PROVIDER_DIFF_DESCRIPTION } from "../_x402_descriptions";
+import { invoiceHandoff, recordInvoiceRequest } from "../_invoice_handoff";
 
-type Env = X402Env & { REVENUE_KV?: KVNamespace };
+type Env = X402Env & { REVENUE_KV?: KVNamespace; LEADS?: KVNamespace };
 
 const SKU_ID = "provider_diff_feed";
 const INDEX_PATH = "/feeds/provider-diff/index.json";
@@ -155,6 +156,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // ── invoice door (GBP, buyer-led). No amount in the body; the invoice carries it. ──
   if (wantInvoice) {
     const reference = `provider-diff/${commissionedBy || "unnamed"}/${(index.as_of || new Date().toISOString()).slice(0, 10)}`;
+    // This door answered with a reference and stored nothing, so a partner asking for the annual
+    // bespoke feed left no trace at all. LEADS is bound, so record it and report what happened.
+    const recorded = await recordInvoiceRequest(env.LEADS, {
+      reference,
+      sku: SKU_ID,
+      what: "provider document diff feed: signed historical batch or bespoke per-partner feed",
+      commissioned_by: commissionedBy,
+    });
     return json(
       {
         schema: "csoai.feeds.provider-diff/0.1",
@@ -175,7 +184,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         amount: "stated on the invoice, never here",
         what_you_get_for_free_anyway: free.free_forever,
         never: free.paid.never,
-        next: `email ${INVOICE_CONTACT} quoting the reference; the owner issues the invoice (an agent never moves funds)`,
+        next: recorded
+          ? `the request is recorded against the reference; the owner issues the invoice (an agent never moves funds)`
+          : `email ${INVOICE_CONTACT} quoting the reference; the owner issues the invoice (an agent never moves funds)`,
+        handoff: invoiceHandoff(
+          reference,
+          "provider document diff feed: signed historical batch or bespoke per-partner feed",
+          recorded,
+        ),
         lid: CSOAI_LID,
       },
       402,

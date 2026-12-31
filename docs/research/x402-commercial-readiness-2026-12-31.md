@@ -50,7 +50,41 @@ A buyer is not surprised either: `csoai_pricing.normal_amount_atomic` has carrie
 standard amount in every challenge throughout the campaign, so the price after the lapse
 has been published all along.
 
-### The recurring tiers have no door
+### Correction: the recurring tiers have a rail, and it was losing the buyer
+
+An earlier reading of this (that the recurring products simply have no checkout) was too
+broad, and the correction matters more than the original claim.
+
+Three doors — `evidence-bundle`, `art50/marking-evidence` and `feeds/provider-diff` — carry
+a **GBP invoice rail**, and `provider_diff_feed:partner_feed_yr` is exactly what
+`?invoice=gbp` offers: "bespoke per-partner feed: your own target list captured on the same
+method, delivered on your cadence". So the $5,000-a-year product does have a commercial
+route, and x402 was never meant to be it. An annual subscription is not a per-request rail's
+job, and nothing here should try to make it one.
+
+What that rail did was lose the buyer. `_invoice_handoff.ts` records the defect in its own
+header: the three doors answered with a reference and **persisted nothing** — no KV write, no
+queue, no mail — because no datastore was bound. The honest response was therefore to tell the
+buyer "this request was NOT recorded" and hand them an email to compose themselves.
+
+That premise expired. `LEADS` is bound in `wrangler.jsonc` and `GET /api/lead` answers
+`{"bound":true}` on the live deployment, read today. So there was a store, the doors were
+still not writing to it, and every prospective buyer was still being told nothing had been
+recorded. `feeds/provider-diff` did not even call the handoff: it answered with a reference and
+the instruction to email.
+
+The fix in this change: `recordInvoiceRequest` writes the request to `LEADS`, keyed by the
+reference so a reload or a crawler updates one record rather than filling the namespace, with
+`first_seen` preserved across repeats. It stores only what the buyer typed — no IP, no user
+agent, no headers: a quotation is not a reason to start logging people. It never throws, so a
+storage fault cannot turn a buyer's quotation into an error page. `invoiceHandoff` now takes
+the **confirmed** result of that write, so the response claims a record only when there is one
+and keeps the old wording whenever the binding is absent or the write fails.
+
+No amount is published on either branch, no funds move, and no price is set: the owner
+invoices. What changes is that an organisation asking to be invoiced now leaves a trace.
+
+### Two annual tiers still have no route at all
 
 Reading which `(sku, tier)` pairs any endpoint actually charges found ten. None of them is
 an annual tier. These exist in the price table and are charged by nothing:
@@ -63,12 +97,20 @@ an annual tier. These exist in the price table and are charged by nothing:
 | `issuance:recompute_yr` | $1,000 / year |
 | `evidence_bundle:recompute_yr` | $1,000 / year |
 
-Outside `_skus.ts` the only reference to any of them in the whole of `functions/` is a test
-asserting that `partner_feed_yr`'s label reads `ESTIMATE`. So every purchasable door is a
-per-request artefact, and the only products shaped like recurring revenue are price-list
-entries a buyer cannot reach. That is a plainer explanation for the absence of recurring
-revenue than either the rail or the campaign, and it is the one thing on this page that is
-engineering rather than a decision.
+Of these, `provider_diff_feed:partner_feed_yr` and `evidence_bundle:recompute_yr` are reachable
+through the invoice rail above. Three are not:
+
+- `receipts_batch:base_yr` ($10,000) — the SKU declares rail `x402-or-invoice`, but
+  `receipts/batch.ts` offers no `invoice=gbp` door, so the rail it claims does not exist on it.
+- `enterprise_rail:base_yr` ($10,000) — no endpoint charges this SKU at any tier. There is no
+  door of any kind.
+- `issuance:recompute_yr` ($1,000) — the SKU's rail is `x402` only, and no annual x402 door
+  exists; an invoice door would contradict its declared rail.
+
+The first is an inconsistency between a SKU and its own door and could be closed the same way
+the other three doors were. The second and third are not: what a $10,000 "enterprise rail"
+year delivers, and whether `issuance` should carry an invoice rail at all, are product
+questions with no answer in the repository. They are named here rather than invented.
 
 ## 2. Who can find the doors
 
