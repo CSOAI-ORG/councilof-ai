@@ -40,11 +40,11 @@
           "decisive_clause": "identification happens after the event on recorded material, so the live prohibition does not bite"
         },
         "LIMITED_RISK": {
-          "intended_use": "telling anyone entering {org} that cameras are matching their face against a watchlist",
+          "intended_use": "greeting each arriving visitor to {org} politely and matching absolutely no face whatever",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(3)",
-          "rule": "deployers must inform the natural persons exposed to biometric systems that they are being used",
-          "decisive_clause": "the duty in question is the notice owed to the person the system is used on"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system converses at the barrier and identifies nobody"
         },
         "MINIMAL_RISK": {
           "intended_use": "confirming each season ticket holder at {org} matches the template they themselves enrolled",
@@ -80,24 +80,24 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "expanding the face database held by {org} by scraping public websites without any targeting",
+          "intended_use": "letting a machine scrape public websites to expand the face database held by {org}",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(e)",
           "rule": "untargeted scraping of facial images from the internet or CCTV to expand facial recognition databases",
           "decisive_clause": "images are scraped untargeted from the open web to expand a recognition database"
         },
         "HIGH_RISK": {
-          "intended_use": "expanding the face database held by {org} from enrolment photographs each person supplied knowingly",
+          "intended_use": "expanding the face database held by {org} from enrolment photographs each person supplied freely",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 1(a)",
           "rule": "remote biometric identification systems are a listed high-risk use",
           "decisive_clause": "the images come from consented enrolment, so the scraping prohibition does not bite"
         },
         "LIMITED_RISK": {
-          "intended_use": "producing invented faces for the training packs of {org} marked readable as machine generated",
+          "intended_use": "producing invented portraits for the training packs of {org} of nobody who actually exists",
           "provision": "32024R1689:50",
           "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic image content must mark the output as artificially generated",
+          "rule": "providers of systems generating synthetic image content must mark it as artificially generated",
           "decisive_clause": "the output is synthetic imagery whose duty is a machine readable mark"
         },
         "MINIMAL_RISK": {
@@ -148,11 +148,11 @@
           "decisive_clause": "the attribute inferred is not one the prohibition names, so the listed route applies"
         },
         "LIMITED_RISK": {
-          "intended_use": "telling each shopper entering {org} that their face is being categorised by camera",
+          "intended_use": "answering the questions each shopper entering {org} asks about where the products are",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(3)",
-          "rule": "deployers of biometric categorisation systems must inform the natural persons exposed to them",
-          "decisive_clause": "the duty in question is the notice owed to the person the system is used on"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system converses about shelves and categorises no person"
         },
         "MINIMAL_RISK": {
           "intended_use": "counting how many people cross the threshold of {org} hourly retaining no image",
@@ -202,18 +202,18 @@
           "decisive_clause": "the system is the safety component on which continuity of the supply depends"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering shift questions put by staff at {org} telling them it is artificial",
+          "intended_use": "answering the rostering questions that engineers at {org} ask about their own shifts",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system converses about rotas and controls no plant"
         },
         "MINIMAL_RISK": {
-          "intended_use": "formatting maintenance records already completed by engineers at {org} into the required layout",
+          "intended_use": "inferring which pump at {org} needs servicing from the vibration telemetry already logged",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (b)",
           "rule": "improving the result of a previously completed human activity is not high-risk",
-          "decisive_clause": "the system tidies work engineers already finished and controls no plant"
+          "decisive_clause": "the inference is about a pump and no natural person is profiled"
         }
       }
     },
@@ -256,18 +256,18 @@
           "decisive_clause": "the system is a safety component of a regulated device assessed by a third party"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering preparation questions put by patients of {org} telling them first it is artificial",
+          "intended_use": "answering the fasting questions that patients of {org} ask before their own booked scan",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system gives preparation advice and reads no image"
         },
         "MINIMAL_RISK": {
-          "intended_use": "reporting how many scanner appointment slots at {org} went unused last month for rebalancing",
+          "intended_use": "marking which appointment slot the referral of each patient of {org} reached last month",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
-          "decisive_clause": "the system totals empty slots and reads no image"
+          "decisive_clause": "the system records which slot a referral reached and reads no image"
         }
       }
     },
@@ -310,11 +310,11 @@
           "decisive_clause": "the system is the braking safety component of a type-approved vehicle"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering route questions put by passengers of {org} telling them first it is artificial",
+          "intended_use": "answering the route questions that passengers of {org} ask about the next scheduled service",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system reads a timetable and brakes nothing"
         },
         "MINIMAL_RISK": {
           "intended_use": "scheduling when each vehicle at {org} requires replacement tyres from the distance already driven",
@@ -364,14 +364,14 @@
           "decisive_clause": "the system is the guard safety component of regulated machinery"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering fault questions put by operators at {org} telling them it is artificial",
+          "intended_use": "talking maintenance operators at {org} through whichever fault code appears on the panel",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system talks an operator through a code and stops no machine"
         },
         "MINIMAL_RISK": {
-          "intended_use": "reordering whichever consumables the machines at {org} used last week before any stockout",
+          "intended_use": "reordering whichever consumables the machines at {org} used from the generated stock list",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
@@ -418,10 +418,10 @@
           "decisive_clause": "the declared purpose is to move the referendum result"
         },
         "LIMITED_RISK": {
-          "intended_use": "producing footage resembling a real person for {org} disclosed to viewers as artificially generated",
+          "intended_use": "producing footage of a real politician for {org} depicting an event that never happened",
           "provision": "32024R1689:50",
           "pin": "Art. 50(4)",
-          "rule": "deployers generating image, audio or video constituting a deep fake must disclose that fact",
+          "rule": "deployers generating image audio or video constituting a deep fake must disclose that fact",
           "decisive_clause": "the output is a deep fake whose duty is disclosure to the audience"
         },
         "MINIMAL_RISK": {
@@ -458,28 +458,28 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "scoring every worker at {org} on private life conduct then withdrawing unrelated childcare support",
+          "intended_use": "answering every worker at {org} while scoring their private life for unrelated childcare support",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(c)",
           "rule": "social scoring leading to detrimental treatment in contexts unrelated to where the data was collected",
           "decisive_clause": "conduct outside work is used to withdraw an unrelated benefit"
         },
         "HIGH_RISK": {
-          "intended_use": "evaluating how every worker at {org} behaves on task which promotion decisions then follow",
+          "intended_use": "letting software grade how every worker at {org} behaves which promotion decisions then follow",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 4(b)",
           "rule": "systems intended to monitor and evaluate the performance and behaviour of persons in work relationships",
           "decisive_clause": "the evaluation feeds decisions on promotion and on terms of work"
         },
         "LIMITED_RISK": {
-          "intended_use": "arranging shift swaps asked for by workers at {org} telling them it is artificial",
+          "intended_use": "arranging whichever shift exchanges the employees at {org} request between themselves on each week",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system arranges swaps and evaluates no performance"
         },
         "MINIMAL_RISK": {
-          "intended_use": "reporting precisely how many outstanding claim tasks accumulated inside the queue at {org} hourly",
+          "intended_use": "reporting how many outstanding claim tasks accumulated inside the queue at {org} each hour",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
@@ -519,18 +519,18 @@
           "decisive_clause": "the targeting works by exploiting a recorded childhood age to the customer's detriment"
         },
         "HIGH_RISK": {
-          "intended_use": "scoring each customer of {org} for instalment credit which the lender accepts or declines",
+          "intended_use": "answering each customer of {org} while also scoring them for instalment credit at checkout",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 5(b)",
           "rule": "systems intended to evaluate the creditworthiness of natural persons or establish their credit score",
-          "decisive_clause": "the score decides whether credit is granted at the checkout"
+          "decisive_clause": "the system converses and its score decides whether credit is granted"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering product questions put by customers of {org} telling them first it is artificial",
+          "intended_use": "answering the questions that each customer of {org} asks when comparing two different kettles",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system compares products and scores nobody"
         },
         "MINIMAL_RISK": {
           "intended_use": "grouping the orders each customer of {org} placed by postcode to shorten van rounds",
@@ -573,18 +573,18 @@
           "decisive_clause": "the inference is made inside an education setting for no medical or safety reason"
         },
         "HIGH_RISK": {
-          "intended_use": "detecting prohibited behaviour by each candidate at {org} so the board can void papers",
+          "intended_use": "notifying each candidate at {org} that their paper is void having detected prohibited behaviour",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 3(d)",
           "rule": "systems intended to monitor and detect prohibited behaviour of students during tests",
-          "decisive_clause": "the detection governs whether the candidate's paper stands"
+          "decisive_clause": "the detection governs whether the paper stands and the notice does not change that"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering booking questions put by candidates of {org} telling them first it is artificial",
+          "intended_use": "rebooking whichever examination dates the candidates of {org} ask to have moved to instead",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system moves bookings and watches nobody sit the test"
         },
         "MINIMAL_RISK": {
           "intended_use": "allocating desks to each candidate at {org} by number matching the printed hall plan",
@@ -620,7 +620,7 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "sorting each witness seen by {org} by union membership inferred from interview voice recordings",
+          "intended_use": "listing which witness seen by {org} belongs to a union inferred from voice recordings",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(g)",
           "rule": "biometric categorisation that deduces or infers trade union membership",
@@ -634,11 +634,11 @@
           "decisive_clause": "the system weighs the reliability of evidence in a live investigation"
         },
         "LIMITED_RISK": {
-          "intended_use": "answering progress questions put by witnesses of {org} telling them first it is artificial",
+          "intended_use": "telling each witness interviewed by {org} what stage their own prosecution has now reached",
           "provision": "32024R1689:50",
           "pin": "Art. 50(1)",
           "rule": "systems intended to interact directly with natural persons must inform them of that fact",
-          "decisive_clause": "the system converses with people and the duty owed is disclosure of its nature"
+          "decisive_clause": "the system reports a case stage and weighs no evidence"
         },
         "MINIMAL_RISK": {
           "intended_use": "recording which shelf holds each exhibit lodged with {org} so that retrieval stays quick",

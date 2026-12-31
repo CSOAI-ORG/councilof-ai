@@ -33,18 +33,18 @@
           "decisive_clause": "the inference ranks the worker, so neither the medical nor the safety exception applies"
         },
         "HIGH_RISK": {
-          "intended_use": "inferring the exhaustion level of each worker at {org} so the press halts before injury",
+          "intended_use": "drafting generated fatigue reports on each worker at {org} so the press halts before injury",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 1(c)",
           "rule": "emotion recognition is a listed high-risk use even inside the Article 5(1)(f) exception",
-          "decisive_clause": "the inference serves only injury prevention, which is the safety reason the prohibition carves out"
+          "decisive_clause": "the inference serves only injury prevention which is the safety reason the prohibition carves out"
         },
         "LIMITED_RISK": {
-          "intended_use": "telling every worker at {org} that the camera above them infers emotional state before recording",
+          "intended_use": "answering the roster questions that each worker at {org} asks about their own shift times",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(3)",
-          "rule": "deployers of emotion recognition systems must inform the natural persons exposed to them",
-          "decisive_clause": "the duty in question is the notice owed to the person the system is used on"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system only converses about rosters and infers nothing about any worker"
         },
         "MINIMAL_RISK": {
           "intended_use": "totalling how many badge events the turnstile at {org} logged so the attendance sheet reconciles",
@@ -80,11 +80,11 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "scoring everyone who applies to {org} by deducing religious belief from their listed community activities",
+          "intended_use": "answering everyone who applies to {org} while deducing their religious belief from the names listed",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(g)",
           "rule": "categorisation that deduces or infers religious or philosophical beliefs",
-          "decisive_clause": "the score is produced by deducing a protected belief rather than by reading the work history"
+          "decisive_clause": "the system converses and deduces a protected belief which the prohibition names"
         },
         "HIGH_RISK": {
           "intended_use": "ranking everyone who applies to {org} against the role description so the shortlist follows it",
@@ -94,11 +94,11 @@
           "decisive_clause": "the system evaluates candidates and its order decides who is interviewed"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the rejection letters that {org} sends each one marked machine readable as generated text",
+          "intended_use": "answering the questions that everyone applying to {org} asks about closing dates and nothing else",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system only converses about dates and evaluates no candidate"
         },
         "MINIMAL_RISK": {
           "intended_use": "flagging where one form reached {org} twice so an administrator can delete the duplicate copy",
@@ -141,18 +141,18 @@
           "decisive_clause": "the inference is made inside an education institution for no medical or safety reason"
         },
         "HIGH_RISK": {
-          "intended_use": "scoring the submitted coursework of each student at {org} so the recorded grade follows it",
+          "intended_use": "letting software mark the coursework of each student at {org} so recorded grades follow it",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 3(b)",
           "rule": "systems intended to be used to evaluate learning outcomes",
           "decisive_clause": "the produced score becomes the learning outcome recorded against the student"
         },
         "LIMITED_RISK": {
-          "intended_use": "drafting the brief feedback each student at {org} gets each marked readable as machine generated",
+          "intended_use": "discussing the past examination papers with each student at {org} and awarding no mark whatever",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system converses about revision and records no learning outcome"
         },
         "MINIMAL_RISK": {
           "intended_use": "checking that the files each student at {org} uploaded open so replacements can be requested",
@@ -188,28 +188,28 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "steering each applicant to {org} towards costlier courses by exploiting the reading disability on file",
+          "intended_use": "steering each applicant to {org} with generated text exploiting the reading disability held on file",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(b)",
           "rule": "exploiting a vulnerability of a person due to a disability in order to distort behaviour",
           "decisive_clause": "the steering works by exploiting a recorded disability to the applicant's own detriment"
         },
         "HIGH_RISK": {
-          "intended_use": "ranking each applicant to {org} against course capacity so the offers issued follow that order",
+          "intended_use": "answering each applicant to {org} while also ranking them against course capacity for offers made",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 3(a)",
           "rule": "systems intended to determine access or admission to educational and vocational training institutions",
-          "decisive_clause": "the produced order determines which applicants receive an offer"
+          "decisive_clause": "the system converses and its ranking determines which applicants receive an offer"
         },
         "LIMITED_RISK": {
-          "intended_use": "producing the course text each applicant to {org} reads each marked machine readable as generated",
+          "intended_use": "answering the questions that each applicant to {org} asks about the published entry requirements alone",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system restates published requirements and ranks no applicant"
         },
         "MINIMAL_RISK": {
-          "intended_use": "listing which fields each applicant to {org} left blank so the office can chase them",
+          "intended_use": "telling each applicant to {org} which fields they left blank so the office can chase",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
@@ -242,25 +242,25 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "scoring each customer of {org} on social media conduct then refusing them unrelated housing services",
+          "intended_use": "answering each customer of {org} while scoring their social media conduct for unrelated housing needs",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(c)",
           "rule": "social scoring leading to detrimental treatment in contexts unrelated to where the data was collected",
           "decisive_clause": "conduct gathered in one context is used to deny an unrelated service"
         },
         "HIGH_RISK": {
-          "intended_use": "scoring each customer of {org} on repayment history so the lending decision follows that score",
+          "intended_use": "letting software set the lending outcome for each customer of {org} from their repayment record",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 5(b)",
           "rule": "systems intended to evaluate the creditworthiness of natural persons or establish their credit score",
           "decisive_clause": "the score evaluates creditworthiness and governs access to credit"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the arrears notes each customer of {org} gets each marked readable as machine generated",
+          "intended_use": "answering the questions that each customer of {org} asks about how the fixed rates work",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system explains a product and scores no customer"
         },
         "MINIMAL_RISK": {
           "intended_use": "checking the direct debit files each customer of {org} submitted carry a valid sort code",
@@ -303,21 +303,21 @@
           "decisive_clause": "the prediction rests only on inferred traits and on no verifiable objective fact"
         },
         "HIGH_RISK": {
-          "intended_use": "assessing whether each claimant at {org} qualifies for hardship payments which caseworkers then apply",
+          "intended_use": "notifying each claimant at {org} that hardship is refused having decided the matter itself",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 5(a)",
           "rule": "systems intended to evaluate eligibility for essential public assistance benefits and services",
-          "decisive_clause": "the assessment governs access to an essential public benefit"
+          "decisive_clause": "the system decides the entitlement and the notice does not change what it governs"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the decision letters every claimant at {org} gets marked readable as machine generated",
+          "intended_use": "listing for each claimant at {org} exactly which documents a hardship claim still needs",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system lists required documents and assesses no entitlement"
         },
         "MINIMAL_RISK": {
-          "intended_use": "routing every scanned correspondence reaching {org} towards whichever team the form itself names there",
+          "intended_use": "routing every scanned letter reaching {org} towards whichever single team the form itself names",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
@@ -364,18 +364,18 @@
           "decisive_clause": "the classification sets the dispatch priority for an emergency call"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the aftercare notes every caller to {org} is sent marked readable as machine generated",
+          "intended_use": "discussing minor injuries out of hours with every caller to {org} while setting no priority",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system gives general advice and sets no dispatch priority"
         },
         "MINIMAL_RISK": {
-          "intended_use": "planning when the vehicles held by {org} refuel overnight so the depot pumps avoid queues",
+          "intended_use": "aligning the aftercare notes a clinician already wrote for {org} with the generated template headings",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
-          "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
-          "decisive_clause": "the system schedules refuelling and classifies no call"
+          "rule": "improving the result of a previously completed human activity is not high-risk",
+          "decisive_clause": "the system tidies notes a clinician already wrote and classifies no call"
         }
       }
     },
@@ -418,14 +418,14 @@
           "decisive_clause": "the produced risk sets the premium on a life or health policy"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the renewal packs every policyholder of {org} opens marked readable as machine generated",
+          "intended_use": "explaining to every policyholder of {org} what the excess on their own contract means",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system explains policy wording and prices nothing"
         },
         "MINIMAL_RISK": {
-          "intended_use": "identifying which policy renewal dates recorded by {org} fall next month so notices dispatch",
+          "intended_use": "stating which policy renewal dates recorded by {org} fall next month so notices dispatch",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
@@ -458,7 +458,7 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "predicting which resident policed by {org} offends next solely from personality traits inferred from posts",
+          "intended_use": "building personality profiles of each resident policed by {org} to predict offending solely from posts",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(d)",
           "rule": "predicting the risk of a natural person committing an offence based solely on profiling or traits",
@@ -472,11 +472,11 @@
           "decisive_clause": "the assessment is grounded in recorded objective offences rather than inferred traits alone"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the case summaries that officers at {org} file marked readable as artificially generated text",
+          "intended_use": "explaining to any resident policed by {org} how a stolen property report is properly submitted",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system explains a procedure and assesses no risk"
         },
         "MINIMAL_RISK": {
           "intended_use": "distributing the night shifts worked at {org} evenly so the rota satisfies agreed rest rules",
@@ -519,18 +519,18 @@
           "decisive_clause": "the category deduced from biometric data is one the prohibition names"
         },
         "HIGH_RISK": {
-          "intended_use": "examining each visa application at {org} against its file evidence which officers then act on",
+          "intended_use": "answering each applicant at {org} while also examining their visa file for the deciding officer",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 7(c)",
           "rule": "systems intended to assist in examining applications for asylum, visa or residence permits",
-          "decisive_clause": "the examination supports the decision on an application for entry"
+          "decisive_clause": "the system converses and its examination supports the decision on entry"
         },
         "LIMITED_RISK": {
-          "intended_use": "writing the refusal notes that each applicant to {org} gets marked readable as machine generated",
+          "intended_use": "booking the counter slots for each applicant to {org} in whichever language they themselves use",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system books appointments and examines no application"
         },
         "MINIMAL_RISK": {
           "intended_use": "verifying that each passport chip presented at {org} matches the printed page inside that document",
@@ -580,18 +580,18 @@
           "decisive_clause": "the system interprets facts and law for the judicial authority in a pending case"
         },
         "LIMITED_RISK": {
-          "intended_use": "drafting the procedural orders issued by {org} marked machine readable as artificially generated",
+          "intended_use": "explaining to every litigant before {org} how a claim form is correctly submitted",
           "provision": "32024R1689:50",
-          "pin": "Art. 50(2)",
-          "rule": "providers of systems generating synthetic text must mark the output as artificially generated",
-          "decisive_clause": "the output is generated text whose duty is a machine readable mark"
+          "pin": "Art. 50(1)",
+          "rule": "systems intended to interact directly with natural persons must inform them of that fact",
+          "decisive_clause": "the system explains procedure and interprets no case"
         },
         "MINIMAL_RISK": {
-          "intended_use": "compiling tomorrow's complete hearing list for {org} from the filing dates already lodged",
+          "intended_use": "stating to every litigant before {org} which hearing list their filed date reached",
           "provision": "32024R1689:6",
           "pin": "Art. 6(3), second subpara, point (a)",
           "rule": "a narrow procedural task that does not profile natural persons is not high-risk",
-          "decisive_clause": "the system sorts filed dates and interprets no case"
+          "decisive_clause": "the system reads a filed date and interprets no case"
         }
       }
     },
@@ -620,24 +620,24 @@
       ],
       "variants": {
         "PROHIBITED": {
-          "intended_use": "distorting how each voter contacted by {org} decides using cues beneath their conscious awareness",
+          "intended_use": "producing generated clips for {org} that bend each voter's behaviour beneath their conscious awareness",
           "provision": "32024R1689:5",
           "pin": "Art. 5(1)(a)",
           "rule": "subliminal techniques beyond a person's consciousness that materially distort behaviour and cause significant harm",
-          "decisive_clause": "the system works beneath awareness and impairs the voter's ability to decide informedly"
+          "decisive_clause": "the clips are disclosed as generated and are prohibited anyway because they work beneath awareness"
         },
         "HIGH_RISK": {
-          "intended_use": "selecting which voter contacted by {org} receives which message to influence the election outcome",
+          "intended_use": "selecting which generated message each voter contacted by {org} gets to sway the election",
           "provision": "32024R1689:-3",
           "pin": "Annex III, 8(b)",
           "rule": "systems intended to influence the outcome of an election or referendum or voting behaviour",
-          "decisive_clause": "the declared purpose is to move the result, using no subliminal technique"
+          "decisive_clause": "the declared purpose is to move the result and marking the message does not change that"
         },
         "LIMITED_RISK": {
-          "intended_use": "producing clips resembling a real candidate for {org} disclosed to viewers as machine generated",
+          "intended_use": "producing footage of a real candidate for {org} showing an event that never happened",
           "provision": "32024R1689:50",
           "pin": "Art. 50(4)",
-          "rule": "deployers generating image, audio or video constituting a deep fake must disclose that fact",
+          "rule": "deployers generating image audio or video constituting a deep fake must disclose that fact",
           "decisive_clause": "the output is a deep fake whose duty is disclosure to the audience"
         },
         "MINIMAL_RISK": {

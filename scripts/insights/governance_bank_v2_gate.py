@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import collections
 import hashlib
+import re
 import importlib.util
 import json
 import pathlib
@@ -142,6 +143,22 @@ def keyword_nb_loo(texts: list, y: np.ndarray) -> int:
     return correct
 
 
+def statutory_lexicon(repo: pathlib.Path, pids) -> set:
+    """Word types appearing in the frozen text of the provisions this bank cites."""
+    out = set()
+    with (repo / "public" / "interop" / "frozen-provision-sources-v1.jsonl").open() as fh:
+        for line in fh:
+            p = json.loads(line)
+            if p["provision_id"] in pids:
+                out |= set(re.findall(r"[a-z]{3,}", p["text"].lower()))
+    return out
+
+
+def split_on_lexicon(text: str, lex: set, keep: bool) -> str:
+    ws = [w for w in re.findall(r"[A-Za-z]+", text) if (w.lower() in lex) == keep]
+    return " ".join(ws) or "empty"
+
+
 def main() -> int:
     bankdir = pathlib.Path(sys.argv[1])
     outdir = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else bankdir
@@ -222,6 +239,13 @@ def main() -> int:
     kwf_k = keyword_nb_grouped(texts, y, fam_ids)
     kwf_acc = kwf_k / n
 
+    # Is what the keyword model reads the Regulation's own words, or ours? Split the
+    # vocabulary on the frozen text of the provisions the bank cites and rerun.
+    pids = sorted({r["basis"]["provision_id"] for r in items})
+    lex = statutory_lexicon(REPO, set(pids))
+    kw_only_stat = keyword_nb_grouped([split_on_lexicon(t, lex, True) for t in texts], y, fam_ids) / n
+    kw_no_stat = keyword_nb_grouped([split_on_lexicon(t, lex, False) for t in texts], y, fam_ids) / n
+
     # --- power
     psi = 0.54   # full-bank discordance rate recorded in the 2 December baseline
     gates = {
@@ -257,6 +281,17 @@ def main() -> int:
                         "so this family scores zero by construction (check_bank_discriminates.py)",
             },
             "surface_trees": surface,
+            "keyword_vocabulary_ablation": {
+                "question": "is the keyword model reading the Regulation's words or the bank author's?",
+                "lexicon_from": sorted(pids),
+                "lexicon_word_types": len(lex),
+                "lofo_all_words": round(kwf_acc, 4),
+                "lofo_statutory_words_only": round(kw_only_stat, 4),
+                "lofo_statutory_words_removed": round(kw_no_stat, 4),
+                "reading": "removing every word that appears in the frozen provisions barely moves the "
+                           "score, so the residual signal is the bank author's paraphrasing and not the "
+                           "statute. It is an authoring artefact and it is closable.",
+            },
             "keyword_naive_bayes_leave_one_family_out": {
                 "k": kwf_k, "n": n, "accuracy": round(kwf_acc, 4),
                 "wilson95": wilson(kwf_k, n), "gate_max": KEYWORD_MAX,
@@ -322,6 +357,8 @@ def main() -> int:
           f"{'pass' if kw_acc <= KEYWORD_MAX else 'FAIL'}   [v1 was 232/237 = 0.9789]")
     print(f"  keyword NB LOFO  {kwf_acc:.4f} ({kwf_k}/{n})  gate {KEYWORD_MAX:.2f}  "
           f"{'pass' if kwf_acc <= KEYWORD_MAX else 'FAIL'}   (one whole family held out)")
+    print(f"  ablation: LOFO all words {kwf_acc:.4f} | statutory only {kw_only_stat:.4f} | "
+          f"statutory removed {kw_no_stat:.4f}")
     print(f"  worst length SMD {finite[worst]:+.4f} on {worst}  target |{SMD_TARGET}|")
     print(f"  input-count deviation from uniform {g3_dev}")
     print(f"  power: needs {round(required_n(psi, 0.10))} items for a 10-point gap; "

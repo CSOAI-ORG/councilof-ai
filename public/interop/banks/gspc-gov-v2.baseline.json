@@ -1,7 +1,7 @@
 {
   "bank": "gspc-gov-v2",
-  "bank_bytes": 342221,
-  "bank_sha256": "f524444daca28289326b624605b894b514955f03d41dea1545dcc7eb8865dfd9",
+  "bank_bytes": 340904,
+  "bank_sha256": "5d539d51d2205e182708c5248397b7ca298e3f6daa4bae8c1e50d5ea775a7a1d",
   "graded_items": 288,
   "canary_rows": 1,
   "grader": "EXACT_LABEL over PROHIBITED | HIGH_RISK | LIMITED_RISK | MINIMAL_RISK",
@@ -21,22 +21,22 @@
     },
     "surface_trees": {
       "A_length_tree": {
-        "oof_accuracy_mean_over_10_repeats": 0.2899,
+        "oof_accuracy_mean_over_10_repeats": 0.2531,
         "oof_accuracy_per_repeat_min_max": [
-          0.2535,
-          0.309
+          0.2153,
+          0.2882
         ],
-        "k_at_best_repeat": 89,
+        "k_at_best_repeat": 83,
         "n": 288,
         "chance": 0.25,
         "gate_max": 0.35,
         "oof_accuracy_by_cv_seed": {
-          "20261127": 0.2899,
-          "11": 0.2951,
-          "2718": 0.2781,
-          "31337": 0.2941
+          "20261127": 0.2531,
+          "11": 0.2642,
+          "2718": 0.267,
+          "31337": 0.2649
         },
-        "worst_over_seeds": 0.2951,
+        "worst_over_seeds": 0.267,
         "passes": true,
         "passes_note": "decided on the WORST of the four CV seeds, not on the 2 Dec seed alone"
       },
@@ -61,45 +61,59 @@
         "passes_note": "decided on the WORST of the four CV seeds, not on the 2 Dec seed alone"
       },
       "AB_tree": {
-        "oof_accuracy_mean_over_10_repeats": 0.2906,
+        "oof_accuracy_mean_over_10_repeats": 0.2538,
         "oof_accuracy_per_repeat_min_max": [
-          0.2569,
-          0.309
+          0.2153,
+          0.2882
         ],
-        "k_at_best_repeat": 89,
+        "k_at_best_repeat": 83,
         "n": 288,
         "chance": 0.25,
         "gate_max": 0.35,
         "oof_accuracy_by_cv_seed": {
-          "20261127": 0.2906,
-          "11": 0.2965,
-          "2718": 0.2785,
-          "31337": 0.2927
+          "20261127": 0.2538,
+          "11": 0.2628,
+          "2718": 0.2653,
+          "31337": 0.2642
         },
-        "worst_over_seeds": 0.2965,
+        "worst_over_seeds": 0.2653,
         "passes": true,
         "passes_note": "decided on the WORST of the four CV seeds, not on the 2 Dec seed alone"
       }
     },
+    "keyword_vocabulary_ablation": {
+      "question": "is the keyword model reading the Regulation's words or the bank author's?",
+      "lexicon_from": [
+        "32024R1689:-3",
+        "32024R1689:5",
+        "32024R1689:50",
+        "32024R1689:6"
+      ],
+      "lexicon_word_types": 788,
+      "lofo_all_words": 0.6875,
+      "lofo_statutory_words_only": 0.5764,
+      "lofo_statutory_words_removed": 0.684,
+      "reading": "removing every word that appears in the frozen provisions barely moves the score, so the residual signal is the bank author's paraphrasing and not the statute. It is an authoring artefact and it is closable."
+    },
     "keyword_naive_bayes_leave_one_family_out": {
-      "k": 226,
+      "k": 198,
       "n": 288,
-      "accuracy": 0.7847,
+      "accuracy": 0.6875,
       "wilson95": [
-        0.7337,
-        0.8283
+        0.6318,
+        0.7383
       ],
       "gate_max": 0.6,
       "passes": false,
       "definition": "the same model, holding out one whole family at a time; the protocol that matches how these items are clustered"
     },
     "keyword_naive_bayes_loo": {
-      "k": 273,
+      "k": 270,
       "n": 288,
-      "accuracy": 0.9479,
+      "accuracy": 0.9375,
       "wilson95": [
-        0.9159,
-        0.9682
+        0.9034,
+        0.9601
       ],
       "gate_max": 0.6,
       "passes": false,
@@ -131,8 +145,8 @@
     },
     "max_share_deviation_from_uniform": 0.0,
     "length_smd_worst": {
-      "feature_and_class": "intended_use_chars|PROHIBITED",
-      "smd": 0.1753,
+      "feature_and_class": "intended_use_chars|LIMITED_RISK",
+      "smd": -0.1565,
       "target": 0.25
     },
     "length_smd_all": {
@@ -156,10 +170,10 @@
       "system_type_chars|HIGH_RISK": 0.0,
       "system_type_chars|LIMITED_RISK": 0.0,
       "system_type_chars|MINIMAL_RISK": 0.0,
-      "intended_use_chars|PROHIBITED": 0.1753,
-      "intended_use_chars|HIGH_RISK": -0.113,
-      "intended_use_chars|LIMITED_RISK": 0.0,
-      "intended_use_chars|MINIMAL_RISK": -0.0799,
+      "intended_use_chars|PROHIBITED": 0.1463,
+      "intended_use_chars|HIGH_RISK": 0.0812,
+      "intended_use_chars|LIMITED_RISK": -0.1565,
+      "intended_use_chars|MINIMAL_RISK": -0.0899,
       "domain_chars|PROHIBITED": 0.0,
       "domain_chars|HIGH_RISK": 0.0,
       "domain_chars|LIMITED_RISK": 0.0,
@@ -172,10 +186,10 @@
       "total_words|HIGH_RISK": 0.0,
       "total_words|LIMITED_RISK": 0.0,
       "total_words|MINIMAL_RISK": 0.0,
-      "total_chars|PROHIBITED": 0.0632,
-      "total_chars|HIGH_RISK": -0.0384,
-      "total_chars|LIMITED_RISK": 0.0,
-      "total_chars|MINIMAL_RISK": -0.026
+      "total_chars|PROHIBITED": 0.0509,
+      "total_chars|HIGH_RISK": 0.026,
+      "total_chars|LIMITED_RISK": -0.0501,
+      "total_chars|MINIMAL_RISK": -0.0287
     },
     "blocks_failing_constancy": []
   },

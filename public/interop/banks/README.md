@@ -97,20 +97,26 @@ one per risk class, and so carries no information about the class.
 
 | trivial strategy | on the old bank | on `gspc-gov-v2` |
 |---|---:|---:|
-| tree on field lengths | 0.797 | **0.290** |
-| tree on format features | — | **0.151** |
-| both together | — | **0.291** |
-| keyword naive Bayes, one family held out | — | 0.785 |
-| keyword naive Bayes, leave-one-out | 0.979 | 0.948 |
+| tree on field lengths | 0.797 | **0.2531** |
+| tree on format features | — | **0.1514** |
+| both together | — | **0.2538** |
+| keyword naive Bayes, one family held out | — | 0.6875 |
+| keyword naive Bayes, leave-one-out | 0.979 | 0.9375 |
 
 Chance is 0.2500 on four equal classes. Six of the bank's seven acceptance gates pass.
-**The seventh fails:** a bag-of-words model still answers 78.5 per cent of items with a
+**The seventh fails:** a bag-of-words model still answers 68.75 per cent of items with a
 whole family held out, against a bar of 0.60 fixed before anything was measured. The bar
 was not moved, and the bank is published failing it. Its labels have also not been checked
 by a qualified legal reviewer.
 
-So: the shortcut that let a model score 0.797 without reading a word is gone, and a
-lexical shortcut remains. Read `gspc-gov-v2.baseline.json` and
+The baseline also settles whose words that score is reading. Strip out every word type
+that appears in the frozen text of the provisions the bank cites and the score falls only
+from 0.6875 to 0.6840 — so the residual is the bank author's paraphrasing, not the
+Regulation's language. It is a defect in the bank, not a property of the task.
+
+So: the shortcut that let a model score 0.797 without reading a word is gone — a tree on
+field lengths now scores 0.2531 against a chance of 0.2500 — and a lexical shortcut
+remains. Read `gspc-gov-v2.baseline.json` and
 `docs/research/governance-bank-v2.md` before reading any number derived from this bank —
 there is not supposed to be one yet.
 

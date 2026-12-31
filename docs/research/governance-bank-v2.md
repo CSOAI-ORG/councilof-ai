@@ -72,37 +72,59 @@ equal classes is 0.25; the gate is 0.35, which is chance plus the 0.10 margin
 
 | trivial strategy | v1 (237 items) | v2 (288 items) |
 |---|---|---|
-| length tree (A) | 0.797 | **0.290** (worst of four CV seeds 0.295) |
-| format tree (B) | — | **0.151** |
-| length + format tree (AB) | — | **0.291** (worst of four CV seeds 0.297) |
-| keyword naive Bayes, leave-one-out | 0.979 | 0.948 |
-| keyword naive Bayes, leave-one-family-out | — | 0.785 |
-| worst length SMD, one class against the rest | 1.18 to 3.5 by stratum | **+0.175** (target 0.25) |
+| length tree (A) | 0.797 | **0.2531** (worst of four CV seeds 0.2670) |
+| format tree (B) | — | **0.1514** (worst of four CV seeds 0.1608) |
+| length + format tree (AB) | — | **0.2538** (worst of four CV seeds 0.2653) |
+| keyword naive Bayes, leave-one-out | 0.979 | 0.9375 |
+| keyword naive Bayes, leave-one-family-out | — | 0.6875 |
+| worst length SMD, one class against the rest | 1.18 to 3.5 by stratum | **-0.157** (target 0.25) |
 | `input_data` item count as a class cue | near-determining | **none, exactly** |
 
-Six of the seven gates pass. **G7 fails.** A bag-of-words model still answers 78.5 per
-cent of items when a whole family is held out, and 94.8 per cent under leave-one-out,
+Chance is 0.2500. The length tree now scores 0.2531 and the combined tree 0.2538: a model
+that reads no words has nothing left to read. The format tree scores *below* chance,
+which is what a feature set with no signal in it looks like.
+
+Six of the seven gates pass. **G7 fails.** A bag-of-words model still answers 68.75 per
+cent of items when a whole family is held out, and 93.75 per cent under leave-one-out,
 against a bar of 0.60 that was written before anything was measured. The bar has not been
 moved.
+
+### Whose words is the keyword model reading?
+
+The obvious defence of a high keyword score is that the Regulation is written in words, so
+a word model must do well. That defence is **measurably false here.** The gate takes every
+word type appearing in the frozen text of the provisions this bank cites, and reruns the
+keyword model twice:
+
+| keyword naive Bayes, one family held out | score |
+|---|---:|
+| all words | 0.6875 |
+| only the words that appear in the frozen provisions | 0.5764 |
+| those words **removed** | 0.6840 |
+
+Removing the statute's entire vocabulary costs 0.0035. So the residual signal is carried by
+the bank author's paraphrasing, not by the law: an authoring artefact, and therefore
+closable. The route is tighter minimal pairs — variants inside a block differing by only
+the operative clause, so the bulk vocabulary is block-constant and carries nothing.
 
 ## What this does and does not establish
 
 - The structural shortcut is gone. A model that reads no words scores at or below chance
   on this bank, where on v1 it scored 0.797. That part of the 2 December specification is
   met, and it is met by construction, not by filtering.
-- **The lexical shortcut is not gone.** Labels still turn on recognisable operative words
-  — "subliminal", "scraping", "solely", "safety component". Some of that signal is the
-  law itself: the Regulation is written in words and a word model will find them. But
-  0.785 means a bag of words answers four items in five, so a model comparison on this
-  bank in its present state would still largely measure vocabulary matching. Until that
-  number comes down, this bank must not grade the axis.
+- **The lexical shortcut is not gone.** At 0.6875 a bag of words still answers better than
+  two items in three, so a model comparison on this bank in its present state would partly
+  measure vocabulary matching. Until that number comes down, this bank must not grade the
+  axis. What the ablation above settles is that the remaining signal is not the statute's
+  vocabulary but this author's, so it is a defect in the bank rather than a property of the
+  task.
 - Labels are `MACHINE_DERIVED_UNREVIEWED`. They follow the pin recorded on each variant.
   No qualified legal reviewer has checked them. A bank whose surface cannot be exploited
   is not a correct bank.
 - Items inside a family share a motif and most of their wording, so they are not
   independent. Every interval in the baseline is computed as though they were, and is
   therefore too narrow.
-- **Disclosure.** The wording of this bank was revised over several build-and-gate cycles
+- **Disclosure.** The wording of this bank was revised over many build-and-gate cycles
   against the 2 December CV seed, so a pass on that seed alone would not be trustworthy.
   Each surface model is therefore re-run on three further CV seeds that played no part in
   the revision, and the gate is decided on the worst of the four. The thresholds
@@ -119,9 +141,10 @@ detect a 10-point gap (Connor 1987). This bank holds 288, which detects a gap of
 
 ## What would have to happen before any board cell comes from this bank
 
-1. Bring the leave-one-family-out keyword baseline to 0.60 or below. The route is tighter
-   minimal pairs: variants inside a block that differ by only the operative clause rather
-   than by a whole predicate.
+1. Bring the leave-one-family-out keyword baseline to 0.60 or below. It has come from
+   0.785 to 0.6875 by removing register, form-factor and template cues; the remaining
+   0.0875 needs variants inside a block that differ by only the operative clause rather
+   than by a whole predicate, which is a rewrite of all 96 variants rather than an edit.
 2. Reach 421 or more items.
 3. Have a qualified legal reviewer check the labels and record who, when, and against
    which frozen text.
