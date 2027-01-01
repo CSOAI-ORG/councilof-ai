@@ -21,19 +21,19 @@
 <body>
 <main>
 <h1>Measurement capsules v0.2: published files</h1>
-<p class="sub">Current index dated <strong>2026-12-29</strong> (<code>as_of 2026-12-29T16:36:39Z</code>): 10,635 capsules in 12 batches. The files describe declared and observed measurements; they grant no authority.</p>
+<p class="sub">Current index dated <strong>2026-12-31</strong> (<code>as_of 2026-12-31T16:27:23Z</code>): 10,635 capsules in 12 batches. The files describe declared and observed measurements; they grant no authority.</p>
 <p class="rule"><strong>If this page and <code>index.json</code> ever disagree, <code>index.json</code> is the signed record and wins.</strong> This page is generated from the files in this folder each time an index is laid out. Check those files directly for the authoritative values.</p>
 <h2>Index</h2>
 <ul>
- <li><a href="index.json">index.json</a>: schema <code>csoai.measurement-capsule-index/0.3</code>, dated <code>2026-12-29T16:36:39Z</code>, 10,635 capsules in 12 batches; root <code>214d16f2f8f7f616a4fa8c44b79930c8fe74f2595275ad6c1088ff42574f26b2</code>; SHA-256 <code>8f78c36d006d9680b03873fa303042812330c4c43dbf70f1ac5f37d58f5869c1</code>.</li>
+ <li><a href="index.json">index.json</a>: schema <code>csoai.measurement-capsule-index/0.3</code>, dated <code>2026-12-31T16:27:23Z</code>, 10,635 capsules in 12 batches; root <code>ae80a84fa44feb9702dbdfa52d8eba259ebc803e3f44d9df464651dccdcf07e6</code>; SHA-256 <code>f52c252bdb7e1c7f34b8f6b7f8e55cb7c0025fc5aa2cad97d12ec506032901b9</code>.</li>
  <li><a href="downloads.json">downloads.json</a>: public batch download paths. Verify the files against the signed index.</li>
- <li><a href="index.signed.json">index.signed.json</a>: Ed25519 signed envelope, signed <code>2026-12-29T16:36:41.834Z</code> by <code>did:web:csoai.org#board-attestation-1</code>; signed-payload SHA-256 <code>42d30fc1d453e4eeef769551ef3c50bc2a47676b78a45180c55217cff69b518f</code>. Ed25519 check when this page was generated, under the pinned <code>did:web:csoai.org#board-attestation-1</code> key: <strong>VERIFIES</strong>. A valid signature binds bytes and signer; it does not prove that a measurement is correct.</li>
- <li><a href="index.json.ots">index.json.ots</a>: OpenTimestamps proof, SHA-256 <code>a32dacb8a14332c59cfd9ff356ef174ee44138050a43f6fbd2b18b7a80fadbde</code>; state in anchors.json: <strong>PENDING_CALENDAR_COMMITMENT</strong>. A calendar commitment alone dates nothing; run <code>ots verify index.json.ots</code> against the index bytes.</li>
- <li><a href="anchors.json">anchors.json</a>: anchor record read at <code>2026-12-29T16:36:47Z</code> for the index dated <code>2026-12-29</code>.</li>
+ <li><a href="index.signed.json">index.signed.json</a>: Ed25519 signed envelope, signed <code>2026-12-31T16:27:24.174Z</code> by <code>did:web:csoai.org#board-attestation-1</code>; signed-payload SHA-256 <code>c46ea30cd4e2fa5beaa777768e214b9882f0ced23bb7c56843c935270dd2377f</code>. Ed25519 check when this page was generated, under the pinned <code>did:web:csoai.org#board-attestation-1</code> key: <strong>VERIFIES</strong>. A valid signature binds bytes and signer; it does not prove that a measurement is correct.</li>
+ <li><a href="index.json.ots">index.json.ots</a>: OpenTimestamps proof, SHA-256 <code>e6be0609c58bca694cc3e6b9d47c108fe7f3deecdd818c8137cd8146f78ed91f</code>; state in anchors.json: <strong>PENDING_CALENDAR_COMMITMENT</strong>. A calendar commitment alone dates nothing; run <code>ots verify index.json.ots</code> against the index bytes.</li>
+ <li><a href="anchors.json">anchors.json</a>: anchor record read at <code>2026-12-31T16:27:30Z</code> for the index dated <code>2026-12-31</code>.</li>
  <li><a href="../latest.json">../latest.json</a>: current published version pointer.</li>
 </ul>
 <h2>Chain position</h2>
-<p>Index date <code>2026-12-29</code>, chain sequence <code>64</code>, previous index date <code>2026-12-28</code>; no gap day. Previous index SHA-256: <code>1bb27e485f5bb0c1e9ddc41e4833dd44c904a80a965721e837ab1d332693e496</code>. Each day of the chain is published at <a href="https://huggingface.co/datasets/csoai/evidence-index/tree/main/measurement-index">csoai/evidence-index measurement-index/</a>, with the recipe to verify it back to genesis.</p>
+<p>Index date <code>2026-12-31</code>, chain sequence <code>66</code>, previous index date <code>2026-12-30</code>; no gap day. Previous index SHA-256: <code>9958a390ef7bd9cd72243540854c2cbdeee563dc51a08eeddd1b7567e741f342</code>. Each day of the chain is published at <a href="https://huggingface.co/datasets/csoai/evidence-index/tree/main/measurement-index">csoai/evidence-index measurement-index/</a>, with the recipe to verify it back to genesis.</p>
 <h2>Freshness</h2>
 <p>per adapter: FRESH = a batch dated this index&#x27;s date; NOT_UPDATED = a daily adapter (self_parity, tool_drift, cross_ledger, public_signals, claim_watch) whose newest batch is older (last_good_date = that batch&#x27;s date; the older batch is carried); CARRIED = a weekly/static adapter or sibling batch included by reference; ABSENT = named in pending_source with no batch</p>
 <div class="wrap"><table>
@@ -48,7 +48,7 @@
 <tr><td><code>mill_cross_runtime-batch2</code></td><td>CARRIED</td><td><code>2026-09-26</code></td></tr>
 <tr><td><code>operations</code></td><td>CARRIED</td><td><code>2026-11-04</code></td></tr>
 <tr><td><code>public_signals</code></td><td>NOT_UPDATED</td><td><code>2026-10-25</code></td></tr>
-<tr><td><code>self_parity</code></td><td>FRESH</td><td><code>2026-12-29</code></td></tr>
+<tr><td><code>self_parity</code></td><td>FRESH</td><td><code>2026-12-31</code></td></tr>
 <tr><td><code>tool_drift</code></td><td>NOT_UPDATED</td><td><code>2026-10-24</code></td></tr>
 </tbody></table></div>
 <p>Pending sources, as the index states them:</p>
