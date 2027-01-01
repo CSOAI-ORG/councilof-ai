@@ -1,0 +1,200 @@
+{
+  "cross_model_first_repeat": [
+    {
+      "case_id": "jcs",
+      "choice_agreement": true,
+      "completion_identical": false
+    },
+    {
+      "case_id": "rats",
+      "choice_agreement": true,
+      "completion_identical": false
+    },
+    {
+      "case_id": "merkle",
+      "choice_agreement": true,
+      "completion_identical": true
+    },
+    {
+      "case_id": "decision-summary",
+      "choice_agreement": null,
+      "completion_identical": false
+    }
+  ],
+  "models": {
+    "prelude": {
+      "correct": 9,
+      "graded": 9,
+      "groups": [
+        {
+          "case_id": "jcs",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": 3,
+          "sampled_unique": 0,
+          "trace_available": 0,
+          "trace_equal": false,
+          "trace_length": 0,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        },
+        {
+          "case_id": "rats",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": 3,
+          "sampled_unique": 0,
+          "trace_available": 0,
+          "trace_equal": false,
+          "trace_length": 0,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        },
+        {
+          "case_id": "merkle",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": 3,
+          "sampled_unique": 0,
+          "trace_available": 0,
+          "trace_equal": false,
+          "trace_length": 0,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        },
+        {
+          "case_id": "decision-summary",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": null,
+          "sampled_unique": 2,
+          "trace_available": 3,
+          "trace_equal": true,
+          "trace_length": 16,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        }
+      ],
+      "rows": 14,
+      "start": {
+        "arch": "x86_64",
+        "bank_sha256": "240e29918f57d112e96dc1e2b8f7df784be6ea8506199033a3c3d6dddb3f0ae9",
+        "case_count": 4,
+        "conditions": {
+          "greedy": [
+            0,
+            0,
+            0
+          ],
+          "sampled": [
+            41,
+            42
+          ]
+        },
+        "image": "quay.io/ramalama/ramalama@sha256:0002538eeaf621d65257ced9201dfd9677ce22340bbf63c57e8f589cc067178b",
+        "method_sha256": "0d1912c2bf6073d3157f19a30af800013b9612b104d269577735dbb841443e7d",
+        "model": "prelude",
+        "model_bytes": 5653508096,
+        "model_revision": "e47a0910072f71a99bfbfd107a36ae7575240b76",
+        "model_sha256": "ed2aa479d615307285dd0f35bee69f70d5cc3fef910de995382d3328d08ae50c",
+        "realm": "OBSERVED",
+        "runtime_version": "version: 0.8.0-dev (build 1, commit 8642541)\nbuilt with GNU 16.2.1 for Linux x86_64",
+        "scope": "actual public RFC excerpts; small authored extraction tasks; open summary ungraded; not hidden reasoning",
+        "stage": "START"
+      },
+      "traces": 5
+    },
+    "qwen": {
+      "correct": 9,
+      "graded": 9,
+      "groups": [
+        {
+          "case_id": "jcs",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": 3,
+          "sampled_unique": 0,
+          "trace_available": 3,
+          "trace_equal": true,
+          "trace_length": 2,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        },
+        {
+          "case_id": "rats",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": 3,
+          "sampled_unique": 0,
+          "trace_available": 3,
+          "trace_equal": true,
+          "trace_length": 3,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        },
+        {
+          "case_id": "merkle",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": 3,
+          "sampled_unique": 0,
+          "trace_available": 3,
+          "trace_equal": true,
+          "trace_length": 1,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        },
+        {
+          "case_id": "decision-summary",
+          "changed_top_level_fields": [
+            "timings"
+          ],
+          "correct": null,
+          "sampled_unique": 2,
+          "trace_available": 3,
+          "trace_equal": true,
+          "trace_length": 16,
+          "unique_completion_hashes": 1,
+          "unique_response_hashes": 3
+        }
+      ],
+      "rows": 14,
+      "start": {
+        "arch": "x86_64",
+        "bank_sha256": "240e29918f57d112e96dc1e2b8f7df784be6ea8506199033a3c3d6dddb3f0ae9",
+        "case_count": 4,
+        "conditions": {
+          "greedy": [
+            0,
+            0,
+            0
+          ],
+          "sampled": [
+            41,
+            42
+          ]
+        },
+        "image": "quay.io/ramalama/ramalama@sha256:0002538eeaf621d65257ced9201dfd9677ce22340bbf63c57e8f589cc067178b",
+        "method_sha256": "0d1912c2bf6073d3157f19a30af800013b9612b104d269577735dbb841443e7d",
+        "model": "qwen",
+        "model_bytes": 1266425696,
+        "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+        "model_sha256": "8e0ae26000627ed62de0e78e41860af70094558b9d2913385c842a6aa06cf3fc",
+        "realm": "OBSERVED",
+        "runtime_version": "version: 0.8.0-dev (build 1, commit 8642541)\nbuilt with GNU 16.2.1 for Linux x86_64",
+        "scope": "actual public RFC excerpts; small authored extraction tasks; open summary ungraded; not hidden reasoning",
+        "stage": "START"
+      },
+      "traces": 14
+    }
+  },
+  "realm": "OBSERVED",
+  "scope": "Local integrity and comparison only; no signature, independent acceptance, full activations or general capability ranking."
+}
