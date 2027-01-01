@@ -7,7 +7,8 @@ declared = what the external index lists about us (its listing fields, "theirs")
 ("ours", with the catalogue row's sha256). Own-surface checks: declared = our own surface (mcp.json, server card,
 x402.json, llms.txt), observed = live. States are the source's: CONSISTENT / INCONSISTENT / NOT_LISTED / UNCHECKABLE.
 Source: --src = the self-parity out root (/evac-bulk/self-parity) or one dated dir; the latest dated dir with a
-record.json whose signature verifies is used. Absent -> PENDING_SOURCE (nothing built, nothing invented).
+record.json whose signature verifies is used. New admission requires all three producer-pinned source files.
+Absent record -> PENDING_SOURCE; incomplete or inconsistent source -> FILE_NOT_PINNED.
 """
 import collections, json, pathlib
 import venturi_capsule as v
@@ -96,11 +97,35 @@ def capsules_from_record(rec, catalog, ctx, stats):
 def capsules(src, stats, aux=None):
     d, rp, sig = pick(src)
     rec = json.loads(rp.read_bytes())
-    files = rec.get("files") or {}
-    for n, meta_ in files.items():
-        if (d / n).exists() and v.file_sha(d / n) != meta_["sha256"]:
+    # The producer's 0.1 contract pins these three files, including their byte
+    # lengths. A signed digest is not evidence that the referenced bytes were
+    # actually present or checked by this adapter.
+    required = {"catalog.json", "CHANGES.json", "fetch-log.json.gz"}
+    files = rec.get("files")
+    if rec.get("schema") != "csoai.self-parity/0.1" or not isinstance(files, dict) or set(files) != required:
+        raise SystemExit("FILE_NOT_PINNED self-parity source manifest")
+    catalog = None
+    for n in sorted(required):
+        meta_ = files[n]
+        path = d / n
+        try:
+            if (not isinstance(meta_, dict) or type(meta_.get("bytes")) is not int
+                    or meta_["bytes"] < 0 or not isinstance(meta_.get("sha256"), str)
+                    or not v.HEX64_RE.fullmatch(meta_["sha256"])
+                    or path.is_symlink() or not path.is_file()
+                    or path.stat().st_size != meta_["bytes"]):
+                raise SystemExit(f"FILE_NOT_PINNED {n}")
+            if n == "catalog.json":
+                raw = path.read_bytes()
+                if len(raw) != meta_["bytes"] or v.sha(raw) != meta_["sha256"]:
+                    raise SystemExit(f"FILE_NOT_PINNED {n}")
+                catalog = json.loads(raw)
+                if not isinstance(catalog, dict):
+                    raise SystemExit(f"FILE_NOT_PINNED {n}")
+            elif v.file_sha(path) != meta_["sha256"]:
+                raise SystemExit(f"FILE_NOT_PINNED {n}")
+        except (OSError, ValueError):
             raise SystemExit(f"FILE_NOT_PINNED {n}")
-    catalog = json.loads((d / "catalog.json").read_bytes()) if (d / "catalog.json").exists() else None
     ctx = {"record_sha256": v.file_sha(rp), "sig": sig["payload_sha256"], "as_of": rec.get("as_of"),
            "catalog_sha256": (files.get("catalog.json") or {}).get("sha256"),
            "fetch_log_sha256": (files.get("fetch-log.json.gz") or {}).get("sha256")}
