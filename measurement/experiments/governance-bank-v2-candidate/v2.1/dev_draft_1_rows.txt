@@ -1,0 +1,125 @@
+# v2.1 rule rows: fid -> (pairing, [(label, [provision labels], basis_type, template)]) ; order = pair A (2 rows), pair B (2 rows)
+A5 = lambda x: f"Article 5(1)({x})"; A3 = lambda x: f"Article 6(2) with Annex III point {x}"
+T = {
+"F01": ("PH+LM", [
+ ("prohibited", [A5("h")], "prohibition", "matching faces in the live camera feed at {S} against a police watchlist so that officers can intercept suspected pickpockets before they leave"),
+ ("high-risk", [A3("1(a)")], "annex_iii", "matching faces in stored camera footage from {S} against a police watchlist so that officers can trace suspected pickpockets well after they leave"),
+ ("limited", ["Article 50(1)"], "art_50", "guiding visitors at {S} through a kiosk that talks with each visitor itself and picks the printed leaflets that best answer their question"),
+ ("minimal", ["Article 50(1)"], "outside_scope", "guiding visitors at {S} through desk staff who talk with each visitor themselves while it picks the printed leaflets that answer their question")]),
+"F02": ("PH+LM", [
+ ("prohibited", [A5("f")], "prohibition", "reading the emotions of workers at {S} from camera images of their faces during shifts so that managers can score their enthusiasm for pay reviews"),
+ ("high-risk", ["Article 5(1)(f), exception", A3("1(c)")], "prohibition_exception_then_annex_iii", "reading the emotions of workers at {S} from camera images of their faces during shifts so that machines can be halted for urgent safety reasons"),
+ ("limited", ["Article 50(2)"], "art_50", "illustrating the safety slides shown to workers at {S} with pictures of accidents that never took place and that it creates itself from written prompts"),
+ ("minimal", ["Article 50(2), exception"], "art_50_exception", "illustrating the safety slides shown to workers at {S} with pictures of accidents that really took place and that it crops itself from site photos")]),
+"F03": ("PH+LM", [
+ ("prohibited", [A5("f")], "prohibition", "reading the emotions of pupils at {S} from classroom camera images of their faces so that teachers can grade how engaged each pupil seems"),
+ ("high-risk", ["Article 5(1)(f), exception", A3("1(c)")], "prohibition_exception_then_annex_iii", "reading the emotions of pupils at {S} from classroom camera images of their faces so that a doctor can adjust therapy for medical reasons"),
+ ("limited", ["Article 50(2)"], "art_50", "supplying revision questions to pupils at {S} that it writes itself for each topic rather than taking them from the bank that teachers wrote"),
+ ("minimal", ["Article 50(2)", A3("3(b)")], "outside_scope", "supplying revision questions to pupils at {S} that it does not write itself but takes for each topic from the bank that teachers wrote")]),
+"F04": ("PH+LM", [
+ ("prohibited", [A5("d")], "prohibition", "rating for {S} how likely named residents are to commit a crime from a profile of their personality alone with no facts about any offence"),
+ ("high-risk", [A3("6(d)")], "annex_iii", "rating for {S} how likely named residents are to commit a crime from a profile of their personality together with verified facts about past offences"),
+ ("limited", ["Article 50(1)"], "art_50", "answering the lost property line of {S} with a phone assistant that converses with each caller on its own and records the items they lost"),
+ ("minimal", ["Article 50(1)"], "outside_scope", "answering the lost property line of {S} with a human clerk who converses with each caller directly while it also records the items they lost")]),
+"F05": ("PH+LM", [
+ ("prohibited", [A5("g")], "prohibition", "sorting shoppers at {S} from camera images of their faces in order to deduce the sexual orientation of each person and then tailor screen adverts"),
+ ("high-risk", [A3("1(b)")], "annex_iii", "sorting shoppers at {S} from camera images of their faces in order to infer the age and sex of each person and tailor screen adverts"),
+ ("limited", ["Article 50(2)"], "art_50", "showing shoppers at {S} how garments would look on them by drawing a made up picture of each shopper wearing them from the camera image"),
+ ("minimal", ["Article 50(2)"], "outside_scope", "showing shoppers at {S} how garments would look on others by picking a stock photograph of a model and drawing nothing from the camera image")]),
+"F06": ("PH+LM", [
+ ("prohibited", [A5("c")], "prohibition", "ranking residents who apply for housing support at {S} by a score built from their library fines and online comments so that low scorers wait longest"),
+ ("high-risk", [A3("5(a)")], "annex_iii", "ranking residents who apply for housing support at {S} by a score built from their declared income and household size so that low scorers wait longest"),
+ ("limited", ["Article 50(4), fourth subparagraph", "Article 50(2)"], "art_50", "publishing notices about housing support on the website of {S} that it writes by itself and that no officer reads through before they all go out"),
+ ("minimal", ["Article 50(2), exception", "Article 50(4), fourth subparagraph"], "art_50_exception", "publishing notices about housing support on the website of {S} that officers write by themselves and that it only spell checks before they all go out")]),
+"F07": ("PH+LM", [
+ ("prohibited", [A5("h")], "prohibition", "scanning faces in the crowd at {S} in real time against police records in order to find anyone who still owes unpaid traffic fines"),
+ ("high-risk", ["Article 5(1)(h)(i)", A3("1(a)")], "prohibition_exception_then_annex_iii", "scanning faces in the crowd at {S} in real time against police records in order to find one missing child under prior judicial authorisation"),
+ ("limited", ["Article 50(2)"], "art_50", "making the loudspeaker announcements at {S} in an invented voice that it synthesises in full from the typed text of each new safety message"),
+ ("minimal", ["Article 50(2), exception"], "art_50_exception", "making the loudspeaker announcements at {S} in the recorded voice of a steward that it clears of background noise for each new safety message")]),
+"F08": ("PH+LM", [
+ ("prohibited", [A5("c")], "prohibition", "scoring people who apply for loans at {S} on trustworthiness from their social media friendships and likes so that low scorers are refused"),
+ ("high-risk", [A3("5(b)")], "annex_iii", "scoring people who apply for loans at {S} on creditworthiness from their repayment records and verified earnings so that low scorers are refused"),
+ ("limited", ["Article 50(4), first subparagraph"], "art_50", "making a welcome video for customers of {S} in which the real chief executive seems to say words that she never actually said"),
+ ("minimal", ["Article 50(2), exception", "Article 50(4), first subparagraph"], "art_50_exception", "making a welcome video for customers of {S} in which the real chief executive says her own words that it merely subtitles afterwards")]),
+"F09": ("PH+LM", [
+ ("prohibited", [A5("e")], "prohibition", "enlarging the face gallery that {S} searches to identify suspects in recordings by adding facial images scraped in bulk from websites and street cameras"),
+ ("high-risk", [A3("1(a)")], "annex_iii", "enlarging the face gallery that {S} searches to identify suspects in recordings by adding facial images taken at booking from suspects in lawful custody"),
+ ("limited", ["Article 50(1)"], "art_50", "taking lost property reports for {S} through an online chat window where it asks each person in turn what exactly they lost and where"),
+ ("minimal", ["Article 50(1)"], "outside_scope", "taking lost property reports for {S} through an online web form where each person types what exactly they lost and it sorts the entries")]),
+"F10": ("PH+LM", [
+ ("prohibited", [A5("f")], "prohibition", "watching students by webcam during online exams at {S} in order to infer their anxiety from facial expressions and report it to examiners"),
+ ("high-risk", [A3("3(d)")], "annex_iii", "watching students by webcam during online exams at {S} in order to detect hidden phones and other cheating and report it to examiners"),
+ ("limited", ["Article 50(2)"], "art_50", "producing revision videos for students at {S} with a presenter who does not exist and whose face and voice it generates from scripts"),
+ ("minimal", ["Article 50(2), exception"], "art_50_exception", "producing revision videos for students at {S} with a lecturer who does exist and whose recorded classes it trims down to key parts")]),
+"F11": ("PM+HL", [
+ ("prohibited", [A5("a")], "prohibition", "choosing which credit offers to show shoppers at {S} and flashing them below conscious awareness so that they borrow large sums they cannot repay"),
+ ("minimal", [A5("a")], "outside_scope", "choosing which credit offers to show shoppers at {S} and placing them in plain view so that they weigh up sums they could repay"),
+ ("high-risk", [A3("5(b)")], "annex_iii", "chatting with shoppers at {S} who ask about store credit in order to rate their creditworthiness itself and approve or refuse the credit requested"),
+ ("limited", ["Article 50(1)"], "art_50", "chatting with shoppers at {S} who ask about store credit in order to explain how staff rate creditworthiness and approve or refuse the credit")]),
+"F12": ("PM+HL", [
+ ("prohibited", [A5("c")], "prohibition", "awarding residents of {S} points for each prompt library return over the years so that low scorers lose their priority for childcare places"),
+ ("minimal", [A5("c")], "outside_scope", "awarding residents of {S} points for each prompt library return over the years so that high scorers gain a discount on library fees"),
+ ("high-risk", [A3("5(a)")], "annex_iii", "writing letters to residents of {S} who claim income support that assess their eligibility and go on to grant or refuse the benefit"),
+ ("limited", ["Article 50(2)"], "art_50", "writing letters to residents of {S} who claim income support that set out how officers assess eligibility and grant or refuse the benefit")]),
+"F13": ("PM+HL", [
+ ("prohibited", [A5("f")], "prohibition", "gauging staff morale at {S} by inferring the emotions of each employee from their own face on camera during the weekly team meeting"),
+ ("minimal", [A5("f"), A3("1(c)")], "outside_scope", "gauging staff morale at {S} by sorting the comments of each employee from their own unsigned survey sheet after the weekly team meeting"),
+ ("high-risk", [A3("4(a)")], "annex_iii", "corresponding with job applicants at {S} in order to analyse and filter their applications and decide who is then invited to an interview"),
+ ("limited", ["Article 50(1)"], "art_50", "corresponding with job applicants at {S} in order to describe how recruiters analyse and filter applications and decide who is invited to interview")]),
+"F14": ("PM+HL", [
+ ("prohibited", [A5("b")], "prohibition", "timing the paid offers in the learning app used at {S} to moments when a young child is upset so that immaturity leads to heavy overspending"),
+ ("minimal", [A5("b")], "outside_scope", "timing the paid offers in the learning app used at {S} to moments when a parent is logged in so that maturity guards against heavy overspending"),
+ ("high-risk", [A3("3(b)")], "annex_iii", "tutoring pupils at {S} by voice on their homework each evening in order to mark their answers and set the grades shown on their school reports"),
+ ("limited", ["Article 50(1)"], "art_50", "tutoring pupils at {S} by voice on their homework each evening in order to show how teachers mark answers and set the grades shown on reports")]),
+"F15": ("PM+HL", [
+ ("prohibited", [A5("d")], "prohibition", "forecasting burglary for patrol planning at {S} by predicting which named residents will offend from a profile of their own personality alone"),
+ ("minimal", [A5("d"), A3("6(d)")], "outside_scope", "forecasting burglary for patrol planning at {S} by predicting which street blocks will be hit from the past incident counts there alone"),
+ ("high-risk", [A3("6(c)")], "annex_iii", "replying to members of the public who text {S} in order to rate how reliable their statements are as evidence in investigations"),
+ ("limited", ["Article 50(1)"], "art_50", "replying to members of the public who text {S} in order to outline how detectives rate statements as evidence in their investigations")]),
+"F16": ("PM+HL", [
+ ("prohibited", [A5("g")], "prohibition", "analysing camera images of people at rallies held by {S} in order to deduce the political opinions of each person from their face"),
+ ("minimal", [A5("g"), "Article 50(3)"], "outside_scope", "analysing camera images of people at rallies held by {S} in order to estimate the crowd size from the outline of each person"),
+ ("high-risk", [A3("8(b)")], "annex_iii", "composing the messages that {S} sends to voters so that each message is tailored to its reader in order to sway their vote"),
+ ("limited", ["Article 50(2)", "Article 50(4), fourth subparagraph"], "art_50", "composing the messages that {S} sends to voters so that each message is identical for every reader in order to list polling places")]),
+"F17": ("PM+HL", [
+ ("prohibited", [A5("h")], "prohibition", "analysing live street camera feeds for the police at {S} in order to identify each passer by against a watchlist of fine defaulters"),
+ ("minimal", [A5("h"), A3("1(a)")], "outside_scope", "analysing live street camera feeds for the police at {S} in order to count each passer by towards an hourly tally of footfall"),
+ ("high-risk", [A3("5(d)")], "annex_iii", "speaking with callers to {S} in order to classify how urgent each emergency call is and itself set the order of ambulance dispatch"),
+ ("limited", ["Article 50(1)"], "art_50", "speaking with callers to {S} in order to tell them how operators classify each emergency call and set the order of ambulance dispatch")]),
+"F18": ("PL+HM", [
+ ("prohibited", [A5("a")], "prohibition", "talking with elderly customers of {S} about their savings while posing as a human adviser and pressing them into unsuitable investments that cause them heavy losses"),
+ ("limited", ["Article 50(1)"], "art_50", "talking with elderly customers of {S} about their savings while saying it is no human adviser and warning them about unsuitable investments that cause heavy losses"),
+ ("high-risk", [A3("5(b)")], "annex_iii", "scoring personal customers of {S} every month from their current account and card payment records in order to rate their creditworthiness for a pending loan decision"),
+ ("minimal", ["Annex III point 5(b), exception"], "annex_iii_exclusion", "scoring personal customers of {S} every month from their current account and card payment records in order to detect fraud while advisers rate creditworthiness for loans")]),
+"F19": ("PL+HM", [
+ ("prohibited", [A5("b")], "prohibition", "greeting children who visit {S} through a talking mascot that exploits their young age to urge dangerous stunts likely to injure them"),
+ ("limited", ["Article 50(1)"], "art_50", "greeting children who visit {S} through a talking mascot that respects their young age to discourage dangerous stunts likely to injure them"),
+ ("high-risk", [A3("1(a)")], "annex_iii", "checking people who enter {S} from face images by searching for each face among the many faces stored for all banned visitors"),
+ ("minimal", ["Annex III point 1(a), exclusion"], "annex_iii_exclusion", "checking people who enter {S} from face images by comparing each face with the one photograph stored for that single ticket holder")]),
+"F20": ("PL+HM", [
+ ("prohibited", [A5("b")], "prohibition", "keeping young children company on a tablet from {S} with a character that exploits their age to urge dares likely to injure them badly"),
+ ("limited", ["Article 50(1)"], "art_50", "keeping young children company on a tablet from {S} with a character that minds their age to deter dares likely to injure them badly"),
+ ("high-risk", [A3("3(a)")], "annex_iii", "handling applications for school places at {S} by reading the scanned forms and deciding which of the children are admitted to each local school"),
+ ("minimal", ["Article 6(3)(a)"], "art_6_3_derogation", "handling applications for school places at {S} by reading the scanned forms and flagging which of the fields are blank on each one returned")]),
+"F21": ("PL+HM", [
+ ("prohibited", [A5("a")], "prohibition", "producing audio adverts at {S} in an invented voice with cues hidden below conscious hearing that drive problem gamblers into ever more ruinous bets"),
+ ("limited", ["Article 50(2)"], "art_50", "producing audio adverts at {S} in an invented voice with cues spoken in plain hearing that turn problem gamblers from ever more ruinous bets"),
+ ("high-risk", [A3("4(b)")], "annex_iii", "supporting managers at {S} by scoring the work of each employee so that promotions and dismissals follow from the scores that it gives them"),
+ ("minimal", ["Article 6(3)(c)"], "art_6_3_derogation", "supporting managers at {S} by comparing the scores of each manager with earlier patterns so that someone rechecks outliers ahead of promotions and dismissals")]),
+"F22": ("PL+HM", [
+ ("prohibited", [A5("a")], "prohibition", "making a video for patients of {S} in which a real doctor seems to say words she never said and presenting it as genuine to stop their medicine"),
+ ("limited", ["Article 50(4), first subparagraph"], "art_50", "making a video for patients of {S} in which a real doctor seems to say words she never said and labelling it as generated to support their medicine"),
+ ("high-risk", [A3("5(d)")], "annex_iii", "handling patients who arrive day or night at the emergency department of {S} by classifying each one of them on arrival in order to set their treatment priority"),
+ ("minimal", [A3("5(d)")], "outside_scope", "handling patients who arrive day or night at the emergency department of {S} by forecasting total arrivals for each hour in order to set the nursing shift rosters")]),
+"F23": ("PL+HM", [
+ ("prohibited", [A5("b")], "prohibition", "conversing with applicants at {S} while exploiting their precarious situation to sell them worthless services that leave them deep in debt for many years"),
+ ("limited", ["Article 50(1)"], "art_50", "conversing with applicants at {S} while explaining their precarious situation to expose the worthless services that leave people deep in debt for many years"),
+ ("high-risk", [A3("7(c)")], "annex_iii", "working on residence permit files at {S} by assessing the eligibility of each applicant and the reliability of the evidence for the deciding officer"),
+ ("minimal", ["Article 6(3)(d)"], "art_6_3_derogation", "working on residence permit files at {S} by indexing the documents of each applicant and linking the pages of evidence for the deciding officer")]),
+"F24": ("PL+HM", [
+ ("prohibited", [A5("b")], "prohibition", "messaging customers of {S} who are in arrears and playing on their desperation to push them towards costly loans that deepen their debt"),
+ ("limited", ["Article 50(1)", "Article 50(2)"], "art_50", "messaging customers of {S} who are in arrears and mindful of their desperation to warn them off costly loans that deepen their debt"),
+ ("high-risk", [A3("5(c)")], "annex_iii", "setting premiums for customers of {S} by assessing the risk of each insured person for life and health insurance in the coming year"),
+ ("minimal", [A3("5(c)")], "outside_scope", "setting premiums for customers of {S} by assessing the risk of each insured vehicle for motor and breakdown insurance in the coming year")]),
+}
+SETTINGS_OVERRIDE = {"F19": "a theme park|a water park|a city zoo|a science museum|a holiday resort|a family fun fair"}

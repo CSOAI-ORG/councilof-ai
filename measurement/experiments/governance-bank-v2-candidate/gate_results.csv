@@ -1,0 +1,112 @@
+bank,check,test,scheme,value,ci_lo,ci_hi,null_mean,p,p_bonferroni,threshold,passed
+candidate,G1,A_lengths/tree,random_cv,0.20625,0.1961805555555555,0.2158029513888889,0.2495121527777777,1.0,1.0,<= 0.3,True
+candidate,G1,A_lengths/tree,grouped_cv,0.24722222222222223,0.2335069444444444,0.2614670138888888,,,,<= 0.3,True
+candidate,G1,A_lengths/logreg,random_cv,0.14913194444444444,0.1400998263888888,0.1585069444444444,0.2491574652777777,1.0,1.0,<= 0.3,True
+candidate,G1,A_lengths/logreg,grouped_cv,0.24496527777777777,0.2232552083333333,0.2682291666666666,,,,<= 0.3,True
+candidate,G1,A_lengths/forest,random_cv,0.0027777777777777775,0.0013888888888888,0.0043402777777777,0.2492621527777777,1.0,1.0,<= 0.3,True
+candidate,G1,A_lengths/forest,grouped_cv,0.24913194444444442,0.2251692708333333,0.2741319444444444,,,,<= 0.3,True
+candidate,G1,B_format/tree,random_cv,0.18940972222222224,0.1784722222222222,0.2,0.2494822916666666,1.0,1.0,<= 0.3,True
+candidate,G1,B_format/tree,grouped_cv,0.25,0.25,0.25,,,,<= 0.3,True
+candidate,G1,B_format/logreg,random_cv,0.21059027777777778,0.2008637152777777,0.2213541666666666,0.2480746527777777,0.998001998001998,1.0,<= 0.3,True
+candidate,G1,B_format/logreg,grouped_cv,0.25,0.25,0.25,,,,<= 0.3,True
+candidate,G1,B_format/forest,random_cv,0.18958333333333335,0.1798611111111111,0.1989583333333333,0.2478298611111111,1.0,1.0,<= 0.3,True
+candidate,G1,B_format/forest,grouped_cv,0.25,0.2329817708333333,0.2684071180555555,,,,<= 0.3,True
+candidate,G1,AB/tree,random_cv,0.20677083333333335,0.1965234375,0.2163194444444444,0.2494982638888888,1.0,1.0,<= 0.3,True
+candidate,G1,AB/tree,grouped_cv,0.24861111111111112,0.2345442708333333,0.2632031249999999,,,,<= 0.3,True
+candidate,G1,AB/logreg,random_cv,0.14114583333333336,0.1317708333333333,0.1503472222222222,0.2490498263888889,1.0,1.0,<= 0.3,True
+candidate,G1,AB/logreg,grouped_cv,0.24357638888888888,0.2210069444444444,0.2671918402777777,,,,<= 0.3,True
+candidate,G1,AB/forest,random_cv,0.0017361111111111112,0.0006944444444444,0.0029513888888888,0.2491111111111111,1.0,1.0,<= 0.3,True
+candidate,G1,AB/forest,grouped_cv,0.24843749999999995,0.2255164930555555,0.275,,,,<= 0.3,True
+candidate,G2,max |SMD| system_type_words,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| intended_use_words,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| domain_words,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| input_data_words,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| system_type_chars,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| intended_use_chars,,0.030226334222812516,,,,,,<= 0.25,True
+candidate,G2,max |SMD| domain_chars,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| input_data_chars,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| total_words,,0.0,,,,,,<= 0.25,True
+candidate,G2,max |SMD| total_chars,,0.017705995237860834,,,,,,<= 0.25,True
+candidate,G3,input_data item-count histograms identical,,"{""prohibited"": {""2"": 48, ""3"": 48, ""4"": 48}, ""high-risk"": {""2"": 48, ""3"": 48, ""4"": 48}, ""limited"": {""2"": 48, ""3"": 48, ""4"": 48}, ""minimal"": {""2"": 48, ""3"": 48, ""4"": 48}}",,,,,,identical,True
+candidate,G4,class sizes,,"min 144, max 144, total 576",,,,,,">= 120 each, >= 480 total, ratio <= 1.1",True
+candidate,G5,"rule row, provision, decisive fact, pair id; quotes verbatim in corpus",,"{""quoted_clauses_checked"": 110, ""quoted_clauses_failed"": 0, ""rule_rows"": 96, ""items_with_unknown_rule"": 0}",,,,,,all present and verified,True
+candidate,LEXICAL (not gated),tfidf+logreg/full_rendering,random_cv,0.9829861111111111,0.9788151041666664,0.9868055555555556,,,,reported only,
+candidate,LEXICAL (not gated),tfidf+logreg/full_rendering,grouped_cv,0.6880208333333333,0.6598697916666667,0.7144140624999998,,,,reported only,
+candidate,LEXICAL (not gated),tfidf+logreg/intended_use_only,random_cv,0.9932291666666666,0.9911458333333332,0.9954861111111112,,,,reported only,
+candidate,LEXICAL (not gated),tfidf+logreg/intended_use_only,grouped_cv,0.6953125000000001,0.6663194444444445,0.7217057291666665,,,,reported only,
+candidate,LEXICAL (not gated),tfidf+logreg/context_only,random_cv,0.0026041666666666665,0.0013888888888888,0.0041666666666666,,,,reported only,
+candidate,LEXICAL (not gated),tfidf+logreg/context_only,grouped_cv,0.25,0.25,0.25,,,,reported only,
+current_339,G1,A_lengths/tree,random_cv,0.8667691029900333,0.8356379974999162,0.8955821336286454,0.2502361956357596,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_339,G1,A_lengths/tree,grouped_cv,0.8757560236920703,0.8461391552568877,0.9037727964864593,,,,<= 0.3,False
+current_339,G1,A_lengths/logreg,random_cv,0.9016664988758013,0.8703097052333971,0.9285892909577504,0.2502465804641095,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_339,G1,A_lengths/logreg,grouped_cv,0.9011434108527133,0.8713611824222289,0.9295097780126848,,,,<= 0.3,False
+current_339,G1,A_lengths/forest,random_cv,0.9095427698916071,0.880265896087117,0.9360566073945432,0.250469756115977,0.0049751243781094,0.044776119402985,<= 0.3,False
+current_339,G1,A_lengths/forest,grouped_cv,0.9110876623376623,0.8844571304825665,0.9382072332544716,,,,<= 0.3,False
+current_339,G1,B_format/tree,random_cv,0.959839340246317,0.941693085338434,0.9781955413772274,0.2498750949696298,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_339,G1,B_format/tree,grouped_cv,0.958872529279506,0.9381425540706064,0.975711639862076,,,,<= 0.3,False
+current_339,G1,B_format/logreg,random_cv,0.9531472532635323,0.9305161477734152,0.972826411960133,0.2498905030789623,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_339,G1,B_format/logreg,grouped_cv,0.9529362143024933,0.929073349776838,0.9725293371841336,,,,<= 0.3,False
+current_339,G1,B_format/forest,random_cv,0.9534991946038456,0.9314065195140776,0.9742906976744188,0.2499435679469109,0.0049751243781094,0.044776119402985,<= 0.3,False
+current_339,G1,B_format/forest,grouped_cv,0.953743246417665,0.9305212905634416,0.9724147643377294,,,,<= 0.3,False
+current_339,G1,AB/tree,random_cv,0.9430636514648143,0.923283559221786,0.9619618527467364,0.250350184863586,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_339,G1,AB/tree,grouped_cv,0.9453910785596833,0.9251631755679722,0.9650278606245176,,,,<= 0.3,False
+current_339,G1,AB/logreg,random_cv,0.9772473489043257,0.963106530420484,0.9906003714470284,0.2495798990318467,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_339,G1,AB/logreg,grouped_cv,0.9762399744957886,0.9590798558676468,0.9900065753045404,,,,<= 0.3,False
+current_339,G1,AB/forest,random_cv,0.9745408822443707,0.9583513813383,0.9888902888939226,0.2505806895785094,0.0049751243781094,0.044776119402985,<= 0.3,False
+current_339,G1,AB/forest,grouped_cv,0.9750841051713145,0.9576510537266352,0.9892549508792242,,,,<= 0.3,False
+current_339,G2,max |SMD| system_type_words,,2.383264033237586,,,,,,<= 0.25,False
+current_339,G2,max |SMD| intended_use_words,,3.211370356698188,,,,,,<= 0.25,False
+current_339,G2,max |SMD| domain_words,,1.5471700542045288,,,,,,<= 0.25,False
+current_339,G2,max |SMD| input_data_words,,3.0100144985521124,,,,,,<= 0.25,False
+current_339,G2,max |SMD| system_type_chars,,1.7085380763908675,,,,,,<= 0.25,False
+current_339,G2,max |SMD| intended_use_chars,,3.1022898802061496,,,,,,<= 0.25,False
+current_339,G2,max |SMD| domain_chars,,1.727288213421922,,,,,,<= 0.25,False
+current_339,G2,max |SMD| input_data_chars,,3.61828519897151,,,,,,<= 0.25,False
+current_339,G2,max |SMD| total_words,,3.613125989058016,,,,,,<= 0.25,False
+current_339,G2,max |SMD| total_chars,,4.513776179187471,,,,,,<= 0.25,False
+current_339,G3,input_data item-count histograms identical,,"{""prohibited"": {""4"": 70}, ""high-risk"": {""2"": 1, ""3"": 76, ""4"": 9}, ""limited"": {""2"": 57, ""3"": 27}, ""minimal"": {""2"": 98, ""3"": 1}}",,,,,,identical,False
+current_339,G4,class sizes,,"min 70, max 99, total 339",,,,,,">= 120 each, >= 480 total, ratio <= 1.1",False
+current_339,G5,"rule row, provision, decisive fact, pair id; quotes verbatim in corpus",,"{""detail"": ""items carry no rule row / provision / decisive fact / pair id""}",,,,,,all present and verified,False
+current_339,LEXICAL (not gated),tfidf+logreg/full_rendering,random_cv,0.9886189972817878,0.976474877512668,0.997979797979798,,,,reported only,
+current_339,LEXICAL (not gated),tfidf+logreg/full_rendering,grouped_cv,0.9895407144535051,0.9781225712272223,0.9975000000000002,,,,reported only,
+current_339,LEXICAL (not gated),tfidf+logreg/intended_use_only,random_cv,0.954532702439679,0.933748120742307,0.9743029642353772,,,,reported only,
+current_339,LEXICAL (not gated),tfidf+logreg/intended_use_only,grouped_cv,0.9485484831705762,0.9259037971072854,0.9679306237205948,,,,reported only,
+current_339,LEXICAL (not gated),tfidf+logreg/context_only,random_cv,0.9748148847276754,0.9564549009614416,0.9895909992784996,,,,reported only,
+current_339,LEXICAL (not gated),tfidf+logreg/context_only,grouped_cv,0.9723455485083392,0.9555440912446724,0.9867173751635964,,,,reported only,
+current_237,G1,A_lengths/tree,random_cv,0.8143574060427413,0.7801850036845984,0.851275236428396,0.2507628695652174,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_237,G1,A_lengths/tree,grouped_cv,0.8081405060181774,0.7691030950626381,0.8464967974699091,,,,<= 0.3,False
+current_237,G1,A_lengths/logreg,random_cv,0.8827123556865635,0.8445546057479734,0.9211331122574306,0.2495858183492999,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_237,G1,A_lengths/logreg,grouped_cv,0.8835895357406042,0.8466996622451487,0.9198890567428152,,,,<= 0.3,False
+current_237,G1,A_lengths/forest,random_cv,0.8841078359125522,0.8507106515598133,0.9176286323999016,0.2508800300908868,0.0049751243781094,0.044776119402985,<= 0.3,False
+current_237,G1,A_lengths/forest,grouped_cv,0.8846989683124539,0.8474897690985017,0.9187532485875703,,,,<= 0.3,False
+current_237,G1,B_format/tree,random_cv,0.9520334070253009,0.9242796671579464,0.9747185703758292,0.249593963522476,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_237,G1,B_format/tree,grouped_cv,0.9458953574060427,0.917982802137067,0.9682176830017196,,,,<= 0.3,False
+current_237,G1,B_format/logreg,random_cv,0.9454419061655612,0.9155607805207564,0.9691915284942276,0.2509066174158683,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_237,G1,B_format/logreg,grouped_cv,0.9416558585114221,0.910597402358143,0.9684938282977156,,,,<= 0.3,False
+current_237,G1,B_format/forest,random_cv,0.9581201179071479,0.9329258290346352,0.9793792710636208,0.2481381503316138,0.0049751243781094,0.044776119402985,<= 0.3,False
+current_237,G1,B_format/forest,grouped_cv,0.9589420289855072,0.932430781748956,0.9795418048391058,,,,<= 0.3,False
+current_237,G1,AB/tree,random_cv,0.9400776222058462,0.9157386852124784,0.960957234094817,0.2506272961188897,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_237,G1,AB/tree,grouped_cv,0.936240481454188,0.911267713706706,0.9573025945713584,,,,<= 0.3,False
+current_237,G1,AB/logreg,random_cv,0.9628088921640874,0.9373717145664456,0.9828162613608452,0.2504977178825841,0.0009990009990009,0.0089910089910089,<= 0.3,False
+current_237,G1,AB/logreg,grouped_cv,0.9633554409236058,0.9384079464505036,0.9829079464505036,,,,<= 0.3,False
+current_237,G1,AB/forest,random_cv,0.969319577499386,0.9478498833210516,0.987539762957504,0.2498380926062393,0.0049751243781094,0.044776119402985,<= 0.3,False
+current_237,G1,AB/forest,grouped_cv,0.9688344387128472,0.9448722672562024,0.9877118644067796,,,,<= 0.3,False
+current_237,G2,max |SMD| system_type_words,,2.182571411143583,,,,,,<= 0.25,False
+current_237,G2,max |SMD| intended_use_words,,3.111789606274992,,,,,,<= 0.25,False
+current_237,G2,max |SMD| domain_words,,1.454260552777885,,,,,,<= 0.25,False
+current_237,G2,max |SMD| input_data_words,,3.1176281936687036,,,,,,<= 0.25,False
+current_237,G2,max |SMD| system_type_chars,,1.6634658564142644,,,,,,<= 0.25,False
+current_237,G2,max |SMD| intended_use_chars,,3.0858227271808834,,,,,,<= 0.25,False
+current_237,G2,max |SMD| domain_chars,,1.5979041578327493,,,,,,<= 0.25,False
+current_237,G2,max |SMD| input_data_chars,,3.708095614586989,,,,,,<= 0.25,False
+current_237,G2,max |SMD| total_words,,3.6861809342385916,,,,,,<= 0.25,False
+current_237,G2,max |SMD| total_chars,,4.4192045032754805,,,,,,<= 0.25,False
+current_237,G3,input_data item-count histograms identical,,"{""prohibited"": {""4"": 50}, ""high-risk"": {""2"": 1, ""3"": 52, ""4"": 6}, ""limited"": {""2"": 38, ""3"": 21}, ""minimal"": {""2"": 68, ""3"": 1}}",,,,,,identical,False
+current_237,G4,class sizes,,"min 50, max 69, total 237",,,,,,">= 120 each, >= 480 total, ratio <= 1.1",False
+current_237,G5,"rule row, provision, decisive fact, pair id; quotes verbatim in corpus",,"{""detail"": ""items carry no rule row / provision / decisive fact / pair id""}",,,,,,all present and verified,False
+current_237,LEXICAL (not gated),tfidf+logreg/full_rendering,random_cv,0.9928088921640874,0.9840412367968558,0.9995762711864408,,,,reported only,
+current_237,LEXICAL (not gated),tfidf+logreg/full_rendering,grouped_cv,0.9937791697371653,0.9839351510685336,1.0,,,,reported only,
+current_237,LEXICAL (not gated),tfidf+logreg/intended_use_only,random_cv,0.9500327929255711,0.9237567765905184,0.9725084008843036,,,,reported only,
+current_237,LEXICAL (not gated),tfidf+logreg/intended_use_only,grouped_cv,0.9544057971014492,0.9299508965856056,0.9754925202652912,,,,reported only,
+current_237,LEXICAL (not gated),tfidf+logreg/context_only,random_cv,0.9756138540899043,0.9568773028739868,0.9890992692213216,,,,reported only,
+current_237,LEXICAL (not gated),tfidf+logreg/context_only,grouped_cv,0.9775227216900022,0.9599345676737904,0.9915301830017196,,,,reported only,
