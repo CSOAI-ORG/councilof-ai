@@ -1,0 +1,33 @@
+name: AI Catalog v0.9 bounded discovery preflight
+on:
+  pull_request:
+    paths:
+      - "public/.well-known/ai-catalog.json"
+      - "public/.well-known/ard.json"
+      - "scripts/discovery/catalog-v09-preflight.*"
+      - ".github/workflows/catalog-v09-preflight.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bounded-no-network-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Structural preflight and negative controls
+        run: |
+          node --test scripts/discovery/catalog-v09-preflight.test.mjs
+          node scripts/discovery/catalog-v09-preflight.mjs
+          # Current legacy v1.0 source is EXPECTED to be held by v0.9 strict
+          # mode; the read-only preflight must not silently treat it as pass.
+          if node scripts/discovery/catalog-v09-preflight.mjs --enforce > /tmp/catalog-hold.json; then
+            echo "Unexpected v0.9 conformance while legacy source remains: FAIL"
+            exit 1
+          fi
+          grep -q '"status": "HOLD"' /tmp/catalog-hold.json
