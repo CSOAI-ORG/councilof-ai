@@ -56,6 +56,8 @@ class X402ConformanceTest(unittest.TestCase):
             self.assertEqual(len(atoms), 1)  # summary only — conformant doors ride it
             card = json.loads(atoms[0].read_text())
             self.assertEqual(card["payload"]["state"], "PROBED")
+            self.assertEqual(card["subject"], "x402 door conformance round — challenge shape")
+            self.assertEqual(card["payload"]["n_doors"], 2)
             self.assertIn("fulfillment_bytes", card["unmeasured"])
 
     def test_mismatch_is_discovered_not_verdict(self):
@@ -83,6 +85,9 @@ class X402ConformanceTest(unittest.TestCase):
             report = json.loads((Path(tmp) / "pack" / "report.json").read_text())
             self.assertEqual(report["discovery"]["state"], "UNCHECKABLE")
             self.assertEqual(report["doors"], [])
+            card = json.loads((Path(tmp) / "pack" / "card-x402-door-conformance-summary-unsigned.json").read_text())
+            self.assertEqual(card["subject"], "x402 door conformance round — challenge shape")
+            self.assertEqual(card["payload"]["n_doors"], 0)
 
     def test_atoms_pass_staged_intake_rules(self):
         with tempfile.TemporaryDirectory() as tmp:

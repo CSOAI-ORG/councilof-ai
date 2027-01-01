@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Probe the nine doors (read-only)
+      - name: Probe discovered resource rows (read-only)
         run: python3 scripts/probes/x402_door_conformance.py
 
       - name: Refresh the crosswalk derived from the probe
@@ -71,6 +71,6 @@ jobs:
           git push origin "HEAD:$BR"
           URL=$(gh pr create --base master --head "$BR" \
             --title "x402-door-conformance: daily probe (${STAMP})" \
-            --body "Read-only 402 challenge conformance round for the nine first-party doors. Never spends. Atoms staged for the publisher intake; fulfillment stays UNMEASURED. See public/interop/x402-door-conformance-2026-09/report.json.")
+            --body "Read-only 402 challenge conformance round for the discovered first-party resource rows. No payment is exercised. Atoms staged unsigned for publisher intake; fulfillment and settlement stay UNMEASURED by this probe. See public/interop/x402-door-conformance-2026-09/report.json.")
           gh workflow run pr-gates.yml --ref "$BR"
           echo "Review required: the main Claude session on M4 merges $URL after the required gates pass."
