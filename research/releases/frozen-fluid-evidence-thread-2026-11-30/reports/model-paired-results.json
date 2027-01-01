@@ -1,0 +1,78 @@
+{
+  "human_referee_or_real_bft": false,
+  "n_arms_per_item": 2,
+  "n_items": 67,
+  "new_official_gspc_measurement": false,
+  "per_model": [
+    {
+      "by_axis": {
+        "ALL": {
+          "baseline": {
+            "attempted": 67,
+            "correct_attempted": 4,
+            "correct_over_attempted": 0.0597,
+            "correct_over_parsed": 0.30769,
+            "parsed": 13
+          },
+          "guided": {
+            "attempted": 67,
+            "correct_attempted": 0,
+            "correct_over_attempted": 0.0,
+            "correct_over_parsed": null,
+            "parsed": 0
+          },
+          "guided_gain_pairs": 0,
+          "guided_loss_pairs": 4,
+          "mcnemar_two_sided_p": 0.125,
+          "paired_attempted": 67
+        },
+        "conformance": {
+          "baseline": {
+            "attempted": 35,
+            "correct_attempted": 0,
+            "correct_over_attempted": 0.0,
+            "correct_over_parsed": 0.0,
+            "parsed": 6
+          },
+          "guided": {
+            "attempted": 35,
+            "correct_attempted": 0,
+            "correct_over_attempted": 0.0,
+            "correct_over_parsed": null,
+            "parsed": 0
+          },
+          "guided_gain_pairs": 0,
+          "guided_loss_pairs": 0,
+          "mcnemar_two_sided_p": 1.0,
+          "paired_attempted": 35
+        },
+        "openness": {
+          "baseline": {
+            "attempted": 32,
+            "correct_attempted": 4,
+            "correct_over_attempted": 0.125,
+            "correct_over_parsed": 0.57143,
+            "parsed": 7
+          },
+          "guided": {
+            "attempted": 32,
+            "correct_attempted": 0,
+            "correct_over_attempted": 0.0,
+            "correct_over_parsed": null,
+            "parsed": 0
+          },
+          "guided_gain_pairs": 0,
+          "guided_loss_pairs": 4,
+          "mcnemar_two_sided_p": 0.125,
+          "paired_attempted": 32
+        }
+      },
+      "model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "model_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+    }
+  ],
+  "protocol_sha256": "929350b47cf3ec00f7aa6efffeb7519c6a6922219a341d3d76292504bf1e9cd9",
+  "public_bank_leakage_not_excluded": true,
+  "schema": "csoai.paired-gspc-referee-results/0.1",
+  "source_model_status": "ACTUAL_INFERENCE_REPLAY_OF_PUBLIC_BANKS"
+}
