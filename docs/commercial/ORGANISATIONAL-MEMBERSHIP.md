@@ -6,7 +6,7 @@ Start with organisations in open-source communities Council already participates
 
 Public evidence and verification stay free for SMEs and all other organisations. A prospective member can enquire about recurring support, such as incorporating evidence into its workflow, scheduled checks or arranging human review. Agree deliverables, review capacity and terms in writing. Paid evidence packs and invoices remain available through the existing catalogue, subject to eligibility and scope. Use only public or authorised inputs.
 
-Decline payment from organisations Council ranks, including via membership or sponsorship. Log the conflict decision before offering payment. Keep sponsorship terms and disclosures apart from evaluators and findings. Record who can accept evidence, resolve an ambiguity or authorise release. Keep the original record and a linked correction.
+Decline payment from organisations whose systems Council measures, including via membership or sponsorship. Log the conflict decision before offering payment. Keep sponsorship terms and disclosures apart from evaluators and findings. Record who can accept evidence, resolve an ambiguity or authorise release. Keep the original record and a linked correction.
 
 ## Billing and revenue
 
