@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Granite configuration evidence replay | Council of AI</title>
+<style>
+body{font:17px/1.55 system-ui,sans-serif;color:#163529;background:#f5faf7;margin:0}
+main{max-width:46rem;margin:auto;padding:3rem 1.3rem}a{color:#075d3e}code,pre{overflow-wrap:anywhere}pre{white-space:pre-wrap;padding:1rem;background:#e6f3eb}li{margin:.5rem 0}
+</style>
+<main>
+<p>Council of AI · 3 December 2026</p>
+<h1>Replay a Granite configuration claim</h1>
+<p><strong>What happened:</strong> the published Red Hat configuration supported the scoped metadata claim. Deliberately substituting IBM’s parent artifact held that claim. Restoring the correct artifact produced a linked correction.</p>
+<p><strong>What this does not show:</strong> a real vendor incident, model performance, a production trust root, an independent operator rerun or a paid transaction. The published inputs are real; the state transitions are a deliberate replay. All signatures use experiment keys.</p>
+<h2>Run the replay without an account</h2>
+<p>Download and extract the kit. From its directory, use Node 22 or later and Python 3. No packages or credentials are required.</p>
+<pre><code>node replay.mjs --live
+node roots.mjs
+python3 verify_roots.py</code></pre>
+<ul>
+<li><a href="granite-replay.zip">Download replay kit</a></li>
+<li><a href="README.md">Scope, commands and interpretation</a></li>
+<li><a href="index.json">Machine-readable manifest and checksums</a></li>
+<li><a href="root-manifest.json">Root and inclusion proofs</a></li>
+<li><a href="roots-openshift-receipt.json">OpenShift root replay result</a></li>
+</ul>
+<p>Expected verdicts: <strong>consistent, hold, consistent</strong>. An outside rerun should report the final root, runtime and any divergence, without treating matching bytes as endorsement.</p>
+</main>
+</html>
