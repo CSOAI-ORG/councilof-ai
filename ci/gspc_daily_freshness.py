@@ -69,18 +69,28 @@ def main(argv=None):
     parser.add_argument("--board-projection", required=True)
     pulse_input = parser.add_mutually_exclusive_group(required=True)
     pulse_input.add_argument("--pulse-aggregate")
+    pulse_input.add_argument("--groq-summary-metadata", help="Existing published aggregate metadata only; row qualification stays HOLD")
     pulse_input.add_argument("--pulse-artifact", action="append", metavar="LANE=FOLDER")
     parser.add_argument("--as-of", default=datetime.now(timezone.utc).date().isoformat())
     a = parser.parse_args(argv)
     snapshot = json.loads(Path(a.board_projection).read_text(encoding="utf-8"))
     if snapshot.get("as_of_day") != a.as_of:
         parser.error("projection date differs from review date; retain as historical only")
+    metadata_review = None
     try:
-        pulse = (json.loads(Path(a.pulse_aggregate).read_text(encoding="utf-8")) if a.pulse_aggregate
-                 else aggregate_artifacts(a.pulse_artifact))
+        if a.groq_summary_metadata:
+            from groq_summary_observation import qualify_summary_metadata
+            metadata_review = qualify_summary_metadata(json.loads(Path(a.groq_summary_metadata).read_text(encoding="utf-8")))
+            pulse = metadata_review["pulse_aggregate_for_existing_review"]
+        else:
+            pulse = (json.loads(Path(a.pulse_aggregate).read_text(encoding="utf-8")) if a.pulse_aggregate
+                     else aggregate_artifacts(a.pulse_artifact))
     except (OSError, LookupError, ValueError, TypeError, AttributeError):
         parser.error("invalid or inconsistent existing pulse input")
-    print(json.dumps(report(snapshot, pulse), sort_keys=True, indent=2))
+    output = report(snapshot, pulse)
+    if metadata_review is not None:
+        output["groq_summary_observation"] = {k: v for k, v in metadata_review.items() if k != "pulse_aggregate_for_existing_review"}
+    print(json.dumps(output, sort_keys=True, indent=2))
     return 0
 
 if __name__ == "__main__":

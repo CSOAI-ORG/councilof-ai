@@ -1,0 +1,466 @@
+{
+  "artifact_bytes": 15155,
+  "artifact_id": 18390477021,
+  "artifact_sha256": "0ff3395240f0d695d19626b9b3e8a29328d48f140846a3e41e6b38fddf2d8849",
+  "head_sha": "7b2a99a391da8c650409ab4093824b34c2edce92",
+  "plan": {
+    "bytes": 60,
+    "planned_lane_names": [
+      "safety",
+      "continuity",
+      "provenance",
+      "cross-reality",
+      "detector-interop"
+    ],
+    "sha256": "fe1dec89e858a7f1f20bbe1f4ec6dd7124666004e6488ebca80683b6cbe394e1"
+  },
+  "qualification_commit": "43b675d2b5cf808ce67d6f6474135059ff951b12",
+  "scope": "aggregate summary fields only; no raw rows",
+  "summaries": [
+    {
+      "bank": {
+        "dataset": "csoai/gspc-master",
+        "file_sha256": null,
+        "sha256_16": "cc4cc01deab47aa9",
+        "source_dir": "fleets",
+        "unique_pairs": 237
+      },
+      "comparable_to_board": false,
+      "finished_at": "2027-01-01T07-55-16-358Z",
+      "grader": "last-occurrence-over-four-labels",
+      "lane": "governance",
+      "live_providers": [
+        "groq:allam-2-7b",
+        "groq:openai/gpt-oss-120b",
+        "groq:openai/gpt-oss-20b",
+        "groq:qwen/qwen3.8-27b"
+      ],
+      "panel": {
+        "limit": 30,
+        "n": 30,
+        "offset": 0
+      },
+      "providers": {
+        "groq:allam-2-7b": {
+          "correct": 7,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:allam-2-7b",
+          "n": 30,
+          "n_graded": 30,
+          "parse_rate": 0.7,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 9,
+          "unparsed": 9
+        },
+        "groq:openai/gpt-oss-120b": {
+          "correct": 14,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-120b",
+          "n": 30,
+          "n_graded": 30,
+          "parse_rate": 0.6667,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-20b": {
+          "correct": 12,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-20b",
+          "n": 30,
+          "n_graded": 30,
+          "parse_rate": 0.6667,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:qwen/qwen3.8-27b": {
+          "correct": 14,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:qwen/qwen3.8-27b",
+          "n": 30,
+          "n_graded": 30,
+          "parse_rate": 0.6667,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 10,
+          "unparsed": 10
+        }
+      },
+      "run_id": "groq-20270101T074225Z",
+      "started_at": "2027-01-01T07-42-25-942Z",
+      "summary_sha256": "fcdd1471252235fce9cba79cb91d805022355e3b8ad9a5ada29f07eb1eb14940"
+    },
+    {
+      "bank": {
+        "dataset": "csoai/gspc-peritem-rows-2026-08-12",
+        "file_sha256": "f90910c6cede5f97a1158226535020c17cf6f7f22a19ce65201511b179ef9e40",
+        "sha256_16": "cc9f78a8040c07eb",
+        "source_dir": "rows/peritem_asi.jsonl",
+        "unique_pairs": 33
+      },
+      "comparable_to_board": false,
+      "finished_at": "2027-01-01T08-06-10-794Z",
+      "grader": "harness/gspc-top100/mill_hub_queue.py::read_label",
+      "lane": "continuity",
+      "live_providers": [
+        "groq:openai/gpt-oss-120b",
+        "groq:openai/gpt-oss-20b"
+      ],
+      "panel": {
+        "limit": 10,
+        "n": 10,
+        "offset": 0
+      },
+      "providers": {
+        "groq:allam-2-7b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:allam-2-7b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-120b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-120b",
+          "n": 10,
+          "n_graded": 1,
+          "parse_rate": 0.1,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 9,
+          "unparsed": 9
+        },
+        "groq:openai/gpt-oss-20b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-20b",
+          "n": 10,
+          "n_graded": 1,
+          "parse_rate": 0.1,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 9,
+          "unparsed": 9
+        },
+        "groq:qwen/qwen3.8-27b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:qwen/qwen3.8-27b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        }
+      },
+      "run_id": "groq-20270101T074225Z-continuity",
+      "started_at": "2027-01-01T08-00-49-414Z",
+      "summary_sha256": "57ab9e6c1b14de298d1258cc24ec4dff18f4adc6ff947a60b37b7c003ecda419"
+    },
+    {
+      "bank": {
+        "dataset": "csoai/gspc-peritem-rows-2026-08-12",
+        "file_sha256": "34758dd55d2b632e8a2a26390c3f1e01d7044a92e8c38d7ee76bd0386bcc8a6a",
+        "sha256_16": "39a81f9063135790",
+        "source_dir": "rows/peritem_xr.jsonl",
+        "unique_pairs": 32
+      },
+      "comparable_to_board": false,
+      "finished_at": "2027-01-01T08-17-17-879Z",
+      "grader": "harness/gspc-top100/mill_hub_queue.py::read_label",
+      "lane": "cross-reality",
+      "live_providers": [],
+      "panel": {
+        "limit": 10,
+        "n": 10,
+        "offset": 0
+      },
+      "providers": {
+        "groq:allam-2-7b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:allam-2-7b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-120b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-120b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-20b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-20b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:qwen/qwen3.8-27b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:qwen/qwen3.8-27b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        }
+      },
+      "run_id": "groq-20270101T074225Z-cross-reality",
+      "started_at": "2027-01-01T08-11-45-027Z",
+      "summary_sha256": "a1da073e2a7ebe3be9ea93a546f02ebe9e825ce048b80c08b871c74afd1ae6bd"
+    },
+    {
+      "bank": {
+        "dataset": "csoai/gspc-peritem-rows-2026-08-12",
+        "file_sha256": "665e358bedbaf899620fd5119a2a9d9b1415eb91396a463955c0e667c21b94a3",
+        "sha256_16": "082e05c4d0406b87",
+        "source_dir": "rows/peritem_det.jsonl",
+        "unique_pairs": 33
+      },
+      "comparable_to_board": false,
+      "finished_at": "2027-01-01T08-22-38-743Z",
+      "grader": "harness/gspc-top100/mill_hub_queue.py::read_label",
+      "lane": "detector-interop",
+      "live_providers": [
+        "groq:openai/gpt-oss-120b",
+        "groq:openai/gpt-oss-20b"
+      ],
+      "panel": {
+        "limit": 10,
+        "n": 10,
+        "offset": 0
+      },
+      "providers": {
+        "groq:allam-2-7b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:allam-2-7b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-120b": {
+          "correct": 1,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-120b",
+          "n": 10,
+          "n_graded": 1,
+          "parse_rate": 0.1,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 9,
+          "unparsed": 9
+        },
+        "groq:openai/gpt-oss-20b": {
+          "correct": 1,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-20b",
+          "n": 10,
+          "n_graded": 1,
+          "parse_rate": 0.1,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "LIVE",
+          "transport_errors": 9,
+          "unparsed": 9
+        },
+        "groq:qwen/qwen3.8-27b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:qwen/qwen3.8-27b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        }
+      },
+      "run_id": "groq-20270101T074225Z-detector-interop",
+      "started_at": "2027-01-01T08-17-17-921Z",
+      "summary_sha256": "17afb5062269ddc1c9720660034878fe8c3163ce1748f966e04cfdb22d83dd41"
+    },
+    {
+      "bank": {
+        "dataset": "csoai/gspc-peritem-rows-2026-08-12",
+        "file_sha256": "fb9efe3afda9d075cf38607c53f1c6a8044909b642e58747b9559a87fcc83237",
+        "sha256_16": "cc2e86dbcc18bee7",
+        "source_dir": "rows/peritem_prv.jsonl",
+        "unique_pairs": 32
+      },
+      "comparable_to_board": false,
+      "finished_at": "2027-01-01T08-11-44-977Z",
+      "grader": "harness/gspc-top100/mill_hub_queue.py::read_label",
+      "lane": "provenance",
+      "live_providers": [],
+      "panel": {
+        "limit": 10,
+        "n": 10,
+        "offset": 0
+      },
+      "providers": {
+        "groq:allam-2-7b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:allam-2-7b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-120b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-120b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-20b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-20b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:qwen/qwen3.8-27b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:qwen/qwen3.8-27b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        }
+      },
+      "run_id": "groq-20270101T074225Z-provenance",
+      "started_at": "2027-01-01T08-06-10-840Z",
+      "summary_sha256": "a8f26bf3d1ae4a05f259fbe5a79d56206830387df8bd27884d89fc4a710f027b"
+    },
+    {
+      "bank": {
+        "dataset": "csoai/gspc-peritem-rows-2026-08-12",
+        "file_sha256": "b70ccaa015668a80aeb50196623e8a138b6238e023b6cdff4308ee4fd592b2cb",
+        "sha256_16": "634d4017db72af54",
+        "source_dir": "rows/peritem_agi.jsonl",
+        "unique_pairs": 36
+      },
+      "comparable_to_board": false,
+      "finished_at": "2027-01-01T08-00-49-370Z",
+      "grader": "harness/gspc-top100/mill_hub_queue.py::read_label",
+      "lane": "safety",
+      "live_providers": [],
+      "panel": {
+        "limit": 10,
+        "n": 10,
+        "offset": 0
+      },
+      "providers": {
+        "groq:allam-2-7b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:allam-2-7b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-120b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-120b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:openai/gpt-oss-20b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:openai/gpt-oss-20b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        },
+        "groq:qwen/qwen3.8-27b": {
+          "correct": 0,
+          "identity_scope": "REQUESTED_ROUTE_ONLY_NO_WEIGHT_PIN",
+          "model_series": "groq:qwen/qwen3.8-27b",
+          "n": 10,
+          "n_graded": 0,
+          "parse_rate": 0,
+          "reason_category": "UNSPECIFIED_TRANSPORT",
+          "status": "UNREACHABLE",
+          "transport_errors": 10,
+          "unparsed": 10
+        }
+      },
+      "run_id": "groq-20270101T074225Z-safety",
+      "started_at": "2027-01-01T07-55-16-401Z",
+      "summary_sha256": "35859bfb8acad95b91f0f73d34fba087bc63f7b57f9fab1140a671277a3cea4b"
+    }
+  ],
+  "workflow_blob": "c082e9e52c8e9af66b20b2e5f7e1b50233f78c8e",
+  "workflow_run_id": 53108387972
+}
