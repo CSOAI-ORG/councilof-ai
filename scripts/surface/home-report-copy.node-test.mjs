@@ -41,15 +41,20 @@ test("dated report files, board and signup remain wired without a duplicate live
   assert.match(source, /<NewsletterSignup\s*\/>/);
   assert.doesNotMatch(source, /<LivingBoardStrip\s*\/>/);
 });
-// One embedded Hugging Face board is owned by HomeResults, not duplicated by the archive band.
+// The full board stays available separately; the homepage must never mount it on scroll.
 const resultsSource = fs.readFileSync(new URL("../../client/src/components/home/HomeResults.tsx", import.meta.url), "utf8");
 const spaceSource = fs.readFileSync(new URL("../../spaces/gspc-board/index.html", import.meta.url), "utf8");
 
-test("one real GSPC Space embed is retained with direct public evidence navigation", () => {
-  assert.equal([...resultsSource.matchAll(/<iframe\b/g)].length, 1);
-  assert.match(resultsSource, /csoai-gspc-board\.static\.hf\.space\/index\.html/);
-  assert.match(resultsSource, /href=\{GSPC_SPACE\}/);
+test("homepage never mounts the external interactive board, but preserves public evidence navigation", () => {
+  assert.doesNotMatch(resultsSource, /<iframe\b|csoai-gspc-board\.static\.hf\.space/);
+  assert.match(resultsSource, /const GSPC_SPACE = "https:\/\/huggingface\.co\/spaces\/csoai\/gspc-board"/);
+  const externalLink = resultsSource.match(/<a\b[^>]*href=\{GSPC_SPACE\}[^>]*>/)?.[0];
+  assert.ok(externalLink, "interactive board link missing");
+  assert.match(externalLink, /target="_blank"/);
+  assert.match(externalLink, /rel="noopener noreferrer"/);
+  assert.match(resultsSource, /href="\/board\/"/);
   assert.match(resultsSource, /href="\/api\/gspc"/);
+  assert.match(resultsSource, /href="\/gspc-verify\/#check-record"/);
   assert.doesNotMatch(source, /<iframe\b|<LivingBoardStrip\s*\/>/);
 });
 
