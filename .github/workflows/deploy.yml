@@ -510,6 +510,21 @@ jobs:
             --host https://councilof.ai \
             --also https://councilof-ai.pages.dev
 
+      # A withdrawal the ledger records and the apex ignores is not a withdrawal. On 2026-12-30
+      # 5c9d7905 withheld the xrpscan-tokens-6500 mirror body (an outside person's email address
+      # in one token description) and deleted it from the tree. The build was right: pages.dev
+      # 404s it. The apex served all 91037 bytes for two days and twelve green deploys, because
+      # the alias had diverged and nothing checked. Runs here, AFTER the hold is confirmed, so it
+      # reads the apex the public actually gets. Never --warn: unchecked is not checked.
+      - name: Withheld bodies must be absent from the live apex
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          node scripts/privacy/withheld-body-gate.mjs --selftest
+          node scripts/privacy/withheld-body-gate.mjs \
+            --host https://councilof.ai \
+            --also https://councilof-ai.pages.dev
+
       # The pointer bundled in dist/client is the honest observation made before
       # publication. Do not mutate it after upload and then imply those changed
       # bytes were served. Recheck the exact built candidate read-only, with a
