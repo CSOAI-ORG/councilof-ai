@@ -1,7 +1,7 @@
 {
  "schema": "csoai.interop-file-index/0.2",
- "as_of": "2026-12-31T20:10:32Z",
- "source_commit": "98b1af5717948d36eb407d2045119f3afafc36f2",
+ "as_of": "2027-01-01T01:21:11Z",
+ "source_commit": "430e44df76d0f91e4f6ebeb2d587834d0ce72a28",
  "what_this_is": "Every file the estate's committed tree publishes under /interop/, with its size, its sha256 and how it is served. Built by reading the tree, so it is a measurement, not a list of intentions. Three served states occur, because there are three \u2014 a path routed to the mirror is not the same path as one the estate serves from its retired-bytes archive, and a fourth state (retired-bytes-absent) is reserved for a retired record the archive does not hold, which is not emitted because the archive is a deploy-time artefact and naming its membership here would make this index stale on every deploy.",
  "how_to_verify": "sha256 is the digest of the file's bytes as published. Fetch the path and hash it; on a row whose served_bytes reads 'as-published', a match means you hold what the estate published. Three things to know when it does not match: the digest is of the bytes at THIS index's source_commit, and the live site serves the bytes of the currently DEPLOYED commit, so the two agree once that commit is deployed; for pages-served HTML the digest is over the BUILT file, which carries the workspace-launcher script the build injects; and the EDGE rewrites some HTML in transit, so on a row whose served_bytes reads 'edge-transformed' or 'edge-transformed-per-request' the bytes the site serves are NOT the bytes published here, and on a 'per-request' row they differ on every fetch, so no digest of them can be reproduced by anyone, including us. A row whose served state is hf-mirror is a different case again: the bytes come from the HuggingFace evidence mirror, which is a SEPARATE HOST whose membership this index does not record, so the row's digest is checkable only while the mirror still holds the file. For retired-bytes paths the digest is of the canonical bytes, which the archive copies verbatim.",
  "retired": "A retired record is HISTORICAL evidence of a past measurement, never current proof. The estate's server marks these with the response header x-evidence-state: retired-or-invalid-historical-bytes. BEING RETIRED IS NOT THE SAME AS BEING UNREACHABLE: a retired path that is served answers 200 and its bytes verify against the sha256 below; a retired path that is not served answers 404. The `served` field says which.",
@@ -17,20 +17,20 @@
   "edge-transformed-per-request": "the edge rewrites this markup and the rewrite is randomised per request, so the bytes the site serves differ on EVERY fetch; no digest of them can be reproduced, by a reader or by the estate"
  },
  "counts": {
-  "files": 16785,
-  "bytes": 313823927,
+  "files": 16786,
+  "bytes": 313824105,
   "by_served": {
-   "pages": 3539,
+   "pages": 3540,
    "retired-bytes": 6,
    "hf-mirror": 13240
   },
   "by_served_bytes": {
-   "as-published": 16784,
+   "as-published": 16785,
    "edge-transformed-per-request": 1
   },
   "digests_taken_from_the_built_tree": 0,
   "digests_taken_from_the_injectors_transform": 54,
-  "digests_taken_from_the_tree_bytes": 3485,
+  "digests_taken_from_the_tree_bytes": 3486,
   "digests_not_comparable_no_built_tree": 0,
   "excluded_the_index_itself": 1,
   "excluded_not_present_in_the_tree": 0
@@ -115329,14 +115329,14 @@
   {
    "path": "/interop/x402-door-conformance-2026-09/artefact-manifest.json",
    "bytes": 10749,
-   "sha256": "69f77f8ccf9da64f49dc8b4f36ff7a8b291961f35b50d4a961e86f48f779d862",
+   "sha256": "d7c82aa2f93a4de568c92578544e4655dc4e22e0df31475033d01ea57588e2ac",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/card-x402-door-10-unsigned.json",
    "bytes": 822,
-   "sha256": "866e4dfa0c3e3dec5cbb7902a9039ee589eea98fcae9a14a6581c3e8f3ee3423",
+   "sha256": "3b63268c7390e787b1a5925183a06ce28a24c37a0d8c4fa26dd7e6b55265ad74",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -115356,302 +115356,302 @@
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/card-x402-door-conformance-summary-unsigned.json",
-   "bytes": 908,
-   "sha256": "59507b78bafe4a1652a0fffc8227978da0515566f5d4cb0c8ead23406a88da24",
+   "bytes": 899,
+   "sha256": "79905f596763d116d4527668288605392e775c7e7bdbdb6f4d7e3d47bd4ccff2",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-0-challenge.json",
    "bytes": 5444,
-   "sha256": "c43e1b514a024a6bb0ed8f3e1062993c086ee198090f76c3d62047c35623a1c0",
+   "sha256": "d4ccc622a94f7fdc85f2364570eb606346e5ab6340460760fe32d735f69661ef",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-0-challenge.json.meta.json",
    "bytes": 290,
-   "sha256": "a5c72aa497baf016791b34f9110268f0cc26bba70e76c61b4b149eb209cde7ac",
+   "sha256": "5bb9bac2af35b8f197bf07fa9b7b33913abf6f7195ac61886c0ec28b3e9115e3",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-1-challenge.json",
    "bytes": 5362,
-   "sha256": "56c214355ffcace103d93f07589da5feafe0a1a19f1c0490c8d563c8b5e559e5",
+   "sha256": "6f55797e363a10bd62e5480f01990f6c4e15547db3075fefbf2005acd3e3da09",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-1-challenge.json.meta.json",
    "bytes": 269,
-   "sha256": "e260c53da798dae86ec59ab6543de4209db0b0883a308f9493a77e21af5d56b0",
+   "sha256": "6b07a7fa9f9a01f4909b73910e4faa65d7e0c7cdb5b515856c009236cd2be65f",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-10-challenge.json",
    "bytes": 3787,
-   "sha256": "f721e3ebe5f17d74ee1cf8c08277d65850bab0f893fe3381869997e9ba00faec",
+   "sha256": "0ddec56715bce04418e6676c5f7e332a0af10f69bb8b4e4d80c8714dbfa52413",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-10-challenge.json.meta.json",
    "bytes": 287,
-   "sha256": "178d1eada4cd72b98aa1265015cc4064fa724ff617f2a48e21c0f2310df8df7b",
+   "sha256": "8072409380d8864c8ae1876fa7865249b80391495d011c6dfefae0aedda82afe",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-11-challenge.json",
    "bytes": 5171,
-   "sha256": "10f1f04fbaf12b9f5abf5ad417177931b980d9266981211185f2e1e50105b24e",
+   "sha256": "5617bf8fdf15292419b82ff7a72dcbd7f28e63dd869f43dda7e576d42b9b0cbf",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-11-challenge.json.meta.json",
    "bytes": 295,
-   "sha256": "e268fb0c80fa31d6811801f004018986b95f5652c0b39b1a5deb79e1b74771a5",
+   "sha256": "e8335b2895abd3e7d4d3ac93e529e6d45764a7c651a6f8316dbc324c7b9182e5",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-12-challenge.json",
-   "bytes": 5871,
-   "sha256": "bb3f5238c2d983999cc8b8c74293c200ba07a900d2fcd231faf1f48adabfea4c",
+   "bytes": 5962,
+   "sha256": "5aebe2ca654a0fedff8b95959187b32971fd247d059189d7c90c919548f061e0",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-12-challenge.json.meta.json",
    "bytes": 279,
-   "sha256": "6cdbf6e9444467f6e40a19cecf9c610e2123a779fd09f4978c037f9c6ce7eefe",
+   "sha256": "dfc864794e55e7b67af621626f362458ba93821c41a53469cf39547dd04c238f",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-13-challenge.json",
-   "bytes": 5840,
-   "sha256": "3a1f6882b4f13595c4b2ae68982c13827068402b69d013121a42685e1eda46ad",
+   "bytes": 5931,
+   "sha256": "9a71c948fc909a1223f991f63e7cf23588a9e058bcf744da30925fcdbd9fb6a3",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-13-challenge.json.meta.json",
    "bytes": 279,
-   "sha256": "b5903ee8c7e3202b633b53c718f4982d3c08fe0aae0c2da346a12761ef142cc9",
+   "sha256": "e05787efd6e420f2e7f658b737cfeac9e892dee836bd1f7d2aaf064d24bb0abc",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-14-challenge.json",
-   "bytes": 5741,
-   "sha256": "f36f14a353abd623ba50427cc3e075f4fcf420f1b29318f671d53adb84884279",
+   "bytes": 5879,
+   "sha256": "efbbd1e81a5794e0a15ce6a84d6801c0d78daef643b6eb55276f9da705cba21c",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-14-challenge.json.meta.json",
    "bytes": 278,
-   "sha256": "01e3a80b3f1280a7187bbd4a110c733b6b34f2e6bb17871172f2a23a75efc017",
+   "sha256": "b67f42636a62912bb383a2c79b4a7295771c26146b503be48dad38b611f492dd",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-15-challenge.json",
-   "bytes": 16118,
-   "sha256": "08d05b1ed9f9c8e7e23badbf2f2473a1b69156bd84335405e0d05b28e78f962c",
+   "bytes": 15738,
+   "sha256": "b60c076582f9ba3d2f8ab89db35ba7f921ca9b4921603b5dbdc228109f3d8ee6",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-15-challenge.json.meta.json",
    "bytes": 322,
-   "sha256": "f9e90d265d6ad01515d99343c6f14a091693ce7d9a2ad779e02db1ebf1bf9d4b",
+   "sha256": "d9fee14de78b527529e5c78d3b2b965c6288a36f0c4dd9990193b89ad0000d5c",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-16-challenge.json",
-   "bytes": 5822,
-   "sha256": "be9cc627dc13225e6aff5b8717ce982bb13899430115a74bfa0421910ae9ef29",
+   "bytes": 5442,
+   "sha256": "67b2e0d3d3dee7ab9d82fe80b7f5dec0b0afee299badf04bcf60128d8320ab43",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-16-challenge.json.meta.json",
    "bytes": 290,
-   "sha256": "55ebfc4dcc75d8a17e41b1b1f5fb2f6ba6fd6aa3c659a63253acf38cd7df00de",
+   "sha256": "2ca3cf4a216adf365a0b343dc56d73b85f16bc99496b030f05de0a10beed0275",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-17-challenge.json",
-   "bytes": 7826,
-   "sha256": "bd15f316283cdc2205c06c5ed3fcc3f199977d8dc1d3cb6f7bdd3246888e50b5",
+   "bytes": 7437,
+   "sha256": "1b4fa129f53419561d4a9f5f18d2606919420ff1a04768917a964f60499b141f",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-17-challenge.json.meta.json",
    "bytes": 301,
-   "sha256": "961e633c22a279aab0c8d395b07a9c4317b60a729bb7b7cc2f51e0ff23dfec6b",
+   "sha256": "6128ba9aa5f2e60c59060d40795043bf9439fc07de0f7c02b74ee10b55478969",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-18-challenge.json",
    "bytes": 5712,
-   "sha256": "52cce448f74d26d80713992f2b7f0dee70bbb49a781402730c32f5aae662423d",
+   "sha256": "e1573ef5f14d32f774657a2b99232622e21f26774df7278e713a040d88ff6d3d",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-18-challenge.json.meta.json",
    "bytes": 286,
-   "sha256": "9efffa1a878fe44b3798008a6520473e2ebda405fe1af3eb983a032ac9dba926",
+   "sha256": "b8e37c1396d91eb087dd74867c4723da520516bd4d9ec7947e41388a1a917002",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-19-challenge.json",
    "bytes": 6210,
-   "sha256": "2d884b43b4e48e38fc0783394979160f468fdc4e379c90c31bf90abeb72ed455",
+   "sha256": "7d334286f34aa0f26fba06c99464d158352ebadecc9b6bc954d5fb9b07990869",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-19-challenge.json.meta.json",
    "bytes": 276,
-   "sha256": "a24316f8f550e04f0f8693a4e88114ed1be83e9bfce13c9840f4646c6d3f3469",
+   "sha256": "9ea0815e608668e1b1048a145a11e4ea7476dad10413d808d6918282c565abda",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-2-challenge.json",
    "bytes": 4713,
-   "sha256": "2e8807c417e20c44aa55f7aedf65fc97e3f009de7e52bf5cda963f38555f997e",
+   "sha256": "ec4569190809e6ea5b64f9c630413e92f09a78b37454184dceac82eb4526a1d1",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-2-challenge.json.meta.json",
    "bytes": 278,
-   "sha256": "1463ce0dd911ed239c7c19280580a8e1f42106f7995ef91afa2515b6c6d2750f",
+   "sha256": "457aaca42197fdbe053938d93550f163a542a5d7cb1aa2a672366fa9719024f1",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-20-challenge.json",
    "bytes": 6086,
-   "sha256": "b68edc818e0f6fe99ae366caacf14a5235bec5814c745bc6a8d79a2fb06aad30",
+   "sha256": "ded3f232f0baede88e805735b87d90e7f1be460a33f73b33c5ab861ae2ce6686",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-20-challenge.json.meta.json",
    "bytes": 270,
-   "sha256": "0c5a0f1051818a6c916bee89fbc098e2157f730f15923d300000f5d23885cbc6",
+   "sha256": "5665b342a36ef821081f2d7192bf7ef610cdefa5a02a77d0ed6745a6f8ff6889",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-21-challenge.json",
    "bytes": 6141,
-   "sha256": "6b9c96119f291a9e83d579b48f3f68a57a6651a97f8bdbc9e938e5502e5c4b9c",
+   "sha256": "210e65154487271566ddaf83d72bbf4f7fcba64fa0038e36f06ca0d487e624fa",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-21-challenge.json.meta.json",
    "bytes": 269,
-   "sha256": "df2e45fcf6eecfd2ed1859ab16f89ad63db62bc63381463c4258423370d1c3dd",
+   "sha256": "a85e176b619c37543a940a5005dcd2316a1eab86b1335510a12e6442ce55a066",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-22-challenge.json",
    "bytes": 6559,
-   "sha256": "9e3c622baa425570dd53eb6216935f43114c4eeadc1673382d4fd5a2f527e035",
+   "sha256": "50e977adc0a29184aff9e077d16d5246201fc7b2faf1ef92cad9e68046ae1f19",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-22-challenge.json.meta.json",
    "bytes": 276,
-   "sha256": "d052ccfabebfd867e5868225ded05ebf21be721074b4db96f24a8ea772f08887",
+   "sha256": "d01e12ed826a5bc7163df73e18217c1c9e5aaeb2ae18bcf14c339b24eb7acb68",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-23-challenge.json",
    "bytes": 6362,
-   "sha256": "9a128ef65879790867e1eabc242eeef0cd1dfc7f4df5b0740c528bb8c09a9691",
+   "sha256": "150d12cbbebf1fbd43ab4dcde7269a1894d0e3283ea572975a2fc6be4598d8d8",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-23-challenge.json.meta.json",
    "bytes": 277,
-   "sha256": "353ad511b8144099e9113d72f3ac43676de19df1d48718cf3602a145819df2c9",
+   "sha256": "f6a84ca08c95d5556d9f53a1588eff4acd476f2fb46ccf83887ab551e5cedfd3",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-24-challenge.json",
    "bytes": 6289,
-   "sha256": "237858c7bb9a547b9495d7f551e0e9180290b85c79f8d6caa12afd00d9949a95",
+   "sha256": "901bc8e86e10f2d89073f10be04e422de694b665d104e080b58238dcaf22e569",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-24-challenge.json.meta.json",
    "bytes": 268,
-   "sha256": "df5389f8f1af7709f215693c3ee6d4df9e5015b16b734a26d3545caeed96bf77",
+   "sha256": "5c58cb242a7e0e0dff6759d4c4a927c3fa23cdd4d1b6087cf222be4aae938a28",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-25-challenge.json",
    "bytes": 6042,
-   "sha256": "f164154d623db72cd3c268bd7b2e4b5450f2ff98d38d2ddd5017dbe69f76b88b",
+   "sha256": "a4c22766c996d6cf58af50bef64aadbdd96a99007b594ad87a897d1e9b28d436",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-25-challenge.json.meta.json",
    "bytes": 275,
-   "sha256": "bdc0781fa7d66d8df40d90223d6b4d9895e7930f3f09edfa4cec604f84fd427c",
+   "sha256": "8283fbe35fb72dbc0f8e8097d33d3c5a3dc5d650fbc975b655bb3dbcabb14322",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-26-challenge.json",
    "bytes": 6262,
-   "sha256": "781e651214a286140722bd7db43f0192898bf0b9c6430eab39accc54c6caf146",
+   "sha256": "656178614e4d866278151ee27345a3ccfe564ec0ef22a4c30a3fd55d62eead94",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-26-challenge.json.meta.json",
    "bytes": 271,
-   "sha256": "73f91eaa2d9d496a0e51ec4685367ea7722d33483f7704fea45a95923e3b95b7",
+   "sha256": "a8b9846c4c55e1f91464a924e7bd13a698ad944322c134e32c001eada2ca00f7",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-27-challenge.json",
    "bytes": 6226,
-   "sha256": "38be179879840d560ecd828fb8d35adeba1fd299e1c4703517264f4e9d1e0be2",
+   "sha256": "0a0c971419341a7a0ac8dca7615f0b2609e34258f0d5638893985cd1522f6512",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-27-challenge.json.meta.json",
    "bytes": 276,
-   "sha256": "29ab127ca1f7e821bb2ef2ee44116ffb4908b499dc637c4ee08d3783e68d9a7e",
+   "sha256": "f8ceb0fb0b9fd2e71629bc80784c1cd86e800bb2cdcdb7ddb0f0028d598e4615",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -115665,168 +115665,168 @@
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-28-challenge.json.meta.json",
    "bytes": 276,
-   "sha256": "28d979087a1752bcf32dec533a646a1599b27a874d2d4462f1d25a35ca7bd4bf",
+   "sha256": "893645d3f00989cfb7acf41ce95339ffa2b882253e7e9eeb04c1d0d39cea156d",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-29-challenge.json",
    "bytes": 6309,
-   "sha256": "8aca461d72c3aec1e7cc01ceee79089fcafd22b66e7bcdadc611439c16b0567f",
+   "sha256": "3de3dcb329feaa36be3dd375a5d0349d73cbcb146c4c13baa6fdb9a655316b68",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-29-challenge.json.meta.json",
    "bytes": 303,
-   "sha256": "9de64a00be0b555af06d43e65b0cf63f8209eeea8bf294142c51765f46a27362",
+   "sha256": "42e970823de39573eac12c80d15aa316dff4e70b45e691a107209e6882a19146",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-3-challenge.json",
    "bytes": 4715,
-   "sha256": "b792f85a195e226cbd56b4e1db05dde1afb21453fe627e894f64566daf2ad384",
+   "sha256": "5d339e9d717bf10c6e2acf6162408e1f451d814e6b961c105eecc8228be36537",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-3-challenge.json.meta.json",
    "bytes": 273,
-   "sha256": "29d942aefe9630ec38238e687c611e3897fa61fd23eb0ac3a0d55b9891f503a5",
+   "sha256": "79775556f188f125c6715e55a9264ea6f049cf0b6f6ebd75635df9cd34a7d229",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-30-challenge.json",
    "bytes": 6203,
-   "sha256": "70c156359bb67a917f6e153e4f273f69227d9788ffa35f250c5e0bbd37ed59bf",
+   "sha256": "e312112fb6b76abf7952603a069afb6038138688ab30d61adb78d0c6a9da921d",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-30-challenge.json.meta.json",
    "bytes": 314,
-   "sha256": "3b19103e2e58770c7944f150256239637c99cbc64fe815b4a36bf25fe5b1c7e7",
+   "sha256": "60459c43e5f29d5b254cbd67ffbea1be2cf7b86292ea8af4729f8d6acccc560a",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-31-challenge.json",
    "bytes": 6448,
-   "sha256": "ece30879c7ea484484314c197af9188e705bcf7770f2d4a2fce7458de708fde9",
+   "sha256": "de3716a9b1637975dae451a522a0b7ebe075de01d63a5dca0b9e2284e439e5e4",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-31-challenge.json.meta.json",
    "bytes": 298,
-   "sha256": "761200baa565b29c782531a8b6726b8031ded4c967bb0cc4f65f8332f7fbbbb2",
+   "sha256": "5dc6e4771d9d4c45d784f0526356e014f8b2a010c94fc534228c53e2130917cf",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-4-challenge.json",
    "bytes": 4838,
-   "sha256": "f58ea8fc896fdf3e0c047f28bd126060fdceb9531b1419420f30eb0bc1c53b25",
+   "sha256": "f3a754ccf5423586cf5b8a113d5fe7b7b353b3c9acbf4cf9bff536bbf0be38e8",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-4-challenge.json.meta.json",
    "bytes": 278,
-   "sha256": "2ef1caea067d95a27cf900baa6471b9b5730323cf5cdb7aa48dd46dd907fcadb",
+   "sha256": "da7c796ab737cb257cd179009de585c8d890c78715a62d7ffd43505cb883b509",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-5-challenge.json",
    "bytes": 7704,
-   "sha256": "cbd3fe69dd76d3633f3940eba0e9ce2983995d6359de2ef22e13948b9454812d",
+   "sha256": "26f13732a8f3264c8173a9266568187473679a17224ff4bee003300e88efe5d7",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-5-challenge.json.meta.json",
    "bytes": 307,
-   "sha256": "ad8a1e139cc69a337ba6c67bf16a95858a4578f0eaf6bfa973aa6cbc4646d32f",
+   "sha256": "70bac50f25e16412921a6fe6722ad6b61889221c4721aaa614ca499624727583",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-6-challenge.json",
-   "bytes": 12518,
-   "sha256": "e8bef9c3378506a1cf0b8e5a47b4ea59edb99edacdb4170238612be84924b8fd",
+   "bytes": 12142,
+   "sha256": "be9aa3f55314a847a1ecc4b5a65008fcc019f7ca56b6536578ab3f1fb2424b81",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-6-challenge.json.meta.json",
    "bytes": 307,
-   "sha256": "a9c6f8a84d23559772dda4dc6d317dabedaa0f288723aa85ca73c71aa7ca3866",
+   "sha256": "fe83be87e1c7b3feabbc7c76a8dc1a20f088ea974a818b42f5498dccb680a82e",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-7-challenge.json",
    "bytes": 8772,
-   "sha256": "49322ed6897fec0b37fef017a5482210800d3a17a8e90a06e4fc626dbd502a5c",
+   "sha256": "3d3b62bf4f4686e3deb35dcdba0e0a99eeb5da6cf85feddae404000e12f3edeb",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-7-challenge.json.meta.json",
    "bytes": 283,
-   "sha256": "6bbdeeaaba49bca8a9f7ec8b319bb07c4c5cc7c6f81f823d5c8e1816eb2d34c3",
+   "sha256": "4464c158105a54fe5ad99b3a2bb1c0baf53d6b80e54748d4b3a7b30efb4791a7",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-8-challenge.json",
    "bytes": 5414,
-   "sha256": "2bf5d056ccdb543bce424cbcf0efa24af3aa9d5958ebb3b8d6d9abd68a4f1df9",
+   "sha256": "d904e55be913bf536becdedbae899f62ba0dae849a5aaced5d269f28a4d61781",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-8-challenge.json.meta.json",
    "bytes": 274,
-   "sha256": "f368b74382723e7d9e325d037366b20a41edf5b533ff207eadc2d673df5e7db9",
+   "sha256": "9e873ecded9959bd7455fdcb5815a84d5fc35b8fb116c058f3f0c8c186202a2b",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-9-challenge.json",
    "bytes": 5544,
-   "sha256": "d4be577b86a328fc1d151b21bf58e2c92ed8d56806d5435f7af32c4ac218dfb9",
+   "sha256": "916ae830cf7a701f42371c72b468bfd6cea10c9d16347fa22cacda4e21e35e1e",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/door-9-challenge.json.meta.json",
    "bytes": 284,
-   "sha256": "d893867b6a4467e5448e5ec3f440c0d714f7f14f1f79cf1aa468dceb0d7874ee",
+   "sha256": "596075efefd87ccce0af51c6513809fbf6d170c60edbe7a95b5b9ed529e70aec",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/well-known-x402.json",
-   "bytes": 151145,
-   "sha256": "5686eb1148ef2051d6d77fb4d20dbed35d166460eb9820c00a950b56ac375100",
+   "bytes": 150894,
+   "sha256": "3a5bb44b297696b0739e2dd30a7f957ff1f68f51cfdd9bdd8e81c0866498d3f8",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/mirrors/well-known-x402.json.meta.json",
    "bytes": 274,
-   "sha256": "ef286fc32fb4d02870fd78983ee7bc2d553891e6c484b955831a1613b8381943",
+   "sha256": "9aaaec0a8754a37afbcaa08ad21d8df93269b4386ff633bd177b777c354e2e18",
    "served": "pages",
    "served_bytes": "as-published"
   },
   {
    "path": "/interop/x402-door-conformance-2026-09/report.json",
-   "bytes": 19932,
-   "sha256": "c5b65858e98325f7cb7e5d2882df31492cd086d5d8275764dd52d36a8f4ea5c9",
+   "bytes": 19943,
+   "sha256": "57bd08e4e50e59589b3009ad9d6152cfb5df674eeb179e9305ad0d5717eb4eb4",
    "served": "pages",
    "served_bytes": "as-published"
   },
@@ -116916,6 +116916,13 @@
    "served_bytes": "as-published"
   },
   {
+   "path": "/interop/x402-trust/20261231T200501Z.json",
+   "bytes": 1632,
+   "sha256": "b9c1dab82b44e78354a8d5e8ecfe49ec78ed9ec87d2662198201886e501a59ca",
+   "served": "pages",
+   "served_bytes": "as-published"
+  },
+  {
    "path": "/interop/x402-trust/index.html",
    "bytes": 1940,
    "sha256": "3a025483c48fcb19b7d57ce87378d0f5234af085789ed8ecbf8b7756d681a1cd",
@@ -116925,7 +116932,7 @@
   {
    "path": "/interop/x402-trust/latest.json",
    "bytes": 1632,
-   "sha256": "226a9111a64d4e31e62186cd5091ba92c9873a87aa13ef344a86f80da3ff439c",
+   "sha256": "b9c1dab82b44e78354a8d5e8ecfe49ec78ed9ec87d2662198201886e501a59ca",
    "served": "pages",
    "served_bytes": "as-published"
   },

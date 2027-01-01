@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """x402 door conformance probe (TUI-3, agent-economy lane — 2026-09-13 brief).
 
-Verifies the nine CSOAI x402 doors end to end WITHOUT spending:
+Inspects the discovered first-party x402 resource rows WITHOUT spending:
   discovery (/.well-known/x402.json) -> per-door 402 challenge shape
   (accepts[]: scheme, network, asset, payTo, resource, amount) -> classification.
 
@@ -222,7 +222,7 @@ def main() -> int:
         "not_delivery_proof": True,
         "report": f"https://councilof.ai/interop/{PACK}/report.json",
     }
-    _atom("x402 door conformance round — 9 doors, challenge shape",
+    _atom("x402 door conformance round — challenge shape",
           ts, summary_payload, [DISCOVERY_URL, f"https://councilof.ai/interop/{PACK}/report.json"],
           ["fulfillment_bytes", "settlement_classification_from_this_probe"],
           ["x402", "conformance", PACK], "card-x402-door-conformance-summary-unsigned.json")
