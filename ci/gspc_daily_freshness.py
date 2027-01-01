@@ -37,6 +37,29 @@ def report(snapshot,pulses):
     return {"source":snapshot["source"],"fetched_at":snapshot["fetched_at"],"policy":{"proposed":"DAILY_UTC_EVIDENCE_DUE","public_board_max_age_policy":snapshot["board_max_age_policy"],"no_dispatch":True},"counts":{"axes":len(out),"due_states":dict(Counter(a["due"] for a in out)),"over90":sum(a["over90"] is True for a in out),"verified_today":sum(a["due"]=="VERIFIED_TODAY" for a in out),"pulse_observed":sum(bool(a["pulse_observations"]) for a in out)},"axes":out}
 
 
+def aggregate_artifacts(entries):
+    """Aggregate previously retained lane folders; no new grade or board comparability."""
+    from qualification import qualify_artifact
+    result = {}
+    keys = ("panel_planned", "recorded_attempt_rows", "missing_panel_rows",
+            "transport_error_rows", "unparsed_nontransport_rows", "parsed_label_rows",
+            "correct_label_rows", "legacy_n_graded")
+    seen = set()
+    for entry in entries:
+        lane, sep, folder = entry.partition("=")
+        if not sep or lane not in MODELS or not folder:
+            raise ValueError("expected model lane=artifact-folder")
+        artifact = qualify_artifact(folder, lane)
+        binding = tuple(sorted(artifact["source_sha256"].items()))
+        if binding in seen:
+            raise ValueError("duplicate artifact bytes")
+        seen.add(binding)
+        totals = {k: sum(p[k] for p in artifact["providers"].values()) for k in keys}
+        result.setdefault(lane, []).append({**totals, "source_sha256": artifact["source_sha256"],
+                                           "comparable_to_board": False})
+    return result
+
+
 def main(argv=None):
     """Read a previously captured projection and aggregate, never fetch or dispatch."""
     import argparse, json
@@ -44,13 +67,19 @@ def main(argv=None):
     from pathlib import Path
     parser = argparse.ArgumentParser(description="Offline GSPC daily due-state review")
     parser.add_argument("--board-projection", required=True)
-    parser.add_argument("--pulse-aggregate", required=True)
+    pulse_input = parser.add_mutually_exclusive_group(required=True)
+    pulse_input.add_argument("--pulse-aggregate")
+    pulse_input.add_argument("--pulse-artifact", action="append", metavar="LANE=FOLDER")
     parser.add_argument("--as-of", default=datetime.now(timezone.utc).date().isoformat())
     a = parser.parse_args(argv)
     snapshot = json.loads(Path(a.board_projection).read_text(encoding="utf-8"))
     if snapshot.get("as_of_day") != a.as_of:
         parser.error("projection date differs from review date; retain as historical only")
-    pulse = json.loads(Path(a.pulse_aggregate).read_text(encoding="utf-8"))
+    try:
+        pulse = (json.loads(Path(a.pulse_aggregate).read_text(encoding="utf-8")) if a.pulse_aggregate
+                 else aggregate_artifacts(a.pulse_artifact))
+    except (OSError, LookupError, ValueError, TypeError, AttributeError):
+        parser.error("invalid or inconsistent existing pulse input")
     print(json.dumps(report(snapshot, pulse), sort_keys=True, indent=2))
     return 0
 

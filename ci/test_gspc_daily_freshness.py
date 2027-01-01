@@ -49,12 +49,38 @@ class ExistingRunnerIntegration(unittest.TestCase):
                  mock.patch.object(sys,"argv",["frontier-runner.py","--limit","3","--run-id","synthetic","--out-dir",t]):
                 self.assertEqual(runner.main(),0)
                 d=json.loads((Path(t)/"summary.json").read_text())
+                from qualification import qualify_artifact
+                before = (Path(t)/"summary.json").read_bytes(), (Path(t)/"rows.jsonl").read_bytes()
+                report = qualify_artifact(Path(t), "governance")
+                raw = json.dumps(report)
+                self.assertNotIn("synthetic transport", raw)
+                self.assertNotIn("no valid label", raw)
+                self.assertTrue(report["no_dispatch"])
+                self.assertEqual(before, ((Path(t)/"summary.json").read_bytes(), (Path(t)/"rows.jsonl").read_bytes()))
+                from qualification import main
+                import contextlib, io
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    self.assertEqual(main([t, "--lane", "governance"]), 0)
+                self.assertEqual(json.loads(buffer.getvalue()), report)
+                from gspc_daily_freshness import aggregate_artifacts
+                aggregate = aggregate_artifacts(["governance="+t])
+                self.assertEqual(aggregate["governance"][0]["legacy_n_graded"],3)
+                self.assertEqual(aggregate["governance"][0]["missing_panel_rows"],3)
+                self.assertEqual(aggregate["governance"][0]["source_sha256"],report["source_sha256"])
+                self.assertRaises(ValueError,aggregate_artifacts,["governance="+t,"governance="+t])
+                # Independently test mismatch refusal without changing the runner.
+                d["providers"]["test:fixture"]["n_graded"] = 1
+                (Path(t)/"summary.json").write_text(json.dumps(d))
+                self.assertRaises(ValueError, qualify_artifact, Path(t), "governance")
+                (Path(t)/"summary.json").write_bytes(before[0])
+                d=json.loads(before[0])
             actual=d["providers"]["test:fixture"]; held=d["providers"]["test:held"]
             self.assertEqual(actual["n_graded"],3)  # governance denominator deliberately unchanged
             self.assertEqual(actual["correct"],1)
             self.assertFalse(d["comparable_to_board"])
-            self.assertEqual(actual["transport_parse_qualification"]["parsed_label_rows"],1)
-            self.assertEqual(actual["transport_parse_qualification"]["transport_error_rows"],1)
-            self.assertEqual(actual["transport_parse_qualification"]["unparsed_nontransport_rows"],1)
-            self.assertEqual(held["transport_parse_qualification"]["qualification"],"NO_ROWS")
-            self.assertEqual(held["transport_parse_qualification"]["missing_panel_rows"],3)
+            self.assertEqual(report["providers"]["test:fixture"]["parsed_label_rows"],1)
+            self.assertEqual(report["providers"]["test:fixture"]["transport_error_rows"],1)
+            self.assertEqual(report["providers"]["test:fixture"]["unparsed_nontransport_rows"],1)
+            self.assertEqual(report["providers"]["test:held"]["qualification"],"NO_ROWS")
+            self.assertEqual(report["providers"]["test:held"]["missing_panel_rows"],3)
