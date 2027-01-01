@@ -581,6 +581,15 @@ def main():
                   % (model, status, n,
                      providers_summary[model]["accuracy"], unparsed), flush=True)
 
+    # Add transport/parse qualification without replacing legacy lane scoring.
+    # Governance intentionally counts unparsed against n; canonical lanes do not.
+    # n counts retained attempt rows, not pre-row credential/series holds.
+    from qualification import transport_parse_qualification
+    for provider in providers_summary.values():
+        provider["transport_parse_qualification"] = transport_parse_qualification(
+            provider["n"], provider["unparsed"],
+            provider.get("transport_errors", 0), provider["correct"], len(panel))
+
     summary = {
         "run_id": run_id,
         "engine": "gspc-continuous",
