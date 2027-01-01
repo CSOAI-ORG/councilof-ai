@@ -5,7 +5,6 @@ import { useGspcBoard, type GspcPayload } from "../board/useGspcBoard";
 import { boardRunDates } from "@/lib/boardRunDates";
 
 const GSPC_SPACE = "https://huggingface.co/spaces/csoai/gspc-board";
-const GSPC_SPACE_EMBED = "https://csoai-gspc-board.static.hf.space/index.html";
 
 /** One board, one count line. Figures remain coupled to their separation and source dates. */
 export default function HomeResults({
@@ -85,8 +84,14 @@ export default function HomeResults({
             <a href="/api/gspc">public GSPC data</a>.
             {readable && dates ? <> Published run dates: {dates}.</> : null}
           </p>
-          <a href={GSPC_SPACE} className="hp-text-link">
-            Open on Hugging Face <ArrowUpRight size={15} aria-hidden="true" />
+          <a
+            href={GSPC_SPACE}
+            className="hp-text-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="home-interactive-board"
+          >
+            Open interactive board on Hugging Face (new tab) <ArrowUpRight size={15} aria-hidden="true" />
           </a>
           <a href="/gspc-verify/#check-record" className="hp-text-link">
             Try verifying a published card <ArrowUpRight size={15} aria-hidden="true" />
@@ -101,17 +106,6 @@ export default function HomeResults({
           >
             Why no leader is shown <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
-        </div>
-        <div data-testid="home-interactive-board">
-          <p className="hp-source-label">Interactive GSPC board · the same Hugging Face Space</p>
-          <iframe
-            className="hp-gspc-space"
-            src={GSPC_SPACE_EMBED}
-            title="Interactive GSPC Living Board on Hugging Face"
-            loading="lazy"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-            referrerPolicy="no-referrer"
-          />
         </div>
         <details className="hp-reading-guide">
           <summary>How to read the results</summary>
