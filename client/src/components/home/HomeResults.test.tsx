@@ -43,12 +43,14 @@ describe("homepage result evidence boundary", () => {
       'href="/api/gspc"',
     ])
       expect(html).toContain(part);
-    expect(html).toContain("Open on Hugging Face");
-    expect(html.match(/<iframe/g)).toHaveLength(1);
-    expect(html).toContain('src="https://csoai-gspc-board.static.hf.space/index.html"');
-    expect(html).toContain('title="Interactive GSPC Living Board on Hugging Face"');
-    expect(html).toContain('loading="lazy"');
-    expect(html).not.toContain("Explore the interactive board here");
+    expect(html).toContain("Open interactive board on Hugging Face (new tab)");
+    expect(html).toContain('href="https://huggingface.co/spaces/csoai/gspc-board"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('href="/board/"');
+    expect(html).toContain('href="/gspc-verify/#check-record"');
+    expect(html).not.toMatch(/<iframe\b/);
+    expect(html).not.toContain("csoai-gspc-board.static.hf.space");
   });
   it("does not invent a zero or show unqualified totals on a partial separation read", () => {
     const html = render({
@@ -64,5 +66,8 @@ describe("homepage result evidence boundary", () => {
     expect(html).toContain("could not be refreshed");
     expect(html).not.toContain("4 axes · 3 measured");
     expect(html).not.toContain("50.0%");
+    expect(html).not.toMatch(/<iframe\b/);
+    expect(html).toContain('href="/board/"');
+    expect(html).toContain('href="https://huggingface.co/spaces/csoai/gspc-board"');
   });
 });
