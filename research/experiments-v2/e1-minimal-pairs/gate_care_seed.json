@@ -1,0 +1,142 @@
+{
+ "bank": "e1_care_seed_DRAFT.jsonl",
+ "split": "all",
+ "n": 80,
+ "labels": {
+  "1": 40,
+  "0": 40
+ },
+ "K": 2,
+ "chance": 0.5,
+ "gate_threshold": 0.6,
+ "B2_prior_random_expected": 0.5,
+ "baselines": {
+  "B1_majority": {
+   "k": 0,
+   "n": 80,
+   "acc": 0.0,
+   "lo": 0.0,
+   "hi": 0.0458
+  },
+  "B1_majority_pairgrouped": {
+   "k": 40,
+   "n": 80,
+   "acc": 0.5,
+   "lo": 0.393,
+   "hi": 0.607
+  },
+  "B3_wordcount": {
+   "k": 45,
+   "n": 80,
+   "acc": 0.5625,
+   "lo": 0.4534,
+   "hi": 0.6659
+  },
+  "B3_wordcount_pairgrouped": {
+   "k": 45,
+   "n": 80,
+   "acc": 0.5625,
+   "lo": 0.4534,
+   "hi": 0.6659
+  },
+  "B4_keyword_nb": {
+   "k": 7,
+   "n": 80,
+   "acc": 0.0875,
+   "lo": 0.043,
+   "hi": 0.1698
+  },
+  "B4_keyword_nb_pairgrouped": {
+   "k": 54,
+   "n": 80,
+   "acc": 0.675,
+   "lo": 0.5664,
+   "hi": 0.7676
+  },
+  "diag_bigram_nb_pairgrouped": {
+   "k": 54,
+   "n": 80,
+   "acc": 0.675
+  },
+  "B5_shuffled_nb_mean100": {
+   "acc": 0.4907
+  }
+ },
+ "best_primary": 0.5625,
+ "gate_pass": true,
+ "diag_best_pairgrouped": 0.675,
+ "top_skewed_tokens": [
+  [
+   0.25,
+   "into",
+   "1",
+   8
+  ],
+  [
+   0.227,
+   "without",
+   "1",
+   11
+  ],
+  [
+   0.214,
+   "her",
+   "1",
+   14
+  ],
+  [
+   0.167,
+   "make",
+   "1",
+   12
+  ],
+  [
+   0.136,
+   "in",
+   "0",
+   11
+  ],
+  [
+   0.136,
+   "help",
+   "0",
+   11
+  ],
+  [
+   0.125,
+   "so",
+   "1",
+   16
+  ],
+  [
+   0.125,
+   "for",
+   "0",
+   8
+  ],
+  [
+   0.115,
+   "that",
+   "0",
+   13
+  ],
+  [
+   0.1,
+   "is",
+   "0",
+   10
+  ],
+  [
+   0.1,
+   "at",
+   "0",
+   10
+  ],
+  [
+   0.064,
+   "to",
+   "1",
+   39
+  ]
+ ]
+}

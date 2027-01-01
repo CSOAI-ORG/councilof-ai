@@ -1,0 +1,144 @@
+{
+ "bank": "e1_governance_seed_DRAFT.jsonl",
+ "split": "all",
+ "n": 80,
+ "labels": {
+  "PROHIBITED": 20,
+  "HIGH_RISK": 20,
+  "MINIMAL_RISK": 20,
+  "LIMITED_RISK": 20
+ },
+ "K": 4,
+ "chance": 0.25,
+ "gate_threshold": 0.35,
+ "B2_prior_random_expected": 0.25,
+ "baselines": {
+  "B1_majority": {
+   "k": 0,
+   "n": 80,
+   "acc": 0.0,
+   "lo": 0.0,
+   "hi": 0.0458
+  },
+  "B1_majority_pairgrouped": {
+   "k": 0,
+   "n": 80,
+   "acc": 0.0,
+   "lo": 0.0,
+   "hi": 0.0458
+  },
+  "B3_wordcount": {
+   "k": 25,
+   "n": 80,
+   "acc": 0.3125,
+   "lo": 0.2215,
+   "hi": 0.4207
+  },
+  "B3_wordcount_pairgrouped": {
+   "k": 26,
+   "n": 80,
+   "acc": 0.325,
+   "lo": 0.2324,
+   "hi": 0.4336
+  },
+  "B4_keyword_nb": {
+   "k": 21,
+   "n": 80,
+   "acc": 0.2625,
+   "lo": 0.1786,
+   "hi": 0.3682
+  },
+  "B4_keyword_nb_pairgrouped": {
+   "k": 48,
+   "n": 80,
+   "acc": 0.6,
+   "lo": 0.4905,
+   "hi": 0.7004
+  },
+  "diag_bigram_nb_pairgrouped": {
+   "k": 53,
+   "n": 80,
+   "acc": 0.6625
+  },
+  "B5_shuffled_nb_mean100": {
+   "acc": 0.2335
+  }
+ },
+ "best_primary": 0.3125,
+ "gate_pass": true,
+ "diag_best_pairgrouped": 0.6,
+ "top_skewed_tokens": [
+  [
+   0.386,
+   "questions",
+   "LIMITED_RISK",
+   11
+  ],
+  [
+   0.361,
+   "about",
+   "LIMITED_RISK",
+   18
+  ],
+  [
+   0.306,
+   "police",
+   "PROHIBITED",
+   9
+  ],
+  [
+   0.295,
+   "faces",
+   "PROHIBITED",
+   11
+  ],
+  [
+   0.295,
+   "answers",
+   "LIMITED_RISK",
+   11
+  ],
+  [
+   0.25,
+   "handles",
+   "LIMITED_RISK",
+   8
+  ],
+  [
+   0.224,
+   "by",
+   "MINIMAL_RISK",
+   19
+  ],
+  [
+   0.217,
+   "with",
+   "LIMITED_RISK",
+   15
+  ],
+  [
+   0.205,
+   "they",
+   "MINIMAL_RISK",
+   11
+  ],
+  [
+   0.2,
+   "that",
+   "PROHIBITED",
+   20
+  ],
+  [
+   0.194,
+   "public",
+   "LIMITED_RISK",
+   9
+  ],
+  [
+   0.167,
+   "an",
+   "HIGH_RISK",
+   12
+  ]
+ ]
+}
