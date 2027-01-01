@@ -25,20 +25,20 @@
     "id": "did:web:csoai.org",
     "name": "Council of AI (CSOAI Ltd)"
   },
-  "validFrom": "2026-12-31T16:26:34Z",
-  "name": "Measurement capsule def951b7a374 (measurement.self_parity)",
+  "validFrom": "2027-01-01T16:43:14Z",
+  "name": "Measurement capsule 08d124a931a5 (measurement.self_parity)",
   "description": "An unsigned W3C Verifiable Credential view of one signed measurement capsule. It has no proof of its own: the Ed25519 signature a verifier checks is the board signature on the capsule's batch, carried in evidence with the audit path from this capsule to the batch Merkle root. The capsule is the source of truth. A measurement, not a certification, endorsement or compliance statement.",
   "credentialSubject": {
     "type": "MeasurementCapsule",
-    "capsuleId": "def951b7a3749ba64332d32a85b189ce57d78242d3a9919977220d41cd7ec10f",
+    "capsuleId": "08d124a931a5a15b41ab6feac4d9adb8a9ab2b00f85e6d762da4ad4b8cae2fd5",
     "capsuleSchema": "csoai.measurement-capsule/0.2",
     "kind": "measurement.self_parity",
     "subjectId": "own:well-known:mcp-server-card:description.server_version",
     "measurementState": "CONSISTENT",
-    "observedAt": "2026-12-31T16:26:34Z",
+    "observedAt": "2027-01-01T16:43:14Z",
     "capsule": {
       "authority_state": "NONE: measurement only; this capsule grants and records no execution authority",
-      "capsule_id": "def951b7a3749ba64332d32a85b189ce57d78242d3a9919977220d41cd7ec10f",
+      "capsule_id": "08d124a931a5a15b41ab6feac4d9adb8a9ab2b00f85e6d762da4ad4b8cae2fd5",
       "claim": {
         "field": "description.server_version",
         "statement": "our own surface declares what we serve live",
@@ -63,17 +63,17 @@
         "field": "description.server_version",
         "value": "1.5.1"
       },
-      "observed_at": "2026-12-31T16:26:34Z",
+      "observed_at": "2027-01-01T16:43:14Z",
       "schema": "csoai.measurement-capsule/0.2",
       "sources": {
-        "catalog_sha256": "1df573b74dc0d7519ef7e85e0a3a4255776d16e137a8c37ee3cb4b78f054c6e9",
-        "fetch_log_sha256": "d9afc144ce6eb1c2d327a657835bac0716ef9d314b8fe3028e5e4fb458042e3d",
+        "catalog_sha256": "d676ae7a0df6f88072f99c0a58cc90bdee152229449170e99ab9217c01d61b21",
+        "fetch_log_sha256": "08f6f2a6e77a883ff96f34e77ac317bfb2bd35293790472db650a1828291ef83",
         "measurement_sources": {
           "charter_profile_sha256": "35476d9a771abb3f4ddf4fa6dd63b10afe5153f119557c2ec9e97c86106b0daf",
-          "regulatory_snapshot_sha256": "da94f50144fecae8518b8c5c93fba8445cd0864de1a51a503b4f1824563522c8"
+          "regulatory_snapshot_sha256": "1a963410372b5e983dab8fe4aaa24e0c077c7ef239dac7fa467d551896904ec1"
         },
-        "record_sha256": "4067ffc1e4f5a09ece0c2149b90ec7f6125321d37a8de1d204cea0c15f7c7aeb",
-        "record_signature_payload_sha256": "ee6935bef93a699080274ef4ad8ac198a5930baa3269adb6086425c6f429b95d"
+        "record_sha256": "f340f444c4bb621072027cacb1b83c391c0b5c232ba74298fa35752420d7e0f3",
+        "record_signature_payload_sha256": "1e3538a50213b5514cd802bb55744f2e6882e8345d66f7b58a9aa446d3db9367"
       },
       "subject_id": "own:well-known:mcp-server-card:description.server_version"
     }
@@ -87,39 +87,43 @@
       ],
       "batch": "self_parity",
       "batchRecord": "https://councilof.ai/measurement-capsules/v0.2/self_parity/record.json",
-      "batchRecordSha256": "87f314e97621c0f30d633ac158a66b582d5570215e8c924b1b1d376cf091eb1a",
+      "batchRecordSha256": "a4bcac5ba43e93efdc98522b0eb6927fe2833b987ce5fe3778dd5c70a6ececbc",
       "merkleRule": "RFC 6962 Merkle Tree Hash over the capsule_id leaves (32 bytes each) sorted ascending: leaf = SHA-256(0x00 || capsule_id), node = SHA-256(0x01 || left || right); for n > 1 leaves the split is at k = the largest power of two smaller than n (RFC 6962 section 2.1), so no leaf is promoted or duplicated; one leaf = its leaf hash; empty = SHA-256 of the empty string",
-      "merkleRoot": "dc6b6fe5fb7960dd73ddea5c4c3fcf34296a32ae46b4620b677656ad47c51c09",
+      "merkleRoot": "8c2a6e1452f48c3c623c273a3cbbc5b11bd7ef63d2f0b26a6b311bfe2fabde88",
       "treeSize": 176,
-      "leafIndex": 155,
+      "leafIndex": 4,
       "auditPath": [
         {
-          "side": "L",
-          "hash": "1aac3b245e226046bf520a2b7157898967c2b6912515fec56839747297241795"
-        },
-        {
-          "side": "L",
-          "hash": "7cece2b6e5bcc375a48c1313064c6cd227f5b408fb87ad2c0dbbdeb611828040"
+          "side": "R",
+          "hash": "4d988f11199733b8fb8bee720d91ccbe6c0eb8d86611a2131ed252ca881831da"
         },
         {
           "side": "R",
-          "hash": "e137cccff09ee77c6cd5702ea568220aba5eebfa149c6ea9ef37f46c6ec5aef1"
+          "hash": "a96cfc37b88269d687bba466bd1196a3cfe05b4b2f99ae87fe1ada73303e407b"
         },
         {
           "side": "L",
-          "hash": "a6b4a7551d058f85d07e92f96a4212e0182eb80bd80a872dde4b90901d458887"
-        },
-        {
-          "side": "L",
-          "hash": "8a0b26eb46bc638b4c8400a31dd1e7c20e64bf1971ede9c095f80a230371d031"
+          "hash": "c1e368dcab3cc8228a71e529c18e6f6ed9ce811dc7e47225121b8cba1a7bd4df"
         },
         {
           "side": "R",
-          "hash": "2ffbd0c329ddb9253d10527db5f1454950912c804e670e3b8fd1910ea2f8074a"
+          "hash": "f5ae0293fe36f96dc340238034896f6d90e569c9d08220e6fb2b150405412fa8"
         },
         {
-          "side": "L",
-          "hash": "60d071dacdee35f023e42b3bbeafcad0260eff315417996c77dc02d811ab3b76"
+          "side": "R",
+          "hash": "3c096482172ffc2a85a61326413045dd614bcefe7e32c210b9577b3fffdfd35a"
+        },
+        {
+          "side": "R",
+          "hash": "a855fd3f24f05af29220061639826c7b2d92d645226f4032b59e9ec83f96a6b6"
+        },
+        {
+          "side": "R",
+          "hash": "3156d919e11d3218097a560cc6fafb2167157a92ecbcf623bd2d82a8f4726db0"
+        },
+        {
+          "side": "R",
+          "hash": "5a516588738eb74158c8ec0893e3f76f1ad951fc02f8c5d8edd3fc020599f756"
         }
       ],
       "signedPayload": {
@@ -127,48 +131,48 @@
         "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master)",
         "not_a_grade": "The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the capsules' own instruments measured.",
         "artifact": {
-          "path": "measurement-capsules/v0.2/2026-12-31/self_parity/record.json",
-          "sha256": "87f314e97621c0f30d633ac158a66b582d5570215e8c924b1b1d376cf091eb1a",
+          "path": "measurement-capsules/v0.2/2027-01-01/self_parity/record.json",
+          "sha256": "a4bcac5ba43e93efdc98522b0eb6927fe2833b987ce5fe3778dd5c70a6ececbc",
           "schema": "csoai.measurement-capsule-batch/0.2",
-          "as_of": "2026-12-31T16:27:16Z"
+          "as_of": "2027-01-01T16:44:00Z"
         },
-        "merkle_root": "dc6b6fe5fb7960dd73ddea5c4c3fcf34296a32ae46b4620b677656ad47c51c09",
+        "merkle_root": "8c2a6e1452f48c3c623c273a3cbbc5b11bd7ef63d2f0b26a6b311bfe2fabde88",
         "n_capsules": 176,
         "states": {
           "CONSISTENT": 33,
           "INCONSISTENT": 21,
           "NOT_DECLARED": 1,
-          "NOT_LISTED": 30,
-          "UNCHECKABLE": 91
+          "NOT_LISTED": 35,
+          "UNCHECKABLE": 86
         },
-        "capsules_sha256": "0ee8d9ad8deb9d0972c8e22027960c878df1430f0baef707f8d6bb22a4235ebc",
+        "capsules_sha256": "af732436951918450255d83c59d31a0d77c216655996858ff50a95fa6a00f888",
         "adapter": "self_parity",
         "kind": "measurement.self_parity"
       },
       "signatureAlgorithm": "Ed25519",
-      "signatureValue": "d20ecce6f459e050f7f1e570e349332d2b82c0ce163c756db3de37389375b66218a8fada21077d06e043c08691b253f5d3c4a8da1f87c3b588d04282e88ece0f",
+      "signatureValue": "0ca18960909461d2b83b890adde6fb43046e80f841b5ac327ed4877db3b1ac427bc8ae220a3f49323e088db860c37bba0609d574a713a9799d69e2bf69241609",
       "signedPayloadCanonicalisation": "JSON with object keys sorted, no insignificant whitespace, UTF-8",
       "verificationMethod": "did:web:csoai.org#board-attestation-1",
-      "signedAt": "2026-12-31T16:27:17.200Z",
+      "signedAt": "2027-01-01T16:44:01.290Z",
       "timestampProof": "https://councilof.ai/measurement-capsules/v0.2/self_parity/record.json.ots"
     }
   ],
   "relatedResource": [
     {
       "id": "https://councilof.ai/measurement-capsules/v0.2/self_parity/record.json",
-      "digestSRI": "sha256-h/MU6XYhwPMNYzrBWKZrWC1VcCFejJJLGx03bPCR6xo="
+      "digestSRI": "sha256-pLysW6Q+k+/cmFIrDraSf+KDO5h85f43eN1ccKbs7Lw="
     },
     {
       "id": "https://councilof.ai/measurement-capsules/v0.2/self_parity/record.signed.json",
-      "digestSRI": "sha256-LWi+Y12rbQaiE+AjHrAjhER8wJ60iCNRTLJFbmEeyTA="
+      "digestSRI": "sha256-brXc9ZAUxl7jJxEbUpIA5KNczSQs3csNKO1x0h9ufWY="
     },
     {
       "id": "https://councilof.ai/measurement-capsules/v0.2/self_parity/capsules.jsonl.gz",
-      "digestSRI": "sha256-DujZrY3rnQlyyOIgJ5YMh43xQw8LrvcH+Na7IqQjXrw="
+      "digestSRI": "sha256-r3MkNpUZGEUCVdg8WdMaDXfCFmVZloWP9QqV+moA+Ig="
     },
     {
       "id": "https://councilof.ai/measurement-capsules/v0.2/self_parity/record.json.ots",
-      "digestSRI": "sha256-0MUHqljsPNdzGH+GmSjzuymGCvFjbGIRUuVOiCwzpKg="
+      "digestSRI": "sha256-wADMKpzdDJEswrF/5af2LpdXKznubp1m3AJvg/q+nzg="
     }
   ]
 }
