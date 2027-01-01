@@ -25,6 +25,15 @@ class RunReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):build(dict(feed,records_unreadable=1),report,Path('.'))
     def test_unavailable_is_not_empty(self):
         with self.assertRaises(ValueError):build({'error':'not_found'},{},Path('.'))
+    def test_new_mill_report_version_retains_commission_status(self):
+        report = {'kind': 'csoai.hub-queue-mill/0.2', 'axis': 'governance',
+                  'grade_candidates': 19, 'graded': 0, 'staged_unsigned': [], 'skips': []}
+        feed = {'schema': 'csoai.commissions/0.2', 'status': 'MEASURED',
+                'records_unreadable': 0, 'commissions': []}
+        self.assertEqual(build_or_unavailable(feed, report, Path('.'))['status'], 'AVAILABLE')
+        self.assertEqual(build_or_unavailable({}, report, Path('.'))['status'], 'UNAVAILABLE')
+        with self.assertRaises(ValueError):
+            build_or_unavailable({}, dict(report, kind='csoai.hub-queue-mill/0.3'), Path('.'))
     def test_unavailable_feed_warns_without_asserting_or_failing_the_run(self):
         report={'kind':'csoai.hub-queue-mill/0.1','axis':'safety','as_of':'2026-09-14T05:43:20Z','staged_unsigned':[]}
         value=build_or_unavailable({'error':'not_found'},report,Path('.'))

@@ -38,7 +38,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from mill_hub_queue import _ROUTE, axis_prompt, mill, stage_unsigned  # noqa: E402
+from mill_hub_queue import axis_prompt, mill, stage_unsigned  # noqa: E402
 from verify_card import canonical_body_bytes  # noqa: E402
 
 CARDS = ROOT / "public" / "interop" / "mill-cards-signed"
@@ -87,22 +87,20 @@ def test_mill_refuses_to_grade_a_single_label_bank() -> None:
         q.write_text(json.dumps({"rank": 1, "id": "org/m", "status": "UNMEASURED", "card_id": "",
                                  "pipeline_tag": "text-generation"}) + "\n")
         out = root / "out"
-        sent: list[str] = []
-
-        def fake_infer(mid: str, prompt: str):
-            sent.append(prompt)
-            _ROUTE[mid] = "hf-router:org/m:novita"
-            return "OK", "KEYWORD_MATCH"
-
-        with mock.patch("mill_hub_queue.infer_hub", side_effect=fake_infer):
+        mapping = mock.Mock(return_value={"inferenceProviderMapping": [
+            {"provider": "novita", "status": "live", "task": "conversational"},
+        ]})
+        with mock.patch("mill_hub_queue.infer_hub", return_value=("OK", "KEYWORD_MATCH")) as infer:
             rep = mill(q, out, pick_n=1, grade_n=1, axis="swarm", banks_dir=banks, items_cap=30,
                        bank_dataset="csoai/gspc-swarm", bank_revision="e" * 40,
-                       revision_fetch=lambda m: "f" * 40)
+                       revision_fetch=lambda m: "f" * 40, probe_first=True, probe_fetch=mapping)
+        mapping.assert_called_once()
+        infer.assert_not_called()
+        assert rep["grade_candidates"] == 1 and rep["graded"] == 0
         assert rep["staged_unsigned"] == [], "a one-option bank must never become a card"
         assert not list(out.glob("unsigned-*.json"))
         assert not list(out.glob("items-*.jsonl"))
         assert any("one-option" in s["reason"] and s["reason"].startswith("UNCHECKABLE") for s in rep["skips"]), rep["skips"]
-        assert not any("EXACTLY ONE token from" in p for p in sent), "no item prompt may be spent on it"
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
