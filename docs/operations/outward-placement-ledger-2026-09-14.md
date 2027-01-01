@@ -164,3 +164,18 @@ These first-party surfaces were created only after reconciling the canonical led
 | Repository citation metadata | ALREADY LIVE / RECONCILED | [`CITATION.cff`](https://github.com/CSOAI-ORG/councilof-ai/blob/master/CITATION.cff) appeared on the default branch during this lane and declares DOI `10.5281/zenodo.21991104`. | Concurrent work already filled this gap. This lane did not overwrite it or create a duplicate citation file. Verify the DOI target separately before describing its contents. |
 
 Do not create a nominal release solely to populate citation metadata.
+
+### Placement readback · 15 December 2026
+
+Checked the 34 distinct full GitHub pull request URLs recorded above against GitHub state. Four merged, 29 closed without merging and one repository did not resolve (ethanolivertroy/awesome-grc-ai #21). Of the 29, the PR author closed 21 and another account closed eight. Closure alone does not establish a reason.
+
+Three current default README files link to the Council repository. The fourth merged entry has no matching URL in its current README. This check covers README links only.
+
+| Merged contribution | Default README blob prefix | Observation |
+|---|---|---|
+| [AgentOps landscape #29](https://github.com/dyronrh/awesome-agentops-landscape/pull/29) | 312342ba3b | Repository link present |
+| [Awesome A2A #11](https://github.com/inference-gateway/awesome-a2a/pull/11) | 770eb7ba6c | Repository link present. The 22-axis description is historical |
+| [Awesome AI Eval #34](https://github.com/Vvkmnn/awesome-ai-eval/pull/34) | 41683895f2 | Repository link present |
+| [GenAI Security #21](https://github.com/jassics/awesome-genai-security/pull/21) | b30460e856 | No matching URL found |
+
+For a reproducible first use, see the [board age example](../../examples/gspc-board-age/README.md). These imports are examples, with no marketplace listing or external use implied.

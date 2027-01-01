@@ -1,0 +1,74 @@
+{
+  "info": {
+    "name": "Council of AI | GSPC measurement age",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Read board totals",
+      "request": {
+        "method": "POST",
+        "url": "https://councilof.ai/mcp/free",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"board_totals\",\"arguments\":{}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function summary(raw) {",
+              "  const frames = raw.trim().startsWith('{') ? [raw] :",
+              "    raw.split(/\\r?\\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5));",
+              "  if(frames.length!==1) throw Error('Expected one JSON or single-line SSE result');",
+              "  const msg=JSON.parse(frames[0]);",
+              "  const b=msg.result?.structuredContent;",
+              "  if(msg.jsonrpc!=='2.0'||msg.id!==1||'error' in msg||msg.result?.isError!==false||",
+              "     b?.state!=='LIVE'||b.kind!=='live-board-totals'||b.reachable!==true||",
+              "     b.source!=='https://councilof.ai/api/gspc'||b.not_a_certification!==true)",
+              "    throw Error('Unexpected board response');",
+              "  function count(value) {",
+              "    if(!Number.isSafeInteger(value)||value<0) throw Error('Invalid count');",
+              "    return value;",
+              "  }",
+              "  function get(name) {",
+              "    const matches=b.counts.filter(x=>x.name===name);",
+              "    if(matches.length!==1) throw Error('Missing or duplicate count');",
+              "    return count(matches[0].value);",
+              "  }",
+              "  const slots=get('axis_slots'), measured=get('measured'), missing=get('unmeasured');",
+              "  const s=b.separation, a=b.measurement_age, ages=a.axes_by_age_days;",
+              "  const compared=count(s.comparison_axes), leaders=count(s.separated_leads);",
+              "  const old=count(ages['91+']), undated=count(a.no_evidence_date);",
+              "  if(slots!==measured+missing||compared>slots||compared!==leaders+count(s.ties)+count(s.untested)||",
+              "     measured!==count(ages['0-30'])+count(ages['31-90'])+old+undated||",
+              "     !Number.isFinite(Date.parse(b.as_of.fetched_at))) throw Error('Inconsistent summary');",
+              "  return {source:b.source,fetched:b.as_of.fetched_at,slots,measured,missing,compared,",
+              "    leaders,ties:s.ties,untested:s.untested,over90days:old,undated,",
+              "    review:old+undated+missing>0?'Review coverage and dates':'Review underlying evidence',",
+              "    scope:'Read-only counts. No signature check, model ranking or certification.'};",
+              "}",
+              "pm.test('Board fields reconcile', function () {",
+              "  pm.response.to.have.status(200);",
+              "  console.log(summary(pm.response.text()));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
