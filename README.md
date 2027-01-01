@@ -11,7 +11,7 @@
 
 Use the [board data](https://councilof.ai/api/gspc), [signed public root](https://councilof.ai/root.json) and [publisher payment metrics](https://councilof.ai/api/revenue) for current values. The tables below record observations at capture time. Each record retains its own evidence date.
 
-_derived 2026-11-04T04:26:31Z by [`scripts/github/org-readme.py`](https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/github/org-readme.py) — measurement and distribution fields are read from the sources in that script at derive time. Recheck those sources for current values; external-use examples retain their cited dates and scope._
+_derived 2026-12-07T01:55:46Z by [`scripts/github/org-readme.py`](https://github.com/CSOAI-ORG/councilof-ai/blob/master/scripts/github/org-readme.py) — measurement and distribution fields are read from the sources in that script at derive time. Recheck those sources for current values; external-use examples retain their cited dates and scope._
 
 > **34 axes measured · 14 model comparisons: 0 separated · 7 TIE · 7 UNTESTED · 9 fact runs · TIE is TIE · not a certificate.**
 
@@ -86,22 +86,22 @@ pipx run --spec 'csoai-gspc[verify]' csoai-gspc verify "$(curl -s https://counci
 | layer | observed at snapshot capture | primary source |
 |---|---|---|
 | 1 · Ed25519-signed measurement cards | **335** cards (`n_cards == n_cells`: True), one key `d4cb0eaa…` = `did:web:csoai.org#card-attestation-1` | [`/signed/card_index.json`](https://councilof.ai/signed/card_index.json) · [how to verify](https://councilof.ai/signed/HOW-TO-VERIFY.md) |
-| 2 · Signed Merkle public root | `csoai.public-root/v1` · root `4e57607854be…` · **428** leaves (`card_count == len(card_sha256)`: True) · as_of `2026-11-01T15:09:42Z` · signed: True | [`/root.json`](https://councilof.ai/root.json) · [how to verify the root](https://councilof.ai/signed/HOW-TO-VERIFY-ROOT.md) |
-| 3 · Transparency-log witness | Rekor **WITNESSED** · OpenTimestamps `CONFIRMED_BITCOIN` · EAS `NOT_YET` · witnessed root `4e57607854be…` equals live `root.json` at derive time: **True** · pointer's own last drift check `MATCH` at `2026-11-03T10:01:49Z` · conflict `NONE` | [`/interop/root-witness-pointer.json`](https://councilof.ai/interop/root-witness-pointer.json) · [sidecar](https://councilof.ai/interop/root-witness-latest.json) |
-| 4 · Corrections ledger | **93** entries · latest `C-2026-1006-13` (2026-10-06) · signature_state **VALID** · CC-BY-4.0 | [`/api/corrections`](https://councilof.ai/api/corrections) |
+| 2 · Signed Merkle public root | `csoai.public-root/v1` · root `bc4d3395054b…` · **452** leaves (`card_count == len(card_sha256)`: True) · as_of `2026-11-21T23:11:50Z` · signed: True | [`/root.json`](https://councilof.ai/root.json) · [how to verify the root](https://councilof.ai/signed/HOW-TO-VERIFY-ROOT.md) |
+| 3 · Transparency-log witness | Rekor **WITNESSED** · OpenTimestamps `CONFIRMED_BITCOIN` · EAS `NOT_YET` · witnessed root `bc4d3395054b…` equals live `root.json` at derive time: **True** · pointer's own last drift check `DRIFTED` at `2026-11-22T01:01:01Z` · conflict `NONE` | [`/interop/root-witness-pointer.json`](https://councilof.ai/interop/root-witness-pointer.json) · [sidecar](https://councilof.ai/interop/root-witness-latest.json) |
+| 4 · Corrections ledger | **97** entries · latest `C-2026-1120-03` (2026-11-20) · signature_state **VALID** · CC-BY-4.0 | [`/api/corrections`](https://councilof.ai/api/corrections) |
 | Living board stamp | **SIGNED** under `did:web:csoai.org#board-attestation-1` | [`/api/gspc` → `measured_on.living_stamp`](https://councilof.ai/api/gspc) |
-| Third-party Hub cells | **438** cells: MEASURED 438 · UNMEASURED 0 · complete read: True (as_of `2026-11-04T04:26:18.696Z` — re-GET `/api/hub-cards` → `.counts`; never freeze) | [`/api/hub-cards`](https://councilof.ai/api/hub-cards) |
+| Third-party Hub cells | **438** cells: MEASURED 438 · UNMEASURED 0 · complete read: True (as_of `2026-12-07T01:55:41.293Z` — re-GET `/api/hub-cards` → `.counts`; never freeze) | [`/api/hub-cards`](https://councilof.ai/api/hub-cards) |
 | Keys (DID) | `did:web:csoai.org` · 8 verification methods · card key x=`1MsOqhbV9Q…` | [`/.well-known/did.json`](https://csoai.org/.well-known/did.json) |
 | A2A agent card · x402 manifest | `Council of AI — Measurement Agent`, 15 skills · `csoai.x402/0.2`, network `eip155:8453`, mode `live`, 32 metered resources | [`/.well-known/agent.json`](https://councilof.ai/.well-known/agent.json) · [`/.well-known/x402.json`](https://councilof.ai/.well-known/x402.json) |
 
-Four populations appear above on purpose and are never reconciled here: the **signed-card index** (335 via `/signed/card_index.json`), the **living `/api/cards` registry** (336), the **public-root leaf count** (428 via `/root.json`), and the **Hub cells** (`/api/hub-cards` → `.counts` at capture: 438/438/0). Quote each with its URL. Ceremony: card verify ≠ root inclusion — signed-index/root identifier overlap = 0; never sell “335 in the root.”
+Four populations appear above on purpose and are never reconciled here: the **signed-card index** (335 via `/signed/card_index.json`), the **living `/api/cards` registry** (336), the **public-root leaf count** (452 via `/root.json`), and the **Hub cells** (`/api/hub-cards` → `.counts` at capture: 438/438/0). Quote each with its URL. Ceremony: card verify ≠ root inclusion — signed-index/root identifier overlap = 0; never sell “335 in the root.”
 
-**Non-self payers (publisher snapshot):** `distinct_nonself_payers` = **3** all-time · 2 in 30 d · 4 settlements · publisher status MEASURED — read from [`/api/revenue`](https://councilof.ai/api/revenue). Payment principals do not establish independent customers, delivery, buyer acceptance or repeat use.
+**Non-self payers (publisher snapshot):** `distinct_nonself_payers` = **4** all-time · 0 in 30 d · 5 settlements · publisher status MEASURED — read from [`/api/revenue`](https://councilof.ai/api/revenue). Payment principals do not establish independent customers, delivery, buyer acceptance or repeat use.
 
 ## Install the readers
 
 ```bash
-pip install csoai-gspc          # 0.2.20261101 — board, axis, verify, root, snapshot
+pip install csoai-gspc          # 0.2.20261121 — board, axis, verify, root, snapshot
 ```
 
 **MCP:** use the hosted [free-reader endpoint](https://councilof.ai/mcp/free). [Client setup, current tool list and examples](https://councilof.ai/connect/claude/).
@@ -110,15 +110,15 @@ pip install csoai-gspc          # 0.2.20261101 — board, axis, verify, root, sn
 
 | product | what you get | door (live status at derive time) |
 |---|---|---|
-| `commission-card` | Commission a signed card (request-attestation) | [`/api/request-attestation?subject=csoai&axis=honesty`](https://councilof.ai/api/request-attestation?subject=csoai&axis=honesty) → **402** |
-| `evidence-bundle` | Evidence bundle mapped to an obligation | [`/api/evidence-bundle?obligation=article-50&subject=csoai&bundle=1`](https://councilof.ai/api/evidence-bundle?obligation=article-50&subject=csoai&bundle=1) → **402** |
-| `eu-ai-act-pack` | EU AI Act pack (Article 50 / 53 transparency) | [`/api/evidence-bundle?obligation=article-53&subject=csoai&bundle=1`](https://councilof.ai/api/evidence-bundle?obligation=article-53&subject=csoai&bundle=1) → **402** |
-| `swift-bank-pack` | SWIFT/bank census evidence pack | [`/api/evidence-bundle?obligation=dora&subject=csoai&bundle=1`](https://councilof.ai/api/evidence-bundle?obligation=dora&subject=csoai&bundle=1) → **402** |
-| `xrpl-asset-evidence` | XRPL asset evidence card (per request) | [`/api/rwa/evidence?asset=RLUSD`](https://councilof.ai/api/rwa/evidence?asset=RLUSD) → **402** |
-| `signed-data-feed` | Signed data feed (assembly + cadence) | [`/api/eunomia-data?feed=1`](https://councilof.ai/api/eunomia-data?feed=1) → **402** |
-| `provider-diff-feed` | Provider document diff feed | [`/api/feeds/provider-diff?history=1`](https://councilof.ai/api/feeds/provider-diff?history=1) → **402** |
-| `receipts-batch` | Receipts batch (historical measurement leaves) | [`/api/receipts/batch?from=2026-09-01&to=2026-09-05`](https://councilof.ai/api/receipts/batch?from=2026-09-01&to=2026-09-05) → **402** |
-| `art50-marking-evidence` | Article 50 transparency marking evidence (per asset) | [`/api/art50/marking-evidence?url=/`](https://councilof.ai/api/art50/marking-evidence?url=https://councilof.ai/) → **402** |
+| `commission-card` | commission-card | — |
+| `evidence-bundle` | evidence-bundle | — |
+| `eu-ai-act-pack` | eu-ai-act-pack | — |
+| `swift-bank-pack` | swift-bank-pack | — |
+| `xrpl-asset-evidence` | xrpl-asset-evidence | — |
+| `signed-data-feed` | signed-data-feed | — |
+| `provider-diff-feed` | provider-diff-feed | — |
+| `receipts-batch` | receipts-batch | — |
+| `art50-marking-evidence` | art50-marking-evidence | — |
 
 _9 products read from `docs/product/_INDEX.json` (as_of 2026-09-06T06:00:18Z). A **402** means the door is metered by x402 and the amount appears only in that 402 challenge — never here, never on the board. Verification of every artefact is free._
 
@@ -126,15 +126,15 @@ _9 products read from `docs/product/_INDEX.json` (as_of 2026-09-06T06:00:18Z). A
 
 | surface | what lands there | read back at derive time | matched the root `as_of` at capture? |
 |---|---|---|---|
-| **Hugging Face dataset** [`csoai/gspc-board`](https://huggingface.co/datasets/csoai/gspc-board) | `snapshot/` — board.json + root.json byte-for-byte, SNAPSHOT.json, check-board.sh, gspc-axes.csv/.jsonl | as_of `2026-11-01T15:09:42Z` · merkle `4e57607854be…` · 428 leaves · modified 2026-11-02T19:47:02.000Z | **yes** |
-| **Hugging Face Space** [`csoai/gspc-board`](https://huggingface.co/spaces/csoai/gspc-board) | the same `snapshot/` folder beside the one living Space | runtime `RUNNING` · modified 2026-11-02T19:47:08.000Z | n/a |
-| **Kaggle dataset** [`nicktempleman/csoai-gspc-living-board`](https://www.kaggle.com/datasets/nicktempleman/csoai-gspc-living-board) | a new dataset version per changed fingerprint; the subtitle carries `as_of` | HTTP 200 · latest listing timestamp `2026-11-02T19:46:58Z`; snapshot `as_of` not checked here | n/a |
-| **GitHub mirror** [`CSOAI-ORG/gspc-board`](https://github.com/CSOAI-ORG/gspc-board) | the snapshot files on `main` | as_of `2026-11-01T15:09:42Z` · merkle `4e57607854be…` · 428 leaves | **yes** |
+| **Hugging Face dataset** [`csoai/gspc-board`](https://huggingface.co/datasets/csoai/gspc-board) | `snapshot/` — board.json + root.json byte-for-byte, SNAPSHOT.json, check-board.sh, gspc-axes.csv/.jsonl | as_of `2026-11-21T23:11:50Z` · merkle `bc4d3395054b…` · 452 leaves · modified 2026-12-07T01:40:34.000Z | **yes** |
+| **Hugging Face Space** [`csoai/gspc-board`](https://huggingface.co/spaces/csoai/gspc-board) | the same `snapshot/` folder beside the one living Space | runtime `RUNNING` · modified 2026-12-07T01:51:28.000Z | n/a |
+| **Kaggle dataset** [`nicktempleman/csoai-gspc-living-board`](https://www.kaggle.com/datasets/nicktempleman/csoai-gspc-living-board) | a new dataset version per changed fingerprint; the subtitle carries `as_of` | HTTP 200 · latest listing timestamp `2026-11-22T07:50:33Z`; snapshot `as_of` not checked here | n/a |
+| **GitHub mirror** [`CSOAI-ORG/gspc-board`](https://github.com/CSOAI-ORG/gspc-board) | the snapshot files on `main` | as_of `2026-11-21T23:11:50Z` · merkle `bc4d3395054b…` · 452 leaves | **yes** |
 | **Zenodo** [`10.5281/zenodo.22293340`](https://doi.org/10.5281/zenodo.22293340) | a new version under the concept DOI, `isDerivedFrom` the [methodology](https://councilof.ai/methodology/) | 1 versions · latest `10.5281/zenodo.22344048` = as_of `2026-09-05T09:00:28Z` (2026-09-05) | no — behind |
-| **PyPI** [`csoai-gspc`](https://pypi.org/project/csoai-gspc/) | `csoai-gspc==0.2.<YYYYMMDD>` — reader + verifier, snapshot bundled as package data | 0.2.20261101 · uploaded 2026-11-01T16:24:19 · Apache-2.0 | n/a |
-| **npm** [`csoai-gspc-mcp`](https://www.npmjs.com/package/csoai-gspc-mcp) | stdio MCP server over the same endpoints, released from `councilof-ai` | 0.2.6 · published 2026-11-03T07:47:12.182Z · Apache-2.0 | n/a |
+| **PyPI** [`csoai-gspc`](https://pypi.org/project/csoai-gspc/) | `csoai-gspc==0.2.<YYYYMMDD>` — reader + verifier, snapshot bundled as package data | 0.2.20261121 · uploaded 2026-11-21T19:48:25 · Apache-2.0 | n/a |
+| **npm** [`csoai-gspc-mcp`](https://www.npmjs.com/package/csoai-gspc-mcp) | stdio MCP server over the same endpoints, released from `councilof-ai` | 0.2.9 · published 2026-11-30T04:15:59.157Z · Apache-2.0 | n/a |
 
-_Pushed by `scripts/spray/gspc-spray.py` (daily, idempotent by `as_of` and fingerprint). The live root `as_of` at derive time was `2026-11-01T15:09:42Z`; a surface that lags is shown lagging, not reconciled. Board data is CC-BY-4.0; the reader packages are Apache-2.0 / Apache-2.0._
+_Pushed by `scripts/spray/gspc-spray.py` (daily, idempotent by `as_of` and fingerprint). The live root `as_of` at derive time was `2026-11-21T23:11:50Z`; a surface that lags is shown lagging, not reconciled. Board data is CC-BY-4.0; the reader packages are Apache-2.0 / Apache-2.0._
 
 <!-- org-readme:end -->
 
@@ -194,15 +194,14 @@ Old mirror-based cache entries use a different namespace and cannot be reused.
 
 ## G2 signed cards — 14 Oct 2026
 
-29 new signed measurement cards (G2, merged in #3164) are served at https://councilof.ai/interop/mill-cards-signed/ and mirrored with an index at https://huggingface.co/datasets/csoai/gspc-signed-boards/tree/main/g2-2026-10-14.
+29 signed measurement cards (G2, merged in #3164) are tracked in the signed card corpus (public index: https://councilof.ai/signed/card_index.json; internal staging dataset `csoai/gspc-signed-boards` is private).
 
 - **Root inclusion pending (#3165).** These cards are not yet in a card root.
 - Excluded: 2 `care` cards, whose results are parse-confounded and not citable. The qwen3:8b `safety` result is held and is not listed.
 - Axes: governance 7 · conformance 6 · continuity 6 · openness 5 · provenance 4 · safety 1. Public base models: gemma3:12b, llama3.2:3b, mistral:7b, qwen2.5:0.5b, qwen2.5:3b, qwen2.5:7b, qwen3:8b.
 - Verify any card free at https://councilof.ai/gspc-verify/. Measurement, not certification.
 
-> **Source mirror.** This repository is the GitHub source of record for source changes. A public mirror is also available at
-> https://huggingface.co/datasets/csoai/councilof-ai-source; live public evidence remains at https://councilof.ai.
+> **Source of record.** This repository (`CSOAI-ORG/councilof-ai`) is the public GitHub source of record; live public evidence is served at https://councilof.ai and dated board snapshots are mirrored at https://huggingface.co/datasets/csoai/gspc-board.
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/CSOAI-ORG/councilof-ai/badge)](https://scorecard.dev/viewer/?uri=github.com/CSOAI-ORG/councilof-ai)
 
@@ -249,10 +248,10 @@ Keep the stages separate: request → settlement → delivered artifact → buye
 
 ### Buyer integration guides
 
-- Python (eth_account): https://github.com/CSOAI-ORG/csoai-x402-buyer-guide
-- TypeScript (viem): https://github.com/CSOAI-ORG/csoai-x402-typescript-example
-- Revenue catalog: https://github.com/CSOAI-ORG/csoai-x402-revenue
-- Week-one report: https://github.com/CSOAI-ORG/csoai-blog-x402-revenue
+- Python (`eth_account`): https://github.com/Council-of-AI-CSOAI-org/csoai-x402-buyer-guide
+- TypeScript (`viem`): https://github.com/Council-of-AI-CSOAI-org/csoai-x402-typescript-example
+- Live metered catalogue: https://councilof.ai/api/x402 (human view: https://councilof.ai/metered/)
+- Week-one technical note: https://github.com/Council-of-AI-CSOAI-org/csoai-blog-x402-revenue
 
 Network and payment terms: read the existing endpoint's current HTTP 402 challenge and the [live x402 manifest](https://councilof.ai/.well-known/x402.json). Do not reuse a historical promotion or copied payment terms as a current quote.
 

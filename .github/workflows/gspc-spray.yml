@@ -162,7 +162,7 @@ jobs:
           # deploy; the DOI record keeps the daily clock and explicit dispatch, so a root that ticks
           # hourly does not become a DOI an hour. Widening this is an owner decision, not a lane's.
           if [ "$HAS_ZENODO" = "true" ]; then
-            if [ "$EVENT" = "workflow_run" ]; then note "follow-the-deploy run: Zenodo stays on the daily clock (no DOI minted here)"; else flags="$flags --zenodo"; fi
+            if [ "$EVENT" = "workflow_dispatch" ]; then flags="$flags --zenodo"; else note "automated run ($EVENT): Zenodo skipped per CANONICAL-20261121 §2.4"; fi
           else note "ZENODO_TOKEN missing — Zenodo skipped"; fi
           if [ "$HAS_PYPI" = "true" ];   then flags="$flags --pypi";   else note "PYPI_API_TOKEN missing — PyPI skipped"; fi
           if [ "$HAS_NPM" = "true" ];    then note "npm report only — this workflow does not publish npm, even with a legacy token present; npm-gspc-release.yml owns trusted OIDC publication. Inspect that run and registry readback for release state."; else note "npm report only — this workflow does not publish npm; npm-gspc-release.yml owns trusted OIDC publication. Inspect that run and registry readback for release state."; fi
