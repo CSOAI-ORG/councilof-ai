@@ -1,0 +1,18 @@
+E2 held-out site list FROZEN at 2026-12-03T05:35:00Z
+No selected or reserve site has been fetched by this experiment. The site list is fixed before the first fetch.
+Selected: 80 (A_large 40, B_sme 20, C_oss_nonprofit 20); reserves: 30 (10 per stratum).
+Rows skipped as ineligible under amendment A1 and replaced by the next draw: 29 (see e2_replacements.csv).
+Organisations excluded under amendment A2 (mixed SME flag): 32.
+Reproduce: python3 select_sites.py cordis-HORIZONprojects-csv.zip osi_affiliates.html exclusions_registrable.tsv ineligible_declared_urls.tsv e2_sites_frozen.csv e2_replacements.csv
+Predicates to run, unchanged after this freeze: public-trace-predicates 0.3.0.
+Fetch policy: User-Agent 'csoai-public-trace-predicates/0.3 (+https://councilof.ai/mechanism/; read-only check)'; at least 2 s between requests to the same host; no retries that change identity; any 401/403/429/WAF challenge is recorded as BLOCKED, never evaded.
+
+sha256:
+e928d403e236398be68b6b00d01ace8d35e18acafc64c24e14991ec78882d4fa  SELECTION_RULE.md
+83bb69ec2fcf539f2c01da29df282a973855cb713944f97e4f4c8e1485cfccba  select_sites.py
+61aeef3df96135b29593bf31d8742fb467770e88baf2ee9e66067424ead21afb  e2_sites_frozen.csv
+5172d479bd7b4c5e2495c65886394326efff3a92da5fe2ef2d3bcda384445834  e2_replacements.csv
+3c3515f26477092245eb7dc539d595f2042727a3b9cc444f01c904d04586761b  ineligible_declared_urls.tsv
+f75fdc318441a84026e5794ab7d4de6c677ee9892e2320dc0d76e134d1a2ca24  exclusions_registrable.tsv
+69dc223a80864d0e6a695b3d4344a74da226a93727da564a677edcd3ed5d3f33  cordis-HORIZONprojects-csv.zip
+48d58755f3c4ff9e0116e2be02b6d9c37a4f2d5c563fd462019beba35b2b3954  osi_affiliates.html

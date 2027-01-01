@@ -1,0 +1,12 @@
+[project]
+name = "public-trace-predicates"
+version = "0.3.0"
+description = "Deterministic public-trace predicates for GDPR Art 13/14/37 and CRA Art 13/19 (measurement only)"
+requires-python = ">=3.9"
+dependencies = ["requests>=2.25"]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4"]
+
+[project.scripts]
+public-trace-predicates = "public_trace_predicates.__main__:main"
