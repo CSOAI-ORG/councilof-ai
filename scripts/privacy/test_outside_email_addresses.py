@@ -213,6 +213,23 @@ def pr_number() -> str:
     return os.environ.get("PR_NUMBER", "").strip()
 
 
+def pr_text(env: str) -> str:
+    """The PR's title or body. Read from the Actions event payload (GITHUB_EVENT_PATH), not from
+    step env: GitHub prints a step's env block in the public run log, so an address someone later
+    edits out of the PR would stay visible there. PR_TITLE / PR_BODY env still work for local runs."""
+    if os.environ.get(env) is not None:
+        return os.environ.get(env, "")
+    path = os.environ.get("GITHUB_EVENT_PATH", "")
+    if not path:
+        return ""
+    try:
+        with open(path, encoding="utf-8") as f:
+            pr = (json.load(f) or {}).get("pull_request") or {}
+    except (OSError, ValueError):
+        return ""
+    return pr.get("title" if env == "PR_TITLE" else "body") or ""
+
+
 def pr_commit_messages(repo: str, number: str, token: str):
     """(short sha, message) for each commit of the PR (the API returns at most 250)."""
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "councilof-ai-outside-email-guard"}
@@ -338,7 +355,7 @@ class PullRequestText(unittest.TestCase):
         allow, _, _ = load_allowlist()
         tlds, found = load_tlds(), []
         for env, field in (("PR_TITLE", "this PR's title"), ("PR_BODY", "this PR's description")):
-            for line, kind in find(os.environ.get(env, "").encode("utf-8", "surrogateescape"), tlds, allow):
+            for line, kind in find(pr_text(env).encode("utf-8", "surrogateescape"), tlds, allow):
                 if kind == "outside":
                     found.append(f"{field}, line {line}")
         annotate(found, "Edit the PR to remove it: PR pages are public.")
