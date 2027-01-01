@@ -1,13 +1,13 @@
 {
   "schema": "csoai.footprint-packages/0.2",
-  "as_of": "2026-09-22T15:26:09Z",
+  "as_of": "2027-01-01T01:25:36Z",
   "generator": "scripts/enumerate-distribution-packages.py",
   "purpose": "The confirmed list of what this estate publishes, one row per package, each row carrying the registry field that confirmed it. Names only: no count lives in this file. Counts are measured by the pod loop into public/interop/distribution-<date>.json because 700+ per-package fetches cannot happen inside one Cloudflare request.",
   "confirmation_rule": "A name is in this list only because the registry's own ownership record named it: PyPI's XML-RPC role table, npm's access map, or the Hugging Face author index. Free-text author strings are carried as labels and never used to include or exclude.",
   "entity_rule": "CSOAI Ltd and MEOK AI Labs are separate entities publishing from one account. Every row carries `entity`, and the measurement artifact reports the estate total and each entity's share. Attribution labels a row; it never drops one. The earlier list dropped 29 MEOK-authored PyPI names and published the remainder as the estate's distribution, which understated it.",
   "entity_counts_pypi": {
-    "meok": 318,
-    "csoai": 24,
+    "meok": 322,
+    "csoai": 32,
     "joint": 32,
     "unattributed": 23
   },
@@ -26,8 +26,8 @@
     }
   ],
   "totals": {
-    "pypi": 397,
-    "npm": 324,
+    "pypi": 409,
+    "npm": 327,
     "huggingface": 111,
     "note": "Row counts of this list, not downloads. Three registries, three populations, never added."
   },
@@ -38,7 +38,7 @@
       "nicholastempleman"
     ],
     "packages_per_account": {
-      "nicholastempleman": 397
+      "nicholastempleman": 409
     },
     "other_accounts_probed": {
       "csga_global": 0,
@@ -47,7 +47,7 @@
       "CSOAI": 0
     },
     "source_url": "https://pypi.org/pypi",
-    "method": "XML-RPC user_packages \u2014 PyPI's own owner/maintainer role table",
+    "method": "XML-RPC user_packages — PyPI's own owner/maintainer role table",
     "packages": [
       {
         "name": "a2a-governance-bridge-mcp",
@@ -663,7 +663,7 @@
         "entity": "meok"
       },
       {
-        "name": "councilof_mcp",
+        "name": "councilof-mcp",
         "role": "Owner",
         "account": "nicholastempleman",
         "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
@@ -3207,6 +3207,98 @@
         "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
         "author": "MEOK AI Labs <nicholas@meok.ai>",
         "entity": "meok"
+      },
+      {
+        "name": "crewai-csoai",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd <nicholas@csoai.org>",
+        "entity": "csoai"
+      },
+      {
+        "name": "csoai-evidence-fabric",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd",
+        "entity": "csoai"
+      },
+      {
+        "name": "csoai-openshell-harness",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd <nicholas@csoai.org>",
+        "entity": "csoai"
+      },
+      {
+        "name": "csoai-v2",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "Nicholas Templeman <nicholas@councilof.ai>",
+        "entity": "csoai"
+      },
+      {
+        "name": "langchain-csoai",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd <nicholas@csoai.org>",
+        "entity": "csoai"
+      },
+      {
+        "name": "llama-index-tools-csoai",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd <nicholas@csoai.org>",
+        "entity": "csoai"
+      },
+      {
+        "name": "llama-stack-provider-csoai",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd",
+        "entity": "csoai"
+      },
+      {
+        "name": "meok-brain-king",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "entity": "meok"
+      },
+      {
+        "name": "meok-brain-quant",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "entity": "meok"
+      },
+      {
+        "name": "meok-brain-queen",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "entity": "meok"
+      },
+      {
+        "name": "meok-cj-temm1e",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "entity": "meok"
+      },
+      {
+        "name": "nat-csoai-evidence",
+        "role": "Owner",
+        "account": "nicholastempleman",
+        "confirmed_by": "pypi xmlrpc user_packages(nicholastempleman) returned role 'Owner'",
+        "author": "CSOAI Ltd",
+        "entity": "csoai"
       }
     ]
   },
@@ -3217,10 +3309,10 @@
       "csga_global"
     ],
     "packages_per_account": {
-      "csga_global": 324
+      "csga_global": 327
     },
     "search_total_cross_check": {
-      "csga_global": 301
+      "csga_global": 305
     },
     "cross_check_note": "The search endpoint indexes published, listed packages; the access map is the registry's own permission table. Where the two differ the access map is used and both numbers are printed, because a silent choice between two counts is how a count starts lying.",
     "other_accounts_probed": {
@@ -5177,6 +5269,24 @@
         "role": "write",
         "account": "csga_global",
         "confirmed_by": "npm registry /-/user/csga_global/package returned access 'write'"
+      },
+      {
+        "name": "@csoai/gspc-cli",
+        "role": "write",
+        "account": "csga_global",
+        "confirmed_by": "npm registry /-/user/csga_global/package returned access 'write'"
+      },
+      {
+        "name": "@csoai/layer0",
+        "role": "write",
+        "account": "csga_global",
+        "confirmed_by": "npm registry /-/user/csga_global/package returned access 'write'"
+      },
+      {
+        "name": "gspc-card-verifier",
+        "role": "write",
+        "account": "csga_global",
+        "confirmed_by": "npm registry /-/user/csga_global/package returned access 'write'"
       }
     ]
   },
@@ -5868,5 +5978,30 @@
         "confirmed_by": "huggingface /api/datasets?author=csoai listed it"
       }
     ]
+  },
+  "registry_observations": {
+    "pypi": {
+      "as_of": "2027-01-01T01:25:09.367236+00:00",
+      "source": "https://pypi.org/pypi XML-RPC user_packages(nicholastempleman)",
+      "row_count": 409,
+      "rows_sha256": "6ce5b94b02e55af946fb904783249b1c940909878d8a3ae74f684ab5c3d492a0",
+      "roles": "Owner, all",
+      "labels_current_for_new_rows_as_of": "2027-01-01T01:25:36.385239+00:00",
+      "labels_existing_as_of": "2026-09-22T15:26:09Z",
+      "other_accounts_as_of": "2026-09-22T15:26:09Z"
+    },
+    "npm": {
+      "as_of": "2027-01-01T01:24:23.598892Z",
+      "source": "https://registry.npmjs.org/-/user/csga_global/package",
+      "row_count": 327,
+      "response_sha256": "3c1e4baa593b058d2a2f969244cccbcf114fd3d74b2f110e52db8f6cee779de8",
+      "search_total": 305,
+      "search_as_of": "2027-01-01T01:24:24.264206Z",
+      "other_accounts_as_of": "2026-09-22T15:26:09Z"
+    },
+    "huggingface": {
+      "as_of": "2026-09-22T15:26:09Z",
+      "note": "Historical catalog listing retained. Current distribution measurement fetches current public Hub author index directly, separate observation."
+    }
   }
 }
