@@ -5,30 +5,30 @@
   "signer": "did:web:csoai.org#board-attestation-1 via POST /api/board-sign (GitHub Actions OIDC, CSOAI-ORG/councilof-ai/.github/workflows/capsule-index-daily.yml@refs/heads/master)",
   "not_a_grade": "The signature proves these bytes were signed by the board key; it does not prove any claim beyond what the capsules' own instruments measured.",
   "artifact": {
-   "path": "measurement-capsules/v0.2/2026-12-31/self_parity/record.json",
-   "sha256": "87f314e97621c0f30d633ac158a66b582d5570215e8c924b1b1d376cf091eb1a",
+   "path": "measurement-capsules/v0.2/2027-01-01/self_parity/record.json",
+   "sha256": "a4bcac5ba43e93efdc98522b0eb6927fe2833b987ce5fe3778dd5c70a6ececbc",
    "schema": "csoai.measurement-capsule-batch/0.2",
-   "as_of": "2026-12-31T16:27:16Z"
+   "as_of": "2027-01-01T16:44:00Z"
   },
-  "merkle_root": "dc6b6fe5fb7960dd73ddea5c4c3fcf34296a32ae46b4620b677656ad47c51c09",
+  "merkle_root": "8c2a6e1452f48c3c623c273a3cbbc5b11bd7ef63d2f0b26a6b311bfe2fabde88",
   "n_capsules": 176,
   "states": {
    "CONSISTENT": 33,
    "INCONSISTENT": 21,
    "NOT_DECLARED": 1,
-   "NOT_LISTED": 30,
-   "UNCHECKABLE": 91
+   "NOT_LISTED": 35,
+   "UNCHECKABLE": 86
   },
-  "capsules_sha256": "0ee8d9ad8deb9d0972c8e22027960c878df1430f0baef707f8d6bb22a4235ebc",
+  "capsules_sha256": "af732436951918450255d83c59d31a0d77c216655996858ff50a95fa6a00f888",
   "adapter": "self_parity",
   "kind": "measurement.self_parity"
  },
  "signature": {
   "did": "did:web:csoai.org#board-attestation-1",
   "alg": "Ed25519",
-  "sig_ed25519": "d20ecce6f459e050f7f1e570e349332d2b82c0ce163c756db3de37389375b66218a8fada21077d06e043c08691b253f5d3c4a8da1f87c3b588d04282e88ece0f",
-  "payload_sha256": "317d9b036c1ca9299d749d3ffa733130f888b25006f83235243228bd37250b3a",
-  "signed_at": "2026-12-31T16:27:17.200Z"
+  "sig_ed25519": "0ca18960909461d2b83b890adde6fb43046e80f841b5ac327ed4877db3b1ac427bc8ae220a3f49323e088db860c37bba0609d574a713a9799d69e2bf69241609",
+  "payload_sha256": "c66709065c565bc8550f43cb815b1422a70633e82af6fb9e791d19886d1bff43",
+  "signed_at": "2027-01-01T16:44:01.290Z"
  },
  "local_verification": {
   "result": "VERIFIES",
