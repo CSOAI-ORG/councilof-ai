@@ -50,7 +50,14 @@ def read_kaggle() -> dict[str, bytes]:
     version = newest_ready_kaggle_version(metadata)
     query = urllib.parse.urlencode({"datasetVersionNumber": version})
     with zipfile.ZipFile(io.BytesIO(get(f"{KAGGLE_API}/download/{KAGGLE_ID}?{query}"))) as archive:
-        names = {Path(name).name: name for name in archive.namelist() if not name.endswith("/")}
+        names = {}
+        for member in archive.infolist():
+            if member.is_dir():
+                continue
+            name = Path(member.filename).name
+            if name in FILES and name in names:
+                raise ValueError(f"Kaggle archive has duplicate required file: {name}")
+            names[name] = member
         missing = set(FILES) - set(names)
         if missing:
             raise ValueError(f"Kaggle archive lacks {sorted(missing)}")
@@ -71,7 +78,12 @@ def validate(label: str, files: dict[str, bytes]) -> dict:
         raise ValueError(f"{label} SNAPSHOT.json and root.json disagree")
     if root.get("card_count") != len(root.get("card_sha256", [])):
         raise ValueError(f"{label} card_count does not equal len(card_sha256)")
-    manifest = {row["file"]: row for row in map(json.loads, files["manifest.jsonl"].splitlines())}
+    manifest = {}
+    for row in map(json.loads, files["manifest.jsonl"].splitlines()):
+        name = row["file"]
+        if name in manifest:
+            raise ValueError(f"{label} manifest has duplicate entry for {name}")
+        manifest[name] = row
     expected = set(FILES) - {"manifest.jsonl"}
     if set(manifest) != expected:
         raise ValueError(f"{label} manifest names disagree: {sorted(set(manifest) ^ expected)}")
