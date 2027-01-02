@@ -145,6 +145,90 @@ def has_path(repo: Path, ref: str, path: str) -> bool:
     return git(repo, "cat-file", "-e", f"{ref}:{path}", check=False).returncode == 0
 
 
+def _is_master_withheld_meta(repo: Path, master_ref: str, meta_path: str) -> bool:
+    """Whether `master_ref` records a privacy body withdrawal at `meta_path` (`*.meta.json`).
+
+    A privacy withdrawal on master (`body_withheld: true` in the sidecar and the body absent from
+    master's tree, e.g. commit 5c9d7905 on 2026-12-30) must never be undone by a pre-withdrawal
+    mirror copy sitting on a parked candidate branch. Only a sidecar that explicitly carries
+    `body_withheld: true` on master AND has no corresponding body file on master qualifies.
+    """
+    if not meta_path.endswith(".meta.json"):
+        return False
+    body_path = meta_path[: -len(".meta.json")]
+    if has_path(repo, master_ref, body_path):
+        return False
+    shown = git(repo, "show", f"{master_ref}:{meta_path}", check=False)
+    if shown.returncode != 0:
+        return False
+    try:
+        doc = json.loads(shown.stdout)
+    except (TypeError, ValueError):
+        return False
+    return isinstance(doc, dict) and doc.get("body_withheld") is True
+
+
+def _is_withheld_pack_manifest(
+    repo: Path, master_ref: str, manifest_path: str, withheld_paths: set[str]
+) -> bool:
+    """Whether `manifest_path` is a `csoai.artefact-manifest/0.1` whose pack had a withheld mirror.
+
+    Packs like `public/interop/xrpl-impersonation-2026-09/` derive `artefact-manifest.json` from
+    `mirrors/*.meta.json` sorted by `id`. When master withdraws one mirror while the candidate
+    refreshed the pack's mirrors, both sides are valid manifests and rebuilding `artefacts` from
+    the merged `mirrors/*.meta.json` keeps the candidate's fresh sidecars while preserving
+    master's `body_withheld: true` withdrawal. Fails closed unless both sides carry schema
+    `csoai.artefact-manifest/0.1` for the same pack AND at least one path in `<pack>/mirrors/`
+    is a verified master privacy withdrawal.
+    """
+    if not manifest_path.endswith("/artefact-manifest.json"):
+        return False
+    pack_prefix = manifest_path[: -len("artefact-manifest.json")] + "mirrors/"
+    if not any(p.startswith(pack_prefix) for p in withheld_paths):
+        return False
+    ours = git(repo, "show", f":2:{manifest_path}", check=False)
+    theirs = git(repo, "show", f":3:{manifest_path}", check=False)
+    if ours.returncode != 0 or theirs.returncode != 0:
+        return False
+    try:
+        o_doc = json.loads(ours.stdout)
+        t_doc = json.loads(theirs.stdout)
+    except (TypeError, ValueError):
+        return False
+    return (
+        isinstance(o_doc, dict)
+        and isinstance(t_doc, dict)
+        and o_doc.get("schema") == "csoai.artefact-manifest/0.1"
+        and t_doc.get("schema") == "csoai.artefact-manifest/0.1"
+        and isinstance(o_doc.get("pack"), str)
+        and o_doc.get("pack") == t_doc.get("pack")
+    )
+
+
+def _rebuild_pack_manifest_from_sidecars(repo: Path, manifest_path: str) -> None:
+    """Rebuild `<pack>/artefact-manifest.json` deterministically from `<pack>/mirrors/*.meta.json`."""
+    ours = json.loads(git(repo, "show", f":2:{manifest_path}").stdout)
+    pack_dir = repo / Path(manifest_path).parent
+    mirrors_dir = pack_dir / "mirrors"
+    metas: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for meta_file in sorted(mirrors_dir.glob("*.meta.json")):
+        meta = json.loads(meta_file.read_bytes())
+        mid = str(meta.get("id") or "")
+        if mid and mid not in seen_ids:
+            metas.append(meta)
+            seen_ids.add(mid)
+    rebuilt = {
+        "schema": "csoai.artefact-manifest/0.1",
+        "pack": ours["pack"],
+        "as_of": ours.get("as_of"),
+        "artefacts": sorted(metas, key=lambda m: str(m.get("id") or "")),
+    }
+    (repo / manifest_path).write_bytes(
+        (json.dumps(rebuilt, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    )
+
+
 def _load_release_gate(repo: Path) -> Any | None:
     """The estate's OWN binding predicate, loaded from the tree being reconciled.
 
@@ -418,14 +502,38 @@ def reconcile(
             (pointer_side and p == ROOT_POINTER)
             or (health_side and p == ROOT_HEALTH)
         )]
+        withheld_metas = {
+            p for p in conflicted if _is_master_withheld_meta(repo, master_ref, p)
+        }
+        withheld_bodies = {
+            p for p in conflicted
+            if not p.endswith(".meta.json")
+            and _is_master_withheld_meta(repo, master_ref, p + ".meta.json")
+        }
+        withheld_all = withheld_metas | withheld_bodies
+        withheld_manifests = {
+            p for p in conflicted
+            if _is_withheld_pack_manifest(repo, master_ref, p, withheld_all)
+        }
         real = [p for p in conflicted
-                if not is_derived(p) and p not in stamped and p not in bound]
+                if not is_derived(p)
+                and p not in stamped
+                and p not in bound
+                and p not in withheld_all
+                and p not in withheld_manifests]
         if real:
             raise RealConflict(
                 "REAL CONFLICT outside the derived views and the stamped artefacts; "
                 "failing closed: " + ", ".join(real))
         for path in conflicted:
-            if path in stamped:
+            if path in withheld_manifests:
+                continue  # rebuilt after all mirror sidecars in the pack are resolved
+            if path in withheld_bodies:
+                git(repo, "rm", "--quiet", "--", path)
+                continue
+            elif path in withheld_metas:
+                git(repo, "checkout", "--theirs", "--", path)
+            elif path in stamped:
                 checkout = git(repo, "checkout", "--theirs", "--", path, check=False)
                 if checkout.returncode != 0:
                     git(repo, "rm", "--quiet", "--", path)
@@ -447,6 +555,9 @@ def reconcile(
                 if checkout.returncode != 0:
                     git(repo, "rm", "--quiet", "--", path)
             git(repo, "add", "--", path)
+        for manifest_path in sorted(withheld_manifests):
+            _rebuild_pack_manifest_from_sidecars(repo, manifest_path)
+            git(repo, "add", "--", manifest_path)
         git(repo, "commit", "--no-edit")
 
     ran = rebuild_derived_views(repo, builder, generator, bundle, lifecycle)
@@ -1092,10 +1203,87 @@ def run_selftest() -> int:
     print(f"  {'ok ' if ok else 'BAD'} publisher-health wrong-card-count, dry-run, unsigned and halted negative controls")
     failures += not ok
 
+    # 20 & 21. Privacy-withheld mirror reconciliation (2026-12-30 xrpscan-tokens-6500 incident)
+    # and its negative control (a non-withheld mirror conflict MUST still fail closed).
+    for is_withheld in (True, False):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = _make_repo(Path(tmp), master_changes_root=False, candidate_changes_root=False)
+            pack_dir = "public/interop/xrpl-impersonation-2026-09"
+            m_a = {"id": "a.json", "bytes": 10, "sha256": "1" * 64}
+            m_b = {"id": "b.json", "bytes": 20, "sha256": "2" * 64}
+            git(repo, "checkout", "-q", "master")
+            _write(repo / f"{pack_dir}/mirrors/a.json", "base-a\n")
+            _write(repo / f"{pack_dir}/mirrors/a.json.meta.json", json.dumps(m_a, indent=2) + "\n")
+            _write(repo / f"{pack_dir}/mirrors/b.json", "base-b\n")
+            _write(repo / f"{pack_dir}/mirrors/b.json.meta.json", json.dumps(m_b, indent=2) + "\n")
+            _write(repo / f"{pack_dir}/artefact-manifest.json", json.dumps({
+                "schema": "csoai.artefact-manifest/0.1", "pack": "xrpl-impersonation-2026-09",
+                "as_of": "2026-11-21T00:00:00Z", "artefacts": [m_a, m_b],
+            }, indent=2) + "\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "pack base")
+            base_pack_sha = git(repo, "rev-parse", "HEAD").stdout.strip()
+
+            # Master either withdraws b.json (body_withheld: true + deletes body) or edits b.json normally
+            if is_withheld:
+                git(repo, "rm", "-q", f"{pack_dir}/mirrors/b.json")
+                m_b_master = {**m_b, "body_withheld": True, "withheld_on": "2026-12-30"}
+            else:
+                _write(repo / f"{pack_dir}/mirrors/b.json", "master-b\n")
+                m_b_master = {**m_b, "bytes": 21, "sha256": "3" * 64}
+            _write(repo / f"{pack_dir}/mirrors/b.json.meta.json", json.dumps(m_b_master, indent=2) + "\n")
+            _write(repo / f"{pack_dir}/artefact-manifest.json", json.dumps({
+                "schema": "csoai.artefact-manifest/0.1", "pack": "xrpl-impersonation-2026-09",
+                "as_of": "2026-11-21T00:00:00Z", "artefacts": [m_a, m_b_master],
+            }, indent=2) + "\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "master updates pack")
+            git(repo, "push", "-q", "origin", "master")
+
+            # Candidate branches from base_pack_sha and refreshes both a.json and b.json
+            git(repo, "checkout", "-q", "-B", "candidate", base_pack_sha)
+            m_a_cand = {**m_a, "bytes": 12, "sha256": "a" * 64}
+            m_b_cand = {**m_b, "bytes": 22, "sha256": "b" * 64}
+            _write(repo / f"{pack_dir}/mirrors/a.json", "cand-a\n")
+            _write(repo / f"{pack_dir}/mirrors/a.json.meta.json", json.dumps(m_a_cand, indent=2) + "\n")
+            _write(repo / f"{pack_dir}/mirrors/b.json", "cand-b\n")
+            _write(repo / f"{pack_dir}/mirrors/b.json.meta.json", json.dumps(m_b_cand, indent=2) + "\n")
+            _write(repo / f"{pack_dir}/artefact-manifest.json", json.dumps({
+                "schema": "csoai.artefact-manifest/0.1", "pack": "xrpl-impersonation-2026-09",
+                "as_of": "2026-11-22T06:14:07Z", "artefacts": [m_a_cand, m_b_cand],
+            }, indent=2) + "\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "candidate refreshes pack")
+
+            log = Path(tmp) / "order.log"
+            builder, generator = _stubs(repo, log)
+            try:
+                reconcile(repo, builder=builder, generator=generator)
+                b_gone = not has_path(repo, "HEAD", f"{pack_dir}/mirrors/b.json")
+                b_meta = json.loads(git(repo, "cat-file", "-p", f"HEAD:{pack_dir}/mirrors/b.json.meta.json").stdout)
+                manifest = json.loads(git(repo, "cat-file", "-p", f"HEAD:{pack_dir}/artefact-manifest.json").stdout)
+                ok = (
+                    is_withheld
+                    and b_gone
+                    and b_meta.get("body_withheld") is True
+                    and manifest.get("as_of") == "2026-11-22T06:14:07Z"
+                    and manifest.get("artefacts") == [m_a_cand, m_b_master]
+                )
+                detail = "withheld body deleted, candidate fresh mirrors kept, manifest rebuilt" if ok else "unexpected tree"
+            except RealConflict as exc:
+                ok = (not is_withheld) and f"{pack_dir}/mirrors/b.json" in str(exc)
+                detail = str(exc)[:110]
+            except Uncheckable as exc:
+                ok = False
+                detail = f"unexpected UNCHECKABLE: {exc}"
+            label = "privacy-withheld mirror resolves to master withdrawal" if is_withheld else "non-withheld mirror conflict still fails closed"
+            print(f"  {'ok ' if ok else 'BAD'} {label}: {detail}")
+            failures += not ok
+
     if failures:
         print(f"root-candidate-reconcile selftest: FAIL ({failures} case(s))", file=sys.stderr)
         return 1
-    print("root-candidate-reconcile selftest: PASS (19 cases)")
+    print("root-candidate-reconcile selftest: PASS (21 cases)")
     return 0
 
 
