@@ -29,7 +29,27 @@ function selectDraft() {
 form.addEventListener('submit', event => {
   event.preventDefault();
   try {
-    current = prepareReviewRequest(Object.fromEntries(new FormData(form)));
+    const rawFields = Object.fromEntries(new FormData(form));
+    current = prepareReviewRequest(rawFields);
+    if (rawFields.email && String(rawFields.email).includes('@') && typeof globalThis.fetch === 'function') {
+      try {
+        void Promise.resolve(
+          globalThis.fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              kind: 'membership_enquiry',
+              name: String(rawFields.organisation || rawFields.name || ''),
+              email: String(rawFields.email),
+              subject: `Annual Evidence Membership request (${String(rawFields.service || 'membership')})`,
+              message: current.copyText,
+            }),
+          }),
+        ).catch(() => {});
+      } catch {
+        /* non-blocking: local email/copy draft still renders immediately */
+      }
+    }
     output.value = current.copyText;
     email.href = current.mailto || current.composeMailto;
     email.textContent = current.mailto ? 'Open email draft' : 'Open email to add request';

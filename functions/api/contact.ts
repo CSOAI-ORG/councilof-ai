@@ -1,30 +1,49 @@
 /**
- * POST /api/contact — the contact form. Fields stored verbatim when KV (LEADS) is bound;
- * honest `stored:false` + fallback address when not. Nothing inferred, nothing forwarded
- * to third parties.
+ * POST /api/contact — the contact & pilot/membership enquiry store.
+ * Fields stored verbatim when KV (LEADS) is bound; honest `stored:false` + fallback address when not.
+ * GET /api/contact — answers `{"bound": true|false}` (matching GET /api/lead) without reading keys.
  */
+import { headFromGet } from "./_head";
+
 interface Env { LEADS?: KVNamespace }
+
+const reply = (body: unknown, status = 200) =>
+  Response.json(body, {
+    status,
+    headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
 
 export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   let body: Record<string, unknown>;
   try { body = await ctx.request.json(); }
-  catch { return Response.json({ error: "body must be JSON" }, { status: 400 }); }
+  catch { return reply({ error: "body must be JSON" }, 400); }
 
-  const email = String(body.email ?? "").slice(0, 200);
-  const message = String(body.message ?? "").slice(0, 5000);
+  const email = String(body.email ?? "").trim().slice(0, 200);
+  const message = String(body.message ?? "").trim().slice(0, 8000);
   if (!email.includes("@") || !message) {
-    return Response.json({ error: "email and message are required" }, { status: 400 });
+    return reply({ error: "email and message are required" }, 400);
   }
   const record = {
-    kind: "contact", email,
-    name: String(body.name ?? "").slice(0, 200),
-    subject: String(body.subject ?? "").slice(0, 300),
-    message, at: new Date().toISOString(),
+    kind: String(body.kind ?? "contact").slice(0, 40),
+    email,
+    name: String(body.name ?? "").trim().slice(0, 200),
+    subject: String(body.subject ?? "").trim().slice(0, 300),
+    message,
+    at: new Date().toISOString(),
   };
 
   if (ctx.env.LEADS) {
-    await ctx.env.LEADS.put(`contact:${record.at}:${crypto.randomUUID()}`, JSON.stringify(record));
-    return Response.json({ ok: true, stored: true });
+    try {
+      await ctx.env.LEADS.put(`contact:${record.at}:${crypto.randomUUID()}`, JSON.stringify(record));
+      return reply({ ok: true, stored: true });
+    } catch {
+      return reply({ ok: false, stored: false, reason: "storage was not confirmed", fallback: "email contact@csoai.org directly" }, 503);
+    }
   }
-  return Response.json({ ok: true, stored: false, reason: "no datastore bound yet", fallback: "email contact@csoai.org directly" });
+  return reply({ ok: true, stored: false, reason: "no datastore bound yet", fallback: "email contact@csoai.org directly" });
 };
+
+export const onRequestGet: PagesFunction<Env> = async (ctx) =>
+  reply({ bound: Boolean(ctx.env.LEADS) });
+
+export const onRequestHead = headFromGet(onRequestGet);
