@@ -1,0 +1,15 @@
+const a=require('node:assert/strict'),c=require('node:crypto'),fs=require('node:fs');
+const p=JSON.parse(fs.readFileSync(process.argv[2]||'split-authority-result.json','utf8'));
+const h=x=>c.createHash('sha256').update(x).digest('hex'),raw=Buffer.from(p.challenge.body,'base64'),b=JSON.parse(raw);
+a.equal(p.challenge.body,p.review.body);
+a.notEqual(p.challenge.operatorPub,p.reviewerPub);
+a.equal(h(p.challenge.operatorPub),b.operator);a.equal(h(p.reviewerPub),b.reviewer);
+a.equal(c.verify(null,raw,p.challenge.operatorPub,Buffer.from(p.challenge.operatorSig,'base64')),true);
+a.equal(c.verify(null,raw,p.reviewerPub,Buffer.from(p.review.reviewerSig,'base64')),true);
+a.equal(c.verify(null,raw,p.reviewerPub,Buffer.from(p.challenge.operatorSig,'base64')),false);
+a.equal(c.verify(null,Buffer.concat([raw,Buffer.from('!')]),p.reviewerPub,Buffer.from(p.review.reviewerSig,'base64')),false);
+a.equal(p.reportDigest,b.digest);a.equal(p.review.capsuleDigest,b.digest);
+a.equal(p.bytes,213);a.equal(p.successfulReleases,1);a.equal(p.recipientTestBalance,1);
+a.deepEqual(new Set(p.holds),new Set(['payment-alone','operator-duplicated','wrong-report','expired','altered-challenge','altered-review-signature','replay']));
+a.equal(p.holds.length,7);a.equal(p.review.capsuleReplayHeld,true);a.equal(p.review.reviewerNegativeControls,3);
+console.log('PASS: 2 distinct valid signatures on identical bytes; signed digest binding and recorded invariants. Does not attest physical custody or public chain settlement.');
