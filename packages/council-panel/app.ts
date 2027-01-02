@@ -25,19 +25,44 @@ function renderCorrection() {
 const notice = (text: string) => { $('notice').textContent = text; };
 const txt = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 function chooseTab(id: string, focus = false) {
-  for (const name of ['activity','evidence','benchmarks','academy','connections']) {
+  for (const name of ['room','activity','evidence','benchmarks','academy','connections']) {
     const selected = id === name; $('tab-'+name).setAttribute('aria-selected',String(selected)); $('tab-'+name).tabIndex = selected ? 0 : -1; $(name).hidden = !selected;
   }
   if (focus) $('tab-'+id).focus();
 }
-for (const id of ['activity','evidence','benchmarks','academy','connections']) {
+for (const id of ['room','activity','evidence','benchmarks','academy','connections']) {
   $('tab-'+id).addEventListener('click',()=>chooseTab(id));
   $('tab-'+id).addEventListener('keydown', e => {
-    const names=['activity','evidence','benchmarks','academy','connections']; let next=names.indexOf(id);
+    const names=['room','activity','evidence','benchmarks','academy','connections']; let next=names.indexOf(id);
     if(e.key==='ArrowRight')next=(next+1)%names.length;else if(e.key==='ArrowLeft')next=(next+names.length-1)%names.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=names.length-1;else return;
     e.preventDefault();chooseTab(names[next],true);
   });
 }
+let roomMode: 'him' | 'council' = 'him';
+function renderRoom() {
+  $('room-host').textContent = hostReady ? 'Host bridge connected' : 'Host bridge not connected';
+  $('room-human').textContent = hostReady ? 'Current host interface only; human identity not verified.' : 'No host bridge; human identity not verified.';
+  const s = task?.summary();
+  $('room-task-state').textContent = task ? task.run.status.replaceAll('_',' ') : 'Not observed';
+  $('room-attempted').textContent = String(s?.toolCount ?? 0);
+  $('room-returned').textContent = String(s?.returned ?? 0);
+  $('room-pending').textContent = String(s?.unresolved ?? 0);
+  $('room-board').textContent = $('board-context').textContent || 'No board record loaded.';
+  const list=$('room-observed-tools');list.replaceChildren();
+  for(const tool of task?.run.tools ?? []) list.append(txt('li',clip(tool.name,120)+' — '+tool.status));
+  if(!list.childElementCount)list.append(txt('li','No tool events observed in this task.'));
+  $('room-him').setAttribute('aria-pressed',String(roomMode==='him'));
+  $('room-council').setAttribute('aria-pressed',String(roomMode==='council'));
+  $('room-purpose').textContent=roomMode==='him'
+    ? 'Human and agent collaboration · coordinate tasks and review observed results. The private coordination adapter is not connected.'
+    : 'Independent measurement · inspect published evidence, benchmark exports and human review requirements. No participation or certification implied.';
+}
+$('room-him').addEventListener('click',()=>{roomMode='him';renderRoom();});
+$('room-council').addEventListener('click',()=>{roomMode='council';renderRoom();});
+$('room-task-open').addEventListener('click',()=>chooseTab('activity',true));
+$('room-evidence-open').addEventListener('click',()=>chooseTab('evidence',true));
+$('room-benchmark-open').addEventListener('click',()=>chooseTab('benchmarks',true));
+$('room-connect-open').addEventListener('click',()=>chooseTab('connections',true));
 function render() {
   renderCorrection();
   const s = task?.summary();
@@ -61,6 +86,7 @@ function render() {
     if(link){const a=txt('a','Open cited source') as HTMLAnchorElement;a.href=link;a.target='_blank';a.rel='noopener noreferrer';li.append(document.createTextNode(' · '),a);} else li.append(txt('p','No supported source link returned.','muted'));cites.append(li);
   }
   if(!cites.childElementCount)cites.append(txt('li','No task evidence yet.'));
+  renderRoom();
   if(channel)channel.postMessage(screenSnapshot(task));
 }
 async function send(question: string) {
