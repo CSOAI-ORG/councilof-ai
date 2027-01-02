@@ -2,6 +2,7 @@
 import { HomeWatchdog, HomeLearningJourney, HomeJourneyQuestions } from "@/components/home/HomePublicJourney";
 import HomeHero from "@/components/home/HomeHero";
 import HomeResults from "@/components/home/HomeResults";
+import HomeStartHere from "@/components/home/HomeStartHere";
 import HomeMine from "@/components/home/HomeMine";
 import HomeProducts from "@/components/home/HomeProducts";
 import HomeEvidence from "@/components/home/HomeEvidence";
@@ -47,6 +48,7 @@ export default function HomeVerify() {
       />
       <HomeHero />
       <HomeResults />
+      <HomeStartHere />
       <HomeWatchdog />
       <HomeMine />
       <HomeProducts />
