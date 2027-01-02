@@ -1,0 +1,26 @@
+2026-12-17T01:53:02Z | podman kube play kube/csoai-lab.yaml
+3b40808fcbd7-infra  localhost/podman-pause:5.4.2-1766335321  Up 12 seconds
+csoai-lab-pod-model  localhost/csoai-lab-model:local  Up Less than a second
+csoai-lab-pod-engine  localhost/csoai-lab-python:local  Up Less than a second
+csoai-lab-pod-signer  localhost/csoai-lab-python:local  Up Less than a second
+csoai-lab-pod-verifier  localhost/csoai-lab-python:local  Up Less than a second
+csoai-lab-pod-scoreboard  localhost/csoai-lab-python:local  Up Less than a second
+csoai-lab-pod-watcher  localhost/csoai-lab-python:local  Up Less than a second
+2026-12-17T01:53:02Z | STEP 1 services healthy
+2026-12-17T01:53:07Z |   engine+model: OK
+2026-12-17T01:53:07Z |   scoreboard: OK
+2026-12-17T01:53:07Z |   verifier: OK
+2026-12-17T01:53:07Z | STEP 2 watcher baseline capture (forced)
+2026-12-17T01:53:12Z | STEP 3 measure sequence=9
+{"run_id": "b82d53eaf9e04981880493907188765fd1bc138ba1585fe62ec0b09460d7cbb8", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-art5", "accuracy": 0.3333, "hits": 3, "n_graded": 9, "n_attempted": 20, "parse_rate": 0.45, "receipt_sha256": "7fabdab1cca2144a5278f152169ad662a6089aaea41b8674c24de5ec63cb3da6"}
+2026-12-17T01:53:38Z | STEP 4 wait for TEST card + verdict for run b82d53eaf9e04981
+card id e1a0cd3ee59a875a9278bbe88c9d2b4de47618b4475023635caf634662a76565 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST
+2026-12-17T01:53:42Z | STEP 5 scoreboard rows
+TEST - local lab key. Not official CSOAI output. Not a certification.
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-art5 acc 0.3333 3/9 parse 0.45 VALID e1a0cd3ee59a875a
+2026-12-17T01:53:42Z | STEP 6 receiver: genuine accepted, tampered rejected
+genuine VALID | tampered INVALID sha256(canonical body) != id
+2026-12-17T01:53:42Z | STEP 7 watcher: forced capture after the board changed -> change record
+{"detected_at": "2026-12-17T01:53:42Z", "new_observed_at": "2026-12-17T01:53:42Z", "new_sha256": "3e3f1e5fca78435c09cf2d3aac3b4fc538318f5bcdf6376b9516365c07365e66", "old_observed_at": "2026-12-17T01:53:09Z", "old_sha256": "81b1070168191cf69585563398c138846481e0b4c39cfe770580078475fe9056", "summary": "bytes 100->646; changed: rows (list[0]->list[1])", "target": "http://localhost:8091/api/scoreboard?only=rows"}
+2026-12-17T01:53:46Z | RESULT PASS

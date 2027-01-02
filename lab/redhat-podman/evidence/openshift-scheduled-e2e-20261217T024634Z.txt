@@ -1,0 +1,50 @@
+# OpenShift Developer Sandbox, project nicholastempleman-dev. CronJob csoai-lab-e2e ("17 */6 * * *" Etc/UTC)
+# triggered once: oc create job csoai-lab-e2e-manual-2 --from=cronjob/csoai-lab-e2e
+# Lab image source c0cae8fca4a0b38f5166bc3e3d5b3697eff37d7d. PVC count 10/10 (no new claim). Routes for csoai-lab: 0.
+2026-12-17T02:46:32Z | trigger CronJob csoai-lab-e2e once (manual-2)
+job.batch/csoai-lab-e2e-manual-2 created
+2026-12-17T02:46:34Z | scheduled trigger -> POST http://csoai-lab:8090/run-e2e?seqs=9,27
+2026-12-17T02:46:34Z | STEP 1 services healthy
+2026-12-17T02:46:39Z |   engine+model: OK
+2026-12-17T02:46:39Z |   scoreboard: OK
+2026-12-17T02:46:39Z |   verifier: OK
+2026-12-17T02:46:39Z | STEP 2 watcher baseline capture (forced)
+2026-12-17T02:46:43Z | STEP 3 measure sequence=9
+{"run_id": "941dcfb7253525ceb9c97cb287c7cfd07c0576059bb522655b7f22f285d8bb6b", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-art5", "accuracy": 0.3333, "hits": 3, "n_graded": 9, "n_attempted": 20, "parse_rate": 0.45}
+2026-12-17T02:47:28Z | STEP 4 wait for TEST card + verdict for run 941dcfb7253525ce
+card id bf58ca358fb06f938ddcb623c5bf3eafb8fba2f3e229f69591b48886f43f8d8c did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST
+2026-12-17T02:47:30Z | STEP 3 measure sequence=27
+{"run_id": "47ede99af8da1663d36fb465ec6b3793233f29b1df07d6f477deb749acf58f74", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-prv", "accuracy": 0.5714, "hits": 4, "n_graded": 7, "n_attempted": 20, "parse_rate": 0.35}
+2026-12-17T02:48:15Z | STEP 4 wait for TEST card + verdict for run 47ede99af8da1663
+card id 7953646849d6d39ff7e0f52d6169e4d24bdf3816a9b464b15c142f04f4dbe7af did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST
+2026-12-17T02:48:17Z | STEP 5 scoreboard rows
+TEST - local lab key. Not official CSOAI output. Not a certification.
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-art5 acc 0.3333 3/9 parse 0.45 VALID db7b55fe1cc0dfbe
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-prv acc 0.5714 4/7 parse 0.35 VALID 7953646849d6d39f
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-prv acc 0.5714 4/7 parse 0.35 VALID 86ce29e384f04013
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-art5 acc 0.3333 3/9 parse 0.45 VALID bf58ca358fb06f93
+2026-12-17T02:48:17Z | STEP 6 receiver: genuine accepted, tampered rejected
+genuine VALID | tampered INVALID sha256(canonical body) != id
+2026-12-17T02:48:17Z | STEP 7 watcher: forced capture after the board changed -> change record
+{"detected_at": "2026-12-17T02:48:18Z", "new_observed_at": "2026-12-17T02:48:18Z", "new_sha256": "12f9523c348e8e9b12e92928e24486a95d3dcfc1eff0138b71c292860d48ec1b", "old_observed_at": "2026-12-17T02:46:39Z", "old_sha256": "6c877635f20962db82227f3706fd542905b822392ff2b8647fbb67dab2673d7d", "summary": "bytes 1189->2276; changed: rows (list[2]->list[4])", "target": "http://localhost:8091/api/scoreboard?only=rows"}
+scoreboard changed since the baseline capture: change record written
+local alerts so far: 2
+2026-12-17T02:48:21Z | RESULT PASS
+log saved: e2e-runs/scheduled-20261217T024821Z.log
+2026-12-17T02:48:21Z | http 200
+2026-12-17T02:48:21Z | local alerts (GET http://csoai-lab:8093/alerts, last 3): 2 items, both feed_validator_result "accepted", delivery "local file and GET /alerts only; no external message or webhook"
+  2026-12-17T02:12:57Z local-model: bytes 2470->2406; removed: media_marker  (one-time: the watcher stopped hashing llama.cpp's random per-process media_marker)
+  2026-12-17T02:48:18Z lab scoreboard: bytes 1189->2276; changed: rows (list[2]->list[4])
+csoai-lab-e2e-manual-2   Complete   1/1   110s   2m1s
+
+# 2026-12-17T02:49:21Z provider-watch format check inside the watcher container (repo validator scripts/adapters/staged_leaves.py::_check; None = accepted)
+card-csoai-lab-lab_scoreboard-20261217T024818Z-unsigned.json validator: None
+card-csoai-lab-local_model_identity-20261217T021257Z-unsigned.json validator: None
+csoai.provider-diff.state/0.1 {'lab-e0b17b43a520': 1, 'lab-6f089d979254': 1}
+leaf sha256 6c19b2cfb7ada1604221f5e6692fe48a425653ddd3c6b4ccb307a95f449bf778, sig_ed25519 null, kind csoai.diff.provider-terms/0.1, lab_only true
+
+# Earlier attempts, kept for honesty
+# 02:23:44Z csoai-lab-e2e-manual-1: hung. POST /run-e2e held the engine lock that /measure also needs (deadlock).
+#   Fixed in c0cae8fc. The job hit its 30 min deadline and shows Failed. Not deleted.

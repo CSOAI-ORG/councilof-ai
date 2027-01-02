@@ -1,0 +1,144 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: csoai-lab
+  labels: { app: csoai-lab }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 3Gi } }
+---
+# Council of AI measurement lab as one Kubernetes Deployment (all services in one pod, on localhost).
+# Local:      bash kube/play-local.sh        (podman kube play; hostPort binds 127.0.0.1 only)
+# OpenShift:  bash kube/render-openshift.sh <namespace> | oc apply -n <namespace> -f -
+#             (swaps images to the internal registry and strips hostPort/hostIP; ClusterIP only, no Route)
+# TEST key only: the signer generates a lab key under did:web:lab.invalid on the lab volume. Never production.
+# Storage: PVC csoai-lab (default). Where no claim is free, render with LAB_STORAGE=hostpath, which uses a
+# directory on the node instead (LAB_HOSTPATH, default /tmp/csoai-lab-data) and needs no claim.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: csoai-lab
+  labels: { app: csoai-lab }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: csoai-lab } }
+  template:
+    metadata:
+      labels: { app: csoai-lab }
+    spec:
+      initContainers:
+      - name: fetch-model
+        image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+        command: ["sh", "-c"]
+        args:
+        - |
+          set -eu
+          F=/data/models/smollm2-1.7b-instruct-q4_k_m.gguf
+          SHA=decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33
+          chmod g+rwX /data 2>/dev/null || true
+          mkdir -p /data/models
+          if ! echo "$SHA  $F" | sha256sum -c - >/dev/null 2>&1; then
+            curl -fsSL --retry 3 -o "$F.part" "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF/resolve/2d4a76a30b4af41ecd395c35725ac11688d4cfe4/smollm2-1.7b-instruct-q4_k_m.gguf"
+            mv "$F.part" "$F"
+          fi
+          echo "$SHA  $F" | sha256sum -c -
+          chmod -R g+rwX /data 2>/dev/null || true
+        volumeMounts: [{ name: lab, mountPath: /data }]
+        resources:
+          requests: { cpu: 50m, memory: 64Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "500m", memory: 256Mi, ephemeral-storage: 500Mi }
+      containers:
+      - name: model
+        image: localhost/csoai-lab-model:local
+        imagePullPolicy: IfNotPresent
+        args: ["-m", "/data/models/smollm2-1.7b-instruct-q4_k_m.gguf", "--host", "127.0.0.1", "--port", "8080",
+               "-c", "4096", "-t", "4", "--jinja", "--no-webui"]
+        volumeMounts: [{ name: lab, mountPath: /data, readOnly: true }]
+        resources:
+          requests: { cpu: 500m, memory: 1Gi, ephemeral-storage: 50Mi }
+          limits: { cpu: "4", memory: 2Gi, ephemeral-storage: 500Mi }
+      - name: engine
+        image: localhost/csoai-lab-python:local
+        imagePullPolicy: IfNotPresent
+        command: ["python", "engine.py"]
+        env:
+          - { name: LAB_DATA, value: /data }
+          - { name: LLAMA_URL, value: "http://localhost:8080" }
+          - { name: LAB_MODEL_ID, value: HuggingFaceTB/SmolLM2-1.7B-Instruct }
+          - { name: LAB_MODEL_REVISION, value: 31b70e2e869a7173562077fd711b654946d38674 }
+          - { name: GGUF_REPO, value: HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF }
+          - { name: GGUF_REVISION, value: 2d4a76a30b4af41ecd395c35725ac11688d4cfe4 }
+          - { name: GGUF_FILE, value: smollm2-1.7b-instruct-q4_k_m.gguf }
+          - { name: GGUF_SHA256, value: decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33 }
+        volumeMounts: [{ name: lab, mountPath: /data }]
+        ports: [{ containerPort: 8090, hostPort: 8090, hostIP: 127.0.0.1 }]
+        resources:
+          requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "300m", memory: 256Mi, ephemeral-storage: 500Mi }
+      - name: signer
+        image: localhost/csoai-lab-python:local
+        imagePullPolicy: IfNotPresent
+        command: ["python", "signer.py"]
+        env:
+          - { name: LAB_DATA, value: /data }
+          - { name: LLAMA_URL, value: "http://localhost:8080" }
+        volumeMounts: [{ name: lab, mountPath: /data }]
+        resources:
+          requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "300m", memory: 256Mi, ephemeral-storage: 500Mi }
+      - name: verifier
+        image: localhost/csoai-lab-python:local
+        imagePullPolicy: IfNotPresent
+        command: ["python", "verifier.py"]
+        env:
+          - { name: LAB_DATA, value: /data }
+          - { name: LLAMA_URL, value: "http://localhost:8080" }
+        volumeMounts: [{ name: lab, mountPath: /data }]
+        ports: [{ containerPort: 8092, hostPort: 8092, hostIP: 127.0.0.1 }]
+        resources:
+          requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "300m", memory: 256Mi, ephemeral-storage: 500Mi }
+      - name: scoreboard
+        image: localhost/csoai-lab-python:local
+        imagePullPolicy: IfNotPresent
+        command: ["python", "scoreboard.py"]
+        env:
+          - { name: LAB_DATA, value: /data }
+          - { name: LLAMA_URL, value: "http://localhost:8080" }
+        volumeMounts: [{ name: lab, mountPath: /data }]
+        ports: [{ containerPort: 8091, hostPort: 8091, hostIP: 127.0.0.1 }]
+        resources:
+          requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "300m", memory: 256Mi, ephemeral-storage: 500Mi }
+      - name: watcher
+        image: localhost/csoai-lab-python:local
+        imagePullPolicy: IfNotPresent
+        command: ["python", "watcher.py"]
+        env:
+          - { name: LAB_DATA, value: /data }
+          - { name: LLAMA_URL, value: "http://localhost:8080" }
+          - { name: WATCH_INTERVAL, value: "300" }
+          - { name: WATCH_EXTRA_URLS, value: "http://localhost:8091/api/scoreboard?only=rows" }
+        ports: [{ containerPort: 8093 }]
+        volumeMounts: [{ name: lab, mountPath: /data }]
+        resources:
+          requests: { cpu: 20m, memory: 64Mi, ephemeral-storage: 50Mi }
+          limits: { cpu: "300m", memory: 256Mi, ephemeral-storage: 500Mi }
+      volumes:
+      - name: lab
+        persistentVolumeClaim: { claimName: csoai-lab }  # LAB_STORAGE
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: csoai-lab
+  labels: { app: csoai-lab }
+spec:
+  type: ClusterIP
+  selector: { app: csoai-lab }
+  ports:
+  - { name: engine, port: 8090, targetPort: 8090 }
+  - { name: scoreboard, port: 8091, targetPort: 8091 }
+  - { name: verifier, port: 8092, targetPort: 8092 }
+  - { name: alerts, port: 8093, targetPort: 8093 }

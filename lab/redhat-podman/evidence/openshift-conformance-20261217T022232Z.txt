@@ -1,0 +1,25 @@
+# OpenShift Developer Sandbox, project nicholastempleman-dev. Job csoai-lab-conformance-3, SCC restricted-v2.
+# Image image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-conformance@sha256:1cf637535c4e61b1a4438334715b1767e728bae38ae9cbd1c564d26af5f7cad2
+2026-12-17T02:22:29Z | conformance Job csoai-lab-conformance-3 (image from internal registry)
+job.batch/csoai-lab-conformance-3 created
+job.batch/csoai-lab-conformance-3 condition met
+2026-12-17T02:22:32Z | gspc-card-verifier suite, source c859d1f3ec78a123a626fbdf412ee0b5351b9d43
+# tests 147
+# suites 0
+# pass 147
+# fail 0
+# cancelled 0
+# skipped 0
+2026-12-17T02:22:39Z | exit 0
+csoai-lab-conformance-3   Complete   1/1   13s
+
+# Earlier attempts: csoai-lab-conformance and -2 were applied with the unrendered local image name
+# localhost/csoai-lab-conformance:local (the substitution hit a comment line first), so they sat in
+# ImagePullBackOff. They are left in place, not deleted.
+
+# Local podman kube play of kube/conformance-job.yaml:
+2026-12-17T02:09:07Z | gspc-card-verifier suite, source local-checkout
+# tests 147
+# pass 147
+# fail 0
+2026-12-17T02:09:10Z | exit 0

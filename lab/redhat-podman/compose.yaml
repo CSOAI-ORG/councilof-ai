@@ -1,0 +1,61 @@
+# Council of AI measurement lab on Red Hat UBI 9, run with rootless Podman.
+# Bring it all up with:  ./up.sh   (stages repo code, fetches the public GGUF, podman-compose up -d --build)
+# All published ports bind to 127.0.0.1 only. Nothing here is deployed or public.
+name: csoai-lab
+x-lab-python: &labpy
+  build: { context: ., dockerfile: containers/lab-python.Containerfile }
+  image: localhost/csoai-lab-python:local
+  volumes: ["./lab-data:/data:Z"]
+  restart: unless-stopped
+
+services:
+  model:
+    build: { context: ., dockerfile: containers/model.Containerfile }
+    image: localhost/csoai-lab-model:local
+    command: ["-m", "/models/smollm2-1.7b-instruct-q4_k_m.gguf", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "4096", "-t", "6", "--jinja", "--no-webui"]
+    volumes: ["./lab-data/models:/models:ro,Z"]
+    restart: unless-stopped
+
+  engine:
+    <<: *labpy
+    command: ["python", "engine.py"]
+    environment:
+      LLAMA_URL: http://model:8080
+      LAB_MODEL_ID: HuggingFaceTB/SmolLM2-1.7B-Instruct
+      LAB_MODEL_REVISION: 31b70e2e869a7173562077fd711b654946d38674
+      GGUF_REPO: HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF
+      GGUF_REVISION: 2d4a76a30b4af41ecd395c35725ac11688d4cfe4
+      GGUF_FILE: smollm2-1.7b-instruct-q4_k_m.gguf
+      GGUF_SHA256: decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33
+    ports: ["127.0.0.1:8090:8090"]
+    depends_on: [model]
+
+  signer:
+    <<: *labpy
+    command: ["python", "signer.py"]
+
+  verifier:
+    <<: *labpy
+    command: ["python", "verifier.py"]
+    ports: ["127.0.0.1:8092:8092"]
+    depends_on: [signer]
+
+  scoreboard:
+    <<: *labpy
+    command: ["python", "scoreboard.py"]
+    ports: ["127.0.0.1:8091:8091"]
+
+  watcher:
+    <<: *labpy
+    command: ["python", "watcher.py"]
+    environment:
+      LLAMA_URL: http://model:8080
+      WATCH_INTERVAL: "300"
+      WATCH_EXTRA_URLS: http://scoreboard:8091/api/scoreboard?only=rows
+    depends_on: [model]
+
+  conformance:
+    build: { context: ., dockerfile: containers/conformance.Containerfile }
+    image: localhost/csoai-lab-conformance:local
+    restart: "no"

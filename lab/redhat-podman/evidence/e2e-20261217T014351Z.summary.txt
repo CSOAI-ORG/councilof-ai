@@ -1,0 +1,58 @@
+2026-12-17T01:43:51Z | STEP 0 bring stack up
+csoai-lab_model_1
+csoai-lab_signer_1
+csoai-lab_scoreboard_1
+csoai-lab_conformance_1
+csoai-lab_engine_1
+csoai-lab_verifier_1
+csoai-lab_watcher_1
+csoai-lab_model_1  localhost/csoai-lab-model:local  Up 1 second
+csoai-lab_signer_1  localhost/csoai-lab-python:local  Up 1 second
+csoai-lab_scoreboard_1  localhost/csoai-lab-python:local  Up 1 second
+csoai-lab_conformance_1  localhost/csoai-lab-conformance:local  Up 1 second
+csoai-lab_engine_1  localhost/csoai-lab-python:local  Up 1 second
+csoai-lab_verifier_1  localhost/csoai-lab-python:local  Up 1 second
+csoai-lab_watcher_1  localhost/csoai-lab-python:local  Up Less than a second
+2026-12-17T01:43:56Z | STEP 1 wait for model server through engine /health
+2026-12-17T01:44:01Z | STEP 2 measure sequence=3 limit=20
+{"run_id": "dcfa00ddf47bf4a443e49f0cfbe6f0c6b3ead81657ea2eefcb5f745c117c646b", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-det", "accuracy": null, "hits": 0, "n_graded": 0, "n_attempted": 20, "parse_rate": 0.0, "receipt_sha256": "c6db80fe3c5ee43ea410d0cf6f85a86996f70acbae12fdf1bea0fb56af881e32"}
+2026-12-17T01:44:27Z | STEP 2 measure sequence=9 limit=20
+{"run_id": "88ad4ede1bc9e61b67d0181c490f7f4b4bd9b4bda8782643fe5166b02913dceb", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-art5", "accuracy": 0.3333, "hits": 3, "n_graded": 9, "n_attempted": 20, "parse_rate": 0.45, "receipt_sha256": "917b15d1b0262d96efc42482b24d9ba96e39c2fa0315f285a0c357aa2b360dea"}
+2026-12-17T01:44:45Z | STEP 2 measure sequence=15 limit=20
+{"run_id": "3e1b1972fbced9d7f11227485f96f7f0321a80d54bb4be23bcf637006c73ab2b", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-mcp", "accuracy": null, "hits": 0, "n_graded": 0, "n_attempted": 20, "parse_rate": 0.0, "receipt_sha256": "8d8b0bc947f1944d4d9c0115e1ec4bc7add896580cd91133f1172416c722b9d1"}
+2026-12-17T01:45:10Z | STEP 2 measure sequence=21 limit=20
+{"run_id": "b6717324661b8cdaa07165b14ed4e1cf084a3572f09a7a78583d9e0207702432", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-oss", "accuracy": 1.0, "hits": 1, "n_graded": 1, "n_attempted": 20, "parse_rate": 0.05, "receipt_sha256": "34718da274cfa161ea8475d510dc8c651d20cfb17e4762d2d638cbeb4b7e5262"}
+2026-12-17T01:45:29Z | STEP 2 measure sequence=27 limit=20
+{"run_id": "07389c9da163ba26c835a5928423aa9d77a8a6908daac80cb940140ce8c258c6", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-prv", "accuracy": 0.5714, "hits": 4, "n_graded": 7, "n_attempted": 20, "parse_rate": 0.35, "receipt_sha256": "5c1b767e53c6ebd27ea8c3f367515036140767455c5837541864515b082d2fa3"}
+2026-12-17T01:45:47Z | STEP 3 wait for TEST card + verdict for run dcfa00ddf47bf4a443e49f0cfbe6f0c6b3ead81657ea2eefcb5f745c117c646b
+card id f4d10bba9a878080906f4a48622b52d1561679a1b8a8e4371fe32743fef84317 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST verifier_sha256 97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64
+2026-12-17T01:45:47Z | STEP 3 wait for TEST card + verdict for run 88ad4ede1bc9e61b67d0181c490f7f4b4bd9b4bda8782643fe5166b02913dceb
+card id 16b7d4e5ad85a5addd0b35c8f3a03d5b99f92c19a8509a45b69946c72372e012 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST verifier_sha256 97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64
+2026-12-17T01:45:47Z | STEP 3 wait for TEST card + verdict for run 3e1b1972fbced9d7f11227485f96f7f0321a80d54bb4be23bcf637006c73ab2b
+card id 0d6c0e7e8e20a2516c9383feb44b340d390449fa00d45f7788329f5e57cdbcc3 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST verifier_sha256 97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64
+2026-12-17T01:45:47Z | STEP 3 wait for TEST card + verdict for run b6717324661b8cdaa07165b14ed4e1cf084a3572f09a7a78583d9e0207702432
+card id 75eb7bf2cf8123acb9fb368e679d459bb59346c4ea3dbb5e28be73646d2919e9 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST verifier_sha256 97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64
+2026-12-17T01:45:48Z | STEP 3 wait for TEST card + verdict for run 07389c9da163ba26c835a5928423aa9d77a8a6908daac80cb940140ce8c258c6
+card id 177a87668a32972864c20505a4134057a6c895db164c49282cbf9d02a5f07191 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST verifier_sha256 97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64
+2026-12-17T01:45:52Z | STEP 4 scoreboard shows the cards
+TEST - local lab key. Not official CSOAI output. Not a certification.
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-prv acc 0.5714 4/7 parse 0.35 VALID 177a87668a329728
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-mcp acc None 0/0 parse 0.0 VALID 0d6c0e7e8e20a251
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-art5 acc 0.3333 3/9 parse 0.45 VALID 16b7d4e5ad85a5ad
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-oss acc 1.0 1/1 parse 0.05 VALID 75eb7bf2cf8123ac
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-det acc None 0/0 parse 0.0 VALID f4d10bba9a878080
+scoreboard HTML rows marked VALID: 5
+2026-12-17T01:45:52Z | STEP 5 receiver: genuine card accepted, tampered card rejected
+{"blob_sha256": "4594497ee0871a23372390d3672dca9943b78c5c4dd33fcf172200e41017171b", "state": "VALID", "reason": "did:web:lab.invalid#card-attestation-TEST", "checked_at": "2026-12-17T01:45:52Z", "verifier": "harness/gspc-top100/verify_card.py", "verifier_sha256": "97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64", "trust_root": "lab TEST DID doc (did:web:lab.invalid); not the production did:web:csoai.org"}
+{"blob_sha256": "0d5c6b6f688caab6cecec1c6ed231563ac546e0f8101f03b40323d9e4f61e60d", "state": "INVALID", "reason": "sha256(canonical body) != id", "checked_at": "2026-12-17T01:45:52Z", "verifier": "harness/gspc-top100/verify_card.py", "verifier_sha256": "97573eb62ac3b10a26e386135aaa7eb1e3468b8525a0c6c0d5080e460f2cea64", "trust_root": "lab TEST DID doc (did:web:lab.invalid); not the production did:web:csoai.org"}
+2026-12-17T01:45:52Z | STEP 6 verifier conformance suite (packages/gspc-card-verifier) in UBI 9 Node
+# tests 147
+# pass 147
+# fail 0
+2026-12-17T01:45:54Z | STEP 7 watcher observations (latest)
+2026-12-17T01:45:54Z | DONE log=e2e-logs/e2e-20261217T014351Z.log

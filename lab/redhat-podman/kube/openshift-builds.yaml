@@ -1,0 +1,105 @@
+# In-cluster image builds for OpenShift (no external registry, no pushes from outside).
+# Both are Docker-strategy builds with inline Dockerfiles on UBI 9. The Python image sparse-clones only the
+# reused repo paths from the lab branch, so no local files are needed to build.
+# Usage: oc apply -n <ns> -f kube/openshift-builds.yaml && oc start-build -n <ns> csoai-lab-python --wait && oc start-build -n <ns> csoai-lab-model --wait
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata: { name: csoai-lab-python, labels: { app: csoai-lab } }
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata: { name: csoai-lab-model, labels: { app: csoai-lab } }
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata: { name: csoai-lab-python, labels: { app: csoai-lab } }
+spec:
+  runPolicy: Serial
+  output: { to: { kind: ImageStreamTag, name: "csoai-lab-python:latest" } }
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  strategy:
+    type: Docker
+    dockerStrategy: { noCache: true }
+  source:
+    type: Dockerfile
+    dockerfile: |
+      FROM registry.access.redhat.com/ubi9/python-311:latest
+      ARG LAB_REF=lab/redhat-podman-ubi9-20261217
+      USER 0
+      RUN pip install --no-cache-dir "cryptography>=42,<47"
+      RUN git clone --depth 1 --filter=blob:none --sparse --branch "$LAB_REF" https://github.com/CSOAI-ORG/councilof-ai.git /tmp/src \
+       && git -C /tmp/src sparse-checkout set spaces/gspc-auto-measure harness/gspc-top100 lab/redhat-podman/services scripts/adapters \
+       && mkdir -p /opt/lab/verify \
+       && cp -r /tmp/src/spaces/gspc-auto-measure /opt/lab/gspc-auto-measure \
+       && cp /tmp/src/harness/gspc-top100/verify_card.py /opt/lab/verify/verify_card.py \
+       && cp -r /tmp/src/lab/redhat-podman/services /opt/lab/services \
+       && mkdir -p /opt/lab/vendor/adapters && cp /tmp/src/scripts/adapters/staged_leaves.py /opt/lab/vendor/adapters/ \
+       && git -C /tmp/src rev-parse HEAD > /opt/lab/SOURCE_REVISION \
+       && rm -rf /tmp/src && chgrp -R 0 /opt/lab && chmod -R g=u /opt/lab
+      ENV PYTHONUNBUFFERED=1 LAB_DATA=/data
+      USER 1001
+      WORKDIR /opt/lab/services
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata: { name: csoai-lab-model, labels: { app: csoai-lab } }
+spec:
+  runPolicy: Serial
+  output: { to: { kind: ImageStreamTag, name: "csoai-lab-model:latest" } }
+  resources:
+    requests: { cpu: "1", memory: 2Gi }
+    limits: { cpu: "4", memory: 6Gi }
+  strategy:
+    type: Docker
+    dockerStrategy: { noCache: true }
+  source:
+    type: Dockerfile
+    dockerfile: |
+      FROM registry.access.redhat.com/ubi9/ubi:latest AS build
+      RUN dnf -y install gcc-c++ cmake make git && dnf clean all
+      RUN git clone --depth 1 --branch v1.2.0 https://github.com/ggml-org/llama.cpp /src \
+       && test "$(git -C /src rev-parse HEAD)" = "7b923e60af99239b876f33c192b736623ab573cf"
+      RUN cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DBUILD_SHARED_LIBS=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON \
+            -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON \
+       && cmake --build /build --target llama-server -j4
+      FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
+      RUN microdnf -y install libgomp libstdc++ && microdnf clean all
+      COPY --from=build /build/bin/llama-server /usr/local/bin/llama-server
+      USER 1001
+      ENTRYPOINT ["/usr/local/bin/llama-server"]
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata: { name: csoai-lab-conformance, labels: { app: csoai-lab } }
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata: { name: csoai-lab-conformance, labels: { app: csoai-lab } }
+spec:
+  runPolicy: Serial
+  output: { to: { kind: ImageStreamTag, name: "csoai-lab-conformance:latest" } }
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  strategy:
+    type: Docker
+    dockerStrategy: { noCache: true }
+  source:
+    type: Dockerfile
+    dockerfile: |
+      FROM registry.access.redhat.com/ubi9/nodejs-20:latest
+      ARG LAB_REF=lab/redhat-podman-ubi9-20261217
+      USER 0
+      RUN git clone --depth 1 --filter=blob:none --sparse --branch "$LAB_REF" https://github.com/CSOAI-ORG/councilof-ai.git /tmp/src \
+       && git -C /tmp/src sparse-checkout set packages/gspc-card-verifier public/verifier public/signed \
+       && mkdir -p /opt/app-root/src/packages /opt/app-root/src/public \
+       && cp -r /tmp/src/packages/gspc-card-verifier /opt/app-root/src/packages/ \
+       && cp -r /tmp/src/public/verifier /tmp/src/public/signed /opt/app-root/src/public/ \
+       && git -C /tmp/src rev-parse HEAD > /opt/app-root/src/SOURCE_REVISION \
+       && rm -rf /tmp/src && chgrp -R 0 /opt/app-root/src && chmod -R g=u /opt/app-root/src
+      WORKDIR /opt/app-root/src/packages/gspc-card-verifier
+      USER 1001
+      CMD ["npm", "test"]

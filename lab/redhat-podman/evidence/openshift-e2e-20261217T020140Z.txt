@@ -1,0 +1,39 @@
+2026-12-17T02:01:40Z | OpenShift https://api.rm3.7wse.p1.openshiftapps.com:6443 project nicholastempleman-dev
+service/csoai-lab   ClusterIP   172.30.25.148   <none>   8090/TCP,8091/TCP,8092/TCP   80s
+2026-12-17T02:01:45Z | STEP 1 services healthy
+2026-12-17T02:01:45Z |   engine+model: OK
+2026-12-17T02:01:45Z |   scoreboard: OK
+2026-12-17T02:01:45Z |   verifier: OK
+2026-12-17T02:01:45Z | STEP 2 watcher baseline capture (forced)
+2026-12-17T02:01:49Z | STEP 3 measure sequence=9
+{"run_id": "26dbe0b1462305e0925c1d9cee896570e6e139ba4bb71298f66eda57dffb93d6", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-art5", "accuracy": 0.3333, "hits": 3, "n_graded": 9, "n_attempted": 20, "parse_rate": 0.45, "receipt_sha256": "0c3f519ef831e3b73953020119209a7074b6bd615efdc4b0e798546866acc908"}
+2026-12-17T02:02:27Z | STEP 4 wait for TEST card + verdict for run 26dbe0b1462305e0
+card id db7b55fe1cc0dfbee49af1e350bf8271af99ec8d31aa647dfcf01144f808017f did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST
+2026-12-17T02:02:31Z | STEP 3 measure sequence=27
+{"run_id": "5eacafc545557ae51ead031d95ed49f948af6b350d874e07e0613f7c462fe6ec", "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "bank": "csoai/gspc-prv", "accuracy": 0.5714, "hits": 4, "n_graded": 7, "n_attempted": 20, "parse_rate": 0.35, "receipt_sha256": "84a5cb005b57ae4def85b226d648c26a50581004fa0d154bd3a14f3409776741"}
+2026-12-17T02:03:17Z | STEP 4 wait for TEST card + verdict for run 5eacafc545557ae5
+card id 86ce29e384f040131c84e51115f1d8cd21ebf43b833de6d652cf9a0622f02fe5 did did:web:lab.invalid#card-attestation-TEST test_only True
+verdict VALID did:web:lab.invalid#card-attestation-TEST
+2026-12-17T02:03:21Z | STEP 5 scoreboard rows
+TEST - local lab key. Not official CSOAI output. Not a certification.
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-art5 acc 0.3333 3/9 parse 0.45 VALID db7b55fe1cc0dfbe
+HuggingFaceTB/SmolLM2-1.7B-Instruct csoai/gspc-prv acc 0.5714 4/7 parse 0.35 VALID 86ce29e384f04013
+2026-12-17T02:03:21Z | STEP 6 receiver: genuine accepted, tampered rejected
+genuine VALID | tampered INVALID sha256(canonical body) != id
+2026-12-17T02:03:21Z | STEP 7 watcher: forced capture after the board changed -> change record
+{"detected_at": "2026-12-17T02:03:21Z", "new_observed_at": "2026-12-17T02:03:21Z", "new_sha256": "6c877635f20962db82227f3706fd542905b822392ff2b8647fbb67dab2673d7d", "old_observed_at": "2026-12-17T02:01:46Z", "old_sha256": "81b1070168191cf69585563398c138846481e0b4c39cfe770580078475fe9056", "summary": "bytes 100->1189; changed: rows (list[0]->list[2])", "target": "http://localhost:8091/api/scoreboard?only=rows"}
+2026-12-17T02:03:25Z | RESULT PASS
+exit=0
+
+# pod (SCC, containers, image digests) at 2026-12-17T02:04Z
+csoai-lab-848c5945c-8jtrk Running restricted-v2
+  engine ready=true image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-python@sha256:cac77d4e28ae25a9de8aa2a5e8f323e9d6d7f23a37ed85f0ab2279451bb14e89
+  model ready=true image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-model@sha256:d672ddb8f7115306a3ebed4f993ded05efbe3665b4b6aa05529560f1d8c5163c
+  scoreboard ready=true image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-python@sha256:cac77d4e28ae25a9de8aa2a5e8f323e9d6d7f23a37ed85f0ab2279451bb14e89
+  signer ready=true image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-python@sha256:cac77d4e28ae25a9de8aa2a5e8f323e9d6d7f23a37ed85f0ab2279451bb14e89
+  verifier ready=true image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-python@sha256:cac77d4e28ae25a9de8aa2a5e8f323e9d6d7f23a37ed85f0ab2279451bb14e89
+  watcher ready=true image-registry.openshift-image-registry.svc:5000/nicholastempleman-dev/csoai-lab-python@sha256:cac77d4e28ae25a9de8aa2a5e8f323e9d6d7f23a37ed85f0ab2279451bb14e89
+SOURCE_REVISION in image: 9a1fb168fcc33bda77665815839208458fdf7747
+routes matching csoai-lab: 0 (ClusterIP only)
+builds: csoai-lab-python-1 Complete 1m29s; csoai-lab-model-1 Complete 5m45s
