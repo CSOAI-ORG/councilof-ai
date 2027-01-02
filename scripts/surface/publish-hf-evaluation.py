@@ -11,6 +11,8 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,15 +36,51 @@ def source_bytes(path, committed=False):
     return raw
 
 
-def build_payload(target, commit, committed=False):
+def source_rights_report(target, manifest, committed=False):
+    if target not in {"pack", "auto-measure"}:
+        return None
+    # Reuse the producer's offline check so a shortened manifest cannot omit a held bank.
+    subprocess.run(["node", str(ROOT / "scripts/surface/build-lm-eval-tasks.mjs"), "--check"],
+                   cwd=ROOT, check=True, capture_output=True, text=True)
+    request = {"target": target, "manifest": manifest}
+    if target == "auto-measure":
+        request["space_banks"] = json.loads(source_bytes(f"{SPACE}/banks.json", committed))
+    result = subprocess.run(["node", str(ROOT / "scripts/surface/evaluation-bank-rights.mjs"), "--publication-report"],
+                            input=json.dumps(request), cwd=ROOT, text=True, capture_output=True)
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or "source-rights preflight failed")
+    return json.loads(result.stdout)
+
+
+def privacy_preflight(payload):
+    """Scan the exact outgoing bytes with the existing gate; inherit its IDs and exit semantics."""
+    with tempfile.TemporaryDirectory(prefix="evaluation-publication-") as temp:
+        stage = Path(temp)
+        for name, raw in payload.items():
+            path = Path(name)
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError("unsafe publication payload path")
+            destination = stage / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(raw)
+        subprocess.run([sys.executable, str(ROOT / "scripts/privacy/publication_gate.py"), str(stage)],
+                       cwd=ROOT, check=True)
+
+
+def build_payload(target, commit, committed=False, require_publishable_rights=False):
     manifest = json.loads(source_bytes(f"{PACK}/manifest.json", committed))
     # Validate every generated input, including the Space assets, before selecting either target.
     for entry in manifest["files"]:
         if digest(source_bytes(entry["path"], committed)) != entry["sha256"]:
             raise ValueError(f"generated manifest mismatch: {entry['path']}")
+    rights = source_rights_report(target, manifest, committed)
+    if require_publishable_rights and rights and rights["state"] != "CONSISTENT_SOURCE_DECLARATIONS":
+        raise ValueError("publication blocked: unresolved source declarations for " + ", ".join(rights["unresolved"]))
     if target == "pack":
-        files = {str(path.relative_to(ROOT / PACK)): source_bytes(str(path.relative_to(ROOT)), committed)
-                 for path in (ROOT / PACK).rglob("*") if path.is_file() and path.suffix in {".py", ".yaml", ".json", ".jsonl", ".md"}}
+        # Export only generated, hash-checked paths; an unrelated local file is not an input.
+        files = {entry["path"][len(PACK) + 1:]: source_bytes(entry["path"], committed)
+                 for entry in manifest["files"] if entry["path"].startswith(PACK + "/")}
+        files["manifest.json"] = source_bytes(f"{PACK}/manifest.json", committed)
         payload = {f"lm-eval/{path}": raw for path, raw in files.items()}
         payload["README.md"] = files["README.md"]
         for old, axis in ALIASES.items():
@@ -59,7 +97,8 @@ _spec.loader.exec_module(_module)
 filter_canaries = _module.process_docs
 '''
     elif target == "auto-measure":
-        paths = SPACE_FILES + [str(path.relative_to(ROOT / SPACE)) for path in (ROOT / SPACE / "banks").glob("*.jsonl")]
+        paths = SPACE_FILES + [entry["path"][len(SPACE) + 1:] for entry in manifest["files"]
+                               if entry["path"].startswith(SPACE + "/banks/") and entry["path"].endswith(".jsonl")]
         payload = {path: source_bytes(f"{SPACE}/{path}", committed) for path in paths}
         payload["README.md"] = payload["README.md"].replace(b"/tree/master/spaces/gspc-auto-measure",
             f"/tree/{commit}/spaces/gspc-auto-measure".encode())
@@ -72,6 +111,8 @@ filter_canaries = _module.process_docs
                "commit": commit, "target": target, "producer": "scripts/surface/publish-hf-evaluation.py",
                "files": {path: digest(raw) for path, raw in sorted(payload.items())},
                "publisher_model_calls": 0, "writes_board": False}
+    if rights is not None:
+        release["source_rights"] = rights
     payload["SOURCE_REVISION.json"] = (json.dumps(release, indent=2, sort_keys=True) + "\n").encode()
     return payload
 
@@ -88,18 +129,25 @@ def main():
         parser.error("--apply requires --expected-head from a fresh Hub read")
     if args.apply:
         for producer in ["scripts/surface/publish-hf-evaluation.py", "scripts/surface/build-lm-eval-tasks.mjs",
+                         "scripts/surface/evaluation-bank-rights.mjs",
+                         "scripts/privacy/publication_gate.py", "scripts/privacy/test_outside_email_addresses.py",
+                         "scripts/privacy/outside-email-allowlist.txt", "scripts/privacy/iana-tlds.txt",
                          "harness/gspc-top100/mill_hub_queue.py"]:
             source_bytes(producer, committed=True)
         subprocess.run(["node", "scripts/surface/build-lm-eval-tasks.mjs", "--check"], cwd=ROOT, check=True)
-    payload = build_payload(args.target, commit, committed=args.apply)
+    payload = build_payload(args.target, commit, committed=args.apply, require_publishable_rights=args.apply)
     repo, kind = {"pack": ("csoai/gspc-lm-eval-tasks", "dataset"),
                   "auto-measure": ("csoai/gspc-auto-measure", "space"),
                   "results-card": ("csoai/gspc-auto-measure-results", "dataset")}[args.target]
     plan = {"repo": repo, "type": kind, "source_commit": commit, "files": len(payload),
             "bytes": sum(map(len, payload.values())), "apply": args.apply}
+    rights = json.loads(payload["SOURCE_REVISION.json"]).get("source_rights")
+    if rights is not None:
+        plan["source_rights"] = rights
     if not args.apply:
         print(json.dumps(plan))
         return
+    privacy_preflight(payload)
     from huggingface_hub import HfApi, CommitOperationAdd, hf_hub_download
     api = HfApi()
     identity = api.whoami()

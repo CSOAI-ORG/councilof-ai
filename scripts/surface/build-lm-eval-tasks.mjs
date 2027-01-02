@@ -5,6 +5,7 @@
  * No model is called. Public task scores are measurements, never certification or admission.
  */
 import { fetchText } from "./hub-fetch.mjs";
+import { captureBankRights, normalizeBankRights, rightsPath } from "./evaluation-bank-rights.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -32,10 +33,85 @@ const graderHash = sha256(grader);
 const graderHeader = `"""Generated from ${millPath}; do not edit.\nread_label source SHA256: ${graderHash}\n"""\nimport re\n\n`;
 const previous = existsSync(join(ROOT, PACK, "manifest.json")) ? JSON.parse(read(`${PACK}/manifest.json`)) : {};
 
+async function sourceRights(repo, revision) {
+  const tree = JSON.parse(await fetchText(`https://huggingface.co/api/datasets/${repo}/tree/${revision}?limit=1000`));
+  // This slice qualifies the existing flat banks. Never mistake a partial/nested listing for absence.
+  if (!Array.isArray(tree) || !tree.length || tree.length >= 1000 || tree.some(file => file.type !== "file" || file.path.includes("/")))
+    throw new Error(`${repo}: complete flat source-rights inventory unavailable; review required`);
+  const inventory = tree.map(file => ({path: file.path, git_blob_oid: file.oid}));
+  const files = await Promise.all(tree.filter(file => rightsPath(file.path)).map(async file => ({
+    path: file.path, text: await fetchText(`https://huggingface.co/datasets/${repo}/resolve/${revision}/${file.path}`)
+  })));
+  return captureBankRights(repo, revision, files, inventory);
+}
+
+function rightsReadme(rows) {
+  const unresolved = rows.filter(row => row.source_rights.state === "UNRESOLVED_SOURCE_DECLARATIONS");
+  const notices = [...new Set(rows.flatMap(row => row.source_rights.attribution_notices))];
+  return [
+    "## Source licences and attribution", "",
+    `${rows.length - unresolved.length} banks have consistent recorded source declarations; ${unresolved.length} remain unresolved.`,
+    "This describes agreement between captured declarations, not legal clearance, training permission or publication authorization.",
+    "No collection-wide bank licence is inferred. Conflicting declarations are retained without choosing one.",
+    "The publisher's review plan reports these states; applying a bank mirror is blocked while any selected bank is unresolved.", "",
+    "The manifest preserves the exact bank revision, complete pinned root-file inventory, source-card/notice hashes,",
+    "and attribution notices. A repository update is not a new measurement. Preserve every source notice when reusing a bank.", "",
+    "| Axis | Recorded licence labels | Declaration state | Immutable sources |",
+    "|---|---|---|---|",
+    ...rows.map(row => `| ${row.axis} | ${[...new Set(row.source_rights.declarations.map(item => item.license))].sort().join(", ") || "missing"} | ${row.source_rights.state} | ${row.source_rights.source_files.map(file => `[${file.path}](${file.url})`).join("; ")} |`),
+    "", "Recorded attribution and usage notices follow verbatim. Their inclusion does not resolve conflicting grants or interpret restrictions.", "",
+    ...notices.flatMap(notice => [notice.trim().split(/\r?\n/).map(line => line ? "> " + line : ">").join("\n"), ""]),
+  ].join("\n");
+}
+
 function gradeable(row) {
   const keys = Object.keys(row);
   if (keys.every(k => ["_canary", "_note"].includes(k))) return false;
   return PROMPT_KEYS.some(k => row[k]) && row.expected !== null && row.expected !== undefined && row.expected !== "";
+}
+
+// Hub subsets describe the exact published files; they are not a second task inventory.
+// Keep the existing public default and split name without implying training permission.
+export function datasetViewerConfigs(manifest, runnableAxes, outputs) {
+  const fail = reason => { throw new Error(`dataset viewer configuration: ${reason}`); };
+  const slug = value => typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+  if (manifest?.schema !== "csoai.gspc-lm-eval-tasks/2" || !Array.isArray(manifest.axes) || !manifest.axes.length)
+    fail("missing or unsupported task manifest");
+  if (!Array.isArray(runnableAxes) || !runnableAxes.length || !(outputs instanceof Map))
+    fail("missing canonical axes or staged outputs");
+  const expected = new Map();
+  for (const axis of runnableAxes) {
+    if (!slug(axis?.axis) || axis.runnable !== true || axis.refusal_reason || expected.has(axis.axis))
+      fail("invalid or duplicate canonical axis");
+    expected.set(axis.axis, axis);
+  }
+  if (manifest.axes.length !== expected.size) fail("task manifest does not cover every runnable axis");
+  const seen = new Set();
+  const bankPaths = new Set();
+  const configs = manifest.axes.map(row => {
+    if (!slug(row?.axis) || !expected.has(row.axis) || seen.has(row.axis))
+      fail("invalid, duplicate or unexpected task axis");
+    const axis = expected.get(row.axis);
+    if (row.task !== `gspc_${row.axis.replace(/-/g, "_")}` || row.bank_repo !== axis.bank_repo
+        || !Number.isSafeInteger(row.items) || row.items < 1
+        || !/^[a-f0-9]{40}$/.test(row.bank_revision ?? "")
+        || !/^[a-f0-9]{64}$/.test(row.bank_sha256 ?? "") || row.bank_sha256 !== axis.bank_sha256)
+      fail(`${row.axis}: task or bank binding differs from the canonical inventory`);
+    const path = `${PACK}/${row.axis}/bank.jsonl`;
+    const raw = outputs.get(path);
+    if (typeof raw !== "string" || sha256(raw) !== row.bank_sha256)
+      fail(`${row.axis}: staged bank is missing or has different bytes`);
+    seen.add(row.axis);
+    bankPaths.add(path);
+    return {config_name: row.axis, data_files: [{split: "train", path: `lm-eval/${row.axis}/bank.jsonl`}],
+      ...(row.axis === "governance" ? {default: true} : {})};
+  });
+  const stagedBanks = [...outputs.keys()].filter(path => path.startsWith(`${PACK}/`) && path.endsWith("/bank.jsonl"));
+  if (stagedBanks.length !== bankPaths.size || stagedBanks.some(path => !bankPaths.has(path)))
+    fail("staged banks differ from the declared task set");
+  if (!seen.has("governance")) fail("the published governance default is missing; review the default explicitly");
+  return configs.sort((a, b) => Number(Boolean(b.default)) - Number(Boolean(a.default))
+    || (a.config_name < b.config_name ? -1 : a.config_name > b.config_name ? 1 : 0));
 }
 
 function utilsPy(axis) {
@@ -115,6 +191,9 @@ async function main() {
       text = await fetchText(axis.bank_url.replace(/\/resolve\/[^/]+\//, `/resolve/${revision}/`));
     }
     if (sha256(text) !== axis.bank_sha256) throw new Error(`${axis.axis}: bank differs from axes.json hash; update the canonical bank inventory explicitly`);
+    const rights = REFRESH || !prior?.bank_revision
+      ? await sourceRights(`csoai/${axis.bank_repo}`, revision)
+      : normalizeBankRights(prior.source_rights, `csoai/${axis.bank_repo}`, revision, true);
     const rows = text.split("\n").filter(line => line.trim()).map(line => JSON.parse(line));
     const kept = rows.filter(gradeable);
     if (!kept.length || axis.label_menu.length < 2) throw new Error(`${axis.axis}: no measurable label task`);
@@ -135,6 +214,8 @@ async function main() {
       `  - metric: n_attempted`, `    aggregation: !function utils.sum_counts`, `    higher_is_better: true`,
       `metadata:`, `  version: 2.0`, `  gspc_axis: ${axis.axis}`, `  gspc_labels: ${JSON.stringify(axis.label_menu)}`,
       `  gspc_bank_sha256: ${axis.bank_sha256}`, `  gspc_bank_revision: ${revision}`, `  gspc_items: ${kept.length}`,
+      `  gspc_source_rights_sha256: ${rights.evidence_sha256}`, `  gspc_source_rights_state: ${rights.state}`,
+      `  gspc_source_declared_license: ${JSON.stringify(rights.declared_license)}`,
       `  gspc_grader_sha256: ${graderHash}`, `  gspc_caveat: "measurement, never certification; no board admission"`, ""
     ].join("\n");
     outputs.set(`${PACK}/${axis.axis}/${axis.axis}.yaml`, yaml);
@@ -143,19 +224,29 @@ async function main() {
     taskRows.push({axis: axis.axis, task, items: kept.length, labels: axis.label_menu,
       prompt_key: PROMPT_KEYS.find(k => kept[0][k]), bank_repo: axis.bank_repo,
       bank_sha256: axis.bank_sha256, bank_revision: revision, bank_url: pinnedUrl,
+      source_rights: rights,
       bank_rows_raw: rows.length, canary_rows_dropped: rows.length - kept.length});
     if (SPACE_BANKS.has(axis.bank_repo)) {
       outputs.set(`${SPACE}/banks/${axis.bank_repo}.jsonl`, text);
       spaceBanks[`csoai/${axis.bank_repo}`] = {axis: axis.axis, labels: axis.label_menu,
         prompt_template: axis.prompt_template, file: `banks/${axis.bank_repo}.jsonl`,
-        sha256: axis.bank_sha256, revision, url: pinnedUrl};
+        sha256: axis.bank_sha256, revision, url: pinnedUrl, source_rights: rights};
     }
   }
+  const manifest = {schema: "csoai.gspc-lm-eval-tasks/2", generated_by: "scripts/surface/build-lm-eval-tasks.mjs",
+    grader: `${millPath}::read_label`, grader_sha256: graderHash, lm_eval_tested_version: "0.4.13",
+    unparsed_rule: "excluded from accuracy; reported in parse_rate and n_attempted", axes: taskRows};
+  const viewerConfigs = datasetViewerConfigs(manifest, runnable, outputs);
+  const viewerYaml = ["configs:", ...viewerConfigs.flatMap(config => [
+    `  - config_name: ${config.config_name}`, "    data_files:", "      - split: train",
+    `        path: ${config.data_files[0].path}`, ...(config.default ? ["    default: true"] : [])
+  ])].join("\n");
   const readme = `---
 pretty_name: GSPC lm-eval task pack
 tags:
   - evaluation
   - lm-eval
+${viewerYaml}
 ---
 
 # Run a GSPC axis with lm-eval
@@ -163,6 +254,10 @@ tags:
 The canonical ${taskRows.length}-axis pack replaces the earlier six-task Hub bridge. Each task carries the
 published bank bytes, checks their SHA256 before loading, and records the exact Hub revision.
 No account or network is required to load the bank. Model access depends on your chosen backend.
+
+The Dataset Viewer declares one configuration per runnable axis, with \`governance\` as the existing default.
+The \`train\` split name preserves the current data layout; it grants no training rights and does not make
+these public items a held-out test set. Viewer rows include retained canary rows; task counts below exclude them.
 
 \`\`\`bash
 pip install 'lm_eval[hf]==0.4.13'
@@ -203,6 +298,10 @@ From the Council of AI monorepo, run \`node scripts/surface/build-lm-eval-tasks.
 and the two Python tests above. \`--check\` is offline. \`--refresh\` resolves current Hub revisions
 but refuses any bank whose bytes differ from the declared hash in \`public/bench/axes.json\`.
 The same producer freezes the five existing Auto-Measure banks and copies the canonical grader.
+Source declarations are frozen alongside each bank revision. Refreshing them requires a complete
+pinned source-file inventory; missing declarations and conflicts remain explicit review holds.
+
+${rightsReadme(taskRows)}
 
 ## Limits
 
@@ -215,10 +314,17 @@ Excluded axes: ${refused.map(a => `\`${a.axis}\` (${a.refusal_reason})`).join(";
   outputs.set(`${PACK}/README.md`, readme);
   outputs.set(`${SPACE}/grader.py`, graderHeader + grader + `\nGRADER_SHA256 = ${JSON.stringify(graderHash)}\n`);
   outputs.set(`${SPACE}/banks.json`, j(spaceBanks));
-  const manifest = {schema: "csoai.gspc-lm-eval-tasks/2", generated_by: "scripts/surface/build-lm-eval-tasks.mjs",
-    grader: `${millPath}::read_label`, grader_sha256: graderHash, lm_eval_tested_version: "0.4.13",
-    unparsed_rule: "excluded from accuracy; reported in parse_rate and n_attempted", axes: taskRows,
-    files: [...outputs.keys()].sort().map(path => ({path, sha256: sha256(outputs.get(path))}))};
+  const rightsStart = "<!-- generated-bank-source-rights:start -->";
+  const rightsEnd = "<!-- generated-bank-source-rights:end -->";
+  const spaceReadme = read(`${SPACE}/README.md`);
+  const start = spaceReadme.indexOf(rightsStart);
+  const end = spaceReadme.indexOf(rightsEnd);
+  if ((start < 0) !== (end < 0) || (start >= 0 && end < start))
+    throw new Error("Auto-Measure README source-rights markers are incomplete");
+  const section = `${rightsStart}\n${rightsReadme(taskRows.filter(row => SPACE_BANKS.has(row.bank_repo)))}\n${rightsEnd}`;
+  outputs.set(`${SPACE}/README.md`, start < 0 ? `${spaceReadme.trimEnd()}\n\n${section}\n`
+    : spaceReadme.slice(0, start) + section + spaceReadme.slice(end + rightsEnd.length));
+  manifest.files = [...outputs.keys()].sort().map(path => ({path, sha256: sha256(outputs.get(path))}));
   outputs.set(`${PACK}/manifest.json`, j(manifest));
   let bad = 0;
   for (const [rel, text] of outputs) {
@@ -229,4 +335,4 @@ Excluded axes: ${refused.map(a => `\`${a.axis}\` (${a.refusal_reason})`).join(";
   if (bad) process.exitCode = 3;
   console.log(`build-lm-eval-tasks: ${outputs.size} files ${CHECK ? "checked" : "written"}; ${taskRows.length} tasks; ${taskRows.reduce((n, t) => n + t.items, 0)} eligible items; ${refused.length} refused axes`);
 }
-await main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
