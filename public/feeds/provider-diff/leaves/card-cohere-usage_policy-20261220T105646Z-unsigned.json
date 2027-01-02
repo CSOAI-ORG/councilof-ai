@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Cohere — usage_policy: bytes changed 2026-12-20",
+ "as_of": "2026-12-20T10:57:22Z",
+ "source_urls": [
+  "https://docs.cohere.com/docs/usage-policy"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "cohere",
+  "surface": "usage_policy",
+  "url": "https://docs.cohere.com/docs/usage-policy",
+  "prev_sha256": "bb7881e10ef26861feede029658c87532168677377f722ad1735b981836c1370",
+  "new_sha256": "7255982e8fe4c234e4630d6329385db2d404b34a2863d43c411cc2f62005c49c",
+  "prev_bytes_sha256": "9d17ee2305f45367c63eeeaaabfe59084bf897e7bb89f5356a2488c0ff60f396",
+  "new_bytes_sha256": "0b27d7c07dd9e86b09ea08d7727505babc959b25f27f6ad00908d50a84b3ad01",
+  "prev_fetched_at": "2026-12-18T11:28:42Z",
+  "fetched_at": "2026-12-20T10:57:22Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 184079,
+   "new": 187231
+  },
+  "etag": {
+   "prev": "W/\"agpybgf1adokjn\"",
+   "new": "W/\"a17gwo861maxfm2\""
+  },
+  "last_modified": {
+   "prev": "Wed, 16 Dec 2026 17:46:13 GMT",
+   "new": "Fri, 18 Dec 2026 23:25:40 GMT"
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "9b0ed29b019cc58ddd70287a525ad79d59f1abbf572028bed25f6d77459cdbd5",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:cohere",
+  "surface:usage_policy",
+  "hash-only"
+ ]
+}

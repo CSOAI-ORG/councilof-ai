@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "Alibaba Cloud / Qwen — usage_policy: bytes changed 2027-01-01",
+ "as_of": "2027-01-01T13:48:48Z",
+ "source_urls": [
+  "https://www.alibabacloud.com/help/en/model-studio/getting-started/models"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "alibaba-qwen",
+  "surface": "usage_policy",
+  "url": "https://www.alibabacloud.com/help/en/model-studio/getting-started/models",
+  "prev_sha256": "dcdf1b4b5507d6b3e396242f839ecabb7ebb823e857961ed9ee8479cc3a69576",
+  "new_sha256": "f88d12c4119f29b9669fdf4625bd791f6571fae9a5351b8c281d5156fd1ea0f7",
+  "prev_bytes_sha256": "6f1ebcd5c691a26d9daf5a29d31ea083e389157a1263339846020f849f81f484",
+  "new_bytes_sha256": "99e22e3997fe5a80a83ab669609a795a04502337dc3b649b58267fd4e01c6191",
+  "prev_fetched_at": "2026-12-29T13:43:19Z",
+  "fetched_at": "2027-01-01T13:48:48Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 48633,
+   "new": 48137
+  },
+  "etag": {
+   "prev": null,
+   "new": null
+  },
+  "last_modified": {
+   "prev": null,
+   "new": null
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "7c74401b8d9bca5fe9236b4def9d393be39ea338fe4508bc3c0754c5be37f1b1",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:alibaba-qwen",
+  "surface:usage_policy",
+  "hash-only"
+ ]
+}
