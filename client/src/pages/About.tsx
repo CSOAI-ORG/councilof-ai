@@ -809,10 +809,29 @@ export default function About() {
       {/* Accountable entity: the founder, stated once. */}
       <div className="bg-white pt-12">
         <div className="container max-w-4xl">
-          <p className="text-base text-gray-600" data-testid="about-founder">
-            CSOAI Ltd was founded by Nicholas Templeman.{" "}
-            <Link href="/team" className="underline underline-offset-4">Meet the team and the AI agents</Link>.
-          </p>
+          <section id="nicholas-templeman" aria-labelledby="about-founder-title"
+            itemScope itemType="https://schema.org/Person"
+            itemID="https://councilof.ai/about/#nicholas-templeman">
+            <h2 id="about-founder-title" className="text-2xl font-semibold" itemProp="name">Nicholas Templeman</h2>
+            <meta itemProp="url" content="https://councilof.ai/about/#nicholas-templeman" />
+            <p className="text-base text-gray-600" data-testid="about-founder">
+              <span itemProp="jobTitle">Founder and director</span> of CSOAI Ltd (Council of AI).
+              His work focuses on reproducible AI evaluation and evidence for agent decisions.
+              He is one of three chairs listed for the W3C AI Knowledge Representation Community Group,
+              representing CSOAI Ltd. This is a Community Group role, not a W3C-wide appointment.
+            </p>
+            <p className="mt-2 text-sm text-gray-600">
+              <a className="underline underline-offset-4" href="https://find-and-update.company-information.service.gov.uk/company/16939677/officers">Companies House officer record</a>
+              {" · "}
+              <a className="underline underline-offset-4" href="https://www.w3.org/community/aikr/participants">W3C Community Group roster</a>
+              {" · "}
+              <a className="underline underline-offset-4" href="https://datatracker.ietf.org/doc/draft-templeman-scitt-measurement-capsule/">IETF draft</a>
+              {" · "}
+              <a className="underline underline-offset-4" href="https://orcid.org/0009-0001-3869-1068" itemProp="sameAs">ORCID</a>
+              {" · "}
+              <Link href="/team" className="underline underline-offset-4">Meet the team and the AI agents</Link>
+            </p>
+          </section>
         </div>
       </div>
 
