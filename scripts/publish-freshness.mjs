@@ -56,14 +56,23 @@ export function rotatingSample(items, n, seed) {
  * separate publisher heartbeat and must NOT manufacture an RSS item. Source
  * unavailability or an invalid date is UNCHECKABLE, never evidence of quiet.
  */
-export function newestEligibleSourceDate({ reports, findings, mill }) {
+export function newestEligibleSourceDate({ reports, findings, mill, notes = undefined }) {
   if (!Array.isArray(reports?.reports) ||
       !findings || typeof findings !== "object" || !findings.counts ||
       !mill || typeof mill !== "object" ||
       !Number.isInteger(mill.n_leaves) || mill.n_leaves < 0 ||
       typeof mill.root_sha256 !== "string" ||
       !/^[a-f0-9]{64}$/i.test(mill.root_sha256)) return null;
-  const values = [mill.as_of, findings.as_of, ...reports.reports.map((r) => r?.as_of)];
+  const noteDates = [];
+  if (notes !== undefined) {
+    if (!notes || typeof notes !== "object" || !Array.isArray(notes.notes)) return null;
+    for (const n of notes.notes) {
+      if (typeof n?.title === "string" && n.title && typeof n?.url === "string" && n.url) {
+        noteDates.push(n.date);
+      }
+    }
+  }
+  const values = [mill.as_of, findings.as_of, ...reports.reports.map((r) => r?.as_of), ...noteDates];
   const dates = values.map((v) => typeof v === "string" ? Date.parse(v) : NaN);
   if (dates.some((t) => !Number.isFinite(t))) return null;
   return Math.max(...dates);
@@ -143,16 +152,16 @@ export async function runPublishChecks({ get, host, rehost = (u) => u, pass, fai
   } catch (e) { fail(`/api/feed.xml fetch error: ${e.message}`); }
 
   // This feed is a projection of dated source events, not a periodic blog.
-  // Each required input is checked independently. If any is unreadable, quiet
-  // cannot be established and the check stays red.
+  // Each required input is checked independently (matching functions/api/feed.xml.ts deriveItems).
+  // If any is unreadable, quiet cannot be established and the check stays red.
   try {
-    const paths = ["/reports/index.json", "/signed/findings_index.json", "/interop/card-root-latest.json"];
-    const [a, b, c] = await Promise.all(paths.map((p) => get(host + p)));
-    if ([a, b, c].some((v) => v.status !== 200)) throw new Error(
-      paths.map((p, i) => p + "=" + [a, b, c][i].status).join(", ")
+    const paths = ["/reports/index.json", "/signed/findings_index.json", "/interop/card-root-latest.json", "/notes/index.json"];
+    const [a, b, c, d] = await Promise.all(paths.map((p) => get(host + p)));
+    if ([a, b, c, d].some((v) => v.status !== 200)) throw new Error(
+      paths.map((p, i) => p + "=" + [a, b, c, d][i].status).join(", ")
     );
     eligibleSourceNewest = newestEligibleSourceDate({
-      reports: JSON.parse(a.body), findings: JSON.parse(b.body), mill: JSON.parse(c.body),
+      reports: JSON.parse(a.body), findings: JSON.parse(b.body), mill: JSON.parse(c.body), notes: JSON.parse(d.body),
     });
     if (!Number.isFinite(eligibleSourceNewest)) throw new Error("eligible source event timestamps or signed-pointer shape invalid");
   } catch (e) {
@@ -215,6 +224,18 @@ function selftest() {
       findings: { as_of: "2026-09-10T00:00:00Z", counts: { findings: 1 } },
       mill: { as_of: "2026-09-13T00:00:00Z", n_leaves: 1, root_sha256: "a".repeat(64) },
     }) === Date.parse("2026-09-13T00:00:00Z")],
+    ["eligible source parser includes /notes/index.json dated items", newestEligibleSourceDate({
+      reports: { reports: [{ as_of: "2026-09-12T00:00:00Z" }] },
+      findings: { as_of: "2026-09-10T00:00:00Z", counts: { findings: 1 } },
+      mill: { as_of: "2026-10-26T04:00:34Z", n_leaves: 1511, root_sha256: "a".repeat(64) },
+      notes: { notes: [{ title: "Lab record", url: "/notes/lab", date: "2026-12-23" }] },
+    }) === Date.parse("2026-12-23")],
+    ["malformed /notes/index.json source is uncheckable", newestEligibleSourceDate({
+      reports: { reports: [] },
+      findings: { as_of: "2026-09-10T00:00:00Z", counts: { findings: 1 } },
+      mill: { as_of: "2026-10-26T04:00:34Z", n_leaves: 1, root_sha256: "a".repeat(64) },
+      notes: { notes: "not-an-array" },
+    }) === null],
     ["malformed signed-pointer source is uncheckable", newestEligibleSourceDate({
       reports: { reports: [] }, findings: { counts: {}, as_of: "2026-09-10" },
       mill: { as_of: "2026-09-13", n_leaves: 1, root_sha256: "INVALID" },
