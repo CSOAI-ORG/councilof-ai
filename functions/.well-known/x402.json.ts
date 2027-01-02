@@ -39,7 +39,17 @@ import {
 } from "../api/_x402_descriptions";
 import WRAPPER_ASSET_DOORS from "../api/_wrapper_asset_doors.json";
 import { POPULATION_IDS } from "../api/_population";
-import { RAS_MCP_PROBE_DESCRIPTION, RAS_X402_CHECK_DESCRIPTION, RAS_SUPPLY_DESCRIPTION } from "../api/_x402_descriptions";
+import {
+  RAS_MCP_PROBE_DESCRIPTION,
+  RAS_X402_CHECK_DESCRIPTION,
+  RAS_SUPPLY_DESCRIPTION,
+  CAPSULE_SCITT_V03_DESCRIPTION,
+  CAPSULE_OWASP_ASI_DESCRIPTION,
+  CAPSULE_HITL_OVERSIGHT_DESCRIPTION,
+  CAPSULE_VIS4_WARRANT_DESCRIPTION,
+  CAPSULE_MOVEMENT_PLAN_DESCRIPTION,
+  CAPSULE_US_STATE_2027_DESCRIPTION,
+} from "../api/_x402_descriptions";
 import { RAS_OUTPUT_SCHEMAS } from "../api/_ras_schemas";
 import { SKU as POPULATION_SKU } from "../api/_population_door";
 import FREE_TOOLS from "../mcp/gspc-tools.json";
@@ -85,6 +95,13 @@ export const OFFERS: Record<string, ListingOffer> = {
   "/api/ras/mcp-probe": { skuId: "ras_fresh_read", tier: "per_read", productId: "csoai.product.ras.mcp_probe", pathScoped: true },
   "/api/ras/x402-check": { skuId: "ras_fresh_read", tier: "per_read", productId: "csoai.product.ras.x402_check", pathScoped: true },
   "/api/ras/supply": { skuId: "ras_fresh_read", tier: "per_read", productId: "csoai.product.ras.supply", pathScoped: true },
+  // NEXT-GEN CAPSULE-X402 V2 DOORS (functions/api/capsule/*): path-scoped so buyer parameters never become catalogue rows.
+  "/api/capsule/scitt-v03": { skuId: "scitt_capsule_v03", tier: "per_capsule", productId: "csoai.product.capsule.scitt_v03", pathScoped: true },
+  "/api/capsule/owasp-asi": { skuId: "owasp_asi_capsule", tier: "per_target", productId: "csoai.product.capsule.owasp_asi", pathScoped: true },
+  "/api/capsule/hitl-oversight": { skuId: "hitl_oversight_pack", tier: "per_pack", productId: "csoai.product.capsule.hitl_oversight", pathScoped: true },
+  "/api/capsule/vis4-warrant": { skuId: "vis4_warrant_check", tier: "per_check", productId: "csoai.product.capsule.vis4_warrant", pathScoped: true },
+  "/api/capsule/movement-plan": { skuId: "movement_monitoring_plan", tier: "per_plan", productId: "csoai.product.capsule.movement_plan", pathScoped: true },
+  "/api/capsule/us-state-2027": { skuId: "us_state_2027_compliance_capsule", tier: "per_pack", productId: "csoai.product.capsule.us_state_2027", pathScoped: true },
   // FRESH CAPSULE (venturi-arms): the SKU functions/api/measurement/fresh-capsule.ts charges (its exported SKU).
   [FRESH_CAPSULE_PATH]: { skuId: "request_attestation", tier: "per_request" },
 };
@@ -318,6 +335,37 @@ export const onRequestGet: PagesFunction<X402Env> = async ({ request, env }) => 
         description: RAS_SUPPLY_DESCRIPTION,
         outputSchema: RAS_OUTPUT_SCHEMAS.supply,
         ...req(`${origin}/api/ras/supply?asset=USDC&ledger=ethereum`, RAS_SUPPLY_DESCRIPTION, RAS_OUTPUT_SCHEMAS.supply) },
+      // NEXT-GEN CAPSULE-X402 V2 DOORS (functions/api/capsule/*): SCITT v0.3, OWASP ASI/MCP, Art. 14 HITL, VIS4 Warrant.
+      { method: "GET", url: `${origin}/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d`,
+        paid_for: "issuance",
+        free_preview: `${origin}/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&preview=1`,
+        description: CAPSULE_SCITT_V03_DESCRIPTION,
+        ...req(`${origin}/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d`, CAPSULE_SCITT_V03_DESCRIPTION) },
+      { method: "GET", url: `${origin}/api/capsule/owasp-asi?target=https://councilof.ai/mcp`,
+        paid_for: "issuance",
+        free_preview: `${origin}/api/capsule/owasp-asi?target=https://councilof.ai/mcp&preview=1`,
+        description: CAPSULE_OWASP_ASI_DESCRIPTION,
+        ...req(`${origin}/api/capsule/owasp-asi?target=https://councilof.ai/mcp`, CAPSULE_OWASP_ASI_DESCRIPTION) },
+      { method: "GET", url: `${origin}/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage`,
+        paid_for: "assembly",
+        free_preview: `${origin}/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage&preview=1`,
+        description: CAPSULE_HITL_OVERSIGHT_DESCRIPTION,
+        ...req(`${origin}/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage`, CAPSULE_HITL_OVERSIGHT_DESCRIPTION) },
+      { method: "GET", url: `${origin}/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1`,
+        paid_for: "issuance",
+        free_preview: `${origin}/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1&preview=1`,
+        description: CAPSULE_VIS4_WARRANT_DESCRIPTION,
+        ...req(`${origin}/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1`, CAPSULE_VIS4_WARRANT_DESCRIPTION) },
+      { method: "GET", url: `${origin}/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1`,
+        paid_for: "assembly",
+        free_preview: `${origin}/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1&preview=1`,
+        description: CAPSULE_MOVEMENT_PLAN_DESCRIPTION,
+        ...req(`${origin}/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1`, CAPSULE_MOVEMENT_PLAN_DESCRIPTION) },
+      { method: "GET", url: `${origin}/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942`,
+        paid_for: "assembly",
+        free_preview: `${origin}/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942&preview=1`,
+        description: CAPSULE_US_STATE_2027_DESCRIPTION,
+        ...req(`${origin}/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942`, CAPSULE_US_STATE_2027_DESCRIPTION) },
     ],
     // FREE DOORS — named here so an agent reading this manifest finds the free companions of the
     // RAS doors without paying: verifying any receipt, and the daily conformance index. They are

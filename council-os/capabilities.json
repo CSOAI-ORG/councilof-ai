@@ -41,6 +41,42 @@
       "reason": "withdrawn (RETIRED): the handler still answers its fail-closed 503, and a withdrawn route is not listed in public/openapi.json"
     },
     {
+      "id": "api-capsule-hitl-oversight-post",
+      "path": "/api/capsule/hitl-oversight",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-capsule-movement-plan-post",
+      "path": "/api/capsule/movement-plan",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-capsule-owasp-asi-post",
+      "path": "/api/capsule/owasp-asi",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-capsule-scitt-v03-post",
+      "path": "/api/capsule/scitt-v03",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-capsule-us-state-2027-post",
+      "path": "/api/capsule/us-state-2027",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-capsule-vis4-warrant-post",
+      "path": "/api/capsule/vis4-warrant",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
       "id": "api-certificate-schema",
       "path": "/api/certificate-schema",
       "method": "GET",
@@ -51,6 +87,12 @@
       "path": "/api/checkout",
       "method": "POST",
       "reason": "withdrawn (DOOR_CLOSED): the handler still answers its fail-closed 404, and a withdrawn route is not listed in public/openapi.json"
+    },
+    {
+      "id": "api-coverage-evidence-post",
+      "path": "/api/coverage-evidence",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
     },
     {
       "id": "api-discover-chainlink-post",
@@ -301,6 +343,12 @@
     {
       "id": "api-wrapper-asset-usdt-post",
       "path": "/api/wrapper/asset/usdt",
+      "method": "POST",
+      "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
+    },
+    {
+      "id": "api-wrapper-changes-post",
+      "path": "/api/wrapper/changes",
       "method": "POST",
       "reason": "the handler exports this alias, but the x402 manifest advertises a different method and build_openapi.py intentionally publishes one method per listed door"
     },
@@ -1728,6 +1776,350 @@
         "unsafe_reason": "POST would write; the daily loop reads only"
       },
       "source": "functions/api/booking-webhook.ts"
+    },
+    {
+      "id": "api-capsule-hitl-oversight",
+      "kind": "http",
+      "path": "/api/capsule/hitl-oversight",
+      "method": "GET",
+      "name": "Capsule hitl oversight",
+      "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free_preview_then_x402",
+      "schema_refs": [
+        "csoai.capsule.hitl-oversight/0.1"
+      ],
+      "surfaces": [
+        "openapi",
+        "llms"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage",
+        "expect_status": [
+          402
+        ],
+        "safe": true
+      },
+      "source": "functions/api/capsule/hitl-oversight.ts",
+      "free_preview": "/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage&preview=1",
+      "paid_for": "assembly"
+    },
+    {
+      "id": "api-capsule-hitl-oversight-post",
+      "kind": "http",
+      "path": "/api/capsule/hitl-oversight",
+      "method": "POST",
+      "name": "Capsule hitl oversight (POST)",
+      "description": "GET /api/capsule/hitl-oversight — EU AI Act Art. 14 Human-in-the-Loop Exception Oversight Capsule.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.capsule.hitl-oversight/0.1"
+      ],
+      "surfaces": [
+        "llms"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/capsule/hitl-oversight",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/capsule/hitl-oversight.ts"
+    },
+    {
+      "id": "api-capsule-movement-plan",
+      "kind": "http",
+      "path": "/api/capsule/movement-plan",
+      "method": "GET",
+      "name": "Capsule movement plan",
+      "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free_preview_then_x402",
+      "schema_refs": [
+        "csoai.capsule.movement-plan/0.1"
+      ],
+      "surfaces": [
+        "openapi",
+        "llms"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1",
+        "expect_status": [
+          402
+        ],
+        "safe": true
+      },
+      "source": "functions/api/capsule/movement-plan.ts",
+      "free_preview": "/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1&preview=1",
+      "paid_for": "assembly"
+    },
+    {
+      "id": "api-capsule-movement-plan-post",
+      "kind": "http",
+      "path": "/api/capsule/movement-plan",
+      "method": "POST",
+      "name": "Capsule movement plan (POST)",
+      "description": "GET /api/capsule/movement-plan — Bounded-Budget Continuous Monitoring & Cue-Trust Audit Capsule.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.capsule.movement-plan/0.1"
+      ],
+      "surfaces": [
+        "llms"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/capsule/movement-plan",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/capsule/movement-plan.ts"
+    },
+    {
+      "id": "api-capsule-owasp-asi",
+      "kind": "http",
+      "path": "/api/capsule/owasp-asi",
+      "method": "GET",
+      "name": "Capsule owasp asi",
+      "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free_preview_then_x402",
+      "schema_refs": [
+        "csoai.capsule.owasp-asi/0.1"
+      ],
+      "surfaces": [
+        "openapi",
+        "llms"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/capsule/owasp-asi?target=https://councilof.ai/mcp",
+        "expect_status": [
+          402
+        ],
+        "safe": true
+      },
+      "source": "functions/api/capsule/owasp-asi.ts",
+      "free_preview": "/api/capsule/owasp-asi?target=https://councilof.ai/mcp&preview=1",
+      "paid_for": "issuance"
+    },
+    {
+      "id": "api-capsule-owasp-asi-post",
+      "kind": "http",
+      "path": "/api/capsule/owasp-asi",
+      "method": "POST",
+      "name": "Capsule owasp asi (POST)",
+      "description": "GET /api/capsule/owasp-asi — OWASP ASI Top 10 (2026) & OWASP MCP Top 10 security surface capsule.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.capsule.owasp-asi/0.1"
+      ],
+      "surfaces": [
+        "llms"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/capsule/owasp-asi",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/capsule/owasp-asi.ts"
+    },
+    {
+      "id": "api-capsule-scitt-v03",
+      "kind": "http",
+      "path": "/api/capsule/scitt-v03",
+      "method": "GET",
+      "name": "Capsule scitt v03",
+      "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free_preview_then_x402",
+      "schema_refs": [],
+      "surfaces": [
+        "openapi",
+        "llms"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+        "expect_status": [
+          402
+        ],
+        "safe": true
+      },
+      "source": "functions/api/capsule/scitt-v03.ts",
+      "free_preview": "/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&preview=1",
+      "paid_for": "issuance"
+    },
+    {
+      "id": "api-capsule-scitt-v03-post",
+      "kind": "http",
+      "path": "/api/capsule/scitt-v03",
+      "method": "POST",
+      "name": "Capsule scitt v03 (POST)",
+      "description": "GET /api/capsule/scitt-v03 — SCITT v0.3 measurement & supersession capsule door.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [],
+      "surfaces": [
+        "llms"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/capsule/scitt-v03",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/capsule/scitt-v03.ts"
+    },
+    {
+      "id": "api-capsule-us-state-2027",
+      "kind": "http",
+      "path": "/api/capsule/us-state-2027",
+      "method": "GET",
+      "name": "Capsule us state 2027",
+      "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free_preview_then_x402",
+      "schema_refs": [
+        "csoai.capsule.us-state-2027/0.1"
+      ],
+      "surfaces": [
+        "openapi",
+        "llms"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942",
+        "expect_status": [
+          402
+        ],
+        "safe": true
+      },
+      "source": "functions/api/capsule/us-state-2027.ts",
+      "free_preview": "/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942&preview=1",
+      "paid_for": "assembly"
+    },
+    {
+      "id": "api-capsule-us-state-2027-post",
+      "kind": "http",
+      "path": "/api/capsule/us-state-2027",
+      "method": "POST",
+      "name": "Capsule us state 2027 (POST)",
+      "description": "GET /api/capsule/us-state-2027 — US Enacted 2027 State AI Transparency, ADMT & Incident Capsule.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.capsule.us-state-2027/0.1"
+      ],
+      "surfaces": [
+        "llms"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/capsule/us-state-2027",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/capsule/us-state-2027.ts"
+    },
+    {
+      "id": "api-capsule-vis4-warrant",
+      "kind": "http",
+      "path": "/api/capsule/vis4-warrant",
+      "method": "GET",
+      "name": "Capsule vis4 warrant",
+      "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free_preview_then_x402",
+      "schema_refs": [
+        "csoai.capsule.vis4-warrant/0.1"
+      ],
+      "surfaces": [
+        "openapi",
+        "llms"
+      ],
+      "probe": {
+        "method": "GET",
+        "request": "/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1",
+        "expect_status": [
+          402
+        ],
+        "safe": true
+      },
+      "source": "functions/api/capsule/vis4-warrant.ts",
+      "free_preview": "/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1&preview=1",
+      "paid_for": "issuance"
+    },
+    {
+      "id": "api-capsule-vis4-warrant-post",
+      "kind": "http",
+      "path": "/api/capsule/vis4-warrant",
+      "method": "POST",
+      "name": "Capsule vis4 warrant (POST)",
+      "description": "GET /api/capsule/vis4-warrant — VIS4 Four-Role Warrant Boundary & OP-1881 Drift Capsule.",
+      "description_state": "DOCUMENTED",
+      "audience": "agent",
+      "lifecycle": "LIVE",
+      "payment": "free",
+      "schema_refs": [
+        "csoai.capsule.vis4-warrant/0.1"
+      ],
+      "surfaces": [
+        "llms"
+      ],
+      "probe": {
+        "method": "POST",
+        "request": "/api/capsule/vis4-warrant",
+        "expect_status": [
+          200
+        ],
+        "safe": false,
+        "unsafe_reason": "POST would write; the daily loop reads only"
+      },
+      "source": "functions/api/capsule/vis4-warrant.ts"
     },
     {
       "id": "api-cards",
@@ -3535,6 +3927,7 @@
       "payment": "free",
       "schema_refs": [
         "csoai.gspc-axes/0.5",
+        "csoai.gspc-board/1",
         "csoai.gspc-domains/cross-border/1.0",
         "csoai.gspc-living/0.2",
         "csoai.gspc-measurement-time/0.1"
@@ -3585,7 +3978,7 @@
       "path": "/api/hitl",
       "method": "GET",
       "name": "Human in the loop",
-      "description": "The operator token, from the header.",
+      "description": "Public oversight state, live-board knowledge checks, challenges, and decision records. Recording a decision requires a configured shared operator token. A matching answer and a caller-supplied operator label do not establish identity, human presence, professional competence, or execution authority.",
       "description_state": "DOCUMENTED",
       "audience": "both",
       "lifecycle": "LIVE",
@@ -3743,7 +4136,7 @@
       "path": "/api/hitl",
       "method": "POST",
       "name": "Human in the loop (POST)",
-      "description": "The operator token, from the header.",
+      "description": "Public oversight state, live-board knowledge checks, challenges, and decision records. Recording a decision requires a configured shared operator token. A matching answer and a caller-supplied operator label do not establish identity, human presence, professional competence, or execution authority.",
       "description_state": "DOCUMENTED",
       "audience": "both",
       "lifecycle": "LIVE",
@@ -3851,12 +4244,13 @@
       "path": "/api/institutions",
       "method": "GET",
       "name": "Institutions register",
-      "description": "GET /api/institutions — the dated institutions register, derived in-process from the committed artifact public/interop/institutions-register.json (schema csoai.institutions-register/0.1). Totals count the register's own rows by kind, labelled catalogued; rows are observations, never a count of customers.",
+      "description": "GET /api/institutions — the dated institutions register, derived in-process from a committed artifact. Contract style follows ./counters.ts.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
       "payment": "free",
       "schema_refs": [
+        "csoai.institutions-register/0.1",
         "csoai.institutions/0.1"
       ],
       "surfaces": [
@@ -3915,7 +4309,7 @@
       "path": "/api/lead",
       "method": "GET",
       "name": "Lead",
-      "description": "POST /api/lead — accepts the \"email me the signed report\" form.",
+      "description": "POST /api/lead — bounded, explicitly acknowledged assessment enquiry. Storage is NOT an email notification, acceptance, or promise of a report.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -3940,7 +4334,7 @@
       "path": "/api/lead",
       "method": "POST",
       "name": "Lead (POST)",
-      "description": "POST /api/lead — accepts the \"email me the signed report\" form.",
+      "description": "POST /api/lead — bounded, explicitly acknowledged assessment enquiry. Storage is NOT an email notification, acceptance, or promise of a report.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -4266,14 +4660,12 @@
       "path": "/api/model-lifecycle",
       "method": "GET",
       "name": "Model lifecycle",
-      "description": "GET /api/model-lifecycle — upstream availability (available / retired / not released) of the model families this estate measures, joined to this estate's own signed measurement for each family. A family with no signed card is UNMEASURED, never zero.",
+      "description": "GET /api/model-lifecycle — upstream availability of a model family, joined to the measurement this estate holds for it.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
       "payment": "free",
-      "schema_refs": [
-        "csoai.model-lifecycle/0.1"
-      ],
+      "schema_refs": [],
       "surfaces": [
         "openapi"
       ],
@@ -6113,7 +6505,8 @@
       "schema_refs": [
         "csoai.eater.xrpl-issuer/0.1",
         "csoai.eater.xrpl-swift/0.1",
-        "csoai.rwa-evidence/0.1"
+        "csoai.rwa-evidence/0.1",
+        "csoai.xrpl-mpt-observation/0.1"
       ],
       "surfaces": [
         "openapi",
@@ -6128,7 +6521,7 @@
         "safe": true
       },
       "source": "functions/api/rwa/evidence.ts",
-      "free_preview": "/api/rwa/evidence?asset=<symbol>&preview=1",
+      "free_preview": "/api/rwa/evidence?asset=RLUSD&preview=1",
       "paid_for": "issuance"
     },
     {
@@ -6145,7 +6538,8 @@
       "schema_refs": [
         "csoai.eater.xrpl-issuer/0.1",
         "csoai.eater.xrpl-swift/0.1",
-        "csoai.rwa-evidence/0.1"
+        "csoai.rwa-evidence/0.1",
+        "csoai.xrpl-mpt-observation/0.1"
       ],
       "surfaces": [
         "llms",
@@ -6440,7 +6834,7 @@
       "path": "/api/subscribe",
       "method": "GET",
       "name": "Subscribe",
-      "description": "POST /api/subscribe — the newsletter signup behind the homepage daily-report band and the footer email capture.",
+      "description": "POST /api/subscribe — bounded newsletter subscription storage.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -6465,7 +6859,7 @@
       "path": "/api/subscribe",
       "method": "POST",
       "name": "Subscribe (POST)",
-      "description": "POST /api/subscribe — the newsletter signup behind the homepage daily-report band and the footer email capture.",
+      "description": "POST /api/subscribe — bounded newsletter subscription storage.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",
@@ -6689,10 +7083,16 @@
       "lifecycle": "LIVE",
       "payment": "free",
       "schema_refs": [
+        "csoai.art50.marking-evidence/0.1",
         "csoai.card-v0",
         "csoai.card-v1",
         "csoai.content-id-card",
         "csoai.corrections/0.1",
+        "csoai.eater.xrpl-issuer/0.1",
+        "csoai.population-door/0.1",
+        "csoai.ras.mcp-probe/0.1",
+        "csoai.ras.supply/0.1",
+        "csoai.ras.x402-check/0.1",
         "csoai.signed-run",
         "csoai.verify/0.1"
       ],
@@ -6771,10 +7171,16 @@
       "lifecycle": "LIVE",
       "payment": "free",
       "schema_refs": [
+        "csoai.art50.marking-evidence/0.1",
         "csoai.card-v0",
         "csoai.card-v1",
         "csoai.content-id-card",
         "csoai.corrections/0.1",
+        "csoai.eater.xrpl-issuer/0.1",
+        "csoai.population-door/0.1",
+        "csoai.ras.mcp-probe/0.1",
+        "csoai.ras.supply/0.1",
+        "csoai.ras.x402-check/0.1",
         "csoai.signed-run",
         "csoai.verify/0.1"
       ],
@@ -7176,7 +7582,7 @@
         "safe": true
       },
       "source": "functions/api/wrapper.ts",
-      "free_preview": "/api/wrapper?id=<wrapped-symbol:chain>&preview=1",
+      "free_preview": "/api/wrapper?id=usdc.e:arbitrum&preview=1",
       "paid_for": "issuance",
       "probe_override": {
         "observed_at": "2026-10-29",
@@ -8671,9 +9077,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "subject"
-      ],
+      "required_args": [],
       "order": 49
     },
     {
@@ -8700,9 +9104,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "obligation"
-      ],
+      "required_args": [],
       "order": 53
     },
     {
@@ -8945,9 +9347,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "from"
-      ],
+      "required_args": [],
       "order": 52
     },
     {
@@ -9000,9 +9400,7 @@
         "safe": false,
         "unsafe_reason": "tools/call is a JSON-RPC POST; the daily loop probes the /mcp door itself, not each tool"
       },
-      "required_args": [
-        "asset"
-      ],
+      "required_args": [],
       "order": 51
     },
     {
@@ -9121,7 +9519,7 @@
       "id": "x402_trust",
       "kind": "mcp_tool",
       "name": "x402_trust",
-      "description": "GET the latest x402 catalog trust snapshot: counts of how many catalogued x402 resources open a correct 402 challenge vs how many are phantom on the wire. Counts only by doctrine — host details withheld; a 402 is NOT delivery; measurement, never certification.",
+      "description": "Read the dated x402 catalog snapshot: counts of catalog rows by observed HTTP response or request-error category. HTTP 402 alone does not establish a valid payment challenge or prove a successful purchase or delivery. This reader performs no new probe or signature verification.",
       "description_state": "DOCUMENTED",
       "audience": "agent",
       "lifecycle": "LIVE",

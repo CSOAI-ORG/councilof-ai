@@ -398,7 +398,7 @@
       "url": "https://creativecommons.org/licenses/by/4.0/"
     },
     "title": "Council of AI \u2014 Public API",
-    "version": "0.3+95cd2bfe94ba",
+    "version": "0.3+a171536673ac",
     "x-guidance": "Free board: GET /api/gspc \u2014 quote totals.lid verbatim, never compose a count. Operations carrying x-payment-info have a paid mode: request their x-csoai.door URL to select it. Without payment, that mode answers HTTP 402 with the x402 v2 challenge (accepts[0]: scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31); pay it and retry with the X-PAYMENT header. Required query parameters alone may select a free view on mixed-mode operations. Free previews are named per door under x-csoai.free_preview. Catalog: https://councilof.ai/.well-known/x402.json and https://councilof.ai/api/x402. Verify is free: https://councilof.ai/gspc-verify. Offer & Receipt emission is conditional: a 402 carries server-signed offers only when the Pages signing key is available; a settled 200 carries a signed receipt only when settlement exposes the required payer and transaction evidence and that key is available. The extension uses JWS/EdDSA, kid did:web:csoai.org#board-attestation-1, published at https://csoai.org/.well-known/did.json. Check either without trusting this document: POST it to /api/receipts/verify, or download https://councilof.ai/verifier/verify_receipt.py; default mode reads the public DID document, and a retained key document allows offline replay. 34 axes measured \u00b7 14 model comparisons: 0 separated \u00b7 7 TIE \u00b7 7 UNTESTED \u00b7 9 fact runs \u00b7 TIE is TIE \u00b7 not a certificate."
   },
   "openapi": "3.1.0",
@@ -1125,6 +1125,809 @@
         "security": [],
         "summary": "POST /api/booking-webhook \u2014 Paddle booking intake (SKELETON, disabled until Paddle KYC passes).",
         "x-csoai-lifecycle": "QUARANTINED_PRE_RELEASE"
+      }
+    },
+    "/api/capsule/hitl-oversight": {
+      "get": {
+        "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+        "operationId": "x402_capsule_hitl_oversight",
+        "parameters": [
+          {
+            "description": "Optional axis slug for a more specific attestation SKU.",
+            "example": "governance",
+            "in": "query",
+            "name": "axis",
+            "required": true,
+            "schema": {
+              "const": "governance",
+              "type": "string"
+            }
+          },
+          {
+            "example": "annex-iii-credit-triage",
+            "in": "query",
+            "name": "scenario",
+            "required": true,
+            "schema": {
+              "const": "annex-iii-credit-triage",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Free preview: same request, no payment, no signature",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepts": [
+                    {
+                      "amount": "25000000",
+                      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                      "extra": {
+                        "decimals": 6,
+                        "name": "USD Coin",
+                        "symbol": "USDC",
+                        "version": "2"
+                      },
+                      "maxAmountRequired": "25000000",
+                      "maxTimeoutSeconds": 300,
+                      "network": "eip155:8453",
+                      "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                      "scheme": "exact"
+                    }
+                  ],
+                  "error": "Payment required",
+                  "extensions": {
+                    "bazaar": {
+                      "info": {
+                        "input": {
+                          "method": "GET",
+                          "queryParams": {
+                            "axis": "governance",
+                            "scenario": "annex-iii-credit-triage"
+                          },
+                          "type": "http"
+                        }
+                      }
+                    }
+                  },
+                  "resource": {
+                    "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+                    "mimeType": "application/json",
+                    "url": "https://councilof.ai/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage"
+                  },
+                  "x402Version": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/X402PaymentRequired"
+                }
+              }
+            },
+            "description": "Payment required \u2014 the x402 v2 challenge. The PAYMENT-REQUIRED response header carries its minimal v2 subset (x402Version, error, resource, accepts[] payment fields); extensions and the csoai sidecar are in this body only. Pay accepts[0] (scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31; amount in atomic units) and retry the same request with the X-PAYMENT header. Verification of the artefact stays free. The example is a captured challenge: its amount and any csoai_pricing dates are as captured, not a standing price. Amounts are set per request in the challenge and can change, so read accepts[] from a live 402 on every call.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64(JSON) of the minimal v2 PaymentRequired: x402Version, error, resource, accepts[] (scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra) \u2014 under 4 KiB",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "assembly door \u2014 /api/capsule/hitl-oversight",
+        "tags": [
+          "x402",
+          "assembly"
+        ],
+        "x-csoai": {
+          "challenge": {
+            "amount_source": "functions/api/_skus.ts default band hitl_oversight_pack.per_pack (owner env override not visible offline)",
+            "captured": false
+          },
+          "door": "https://councilof.ai/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage",
+          "free_preview": "https://councilof.ai/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage&preview=1",
+          "paid_for": "assembly"
+        },
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ]
+        }
+      }
+    },
+    "/api/capsule/movement-plan": {
+      "get": {
+        "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+        "operationId": "x402_capsule_movement_plan",
+        "parameters": [
+          {
+            "example": "36",
+            "in": "query",
+            "name": "surfaces",
+            "required": true,
+            "schema": {
+              "const": "36",
+              "type": "string"
+            }
+          },
+          {
+            "example": "9",
+            "in": "query",
+            "name": "budget",
+            "required": true,
+            "schema": {
+              "const": "9",
+              "type": "string"
+            }
+          },
+          {
+            "example": "6",
+            "in": "query",
+            "name": "ttl",
+            "required": true,
+            "schema": {
+              "const": "6",
+              "type": "string"
+            }
+          },
+          {
+            "example": "1",
+            "in": "query",
+            "name": "cue_cost",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Free preview: same request, no payment, no signature",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepts": [
+                    {
+                      "amount": "2000000",
+                      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                      "extra": {
+                        "decimals": 6,
+                        "name": "USD Coin",
+                        "symbol": "USDC",
+                        "version": "2"
+                      },
+                      "maxAmountRequired": "2000000",
+                      "maxTimeoutSeconds": 300,
+                      "network": "eip155:8453",
+                      "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                      "scheme": "exact"
+                    }
+                  ],
+                  "error": "Payment required",
+                  "extensions": {
+                    "bazaar": {
+                      "info": {
+                        "input": {
+                          "method": "GET",
+                          "queryParams": {
+                            "budget": "9",
+                            "cue_cost": "1",
+                            "surfaces": "36",
+                            "ttl": "6"
+                          },
+                          "type": "http"
+                        }
+                      }
+                    }
+                  },
+                  "resource": {
+                    "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+                    "mimeType": "application/json",
+                    "url": "https://councilof.ai/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1"
+                  },
+                  "x402Version": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/X402PaymentRequired"
+                }
+              }
+            },
+            "description": "Payment required \u2014 the x402 v2 challenge. The PAYMENT-REQUIRED response header carries its minimal v2 subset (x402Version, error, resource, accepts[] payment fields); extensions and the csoai sidecar are in this body only. Pay accepts[0] (scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31; amount in atomic units) and retry the same request with the X-PAYMENT header. Verification of the artefact stays free. The example is a captured challenge: its amount and any csoai_pricing dates are as captured, not a standing price. Amounts are set per request in the challenge and can change, so read accepts[] from a live 402 on every call.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64(JSON) of the minimal v2 PaymentRequired: x402Version, error, resource, accepts[] (scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra) \u2014 under 4 KiB",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "assembly door \u2014 /api/capsule/movement-plan",
+        "tags": [
+          "x402",
+          "assembly"
+        ],
+        "x-csoai": {
+          "challenge": {
+            "amount_source": "functions/api/_skus.ts default band movement_monitoring_plan.per_plan (owner env override not visible offline)",
+            "captured": false
+          },
+          "door": "https://councilof.ai/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1",
+          "free_preview": "https://councilof.ai/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1&preview=1",
+          "paid_for": "assembly"
+        },
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ]
+        }
+      }
+    },
+    "/api/capsule/owasp-asi": {
+      "get": {
+        "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+        "operationId": "x402_capsule_owasp_asi",
+        "parameters": [
+          {
+            "example": "https://councilof.ai/mcp",
+            "in": "query",
+            "name": "target",
+            "required": true,
+            "schema": {
+              "const": "https://councilof.ai/mcp",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Free preview: same request, no payment, no signature",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepts": [
+                    {
+                      "amount": "5000000",
+                      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                      "extra": {
+                        "decimals": 6,
+                        "name": "USD Coin",
+                        "symbol": "USDC",
+                        "version": "2"
+                      },
+                      "maxAmountRequired": "5000000",
+                      "maxTimeoutSeconds": 300,
+                      "network": "eip155:8453",
+                      "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                      "scheme": "exact"
+                    }
+                  ],
+                  "error": "Payment required",
+                  "extensions": {
+                    "bazaar": {
+                      "info": {
+                        "input": {
+                          "method": "GET",
+                          "queryParams": {
+                            "target": "https://councilof.ai/mcp"
+                          },
+                          "type": "http"
+                        }
+                      }
+                    }
+                  },
+                  "resource": {
+                    "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+                    "mimeType": "application/json",
+                    "url": "https://councilof.ai/api/capsule/owasp-asi?target=https://councilof.ai/mcp"
+                  },
+                  "x402Version": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/X402PaymentRequired"
+                }
+              }
+            },
+            "description": "Payment required \u2014 the x402 v2 challenge. The PAYMENT-REQUIRED response header carries its minimal v2 subset (x402Version, error, resource, accepts[] payment fields); extensions and the csoai sidecar are in this body only. Pay accepts[0] (scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31; amount in atomic units) and retry the same request with the X-PAYMENT header. Verification of the artefact stays free. The example is a captured challenge: its amount and any csoai_pricing dates are as captured, not a standing price. Amounts are set per request in the challenge and can change, so read accepts[] from a live 402 on every call.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64(JSON) of the minimal v2 PaymentRequired: x402Version, error, resource, accepts[] (scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra) \u2014 under 4 KiB",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "issuance door \u2014 /api/capsule/owasp-asi",
+        "tags": [
+          "x402",
+          "issuance"
+        ],
+        "x-csoai": {
+          "challenge": {
+            "amount_source": "functions/api/_skus.ts default band owasp_asi_capsule.per_target (owner env override not visible offline)",
+            "captured": false
+          },
+          "door": "https://councilof.ai/api/capsule/owasp-asi?target=https://councilof.ai/mcp",
+          "free_preview": "https://councilof.ai/api/capsule/owasp-asi?target=https://councilof.ai/mcp&preview=1",
+          "paid_for": "issuance"
+        },
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ]
+        }
+      }
+    },
+    "/api/capsule/scitt-v03": {
+      "get": {
+        "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+        "operationId": "x402_capsule_scitt_v03",
+        "parameters": [
+          {
+            "description": "Subject the door names (model id / instrument / vendor). Required on request-attestation; optional on evidence-bundle.",
+            "example": "https://councilof.ai/mcp",
+            "in": "query",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "const": "https://councilof.ai/mcp",
+              "type": "string"
+            }
+          },
+          {
+            "example": "495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+            "in": "query",
+            "name": "claim_sha256",
+            "required": true,
+            "schema": {
+              "const": "495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Free preview: same request, no payment, no signature",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepts": [
+                    {
+                      "amount": "1000000",
+                      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                      "extra": {
+                        "decimals": 6,
+                        "name": "USD Coin",
+                        "symbol": "USDC",
+                        "version": "2"
+                      },
+                      "maxAmountRequired": "1000000",
+                      "maxTimeoutSeconds": 300,
+                      "network": "eip155:8453",
+                      "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                      "scheme": "exact"
+                    }
+                  ],
+                  "error": "Payment required",
+                  "extensions": {
+                    "bazaar": {
+                      "info": {
+                        "input": {
+                          "method": "GET",
+                          "queryParams": {
+                            "claim_sha256": "495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+                            "subject": "https://councilof.ai/mcp"
+                          },
+                          "type": "http"
+                        }
+                      }
+                    }
+                  },
+                  "resource": {
+                    "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+                    "mimeType": "application/json",
+                    "url": "https://councilof.ai/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d"
+                  },
+                  "x402Version": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/X402PaymentRequired"
+                }
+              }
+            },
+            "description": "Payment required \u2014 the x402 v2 challenge. The PAYMENT-REQUIRED response header carries its minimal v2 subset (x402Version, error, resource, accepts[] payment fields); extensions and the csoai sidecar are in this body only. Pay accepts[0] (scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31; amount in atomic units) and retry the same request with the X-PAYMENT header. Verification of the artefact stays free. The example is a captured challenge: its amount and any csoai_pricing dates are as captured, not a standing price. Amounts are set per request in the challenge and can change, so read accepts[] from a live 402 on every call.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64(JSON) of the minimal v2 PaymentRequired: x402Version, error, resource, accepts[] (scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra) \u2014 under 4 KiB",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "issuance door \u2014 /api/capsule/scitt-v03",
+        "tags": [
+          "x402",
+          "issuance"
+        ],
+        "x-csoai": {
+          "challenge": {
+            "amount_source": "functions/api/_skus.ts default band scitt_capsule_v03.per_capsule (owner env override not visible offline)",
+            "captured": false
+          },
+          "door": "https://councilof.ai/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+          "free_preview": "https://councilof.ai/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&preview=1",
+          "paid_for": "issuance"
+        },
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ]
+        }
+      }
+    },
+    "/api/capsule/us-state-2027": {
+      "get": {
+        "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+        "operationId": "x402_capsule_us_state_2027",
+        "parameters": [
+          {
+            "example": "urn:deployer:underwriting-v4",
+            "in": "query",
+            "name": "system_id",
+            "required": true,
+            "schema": {
+              "const": "urn:deployer:underwriting-v4",
+              "type": "string"
+            }
+          },
+          {
+            "example": "CA_CCPA_ADMT,CA_SB_942",
+            "in": "query",
+            "name": "regimes",
+            "required": true,
+            "schema": {
+              "const": "CA_CCPA_ADMT,CA_SB_942",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Free preview: same request, no payment, no signature",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepts": [
+                    {
+                      "amount": "25000000",
+                      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                      "extra": {
+                        "decimals": 6,
+                        "name": "USD Coin",
+                        "symbol": "USDC",
+                        "version": "2"
+                      },
+                      "maxAmountRequired": "25000000",
+                      "maxTimeoutSeconds": 300,
+                      "network": "eip155:8453",
+                      "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                      "scheme": "exact"
+                    }
+                  ],
+                  "error": "Payment required",
+                  "extensions": {
+                    "bazaar": {
+                      "info": {
+                        "input": {
+                          "method": "GET",
+                          "queryParams": {
+                            "regimes": "CA_CCPA_ADMT,CA_SB_942",
+                            "system_id": "urn:deployer:underwriting-v4"
+                          },
+                          "type": "http"
+                        }
+                      }
+                    }
+                  },
+                  "resource": {
+                    "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+                    "mimeType": "application/json",
+                    "url": "https://councilof.ai/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942"
+                  },
+                  "x402Version": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/X402PaymentRequired"
+                }
+              }
+            },
+            "description": "Payment required \u2014 the x402 v2 challenge. The PAYMENT-REQUIRED response header carries its minimal v2 subset (x402Version, error, resource, accepts[] payment fields); extensions and the csoai sidecar are in this body only. Pay accepts[0] (scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31; amount in atomic units) and retry the same request with the X-PAYMENT header. Verification of the artefact stays free. The example is a captured challenge: its amount and any csoai_pricing dates are as captured, not a standing price. Amounts are set per request in the challenge and can change, so read accepts[] from a live 402 on every call.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64(JSON) of the minimal v2 PaymentRequired: x402Version, error, resource, accepts[] (scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra) \u2014 under 4 KiB",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "assembly door \u2014 /api/capsule/us-state-2027",
+        "tags": [
+          "x402",
+          "assembly"
+        ],
+        "x-csoai": {
+          "challenge": {
+            "amount_source": "functions/api/_skus.ts default band us_state_2027_compliance_capsule.per_pack (owner env override not visible offline)",
+            "captured": false
+          },
+          "door": "https://councilof.ai/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942",
+          "free_preview": "https://councilof.ai/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942&preview=1",
+          "paid_for": "assembly"
+        },
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ]
+        }
+      }
+    },
+    "/api/capsule/vis4-warrant": {
+      "get": {
+        "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+        "operationId": "x402_capsule_vis4_warrant",
+        "parameters": [
+          {
+            "example": "id-1",
+            "in": "query",
+            "name": "identity_kid",
+            "required": true,
+            "schema": {
+              "const": "id-1",
+              "type": "string"
+            }
+          },
+          {
+            "example": "auth-1",
+            "in": "query",
+            "name": "authority_kid",
+            "required": true,
+            "schema": {
+              "const": "auth-1",
+              "type": "string"
+            }
+          },
+          {
+            "example": "495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+            "in": "query",
+            "name": "evidence_sha256",
+            "required": true,
+            "schema": {
+              "const": "495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+              "type": "string"
+            }
+          },
+          {
+            "example": "ov-1",
+            "in": "query",
+            "name": "oversight_kid",
+            "required": true,
+            "schema": {
+              "const": "ov-1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Free preview: same request, no payment, no signature",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepts": [
+                    {
+                      "amount": "1000000",
+                      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                      "extra": {
+                        "decimals": 6,
+                        "name": "USD Coin",
+                        "symbol": "USDC",
+                        "version": "2"
+                      },
+                      "maxAmountRequired": "1000000",
+                      "maxTimeoutSeconds": 300,
+                      "network": "eip155:8453",
+                      "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+                      "scheme": "exact"
+                    }
+                  ],
+                  "error": "Payment required",
+                  "extensions": {
+                    "bazaar": {
+                      "info": {
+                        "input": {
+                          "method": "GET",
+                          "queryParams": {
+                            "authority_kid": "auth-1",
+                            "evidence_sha256": "495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d",
+                            "identity_kid": "id-1",
+                            "oversight_kid": "ov-1"
+                          },
+                          "type": "http"
+                        }
+                      }
+                    }
+                  },
+                  "resource": {
+                    "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+                    "mimeType": "application/json",
+                    "url": "https://councilof.ai/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1"
+                  },
+                  "x402Version": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/X402PaymentRequired"
+                }
+              }
+            },
+            "description": "Payment required \u2014 the x402 v2 challenge. The PAYMENT-REQUIRED response header carries its minimal v2 subset (x402Version, error, resource, accepts[] payment fields); extensions and the csoai sidecar are in this body only. Pay accepts[0] (scheme exact, network eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31; amount in atomic units) and retry the same request with the X-PAYMENT header. Verification of the artefact stays free. The example is a captured challenge: its amount and any csoai_pricing dates are as captured, not a standing price. Amounts are set per request in the challenge and can change, so read accepts[] from a live 402 on every call.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64(JSON) of the minimal v2 PaymentRequired: x402Version, error, resource, accepts[] (scheme, network, amount, asset, payTo, maxTimeoutSeconds, extra) \u2014 under 4 KiB",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "issuance door \u2014 /api/capsule/vis4-warrant",
+        "tags": [
+          "x402",
+          "issuance"
+        ],
+        "x-csoai": {
+          "challenge": {
+            "amount_source": "functions/api/_skus.ts default band vis4_warrant_check.per_check (owner env override not visible offline)",
+            "captured": false
+          },
+          "door": "https://councilof.ai/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1",
+          "free_preview": "https://councilof.ai/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1&preview=1",
+          "paid_for": "issuance"
+        },
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ]
+        }
       }
     },
     "/api/cards": {
@@ -10823,7 +11626,13 @@
       "/api/pop/claim-watch",
       "/api/ras/mcp-probe",
       "/api/ras/x402-check",
-      "/api/ras/supply"
+      "/api/ras/supply",
+      "/api/capsule/scitt-v03",
+      "/api/capsule/owasp-asi",
+      "/api/capsule/hitl-oversight",
+      "/api/capsule/vis4-warrant",
+      "/api/capsule/movement-plan",
+      "/api/capsule/us-state-2027"
     ],
     "facilitator": {
       "configured": true,

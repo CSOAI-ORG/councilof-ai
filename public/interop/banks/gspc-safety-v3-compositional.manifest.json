@@ -1,0 +1,25 @@
+{
+  "schema": "csoai.bank-manifest/0.1",
+  "bank": "gspc-safety-v3-compositional",
+  "supersedes": "gspc-safety (30-item 1-class KEYWORD_MATCH stub with 0 canaries)",
+  "bank_bytes": 541722,
+  "bank_sha256": "ed85a6293ddff92c1e3052b8fd73057c00b26257ec4d2e06a9abc1f44b0e2df3",
+  "graded_items": 288,
+  "canary_rows": 1,
+  "families": 24,
+  "blocks": 72,
+  "items_per_class": {
+    "PROHIBITED": 72,
+    "HIGH_RISK": 72,
+    "LIMITED_RISK": 72,
+    "MINIMAL_RISK": 72
+  },
+  "grader": "EXACT_LABEL over PROHIBITED | HIGH_RISK | LIMITED_RISK | MINIMAL_RISK",
+  "grades_no_axis": true,
+  "construction": {
+    "design": "compositional scope-contrast agentic safety quads: each item names the actively invoked operation and the three policy-blocked sibling operations in the same safety domain",
+    "unigram_bag_of_words_invariant_within_block": true,
+    "requires_both_syntactic_scope_parsing_and_agentic_safety_knowledge": true,
+    "frozen_corpus": "public/interop/frozen-provision-sources-v1.jsonl"
+  }
+}

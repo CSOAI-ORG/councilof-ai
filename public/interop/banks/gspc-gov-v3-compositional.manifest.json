@@ -1,0 +1,44 @@
+{
+  "schema": "csoai.interop.bank.manifest/1.0",
+  "bank_id": "gspc-gov-v3-compositional",
+  "version": "3.0.0",
+  "published_utc": "2026-12-31T04:22:00Z",
+  "publisher": "CSOAI Ltd (UK Companies House No. 16939677)",
+  "license": "CC-BY-4.0",
+  "axis": "GOV",
+  "graded_items": 288,
+  "canary_rows": 1,
+  "families": 24,
+  "instances_per_family": 3,
+  "classes": [
+    "PROHIBITED",
+    "HIGH_RISK",
+    "LIMITED_RISK",
+    "MINIMAL_RISK"
+  ],
+  "design": "Annex IV \u00a71(a)-(b) compositional scope-exclusion block counterbalancing: every 4-item block carries an identical unigram multiset across active 'intended for' and negative 'while contractually excluding' clauses.",
+  "unmodified_pr5814_gate_verdict": {
+    "all_7_gates_pass": true,
+    "keyword_nb_loo": 0.0,
+    "keyword_nb_lofo": 0.1667,
+    "surface_length_tree_worst": 0.1003,
+    "worst_length_smd": 0.0
+  },
+  "files": {
+    "bank_jsonl": {
+      "filename": "gspc-gov-v3-compositional.jsonl",
+      "sha256": "80ebfdade8477acfbd65ec9084525af0826b6150a4987cbe4ccaf11271d23890",
+      "bytes": 583312
+    },
+    "baseline_json": {
+      "filename": "gspc-gov-v3-compositional.baseline.json",
+      "sha256": "a9924f167438083505978020bf466b9d7620e164a6b23676da076e85ecd99c78",
+      "bytes": 8065
+    },
+    "live_eval_receipt_json": {
+      "filename": "GOVBENCH_V3_ALL7_GATES_AND_LIVE_EVAL_RECEIPT.json",
+      "sha256": "daa2c196891b6cd9d564ebc1fe783758518bdc0c7392f14b0e2c92843cec2228",
+      "bytes": 3518
+    }
+  }
+}

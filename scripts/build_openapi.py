@@ -114,6 +114,12 @@ DESCRIPTION_PATHS = {
     "/api/ras/mcp-probe": "ras_mcp_probe",
     "/api/ras/x402-check": "ras_x402_check",
     "/api/ras/supply": "ras_supply",
+    "/api/capsule/scitt-v03": "capsule_scitt_v03",
+    "/api/capsule/owasp-asi": "capsule_owasp_asi",
+    "/api/capsule/hitl-oversight": "capsule_hitl_oversight",
+    "/api/capsule/vis4-warrant": "capsule_vis4_warrant",
+    "/api/capsule/movement-plan": "capsule_movement_plan",
+    "/api/capsule/us-state-2027": "capsule_us_state_2027",
     # Population doors: /api/pop/<id> -> pop_<id> (same bytes the manifest and catalogue read).
     **{f"/api/pop/{pop}": f"pop_{pop}" for pop in (
         "stablecoins", "swift", "xrpl", "x402-bazaar", "mcp-registry", "a2a",
@@ -245,10 +251,13 @@ def handler_sku(path: str) -> tuple[str, str] | None | str:
         return "zero"
     consts = dict(re.findall(r'^const\s+(SKU\w*)\s*=\s*"(\w+)"', text, re.M))
     m = re.search(r'x402Accepts\([^;]*?skuId:\s*("?)([\w]+)\1\s*,\s*tier:\s*"(\w+)"', text, re.S)
-    if not m:
-        return None
-    sku = consts.get(m.group(2), m.group(2))
-    return sku, m.group(3)
+    if m:
+        sku = consts.get(m.group(2), m.group(2))
+        return sku, m.group(3)
+    mc = re.search(r'runCapsuleDoor\([^;]*?skuId:\s*"(\w+)"[^;]*?skuBand:\s*"(\w+)"', text, re.S)
+    if mc:
+        return mc.group(1), mc.group(2)
+    return None
 
 
 # ───────────────────────────── fetch (owner-run, explicit) ─────────────────────────────

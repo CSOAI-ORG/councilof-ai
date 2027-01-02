@@ -371,6 +371,114 @@ export const SKUS: Record<string, Sku> = {
     rail: "x402",
     notes: "Placeholder price. Post-ceremony pricing.",
   },
+
+  // ── Next-Gen Capsule-x402 v2 Doors (Dec 2026 Greatest Hits) ───────────────
+  scitt_capsule_v03: {
+    id: "scitt_capsule_v03",
+    name: "SCITT v0.3 Measurement & Supersession Capsule (issuance)",
+    artifact:
+      "one card-v0 leaf wrapping a scitt.measurement-capsule/0.3 record: RFC 8785 JCS capsule_id, " +
+      "RFC 9162 leaf digest, CCF 32-byte input-length check, source-vs-predecessor supersession lineage, " +
+      "and Federal Reserve OP-1881 C92 material-change reopen state; Ed25519 when Pages key is present",
+    unit: "1 capsule = 1 subject claim digest × 1 lineage/reopen check",
+    sells: "issuance",
+    prices: {
+      per_capsule: band(1.0, [0.25, 5.0], "X402_PRICE_SCITT_V03_CAPSULE_USD"),
+    },
+    rail: "x402-or-invoice",
+    notes:
+      "Free preview (?preview=1) returns the unsigned capsule evaluation. Registers no transparency " +
+      "log entry (/.well-known/scitt-configuration remains NOT_OPERATED). Never a conformity opinion.",
+  },
+
+  owasp_asi_capsule: {
+    id: "owasp_asi_capsule",
+    name: "OWASP ASI & MCP Security Surface Evidence Capsule (issuance)",
+    artifact:
+      "one card-v0 leaf (surface capsule.owasp-asi) recording deterministic surface observations " +
+      "across OWASP Agentic Top 10 (ASI01-ASI10) and OWASP MCP Top 10 (MCP01-MCP10): discovery parity, " +
+      "RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and HITL link",
+    unit: "1 capsule = 1 public MCP/agent target or posted manifest × 1 point in time",
+    sells: "issuance",
+    prices: {
+      per_target: band(5.0, [1.0, 25.0], "X402_PRICE_OWASP_ASI_CAPSULE_USD"),
+    },
+    rail: "x402-or-invoice",
+    notes:
+      "Read-only discovery or manifest inspection; never calls tools/call and never issues a security " +
+      "certification, penetration-test clearance, or grade.",
+  },
+
+  hitl_oversight_pack: {
+    id: "hitl_oversight_pack",
+    name: "EU AI Act Art. 14 Human-in-the-Loop Exception Packet (assembly)",
+    artifact:
+      "one card-v0 leaf (surface capsule.hitl-oversight) assembling deterministic selective-abstention " +
+      "triage, GSPC axis reviewer competency gate references, and any recorded HITL_KV challenge state",
+    unit: "1 assembled exception-oversight packet (1 workflow/challenge × 1 axis)",
+    sells: "assembly",
+    prices: {
+      per_pack: band(25.0, [5.0, 250.0], "X402_PRICE_HITL_OVERSIGHT_USD"),
+    },
+    rail: "x402-or-invoice",
+    notes:
+      "Payment buys packet assembly and durable signature regardless of whether the triage or reviewer " +
+      "state is HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN, or REVIEW_RECORDED. Never sells approval.",
+  },
+
+  vis4_warrant_check: {
+    id: "vis4_warrant_check",
+    name: "VIS4 Four-Role Warrant Boundary & OP-1881 Drift Capsule (issuance)",
+    artifact:
+      "one card-v0 leaf (surface capsule.vis4-warrant) recording deterministic checks over Identity, " +
+      "Authority, Evidence and Oversight role separation, approved-vs-invoked payload digest equality, " +
+      "expiry/revocation at effect, post-stop freeze, and OP-1881 upstream model-change drift",
+    unit: "1 warrant-boundary diagnostic = 1 four-role tuple × 1 point in time",
+    sells: "issuance",
+    prices: {
+      per_check: band(1.0, [0.25, 10.0], "X402_PRICE_VIS4_WARRANT_USD"),
+    },
+    rail: "x402-or-invoice",
+    notes:
+      "Diagnostic evidence receipt only; execution_authority_granted is always false. Never grants " +
+      "production custody or live execution authority.",
+  },
+
+  movement_monitoring_plan: {
+    id: "movement_monitoring_plan",
+    name: "Bounded-Budget Post-Market Monitoring & Cue-Audit Capsule (assembly)",
+    artifact:
+      "one card-v0 leaf (surface capsule.movement-plan) assembling a deterministic N-surface, B-budget, " +
+      "TTL-bounded continuous monitoring schedule comparing round-robin, cue-deadline, cue-audit-fallback " +
+      "and sequential SPRT cue-backoff under honest and adversarial/misleading cues",
+    unit: "1 post-market monitoring schedule & starvation-bound proof (N surfaces × B budget × TTL)",
+    sells: "assembly",
+    prices: {
+      per_plan: band(2.0, [0.5, 25.0], "X402_PRICE_MOVEMENT_PLAN_USD"),
+    },
+    rail: "x402-or-invoice",
+    notes:
+      "Operationalizes EU AI Act Article 72 post-market monitoring plans and DORA continuous ICT monitoring " +
+      "with proven TTL starvation bounds and zero false alerts. Never asserts regulatory compliance.",
+  },
+
+  us_state_2027_compliance_capsule: {
+    id: "us_state_2027_compliance_capsule",
+    name: "US 2027 State AI Transparency, ADMT & 72h Incident Observation Capsule (assembly)",
+    artifact:
+      "one card-v0 leaf (surface capsule.us-state-2027) assembling deterministic artefact-digest and " +
+      "72-hour incident-window observations across California CCPA ADMT, California SB 942 (C2PA/IPTC), " +
+      "Colorado SB 26-189, New York RAISE Act, and Illinois SB 315",
+    unit: "1 US multi-state observation packet = 1 system identifier × selected 2027 state regimes",
+    sells: "assembly",
+    prices: {
+      per_pack: band(25.0, [5.0, 250.0], "X402_PRICE_US_STATE_2027_USD"),
+    },
+    rail: "x402-or-invoice",
+    notes:
+      "Payment buys deterministic digest assembly and durable signature regardless of whether controls " +
+      "are missing or overdue. Never legal advice, a statutory opinion, or a grade.",
+  },
 };
 
 /** The doctrine invariants, carried as data so an API surface can echo them verbatim. */

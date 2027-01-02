@@ -3599,6 +3599,342 @@
       },
       "paid_for": "issuance",
       "url": "https://councilof.ai/api/ras/supply?asset=USDC&ledger=ethereum"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "1000000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "csoai_pricing": {
+            "campaign_id": null,
+            "fresh_compute_excluded": true,
+            "normal_amount_atomic": "1000000",
+            "offered_amount_atomic": "1000000",
+            "pricing_basis": "STANDARD",
+            "product_id": "csoai.product.capsule.scitt_v03",
+            "sku_id": "scitt_capsule_v03"
+          },
+          "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+          "extra": {
+            "decimals": 6,
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "version": "2"
+          },
+          "maxAmountRequired": "1000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "eip155:8453",
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/scitt-v03",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_v1": [
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxAmountRequired": "1000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "base",
+          "outputSchema": {
+            "type": "object"
+          },
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/scitt-v03",
+          "scheme": "exact"
+        }
+      ],
+      "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+      "free_preview": "https://councilof.ai/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&preview=1",
+      "method": "GET",
+      "paid_for": "issuance",
+      "url": "https://councilof.ai/api/capsule/scitt-v03?subject=https://councilof.ai/mcp&claim_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "5000000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "csoai_pricing": {
+            "campaign_id": null,
+            "fresh_compute_excluded": true,
+            "normal_amount_atomic": "5000000",
+            "offered_amount_atomic": "5000000",
+            "pricing_basis": "STANDARD",
+            "product_id": "csoai.product.capsule.owasp_asi",
+            "sku_id": "owasp_asi_capsule"
+          },
+          "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+          "extra": {
+            "decimals": 6,
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "version": "2"
+          },
+          "maxAmountRequired": "5000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "eip155:8453",
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/owasp-asi",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_v1": [
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxAmountRequired": "5000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "base",
+          "outputSchema": {
+            "type": "object"
+          },
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/owasp-asi",
+          "scheme": "exact"
+        }
+      ],
+      "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+      "free_preview": "https://councilof.ai/api/capsule/owasp-asi?target=https://councilof.ai/mcp&preview=1",
+      "method": "GET",
+      "paid_for": "issuance",
+      "url": "https://councilof.ai/api/capsule/owasp-asi?target=https://councilof.ai/mcp"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "25000000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "csoai_pricing": {
+            "campaign_id": null,
+            "fresh_compute_excluded": true,
+            "normal_amount_atomic": "25000000",
+            "offered_amount_atomic": "25000000",
+            "pricing_basis": "STANDARD",
+            "product_id": "csoai.product.capsule.hitl_oversight",
+            "sku_id": "hitl_oversight_pack"
+          },
+          "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+          "extra": {
+            "decimals": 6,
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "version": "2"
+          },
+          "maxAmountRequired": "25000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "eip155:8453",
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/hitl-oversight",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_v1": [
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxAmountRequired": "25000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "base",
+          "outputSchema": {
+            "type": "object"
+          },
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/hitl-oversight",
+          "scheme": "exact"
+        }
+      ],
+      "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+      "free_preview": "https://councilof.ai/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage&preview=1",
+      "method": "GET",
+      "paid_for": "assembly",
+      "url": "https://councilof.ai/api/capsule/hitl-oversight?axis=governance&scenario=annex-iii-credit-triage"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "1000000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "csoai_pricing": {
+            "campaign_id": null,
+            "fresh_compute_excluded": true,
+            "normal_amount_atomic": "1000000",
+            "offered_amount_atomic": "1000000",
+            "pricing_basis": "STANDARD",
+            "product_id": "csoai.product.capsule.vis4_warrant",
+            "sku_id": "vis4_warrant_check"
+          },
+          "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+          "extra": {
+            "decimals": 6,
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "version": "2"
+          },
+          "maxAmountRequired": "1000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "eip155:8453",
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/vis4-warrant",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_v1": [
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxAmountRequired": "1000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "base",
+          "outputSchema": {
+            "type": "object"
+          },
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/vis4-warrant",
+          "scheme": "exact"
+        }
+      ],
+      "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+      "free_preview": "https://councilof.ai/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1&preview=1",
+      "method": "GET",
+      "paid_for": "issuance",
+      "url": "https://councilof.ai/api/capsule/vis4-warrant?identity_kid=id-1&authority_kid=auth-1&evidence_sha256=495e561c75f2bd2b95659ce79f40261a89dca029e1c83c3ebac6186b9d86b76d&oversight_kid=ov-1"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "2000000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "csoai_pricing": {
+            "campaign_id": null,
+            "fresh_compute_excluded": true,
+            "normal_amount_atomic": "2000000",
+            "offered_amount_atomic": "2000000",
+            "pricing_basis": "STANDARD",
+            "product_id": "csoai.product.capsule.movement_plan",
+            "sku_id": "movement_monitoring_plan"
+          },
+          "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+          "extra": {
+            "decimals": 6,
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "version": "2"
+          },
+          "maxAmountRequired": "2000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "eip155:8453",
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/movement-plan",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_v1": [
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxAmountRequired": "2000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "base",
+          "outputSchema": {
+            "type": "object"
+          },
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/movement-plan",
+          "scheme": "exact"
+        }
+      ],
+      "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+      "free_preview": "https://councilof.ai/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1&preview=1",
+      "method": "GET",
+      "paid_for": "assembly",
+      "url": "https://councilof.ai/api/capsule/movement-plan?surfaces=36&budget=9&ttl=6&cue_cost=1"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "25000000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "csoai_pricing": {
+            "campaign_id": null,
+            "fresh_compute_excluded": true,
+            "normal_amount_atomic": "25000000",
+            "offered_amount_atomic": "25000000",
+            "pricing_basis": "STANDARD",
+            "product_id": "csoai.product.capsule.us_state_2027",
+            "sku_id": "us_state_2027_compliance_capsule"
+          },
+          "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+          "extra": {
+            "decimals": 6,
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "version": "2"
+          },
+          "maxAmountRequired": "25000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "eip155:8453",
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/us-state-2027",
+          "scheme": "exact"
+        }
+      ],
+      "accepts_v1": [
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "maxAmountRequired": "25000000",
+          "maxTimeoutSeconds": 300,
+          "mimeType": "application/json",
+          "network": "base",
+          "outputSchema": {
+            "type": "object"
+          },
+          "payTo": "0x212686404A7D1E1fD88F35eD6200c3aF7A78ae31",
+          "resource": "https://councilof.ai/api/capsule/us-state-2027",
+          "scheme": "exact"
+        }
+      ],
+      "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+      "free_preview": "https://councilof.ai/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942&preview=1",
+      "method": "GET",
+      "paid_for": "assembly",
+      "url": "https://councilof.ai/api/capsule/us-state-2027?system_id=urn:deployer:underwriting-v4&regimes=CA_CCPA_ADMT,CA_SB_942"
     }
   ],
   "schema": "csoai.x402/0.2",

@@ -7,7 +7,7 @@
  * regenerated the file without it — the claim lived in the artifact and not in the producer.
  * A Pages Function is its own producer, and a document is more honest than a redirect: the
  * profile at scitt.json is a discovery profile, while this path, under RFC 9943 (the SCITT
- * architecture) and draft-ietf-scitt-scrapi (transparency-configuration), is where a client
+ * architecture) and RFC 10103 (SCITT Reference APIs, transparency-configuration), is where a client
  * expects a transparency service to describe its registration policy. Ours is: none.
  *
  * NOTHING HERE IS A REGISTRATION. No Signed Statement has been registered anywhere, no receipt
@@ -52,7 +52,7 @@ export const SCITT_CONFIGURATION = {
   profile: `${ORIGIN}/.well-known/scitt.json`,
   standards: {
     architecture: "RFC 9943 — An Architecture for Trustworthy and Transparent Digital Supply Chains",
-    configuration_convention: "draft-ietf-scitt-scrapi (transparency configuration)",
+    configuration_convention: "RFC 10103 — Supply Chain Integrity, Transparency, and Trust (SCITT) Reference APIs (transparency configuration)",
     relationship: "reference only; no conformance, registration, endorsement or participation claim",
   },
   doctrine: "measurement, never a grade; verification is free",

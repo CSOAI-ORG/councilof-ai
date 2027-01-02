@@ -45,6 +45,14 @@ export const RAS_MCP_PROBE_DESCRIPTION = D.ras_mcp_probe;
 export const RAS_X402_CHECK_DESCRIPTION = D.ras_x402_check;
 export const RAS_SUPPLY_DESCRIPTION = D.ras_supply;
 
+/** Next-Gen Capsule-x402 v2 doors (functions/api/capsule/*). */
+export const CAPSULE_SCITT_V03_DESCRIPTION = D.capsule_scitt_v03;
+export const CAPSULE_OWASP_ASI_DESCRIPTION = D.capsule_owasp_asi;
+export const CAPSULE_HITL_OVERSIGHT_DESCRIPTION = D.capsule_hitl_oversight;
+export const CAPSULE_VIS4_WARRANT_DESCRIPTION = D.capsule_vis4_warrant;
+export const CAPSULE_MOVEMENT_PLAN_DESCRIPTION = D.capsule_movement_plan;
+export const CAPSULE_US_STATE_2027_DESCRIPTION = D.capsule_us_state_2027;
+
 /** Population doors (GET /api/pop/{population}) — keyed `pop_<id>`; the same bytes the manifest, catalogue and OpenAPI read. */
 export const POPULATION_DESCRIPTIONS: Record<string, string> = Object.fromEntries(
   Object.entries(D).filter(([k]) => k.startsWith("pop_")).map(([k, v]) => [k.slice("pop_".length), v]),
@@ -72,6 +80,12 @@ export const DESCRIPTION_KEY_BY_PATH: Record<string, string> = {
   "/api/ras/mcp-probe": "ras_mcp_probe",
   "/api/ras/x402-check": "ras_x402_check",
   "/api/ras/supply": "ras_supply",
+  "/api/capsule/scitt-v03": "capsule_scitt_v03",
+  "/api/capsule/owasp-asi": "capsule_owasp_asi",
+  "/api/capsule/hitl-oversight": "capsule_hitl_oversight",
+  "/api/capsule/vis4-warrant": "capsule_vis4_warrant",
+  "/api/capsule/movement-plan": "capsule_movement_plan",
+  "/api/capsule/us-state-2027": "capsule_us_state_2027",
 };
 
 export function descriptionForPath(path: string, assetSymbol?: string): string | null {

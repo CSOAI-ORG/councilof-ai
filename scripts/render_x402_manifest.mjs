@@ -18,10 +18,10 @@
  *   node scripts/render_x402_manifest.mjs            # print the manifest (sorted keys, 2-space)
  *   node scripts/render_x402_manifest.mjs --out F    # write it to F
  */
-import { writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { tsImport } from "tsx/esm/api";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = "https://councilof.ai";
@@ -33,7 +33,34 @@ const sortKeys = (v) =>
       ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
       : v;
 
-const mod = await tsImport(resolve(REPO, "functions/.well-known/x402.json.ts"), import.meta.url);
+async function loadManifestHandler() {
+  const entry = resolve(REPO, "functions/.well-known/x402.json.ts");
+  try {
+    const { tsImport } = await import("tsx/esm/api");
+    return await tsImport(entry, import.meta.url);
+  } catch {
+    const esbuild = await import("esbuild");
+    const dir = mkdtempSync(join(tmpdir(), "csoai-x402-manifest-"));
+    const out = join(dir, "x402.mjs");
+    try {
+      await esbuild.build({
+        entryPoints: [entry],
+        bundle: true,
+        format: "esm",
+        platform: "neutral",
+        target: "es2022",
+        mainFields: ["module", "main"],
+        outfile: out,
+        logLevel: "silent",
+      });
+      return await import(pathToFileURL(out).href);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
+const mod = await loadManifestHandler();
 const res = await mod.onRequestGet({ request: new Request(`${ORIGIN}/.well-known/x402.json`), env: {}, params: {} });
 if (res.status !== 200) {
   console.error(`x402.json handler answered ${res.status}`);

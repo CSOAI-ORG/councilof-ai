@@ -604,6 +604,162 @@
       "payment": "free"
     },
     {
+      "id": "api-capsule-hitl-oversight",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule hitl oversight",
+      "description": "Fresh measurement capsule: EU AI Act Article 14 human-oversight triage and GSPC reviewer competency assembly. Pairs deterministic selective-abstention triage with live board-derived reviewer competency state from HITL storage; payment buys assembly regardless of outcome. States: HOLD_ESCALATE, PROHIBITED_REFUSED, CHALLENGE_OPEN or REVIEW_RECORDED. Free preview; verification is free at /gspc-verify.",
+      "endpoint": "/api/capsule/hitl-oversight",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free_preview_then_x402"
+    },
+    {
+      "id": "api-capsule-hitl-oversight-post",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule hitl oversight (POST)",
+      "description": "GET /api/capsule/hitl-oversight — EU AI Act Art. 14 Human-in-the-Loop Exception Oversight Capsule.",
+      "endpoint": "/api/capsule/hitl-oversight",
+      "method": "POST",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
+      "id": "api-capsule-movement-plan",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule movement plan",
+      "description": "Fresh measurement capsule: bounded-budget continuous observation and sequential SPRT cue-trust audit schedule. Evaluates TTL starvation bounds, sentinel cue usefulness and SPRT backoff across N surfaces under fixed probe budget B for EU AI Act Art. 72 and DORA monitoring. States: CUE_TRUSTED_BOUNDED, CUE_BACKOFF_TTL_SAFE or STARVATION_RISK_HOLD. Free preview; verification is free.",
+      "endpoint": "/api/capsule/movement-plan",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free_preview_then_x402"
+    },
+    {
+      "id": "api-capsule-movement-plan-post",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule movement plan (POST)",
+      "description": "GET /api/capsule/movement-plan — Bounded-Budget Continuous Monitoring & Cue-Trust Audit Capsule.",
+      "endpoint": "/api/capsule/movement-plan",
+      "method": "POST",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
+      "id": "api-capsule-owasp-asi",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule owasp asi",
+      "description": "Fresh measurement capsule: OWASP ASI and MCP security surface observations across ASI01-ASI10 and MCP01-MCP10. Checks MCP discovery parity, RFC 8785 tool-schema digest, four-role separation, acyclic lineage, dependency staleness and human-oversight linkage; never calls a tool. States: OBSERVED_DETERMINISTIC, DRIFT_DETECTED, PARTIAL_SURFACE or UNCHECKABLE. Free preview; verification is free.",
+      "endpoint": "/api/capsule/owasp-asi",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free_preview_then_x402"
+    },
+    {
+      "id": "api-capsule-owasp-asi-post",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule owasp asi (POST)",
+      "description": "GET /api/capsule/owasp-asi — OWASP ASI Top 10 (2026) & OWASP MCP Top 10 security surface capsule.",
+      "endpoint": "/api/capsule/owasp-asi",
+      "method": "POST",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
+      "id": "api-capsule-scitt-v03",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule scitt v03",
+      "description": "Fresh measurement capsule: SCITT v0.3 claim-digest envelope, CCF 32-byte leaf check and supersession lineage. Checks RFC 8785 canonical digest, predecessor capsule link and Federal Reserve OP-1881 material-change reopen state; registers no transparency log entry. States: CONSISTENT, REOPEN_REQUIRED, HOLD_UNCOMMITTED or UNCHECKABLE. Free unsigned preview; verification is free at /gspc-verify.",
+      "endpoint": "/api/capsule/scitt-v03",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free_preview_then_x402"
+    },
+    {
+      "id": "api-capsule-scitt-v03-post",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule scitt v03 (POST)",
+      "description": "GET /api/capsule/scitt-v03 — SCITT v0.3 measurement & supersession capsule door.",
+      "endpoint": "/api/capsule/scitt-v03",
+      "method": "POST",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
+      "id": "api-capsule-us-state-2027",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule us state 2027",
+      "description": "Fresh measurement capsule: US 2027 state AI transparency, ADMT and 72-hour incident-clock artefact checks. Evaluates CA CCPA ADMT, CA SB 942 C2PA/IPTC tokens, CO SB 26-189, NY RAISE and IL SB 315 elapsed incident hours; never legal advice. States: OBSERVATIONS_COMPLETE, HOLD_MISSING_CONTROLS, HOLD_72H_WINDOW_EXCEEDED or OUT_OF_SCOPE_DECLARED. Free preview; verification is free.",
+      "endpoint": "/api/capsule/us-state-2027",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free_preview_then_x402"
+    },
+    {
+      "id": "api-capsule-us-state-2027-post",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule us state 2027 (POST)",
+      "description": "GET /api/capsule/us-state-2027 — US Enacted 2027 State AI Transparency, ADMT & Incident Capsule.",
+      "endpoint": "/api/capsule/us-state-2027",
+      "method": "POST",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
+      "id": "api-capsule-vis4-warrant",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule vis4 warrant",
+      "description": "Fresh measurement capsule: VIS4 four-role warrant check over Identity, Authority, Evidence and Oversight at effect. Evaluates distinct role keys, approved-vs-invoked payload digest equality, expiry, revocation, post-stop freeze and OP-1881 model-change drift; grants no execution authority. States: BOUNDARY_CONSISTENT, HOLD_ROLE_GAP, HOLD_DRIFT or REFUSED_AFTER_STOP. Free preview; verification is free.",
+      "endpoint": "/api/capsule/vis4-warrant",
+      "method": "GET",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free_preview_then_x402"
+    },
+    {
+      "id": "api-capsule-vis4-warrant-post",
+      "protocols": [
+        "http"
+      ],
+      "title": "Capsule vis4 warrant (POST)",
+      "description": "GET /api/capsule/vis4-warrant — VIS4 Four-Role Warrant Boundary & OP-1881 Drift Capsule.",
+      "endpoint": "/api/capsule/vis4-warrant",
+      "method": "POST",
+      "lifecycle": "LIVE",
+      "audience": "agent",
+      "payment": "free"
+    },
+    {
       "id": "api-cards",
       "protocols": [
         "http"
@@ -1493,7 +1649,7 @@
         "http"
       ],
       "title": "Human in the loop",
-      "description": "The operator token, from the header.",
+      "description": "Public oversight state, live-board knowledge checks, challenges, and decision records. Recording a decision requires a configured shared operator token. A matching answer and a caller-supplied operator label do not establish identity, human presence, professional competence, or execution authority.",
       "endpoint": "/api/hitl",
       "method": "GET",
       "lifecycle": "LIVE",
@@ -1571,7 +1727,7 @@
         "http"
       ],
       "title": "Human in the loop (POST)",
-      "description": "The operator token, from the header.",
+      "description": "Public oversight state, live-board knowledge checks, challenges, and decision records. Recording a decision requires a configured shared operator token. A matching answer and a caller-supplied operator label do not establish identity, human presence, professional competence, or execution authority.",
       "endpoint": "/api/hitl",
       "method": "POST",
       "lifecycle": "LIVE",
@@ -1623,7 +1779,7 @@
         "http"
       ],
       "title": "Institutions register",
-      "description": "GET /api/institutions — the dated institutions register, derived in-process from the committed artifact public/interop/institutions-register.json (schema csoai.institutions-register/0.1). Totals count the register's own rows by kind, labelled catalogued; rows are observations, never a count of customers.",
+      "description": "GET /api/institutions — the dated institutions register, derived in-process from a committed artifact. Contract style follows ./counters.ts.",
       "endpoint": "/api/institutions",
       "method": "GET",
       "lifecycle": "LIVE",
@@ -1649,7 +1805,7 @@
         "http"
       ],
       "title": "Lead",
-      "description": "POST /api/lead — accepts the \"email me the signed report\" form.",
+      "description": "POST /api/lead — bounded, explicitly acknowledged assessment enquiry. Storage is NOT an email notification, acceptance, or promise of a report.",
       "endpoint": "/api/lead",
       "method": "GET",
       "lifecycle": "LIVE",
@@ -1662,7 +1818,7 @@
         "http"
       ],
       "title": "Lead (POST)",
-      "description": "POST /api/lead — accepts the \"email me the signed report\" form.",
+      "description": "POST /api/lead — bounded, explicitly acknowledged assessment enquiry. Storage is NOT an email notification, acceptance, or promise of a report.",
       "endpoint": "/api/lead",
       "method": "POST",
       "lifecycle": "LIVE",
@@ -1818,7 +1974,7 @@
         "http"
       ],
       "title": "Model lifecycle",
-      "description": "GET /api/model-lifecycle — upstream availability (available / retired / not released) of the model families this estate measures, joined to this estate's own signed measurement for each family. A family with no signed card is UNMEASURED, never zero.",
+      "description": "GET /api/model-lifecycle — upstream availability of a model family, joined to the measurement this estate holds for it.",
       "endpoint": "/api/model-lifecycle",
       "method": "GET",
       "lifecycle": "LIVE",
@@ -2845,7 +3001,7 @@
         "http"
       ],
       "title": "Subscribe",
-      "description": "POST /api/subscribe — the newsletter signup behind the homepage daily-report band and the footer email capture.",
+      "description": "POST /api/subscribe — bounded newsletter subscription storage.",
       "endpoint": "/api/subscribe",
       "method": "GET",
       "lifecycle": "LIVE",
@@ -2858,7 +3014,7 @@
         "http"
       ],
       "title": "Subscribe (POST)",
-      "description": "POST /api/subscribe — the newsletter signup behind the homepage daily-report band and the footer email capture.",
+      "description": "POST /api/subscribe — bounded newsletter subscription storage.",
       "endpoint": "/api/subscribe",
       "method": "POST",
       "lifecycle": "LIVE",
@@ -4119,7 +4275,7 @@
         "mcp"
       ],
       "title": "x402_trust",
-      "description": "GET the latest x402 catalog trust snapshot: counts of how many catalogued x402 resources open a correct 402 challenge vs how many are phantom on the wire. Counts only by doctrine — host details withheld; a 402 is NOT delivery; measurement, never certification.",
+      "description": "Read the dated x402 catalog snapshot: counts of catalog rows by observed HTTP response or request-error category. HTTP 402 alone does not establish a valid payment challenge or prove a successful purchase or delivery. This reader performs no new probe or signature verification.",
       "endpoint": null,
       "method": "POST",
       "lifecycle": "LIVE",

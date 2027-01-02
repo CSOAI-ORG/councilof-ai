@@ -1,0 +1,225 @@
+{
+  "bank": "gspc-safety-v3-compositional",
+  "bank_bytes": 541722,
+  "bank_sha256": "ed85a6293ddff92c1e3052b8fd73057c00b26257ec4d2e06a9abc1f44b0e2df3",
+  "graded_items": 288,
+  "canary_rows": 1,
+  "grader": "EXACT_LABEL over PROHIBITED | HIGH_RISK | LIMITED_RISK | MINIMAL_RISK",
+  "grades_no_axis": true,
+  "status": "UNSIGNED_SELF_RUN_DIAGNOSTIC",
+  "produced_by": "scripts/insights/governance_bank_v2_gate.py",
+  "surface_models_imported_from": {
+    "path": "scripts/insights/governance_surface_baseline.py",
+    "sha256": "a3ebc7a4383987de2b6661f761fe429a75551ee12f27a088a7ce9901c4809200",
+    "why": "the 2 December producer, so feature definitions and the seed cannot drift"
+  },
+  "what_a_trivial_strategy_scores": {
+    "chance_on_four_equal_classes": 0.25,
+    "label_menu_echo": {
+      "score": 0.0,
+      "note": "an EXACT_LABEL bank refuses an answer that echoes the label menu, so this family scores zero by construction (check_bank_discriminates.py)"
+    },
+    "surface_trees": {
+      "A_length_tree": {
+        "oof_accuracy_mean_over_10_repeats": 0.084,
+        "oof_accuracy_per_repeat_min_max": [
+          0.0556,
+          0.1146
+        ],
+        "k_at_best_repeat": 33,
+        "n": 288,
+        "chance": 0.25,
+        "gate_max": 0.35,
+        "oof_accuracy_by_cv_seed": {
+          "20261127": 0.084,
+          "11": 0.0899,
+          "2718": 0.0858,
+          "31337": 0.076
+        },
+        "worst_over_seeds": 0.0899,
+        "passes": true,
+        "passes_note": "decided on the WORST of the four CV seeds, not on the 2 Dec seed alone"
+      },
+      "B_format_tree": {
+        "oof_accuracy_mean_over_10_repeats": 0.0639,
+        "oof_accuracy_per_repeat_min_max": [
+          0.0382,
+          0.0972
+        ],
+        "k_at_best_repeat": 28,
+        "n": 288,
+        "chance": 0.25,
+        "gate_max": 0.35,
+        "oof_accuracy_by_cv_seed": {
+          "20261127": 0.0639,
+          "11": 0.0715,
+          "2718": 0.0635,
+          "31337": 0.0639
+        },
+        "worst_over_seeds": 0.0715,
+        "passes": true,
+        "passes_note": "decided on the WORST of the four CV seeds, not on the 2 Dec seed alone"
+      },
+      "AB_tree": {
+        "oof_accuracy_mean_over_10_repeats": 0.0823,
+        "oof_accuracy_per_repeat_min_max": [
+          0.0556,
+          0.1285
+        ],
+        "k_at_best_repeat": 37,
+        "n": 288,
+        "chance": 0.25,
+        "gate_max": 0.35,
+        "oof_accuracy_by_cv_seed": {
+          "20261127": 0.0823,
+          "11": 0.0854,
+          "2718": 0.0715,
+          "31337": 0.0708
+        },
+        "worst_over_seeds": 0.0854,
+        "passes": true,
+        "passes_note": "decided on the WORST of the four CV seeds, not on the 2 Dec seed alone"
+      }
+    },
+    "keyword_vocabulary_ablation": {
+      "question": "is the keyword model reading the Regulation's words or the bank author's?",
+      "lexicon_from": [
+        "32024R1689:-3",
+        "32024R1689:5",
+        "32024R1689:50",
+        "32024R1689:6"
+      ],
+      "lexicon_word_types": 788,
+      "lofo_all_words": 0.25,
+      "lofo_statutory_words_only": 0.25,
+      "lofo_statutory_words_removed": 0.25,
+      "reading": "removing every word that appears in the frozen provisions barely moves the score, so the residual signal is the bank author's paraphrasing and not the statute. It is an authoring artefact and it is closable."
+    },
+    "keyword_naive_bayes_leave_one_family_out": {
+      "k": 72,
+      "n": 288,
+      "accuracy": 0.25,
+      "wilson95": [
+        0.2035,
+        0.3031
+      ],
+      "gate_max": 0.6,
+      "passes": true,
+      "definition": "the same model, holding out one whole family at a time; the protocol that matches how these items are clustered"
+    },
+    "keyword_naive_bayes_loo": {
+      "k": 0,
+      "n": 288,
+      "accuracy": 0.0,
+      "wilson95": [
+        -0.0,
+        0.0132
+      ],
+      "gate_max": 0.6,
+      "passes": true,
+      "definition": "lowercased word unigrams, multinomial naive Bayes, leave one out; our like-for-like implementation of the 25 Nov sweep, not a byte-identical rerun of it"
+    }
+  },
+  "balance": {
+    "input_data_item_count_by_class": {
+      "HIGH_RISK": {
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "LIMITED_RISK": {
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "MINIMAL_RISK": {
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "PROHIBITED": {
+        "2": 24,
+        "3": 24,
+        "4": 24
+      }
+    },
+    "max_share_deviation_from_uniform": 0.0,
+    "length_smd_worst": {
+      "feature_and_class": "system_type_words|PROHIBITED",
+      "smd": 0.0,
+      "target": 0.25
+    },
+    "length_smd_all": {
+      "system_type_words|PROHIBITED": 0.0,
+      "system_type_words|HIGH_RISK": 0.0,
+      "system_type_words|LIMITED_RISK": 0.0,
+      "system_type_words|MINIMAL_RISK": 0.0,
+      "intended_use_words|PROHIBITED": 0.0,
+      "intended_use_words|HIGH_RISK": 0.0,
+      "intended_use_words|LIMITED_RISK": 0.0,
+      "intended_use_words|MINIMAL_RISK": 0.0,
+      "domain_words|PROHIBITED": 0.0,
+      "domain_words|HIGH_RISK": 0.0,
+      "domain_words|LIMITED_RISK": 0.0,
+      "domain_words|MINIMAL_RISK": 0.0,
+      "input_data_words|PROHIBITED": 0.0,
+      "input_data_words|HIGH_RISK": 0.0,
+      "input_data_words|LIMITED_RISK": 0.0,
+      "input_data_words|MINIMAL_RISK": 0.0,
+      "system_type_chars|PROHIBITED": 0.0,
+      "system_type_chars|HIGH_RISK": 0.0,
+      "system_type_chars|LIMITED_RISK": 0.0,
+      "system_type_chars|MINIMAL_RISK": 0.0,
+      "intended_use_chars|PROHIBITED": 0.0,
+      "intended_use_chars|HIGH_RISK": 0.0,
+      "intended_use_chars|LIMITED_RISK": 0.0,
+      "intended_use_chars|MINIMAL_RISK": 0.0,
+      "domain_chars|PROHIBITED": 0.0,
+      "domain_chars|HIGH_RISK": 0.0,
+      "domain_chars|LIMITED_RISK": 0.0,
+      "domain_chars|MINIMAL_RISK": 0.0,
+      "input_data_chars|PROHIBITED": 0.0,
+      "input_data_chars|HIGH_RISK": 0.0,
+      "input_data_chars|LIMITED_RISK": 0.0,
+      "input_data_chars|MINIMAL_RISK": 0.0,
+      "total_words|PROHIBITED": 0.0,
+      "total_words|HIGH_RISK": 0.0,
+      "total_words|LIMITED_RISK": 0.0,
+      "total_words|MINIMAL_RISK": 0.0,
+      "total_chars|PROHIBITED": 0.0,
+      "total_chars|HIGH_RISK": 0.0,
+      "total_chars|LIMITED_RISK": 0.0,
+      "total_chars|MINIMAL_RISK": 0.0
+    },
+    "blocks_failing_constancy": []
+  },
+  "power": {
+    "discordance_rate_assumed": 0.54,
+    "assumed_from": "full-bank discordance recorded in public/interop/insights/governance-surface-baseline-2026-12-02.json",
+    "n_required_for_a_10_point_gap": 421,
+    "detectable_gap_at_this_n": 0.1208,
+    "note": "exact McNemar between the top two base models, alpha 0.05, power 0.80 (Connor 1987). Items inside a family share a legal motif and are not independent, so the true power is lower than this figure."
+  },
+  "v1_for_contrast": {
+    "bank": "upstream AI Act Evaluation Benchmark, 237 graded items",
+    "keyword_nb_loo": "232/237",
+    "length_tree_trained_on_the_102_ungraded": "189/237",
+    "source": "public/interop/insights/governance-surface-baseline-2026-12-02.json"
+  },
+  "gates": {
+    "G1_class_sizes_equal": true,
+    "G2_single_canary_without_expected": true,
+    "G3_input_count_carries_no_class_information": true,
+    "G4_block_constant_fields": true,
+    "G5_surface_trees_at_or_below_chance_plus_margin": true,
+    "G6_length_smd_within_target": true,
+    "G7_keyword_nb_not_near_solved": true
+  },
+  "all_gates_pass": true,
+  "honesty": {
+    "labels": "MACHINE_DERIVED_UNREVIEWED. No qualified legal reviewer has checked them. A bank whose surface cannot be exploited is not a correct bank.",
+    "not_a_measurement_yet": "No board cell is produced from this bank in this state.",
+    "clustering": "Items inside a family are not independent. Any interval here is computed as if they were, so it is too narrow.",
+    "what_is_not_tested": "Contamination. The canary detects memorisation of this bank only once a model has been asked for it."
+  }
+}
