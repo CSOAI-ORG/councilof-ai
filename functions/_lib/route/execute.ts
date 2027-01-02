@@ -16,6 +16,10 @@
  *  4. ACTIONS. A first-party tool that is not read-only runs only with confirm_action: true. A third-party tool
  *     that is not verified read-only is never called by the edge: CLIENT_SIDE with per_call_confirm.
  *
+ *  5. EFFECT AUTHORITY. Only a host-owned conditional executor may handle mutations or
+ *     payments. Confirmation and a signed x402 challenge are additional prerequisites.
+ *     Unbound deployments hold these calls. Ordinary fetch handles verified reads only.
+ *
  * Every outcome with a signer is returned as a receipt (csoai.route-evidence/0.1) signed under
  * did:web:csoai.org#route-attestation-1. No signer => nothing is executed (fail closed). Arguments and the
  * target's answer are carried in the receipt as sha256 only; the answer itself goes to the caller and is not
@@ -26,7 +30,7 @@ import { jcs, sha256Hex, ROUTE_LIMITS, censusLimit } from "./evidence";
 import { signRecord, type Signer } from "./sign";
 import type { Candidate } from "./types";
 
-export const EXECUTE_VERSION = "0.1.0";
+export const EXECUTE_VERSION = "0.2.0";
 export const MCP_PROTOCOL_VERSION = "2025-06-18";
 export const MAX_BODY_BYTES = 32_768;
 export const MAX_ARGS_BYTES = 8_192;
@@ -36,6 +40,21 @@ export const TARGET_TIMEOUT_MS = 15_000;
 export type ExecuteDeps = RouteDeps & {
   /** Outbound fetch to the target. Injected: tests assert what it is (never) given. */
   fetchTarget: (url: string, init: RequestInit) => Promise<Response>;
+  /** Bound by the host to an authenticated principal and one-use operation.
+   * The receiver MUST check live policy, revocation, expiry and exact scope in
+   * the same transaction as the effect. Never implement as check then fetch.
+   * An unpaid paid-tool probe must be challenge-only at the receiver. */
+  executeConditional?: (request: Readonly<{
+    endpoint: string;
+    tool: string;
+    arguments_json: string;
+    phase: "action" | "challenge" | "payment";
+    challenge_sha256: string | null;
+    operation_sha256: string;
+  }>) => Promise<
+    | { state: "HELD" }
+    | { state: "HANDLED"; operation_sha256: string; authority_sha256: string; outcome: McpOutcome }
+  >;
   signer: Signer | { unavailable: string };
   /** This deployment's origin: first-party tools are called here (so a preview calls itself, not prod). */
   origin: string;
@@ -279,6 +298,11 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
   }
   if (args.confirm_action !== undefined && typeof args.confirm_action !== "boolean") return bad(["confirm_action must be true or false"]);
 
+  // Snapshot before asynchronous routing. A caller cannot swap payloads during a challenge.
+  const argumentsJson = jcs(callArgs);
+  const paymentPayload = typeof payment?.x_payment === "string" ? payment.x_payment.trim() : "";
+  const confirmedChallenge = payment?.challenge_sha256;
+  const confirmedAction = args.confirm_action === true;
   const routeArgs: Record<string, unknown> = { ...args };
   for (const k of ["call", "payment", "confirm_action", "mode"]) delete routeArgs[k];
   const { result, internals } = await routeCore(routeArgs, deps);
@@ -286,7 +310,7 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
 
   const rec = structuredClone(result.record) as Record<string, any>;
   const c = internals.candidates.find((x) => x.id === internals.decision.chosen?.id) ?? null;
-  const argsSha = await sha256Hex(jcs(callArgs));
+  const argsSha = await sha256Hex(argumentsJson);
   const exec: Record<string, unknown> = {
     mode: "decide_only",
     status: "NOT_EXECUTED",
@@ -319,7 +343,7 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
       ROUTE_LIMITS[0],
       exec.mode === "executed"
         ? "Executed: the edge called the target once; the arguments and the target's answer are carried as sha256 only. The answer is returned to the caller and not stored. It is not a quality verdict on the answer."
-        : "Not executed by the edge: see observed.execution.status; nothing was called on the caller's behalf.",
+        : "See observed.execution.status for holds, challenge probes and uncertain results. Reconcile unknown outcomes before retrying.",
       `Signed under ${signer.kid}: the signature says who wrote these bytes and that they are unchanged, nothing about the target's answer.`,
       ROUTE_LIMITS[3],
       censusLimit(internals.census),
@@ -330,8 +354,8 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
       http_status: http,
       body: {
         state,
-        executed: exec.mode === "executed",
-        charged: pay.x402 === "settled",
+        executed: state === "EFFECT_UNKNOWN" ? null : exec.mode === "executed",
+        charged: state === "EFFECT_UNKNOWN" && pay.x402 === "challenge" ? null : pay.x402 === "settled",
         chosen: result.chosen,
         forbidden: result.forbidden,
         ...out,
@@ -360,7 +384,7 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
 
   const url = isFirstParty(c) ? firstPartyUrl(c, deps.origin) : (c.endpoint as string);
   // Phase 4: a first-party tool that is not read-only runs only on an explicit confirm.
-  if (isFirstParty(c) && !c.read_only && args.confirm_action !== true) {
+  if (isFirstParty(c) && (!c.read_only || c.destructive) && !confirmedAction) {
     state = "CONFIRM_REQUIRED";
     exec.status = state;
     http = 409;
@@ -369,7 +393,53 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
   }
 
   exec.where = "server";
-  const first = await mcpToolCall(deps.fetchTarget, url, c.tool as string, callArgs);
+  const tool = c.tool as string;
+  const checks: Record<string, unknown>[] = [];
+  const conditional = async (phase: "action" | "challenge" | "payment", challenge: string | null) => {
+    const arguments_json = phase === "payment"
+      ? jcs({ ...JSON.parse(argumentsJson), x_payment: paymentPayload })
+      : argumentsJson;
+    const operation = { endpoint: url, tool, phase, challenge_sha256: challenge,
+      arguments_sha256: await sha256Hex(arguments_json) };
+    const operation_sha256 = await sha256Hex(jcs(operation));
+    const evidence = { phase, operation_sha256, authority_sha256: null as string | null, state: "HELD" };
+    checks.push(evidence);
+    exec.authority_checks = checks;
+    const stop = (unknown: boolean) => {
+      state = unknown ? "EFFECT_UNKNOWN" : "AUTHORITY_HELD";
+      evidence.state = state;
+      exec.status = state;
+      http = unknown ? 502 : 409;
+      return null;
+    };
+    if (!deps.executeConditional) return stop(false);
+    try {
+      const reply = await deps.executeConditional(Object.freeze({
+        endpoint: url, tool, phase, challenge_sha256: challenge, arguments_json, operation_sha256,
+      }));
+      if (reply.state === "HELD") return stop(false);
+      if (reply.state !== "HANDLED" || reply.operation_sha256 !== operation_sha256 ||
+          typeof reply.authority_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(reply.authority_sha256) ||
+          !["ok", "http_402", "auth_required"].includes(reply.outcome.kind)) return stop(true);
+      const outcome = reply.outcome;
+      if (!Number.isFinite(outcome.latency_ms) || outcome.latency_ms < 0) return stop(true);
+      if (outcome.kind === "ok" && (!outcome.result || typeof outcome.result !== "object" ||
+          Array.isArray(outcome.result) || typeof outcome.response_sha256 !== "string" ||
+          !/^[a-f0-9]{64}$/.test(outcome.response_sha256) ||
+          !Number.isInteger(outcome.http_status) || outcome.http_status < 200 ||
+          outcome.http_status >= 300)) return stop(true);
+      evidence.state = "HANDLED";
+      evidence.authority_sha256 = reply.authority_sha256;
+      return reply.outcome;
+    } catch {
+      // A lost reply can follow a committed write. No retry or ordinary fetch fallback.
+      return stop(true);
+    }
+  };
+  const first = isFirstParty(c) && (!c.read_only || c.destructive || c.paid)
+    ? await conditional(c.paid ? "challenge" : "action", null)
+    : await mcpToolCall(deps.fetchTarget, url, tool, JSON.parse(argumentsJson));
+  if (!first) return finish();
   const challenge = first.kind === "ok" ? x402Challenge(first.result) : first.kind === "http_402" ? x402Challenge(first.challenge) : null;
 
   if (challenge && !isFirstParty(c)) {
@@ -396,8 +466,7 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
     const sha = await challengeSha(challenge);
     pay.x402 = "challenge";
     pay.challenge_sha256 = sha;
-    const xp = typeof payment?.x_payment === "string" ? payment.x_payment.trim() : "";
-    const confirmed = xp !== "" && payment?.challenge_sha256 === sha && internals.policy.caller_wallet;
+    const confirmed = paymentPayload !== "" && confirmedChallenge === sha && internals.policy.caller_wallet;
     if (!confirmed) {
       state = "PAYMENT_REQUIRED";
       exec.status = state;
@@ -414,7 +483,8 @@ export async function routeExecute(args: Record<string, unknown>, deps: ExecuteD
       };
       return finish();
     }
-    const paid = await mcpToolCall(deps.fetchTarget, url, c.tool as string, { ...callArgs, x_payment: xp });
+    const paid = await conditional("payment", sha);
+    if (!paid) return finish();
     exec.mode = "executed";
     exec.latency_ms = paid.latency_ms;
     exec.http_status = "http_status" in paid ? paid.http_status : null;
