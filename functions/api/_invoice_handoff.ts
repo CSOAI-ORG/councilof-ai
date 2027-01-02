@@ -1,38 +1,30 @@
 /**
  * _invoice_handoff — the truthful ending of every GBP-invoice quotation.
  *
- * WHY THIS EXISTS. Three endpoints (evidence-bundle, art50/marking-evidence, feeds/provider-diff)
- * answer an `invoice=gbp` request with a reference derived by hashing the request, and then
- * PERSIST NOTHING: no KV write, no queue, no mail. Probed 2026-09-05, `/api/lead` — the one
- * endpoint that would store an inbound lead — answers `{"bound":false}`, so the LEADS namespace
- * is not bound on this deployment and `/api/contact` is 404.
- *
- * The response nonetheless said "CSOAI LTD issues the invoice against this reference", which a
- * buyer reads as "they know I asked". Nobody knows. An organisation that wants to pay us gets a
- * reference, assumes an invoice is coming, and is never contacted — the request leaves no trace
- * on our side at all. That is the same defect as an endpoint claiming a read it never performs,
- * except the thing lost is a customer.
- *
- * Until a datastore is bound, the honest answer is to say the request was NOT recorded and make
- * the buyer's next step one action rather than an unprompted email they have to compose. This
- * does not fix the leak — only binding the namespace does — it stops the response implying the
- * leak isn't there.
+ * When LEADS KV is unbound (or in offline tests), `invoiceHandoff` reports `recorded: false`
+ * plainly. When LEADS KV IS bound in production (`GET /api/lead -> {"bound":true}`),
+ * `recordInvoiceHandoff` persists `invoice:<ISO>:<reference>` into `LEADS` KV so no inbound
+ * enterprise quotation vanishes if the buyer fails to complete `mailto:`, while still telling
+ * the buyer to email `contact@csoai.org` (storage is not an automated invoice dispatch).
  */
 
 /** Contact of record for commercial requests. Never a different address. */
 export const INVOICE_CONTACT = "contact@csoai.org";
 
 export type InvoiceHandoff = {
-  recorded: false;
+  recorded: boolean;
   recorded_note: string;
   you_must_send_this: string;
   contact: string;
   mailto: string;
 };
 
+export interface LeadsStoreLike {
+  put(key: string, value: string): Promise<void>;
+}
+
 /**
- * handoff — what a buyer must do, given that nothing here has told the owner anything.
- * `what` is a short human description of the thing being commissioned.
+ * handoff — synchronous unbound fallback (stores nothing and states so plainly).
  */
 export function invoiceHandoff(reference: string, what: string): InvoiceHandoff {
   const subject = `CSOAI invoice request ${reference}`;
@@ -55,4 +47,44 @@ export function invoiceHandoff(reference: string, what: string): InvoiceHandoff 
     contact: INVOICE_CONTACT,
     mailto: `mailto:${INVOICE_CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
   };
+}
+
+/**
+ * recordInvoiceHandoff — persists the quotation reference to LEADS KV when bound; falls back
+ * honestly to `invoiceHandoff` (`recorded: false`) when unbound or on KV write failure.
+ * Never includes a currency figure or price.
+ */
+export async function recordInvoiceHandoff(
+  reference: string,
+  what: string,
+  commissionedBy: string,
+  leads?: LeadsStoreLike,
+): Promise<InvoiceHandoff> {
+  const base = invoiceHandoff(reference, what);
+  if (!leads) return base;
+  try {
+    const at = new Date().toISOString();
+    await leads.put(
+      `invoice:${at}:${reference}`,
+      JSON.stringify({
+        kind: "invoice_quotation",
+        reference,
+        commissioned_by: commissionedBy || null,
+        requested: what,
+        at,
+        notification_state: "STORED_IN_LEADS_KV_NO_EMAIL_ALERT",
+      }),
+    );
+    return {
+      ...base,
+      recorded: true,
+      recorded_note:
+        "Quotation reference stored in CSOAI LEADS KV. Storage does not trigger an automatic email " +
+        "or issue an invoice without owner confirmation.",
+      you_must_send_this:
+        `Email reference ${reference} to ${INVOICE_CONTACT} with your billing contact so CSOAI Ltd can confirm scope and issue the invoice.`,
+    };
+  } catch {
+    return base;
+  }
 }

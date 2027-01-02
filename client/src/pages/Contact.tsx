@@ -48,6 +48,25 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.email.includes('@') && formData.message.trim() && typeof globalThis.fetch === 'function') {
+      try {
+        void Promise.resolve(
+          globalThis.fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              kind: 'contact',
+              name: formData.name,
+              email: formData.email,
+              subject: formData.subject,
+              message: formData.message,
+            }),
+          }),
+        ).catch(() => {});
+      } catch {
+        /* non-blocking: mailto / manual copy fallback always runs */
+      }
+    }
     if (emailDraft.mailto) window.location.href = emailDraft.mailto;
     else selectCopyDraft();
   };
