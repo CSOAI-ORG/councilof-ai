@@ -42,3 +42,30 @@ def commit_marker(database, gate, name, version, arguments):
             return digest
     except sqlite3.Error:
         raise AuthorityDenied("authority store unavailable") from None
+
+
+def reconcile_marker(database, scope):
+    """Read a historical marker after an uncertain commit. Never issue a grant.
+
+    The trusted caller supplies the original scope and database. A missing
+    row describes only this snapshot: another writer may still be in flight.
+    """
+    expected = scope_digest(scope)
+    try:
+        with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro",
+                                     uri=True, timeout=2)) as db:
+            rows = db.execute("""
+                SELECT scope_sha256, applied_at FROM effects
+                 WHERE tenant = ? AND workflow = ? AND call_id = ?
+                 LIMIT 2
+            """, (scope.host.tenant, scope.host.workflow_id, scope.call_id)).fetchall()
+    except (sqlite3.Error, OSError):
+        return "UNKNOWN"
+    if not rows:
+        return "NOT_OBSERVED"
+    if len(rows) != 1:
+        return "UNKNOWN"
+    digest, applied_at = rows[0]
+    if not isinstance(applied_at, int) or applied_at <= 0:
+        return "UNKNOWN"
+    return "OBSERVED" if digest == expected else "CONFLICT"

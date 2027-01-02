@@ -232,3 +232,14 @@ markers. It establishes local behaviour only. The production owner must
 demonstrate freshness of its authority source, removal of alternative write
 paths, and receiver readback. Keep policy history for historical verification.
 Use the existing evidence event and authority-effect profile for reporting.
+
+### Lost acknowledgement
+
+Run `python -m harness.authority_adapters.test_reconcile` from the repository root.
+A trusted reader can use `reconcile_marker(database, original_scope)` to reopen
+the owned marker store read-only. OBSERVED means the stored scope digest
+matched. CONFLICT means an operation key matched with different contents.
+NOT_OBSERVED describes one snapshot. UNKNOWN covers unavailable or ambiguous
+evidence. None of these findings authorizes a retry or releases protected data.
+The host still owns read access and database integrity. The readback checks a
+local marker, with no inference about external delivery or payment settlement.
