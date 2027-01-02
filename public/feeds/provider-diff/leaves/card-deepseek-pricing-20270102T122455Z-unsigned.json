@@ -1,0 +1,55 @@
+{
+ "schema": "https://councilof.ai/schema/card-v0.json",
+ "surface": "public.notice",
+ "subject": "DeepSeek — pricing: bytes changed 2027-01-02",
+ "as_of": "2027-01-02T12:25:30Z",
+ "source_urls": [
+  "https://api-docs.deepseek.com/quick_start/pricing"
+ ],
+ "payload": {
+  "kind": "csoai.diff.provider-terms/0.1",
+  "state": "PROBED",
+  "provider": "deepseek",
+  "surface": "pricing",
+  "url": "https://api-docs.deepseek.com/quick_start/pricing",
+  "prev_sha256": "79df4096b4d39eba4b44c76465c24640ca4af2dcceb6a23aa62b676d5c33bc0a",
+  "new_sha256": "ac6561e771b70d4823f289c1672c1689b58f8efb2a1a494f4e7faf754e7f363b",
+  "prev_bytes_sha256": "20c38197a8c024bffbe2a4cfde7c6b1109b996226ae3a2c0044debba3aa11d8a",
+  "new_bytes_sha256": "bf037415fd61bc77116e3760cc4dbb2eafbbee28da3f2e9439ddc2a85770e2b5",
+  "prev_fetched_at": "2026-12-31T13:17:24Z",
+  "fetched_at": "2027-01-02T12:25:30Z",
+  "http_status": 200,
+  "robots": "allow",
+  "normaliser": "csoai-norm-v1",
+  "byte_length": {
+   "prev": 29632,
+   "new": 29632
+  },
+  "etag": {
+   "prev": "\"c5c8bed692a4d08ecf28e0d4525863a4\"",
+   "new": "\"74b10ea6a967afe9089249692d690c4e\""
+  },
+  "last_modified": {
+   "prev": "Tue, 29 Dec 2026 06:06:24 GMT",
+   "new": "Fri, 01 Jan 2027 01:41:47 GMT"
+  },
+  "attests": "the bytes at this URL changed between the two times shown — nothing about what changed or why",
+  "not_a_grade": true,
+  "writes_board": false,
+  "content_stored": false
+ },
+ "sha256": "f51616522b4c159237f73facb6fb4f50246648af9947f8a20abc9f4e176a7e93",
+ "sig_ed25519": null,
+ "unmeasured": [
+  "what changed (content is never stored)",
+  "why it changed",
+  "whether the change is material to anyone",
+  "sig_ed25519 against #board-attestation-1 (signed in GHA public-root or not at all)"
+ ],
+ "tags": [
+  "provider-diff",
+  "provider:deepseek",
+  "surface:pricing",
+  "hash-only"
+ ]
+}
