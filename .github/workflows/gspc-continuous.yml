@@ -65,6 +65,7 @@ jobs:
           python -m unittest discover -s ci -p test_cf_series_window.py
           python -m unittest discover -s ci -p test_cf_response_observation.py
           python -m unittest discover -s ci -p test_cf_generation_probe.py
+          python -m unittest discover -s ci -p test_pulse_panel_rotation.py
 
       - name: Run frontier pulse
         env:
@@ -90,7 +91,11 @@ jobs:
           if [ "$OBSERVE_CF_RESPONSE" = "true" ]; then
             OBSERVATION=(--observe-cf-response)
           fi
-          python ci/frontier-runner.py --limit "$LIMIT" --out-dir out "${OBSERVATION[@]}"
+          # Use delivered workflow run numbers, not wall-clock slots. Full banks retain offset 0.
+          # Governance advances each run; the default five-lane groups advance per pair.
+          # Explicit lane requests advance each run; no extra items or provider calls are added.
+          read -r PANEL_OFFSET LANE_OFFSET < <(python -c 'import sys; n, g, l = map(int, sys.argv[1:4]); assert n >= 1; print((n - 1) * g, ((n - 1) if sys.argv[4] else (n - 1) // 2) * l)' "$GITHUB_RUN_NUMBER" "$LIMIT" "$LANE_LIMIT" "$REQ")
+          python ci/frontier-runner.py --limit "$LIMIT" --offset "$PANEL_OFFSET" --out-dir out "${OBSERVATION[@]}"
           # The frozen August lane banks rotate five per pulse, chosen by run count, so
           # every lane is reached within two delivered runs. The clock is not used:
           # GitHub delivers only some scheduled runs (18 to 21 Nov: one near 07Z and
@@ -108,7 +113,7 @@ jobs:
           printf '%s\n' "${LANES[@]}" > pulse-lanes.txt
           for L in "${LANES[@]}"; do
             [[ " ${ALL[*]} " == *" $L "* && "$L" =~ ^[a-z0-9-]+$ ]] || exit 2
-            python ci/frontier-runner.py --lane "$L" --limit "$LANE_LIMIT" --out-dir "out-lanes/$L" \
+            python ci/frontier-runner.py --lane "$L" --limit "$LANE_LIMIT" --offset "$LANE_OFFSET" --out-dir "out-lanes/$L" \
               || echo "::warning::lane $L did not run"
           done
 

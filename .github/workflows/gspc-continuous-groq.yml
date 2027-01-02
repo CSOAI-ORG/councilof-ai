@@ -46,7 +46,9 @@ jobs:
           python-version: "3.12"
 
       - name: Test Groq pulse
-        run: python -m unittest discover -s ci -p test_groq_pulse.py
+        run: |
+          python -m unittest discover -s ci -p test_groq_pulse.py
+          python -m unittest discover -s ci -p test_pulse_panel_rotation.py
 
       - name: Run Groq pulse
         env:
@@ -58,7 +60,11 @@ jobs:
         run: |
           [[ "$LIMIT" =~ ^[0-9]+$ && "$LANE_LIMIT" =~ ^[0-9]+$ ]] || exit 2
           STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-          python ci/groq-pulse.py --limit "$LIMIT" --run-id "groq-$STAMP" --out-dir out
+          # Use delivered workflow run numbers, not wall-clock slots. Full banks retain offset 0.
+          # Governance advances each run; the default five-lane groups advance per pair.
+          # Explicit lane requests advance each run; no extra items or provider calls are added.
+          read -r PANEL_OFFSET LANE_OFFSET < <(python -c 'import sys; n, g, l = map(int, sys.argv[1:4]); assert n >= 1; print((n - 1) * g, ((n - 1) if sys.argv[4] else (n - 1) // 2) * l)' "$GITHUB_RUN_NUMBER" "$LIMIT" "$LANE_LIMIT" "$REQ")
+          python ci/groq-pulse.py --limit "$LIMIT" --offset "$PANEL_OFFSET" --run-id "groq-$STAMP" --out-dir out
           ALL=(safety continuity provenance cross-reality detector-interop art5-safeguard conformance openness machinery-conformity affect)
           if [ -n "$REQ" ]; then
             read -r -a LANES <<< "$REQ"
@@ -69,7 +75,7 @@ jobs:
           printf '%s\n' "${LANES[@]}" > pulse-lanes.txt
           for L in "${LANES[@]}"; do
             [[ " ${ALL[*]} " == *" $L "* && "$L" =~ ^[a-z0-9-]+$ ]] || exit 2
-            python ci/groq-pulse.py --lane "$L" --limit "$LANE_LIMIT" --run-id "groq-$STAMP-$L" \
+            python ci/groq-pulse.py --lane "$L" --limit "$LANE_LIMIT" --offset "$LANE_OFFSET" --run-id "groq-$STAMP-$L" \
               --out-dir "out-lanes/$L" || echo "::warning::lane $L did not run"
           done
 

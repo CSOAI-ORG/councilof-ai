@@ -287,24 +287,43 @@ class ProbeTests(unittest.TestCase):
 
     def test_workflow_standard_body_and_mode_routing(self):
         shell = workflow_shell()
-        prefix, legacy = shell.split('[[ "$LIMIT"', 1)
-        legacy = '[[ "$LIMIT"' + legacy
+        # Version the standard body for the approved frozen-panel rotation.
+        # The v2 digest pins the entire body; removing exactly those three
+        # approved edits must also reproduce the original v1 digest. This
+        # catches unrelated changes even if someone regenerates the v2 hash.
+        _, standard = shell.split('[[ "$LIMIT"', 1)
+        standard = '[[ "$LIMIT"' + standard
+        self.assertEqual(hashlib.sha256(standard.encode()).hexdigest(),
+                         "a003c5456a93b1699032b4098e1619fbc935bc9348e34b2f6d5d9f6fb32088ce")
+        rotation = (
+            '# Use delivered workflow run numbers, not wall-clock slots. Full banks retain offset 0.\n'
+            '# Governance advances each run; the default five-lane groups advance per pair.\n'
+            '# Explicit lane requests advance each run; no extra items or provider calls are added.\n'
+            'read -r PANEL_OFFSET LANE_OFFSET < <(python -c \'import sys; n, g, l = map(int, sys.argv[1:4]); assert n >= 1; print((n - 1) * g, ((n - 1) if sys.argv[4] else (n - 1) // 2) * l)\' "$GITHUB_RUN_NUMBER" "$LIMIT" "$LANE_LIMIT" "$REQ")\n'
+        )
+        legacy = standard
+        for approved_edit in (rotation, ' --offset "$PANEL_OFFSET"', ' --offset "$LANE_OFFSET"'):
+            self.assertEqual(legacy.count(approved_edit), 1)
+            legacy = legacy.replace(approved_edit, "", 1)
         self.assertEqual(hashlib.sha256(legacy.encode()).hexdigest(),
                          "9a40c36b1315d37267c1cc5fcd6919a7f6453645b036d649e754827b7d4805bf")
         calls_by_mode = {}
         for mode in ("standard", probe.PROFILE, "invalid"):
             with tempfile.TemporaryDirectory() as folder:
                 log = Path(folder) / "calls"
-                script = 'python() { printf "%s\\n" "$*" >> "$CALL_LOG"; }\n' + shell
+                # Only the pure offset arithmetic may run; all provider/probe
+                # invocations are recorded without executing either runner.
+                script = ('python() { if [ "$1" = "-c" ]; then printf "%s\\n" OFFSET_ARITHMETIC >> "$CALL_LOG"; command python "$@"; else printf "%s\\n" "$*" >> "$CALL_LOG"; fi; }\n') + shell
                 env = {**os.environ, "MODE": mode, "LIMIT": "1", "REQ": "safety", "LANE_LIMIT": "1",
-                       "OBSERVE_CF_RESPONSE": "false", "GITHUB_RUN_NUMBER": "0", "CALL_LOG": str(log)}
+                       "OBSERVE_CF_RESPONSE": "false", "GITHUB_RUN_NUMBER": "2", "CALL_LOG": str(log)}
                 result = subprocess.run(["bash", "-e", "-c", script], cwd=folder, env=env,
                                         capture_output=True, text=True)
                 calls_by_mode[mode] = log.read_text().splitlines() if log.exists() else []
                 self.assertEqual(result.returncode, 2 if mode == "invalid" else 0)
         self.assertEqual(calls_by_mode[probe.PROFILE], ["ci/cf_generation_probe.py --profile " + probe.PROFILE])
-        self.assertEqual(calls_by_mode["standard"], ["ci/frontier-runner.py --limit 1 --out-dir out",
-                          "ci/frontier-runner.py --lane safety --limit 1 --out-dir out-lanes/safety"])
+        self.assertEqual(calls_by_mode["standard"], ["OFFSET_ARITHMETIC",
+                          "ci/frontier-runner.py --limit 1 --offset 1 --out-dir out",
+                          "ci/frontier-runner.py --lane safety --limit 1 --offset 1 --out-dir out-lanes/safety"])
         self.assertEqual(calls_by_mode["invalid"], [])
 
     def test_workflow_probe_artifact_isolated_from_all_standard_publication(self):
